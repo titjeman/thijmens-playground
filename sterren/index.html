@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Sterrenscanner</title>
+<meta name="claude:search" content="Interactieve sterrenkaart voor de telefoon. Veeg door de hemel of richt de camera, scan een ster, planeet, nevel of sterrenbeeld en lees een korte uitleg met een bewegende render. Met suggesties voor wat nu te zien is, zoals de Grote Beer, Mars en Orion. Donkere nachthemel, een planetarium of star finder in het Nederlands.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307161a'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ff7561' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23eef4ec'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#07161a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sterren">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Extra+Condensed:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#07161a;--vlak:#0f272b;--vlak2:#1a3a3e;--ink:#eef4ec;--zacht:#a9c2bd;--acc:#ff7561;--kop:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;--t:max(10px,env(safe-area-inset-top));--b:max(12px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;min-height:44px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--kop);font-weight:800;line-height:1.02;margin:0;text-wrap:balance}p{margin:0}
+#film,#lucht{position:fixed;inset:0;width:100%;height:100%}#film{object-fit:cover}#lucht{touch-action:none}
+#nacht{position:fixed;inset:0;z-index:99;background:#f20;mix-blend-mode:multiply;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<video id="film" playsinline muted autoplay hidden></video>
+<canvas id="lucht" aria-label="Sterrenhemel"></canvas>
+
+<style>
+.boven{position:fixed;top:var(--t);left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 1px 6px #000}
+.boven b{font:800 30px/1 var(--kop);display:block}.boven span{font-size:14px;color:var(--zacht)}
+.boven button{pointer-events:auto;background:#07161acc;border-radius:22px;padding:0 16px;font-weight:500;font-size:15px}
+#melding{position:fixed;top:calc(var(--t) + 64px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:#0b1f23;border-radius:14px;padding:10px 16px;font-size:15px;line-height:1.35;text-align:center;font-weight:500;z-index:5}
+#ring{position:fixed;left:50%;top:var(--my,44%);width:112px;height:112px;margin:-56px;pointer-events:none}
+#ring circle{fill:none;stroke:#eef4ec88;stroke-width:1.5}#ring .v{stroke:var(--acc);stroke-width:3.5;stroke-dasharray:327;stroke-dashoffset:327;transform:rotate(-90deg);transform-origin:center}
+#ring.raak circle:first-child{stroke:var(--acc)}#ring.scan .v{stroke-dashoffset:0;transition:stroke-dashoffset .75s ease-in-out}
+#vang{position:fixed;left:0;right:0;top:calc(var(--my,44%) + 64px);text-align:center;pointer-events:none;text-shadow:0 1px 8px #000,0 0 3px #000}
+#vang b{font:800 32px/1 var(--kop);display:block}#vang span{font-size:15px}
+.onder{position:fixed;left:0;right:0;bottom:0;padding:34px 0 var(--b);background:linear-gradient(#07161a00,#07161ae6 42%)}
+#tips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 14px;scrollbar-width:none}#tips::-webkit-scrollbar{display:none}
+#tips button{flex:none;text-align:left;background:#163236f2;border-radius:14px;padding:8px 14px;line-height:1.2}
+#tips b{display:block;font-weight:600;font-size:15px}#tips span{font-size:13px;color:var(--zacht)}#tips .aan{background:var(--acc);color:#1c0804}#tips .aan span{color:#3b120b}
+.knop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px}
+.knop>button{font-size:15px;font-weight:500;justify-self:start;padding:0 14px;border-radius:22px;background:#163236f2}.knop>button:last-child{justify-self:end}
+#scan{width:76px;height:76px;border-radius:50%;background:var(--acc);color:#1c0804;font:800 23px/1 var(--kop);box-shadow:0 0 0 4px #07161a,0 0 0 6px var(--acc);margin:6px;padding:0}#scan:active{transform:scale(.95)}
+#lijn{position:fixed;left:16px;right:16px;bottom:calc(var(--b) + 6px);background:var(--vlak);border-radius:20px;padding:18px}
+#lijn div{display:flex;gap:8px;margin-top:14px}.vol{background:var(--acc);color:#1c0804;font-weight:600;border-radius:24px;padding:0 22px;min-height:48px}.leeg{background:var(--vlak2);border-radius:24px;padding:0 20px;min-height:48px}
+</style>
+<div id="app" hidden>
+ <div class="boven"><div aria-live="off"><b id="koers">Zuid</b><span id="hoogte"></span></div><button id="instel">Instellingen</button></div>
+ <svg id="ring" viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="52"/><circle class="v" cx="56" cy="56" r="52"/></svg>
+ <div id="vang"><b></b><span></span></div>
+ <div class="onder" id="bar"><div id="tips" aria-label="Nu te zien"></div><div class="knop"><button id="zoek">Alles zoeken</button><button id="scan">Scan</button><button id="uitlijn">Uitlijnen</button></div></div>
+ <div id="lijn" hidden><p>Richt op iets wat je herkent, zoals de maan of een heldere ster. Sleep daarna de getekende hemel tot hij precies over de echte valt. Knijp om de schaal aan te passen.</p><div><button class="vol" id="lijnklaar">Klaar</button><button class="leeg" id="lijnreset">Terugzetten</button></div></div>
+</div>
+<div id="melding" role="status" hidden></div>
+
+<style>
+.vel{position:fixed;left:0;right:0;bottom:0;max-height:88%;max-width:640px;margin:auto;background:var(--vlak);border-radius:24px 24px 0 0;overflow-y:auto;overscroll-behavior:contain;transform:translateY(104%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s;z-index:10}
+.vel.open{transform:none;visibility:visible}
+.vel .in{padding:18px 20px calc(var(--b) + 14px)}.vel .sluit{position:sticky;float:right;top:12px;margin:12px 12px 0 0;z-index:2;background:#07161ad9;border-radius:22px;padding:0 16px;font-size:15px;font-weight:500}
+#beeld{position:relative;height:290px;background:#03090b;clear:none;margin-top:-56px}#beeld canvas{position:absolute;inset:0;width:100%;height:100%}
+#beeld small{position:absolute;left:20px;right:20px;bottom:10px;font-size:13px;line-height:1.3;color:#d5e2dd;text-shadow:0 0 4px #000,0 1px 3px #000}
+#info h2{font-size:clamp(34px,10.5vw,42px);overflow-wrap:anywhere}#info .ty{color:var(--acc);font-weight:500;margin:2px 0 12px}#info p+h3{margin-top:18px}h3{font-size:22px}
+#info dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin:20px 0;padding:16px 0;border-block:1px solid #ffffff1f}dt{font-size:14px;color:var(--zacht)}dd{margin:0;font-weight:600;line-height:1.3}
+#info .vol{margin-top:20px;width:100%}
+#lijst input,#opties input[type=number]{width:100%;height:48px;background:var(--bg);border:1px solid #ffffff30;border-radius:14px;padding:0 14px;font-size:16px;user-select:text;-webkit-user-select:text}
+#lijst h2,#opties h2{font-size:34px;margin-bottom:14px}#rijen h3{margin:22px 0 4px}
+#rijen button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:10px 0;border-bottom:1px solid #ffffff17}#rijen span{font-size:14px;color:var(--zacht);display:block;line-height:1.3}#rijen em{font-style:normal;font-size:14px;text-align:right;flex:none}
+#opties label{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;border-bottom:1px solid #ffffff17}#opties input[type=checkbox]{width:26px;height:26px;accent-color:var(--acc)}#opties input[type=range]{width:48%;accent-color:var(--acc);height:44px}
+.plek{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.plek label{display:block!important;border:0!important;font-size:14px;color:var(--zacht)}.fijn{font-size:14px;color:var(--zacht);margin-top:16px}
+</style>
+<section class="vel" id="info" aria-label="Uitleg"><button class="sluit">Sluiten</button><div id="beeld"><canvas id="gl"></canvas><canvas id="fig" hidden></canvas><small></small></div><div class="in" id="tekst"></div></section>
+<section class="vel" id="lijst" aria-label="Zoeken"><button class="sluit">Sluiten</button><div class="in"><h2>Wat wil je vinden?</h2><input id="q" type="search" placeholder="Bijv. Grote Beer, Mars of Vega" aria-label="Zoeken" autocomplete="off"><div id="rijen"></div></div></section>
+<section class="vel" id="opties" aria-label="Instellingen"><button class="sluit">Sluiten</button><div class="in"><h2>Instellingen</h2>
+<label>Sterrenbeelden tonen<input type="checkbox" id="oFig" checked></label>
+<label>Rood licht, voor je nachtzicht<input type="checkbox" id="oNacht"></label>
+<label class="ar">Camerabeeld tonen<input type="checkbox" id="oCam" checked></label>
+<label class="ar">Camerabeeld ophelderen<input type="range" id="oLicht" min="1" max="4" step=".1" value="1.3"></label>
+<h3 style="margin-top:22px">Jouw plek</h3><p class="fijn" style="margin:4px 0" id="plektekst"></p>
+<div class="plek"><label>Breedtegraad<input type="number" id="lat" step="0.01" min="-90" max="90" inputmode="decimal"></label><label>Lengtegraad<input type="number" id="lon" step="0.01" min="-180" max="180" inputmode="decimal"></label></div>
+<button class="leeg ar" id="gps">Gebruik mijn locatie</button>
+<p class="fijn">De app herkent objecten aan je locatie, de tijd en de richting van je telefoon, niet aan de camerapixels. Sterrendata: d3-celestial (Olaf Frohn, BSD) en HYG (CC BY-SA). Posities: Astronomy Engine. Planeetkaarten: NASA. Overige beelden zijn renders, geen foto’s.</p></div></section>
+
+<style>
+#start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 22px calc(var(--b) + 16px);background:linear-gradient(#07161a00 30%,#07161af2 62%)}
+#start h1{font-size:clamp(48px,15vw,76px);line-height:.92;max-width:8ch}#start p{margin:14px 0 22px;max-width:36ch;font-size:17px}#start button{width:100%;max-width:420px;margin-bottom:10px;font-size:17px}
+#plat{position:fixed;inset:0;z-index:21;background:#07161af5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;gap:18px}#plat h2{font-size:38px;max-width:12ch}#plat p{max-width:32ch}
+#plat i{width:150px;height:150px;border-radius:50%;border:3px solid var(--vlak2);position:relative}#plat i::after{content:"";position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--acc);transform:translate(var(--x,0),var(--y,-48px))}
+</style>
+<div id="start" hidden><h1>Wat staat daar?</h1><p>Richt je telefoon op de hemel en scan een ster, planeet of sterrenbeeld.</p><button class="vol" id="metcam">Start met camera</button><button class="leeg" id="zonder">Verken zonder camera</button></div>
+<div id="plat" hidden><i></i><h2>Houd je telefoon even plat</h2><p id="plattekst">Zo, met het scherm naar boven. Dan vindt het kompas het noorden.</p><button class="leeg" id="platover">Overslaan</button></div>
+<div id="nacht" hidden></div>
+
+<script src="astronomy.js"></script><script src="sterren.js"></script><script src="teksten.js"></script><script src="texturen.js"></script><script src="render.js"></script><script src="app.js"></script>
+</body></html>
