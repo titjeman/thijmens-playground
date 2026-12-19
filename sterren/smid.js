@@ -74,5 +74,5 @@ function thuis(p,u){const x2=dubbel(p),r={};for(const k in u)if(u[k])r[k]=u[k]*(
 function bekend(){const l=[App.obj['p:Moon'],App.obj['p:Mars']];for(const i in Avond.log.g){const m=i.match(/^w:((?:p|m|s):.+)/),o=m&&App.obj[m[1]];if(o&&!l.includes(o))l.push(o)}const u=l.map(o=>plek(o.soort==='ster'?{n:o.naam.replace(/ \(.*/,''),ster:o,o}:{n:o.naam,w:o.b,o})).filter(Boolean);for(const q of Onderweg.L)if(BRON[q.id]&&Avond.heeft('o:'+q.id)){const x=plek({bron:q.id,n:q.n});if(x)u.push(x)}return u.map(x=>({...x,x2:dubbel(x)}))}
 function licht(){vers();geef('licht',1);bewaar();App.meld('Zelf gevonden: 1 sterrenlicht voor je maanbasis.')}
 const kort=()=>takenOpen()?'een taak is klaar':sondeKlaar()?'je sonde is terug':alarm()?'sterrenalarm vanavond':ladingen()?`nog ${ladingen()} landingen vanavond`:'bouwen en rondkijken';
-function begin(a){App=a;vers()}
+function begin(a){App=a;vers();if(s.open){const u=ob(s.open);s.open=null;for(const k in u)if(STOF[k]&&u[k]>0)geef(k,u[k]);bewaar()}}
 return{bewaar,DOE,LEVER,loon,taken,taakKlaar,telt,innen,takenOpen,marsOpen,STOF,PLEK,SCHIP,BOUW,SONDE,ALARM,begin,heb,lvl,geb,ladingen,verbeter,bouw,kost,prijs,kan,rij,stuur,sondeKlaar,haalSonde,alarm,alarmDoel,plek,knop,start,thuis,bekend,knal,licht,kort,sterSoort,get s(){return s},geef}})();
