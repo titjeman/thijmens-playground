@@ -20,6 +20,6 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 ## Voortgang
 - [x] 1 smid.js: regels en opslag
 - [x] 2 buit pakken in de reis (nog niet getest; basis.js moet nog gemaakt worden, zonder dat bestand start de app niet)
-- [ ] 3 maanbasis
-- [ ] 4 koppeling met menu, Vanavond en camera
+- [x] 3 maanbasis (basis.js, nog niet getest)
+- [x] 4 koppeling met menu, Vanavond en camera
 - [ ] 5 testen (economie 30 avonden, schermen), feiten, live zetten, artifact
