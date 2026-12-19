@@ -1,5 +1,14 @@
 # Spelplan Sterrensmid (het hele spel in kaart)
 
+**Centrale stand: `sterren-dev/dashboard/` (index.html toont, `stand.js` bevat functies, status, route en besluiten).**
+**Besluiten van Thijmen op 20 dec 2026, gaan boven alles hieronder:**
+- Geen verhaallijn en geen signalen of opnames om naartoe te lopen. Het verhaal van Noor is verwijderd.
+- De thuisbasis wordt het hart, met de bediening van een gemoedelijk bouwspel: schermvullend, tikken en slepen in het beeld,
+  korte productieketens en een bestelbord. Geen namen, figuren of beelden van een bestaand spel overnemen.
+- Alle planeten zo realistisch mogelijk, elk met iets leuks om te doen. Schuilen voor straling vindt hij gaaf: uitbreiden.
+- Niets live (main) zonder zijn akkoord. Werk op `sterrensmid`.
+- Plan voor vier weken staat in het dashboard en wacht op zijn akkoord voordat de basis wordt verbouwd.
+
 Besluiten van Thijmen op 19 dec 2026. Dit plan gaat boven oudere ontwerpen in OVERDRACHT.md.
 
 ## Wat het moet worden
@@ -64,7 +73,7 @@ Alleen bij verre sterren, op Titan en in verborgen oceanen. Niet op de maan of M
 Elk wezen heeft: waar het van leeft, hoe het beweegt, hoe het op jou reageert, één gedrag dat je pas ziet als je rustig bent.
 
 ## Verhaal
-Noor, twaalf opnames (af). Daarna verhaal 2: wat Tes doet met de opnames. Stemmen staan als geluidsbestand in de app.
+Vervallen (besluit 20 dec). Geen nieuw verhaal maken.
 
 ## Basis en gebouwen
 Elk gebouw krijgt 3 niveaus die je ziet, een binnenkant waar je in kunt, en één bewoner met een naam en een verzoek.

@@ -85,3 +85,8 @@ Nog niet opnieuw beoordeeld en nog nooit getest op een echte telefoon door Claud
 
 ## Actuele overdracht voor Claude
 Lees ook `sterren-dev/CHATGPT_CLAUDE_HANDOFF.md`. Dat bestand bevat de laatste commits van ChatGPT, wat nog niet getest is en de eerstvolgende concrete taken. Houd de wijzigingen op `sterrensmid` totdat Thijmen akkoord geeft.
+
+## Ronde 6 (20 dec 2026)
+Eerst lezen: `dashboard/stand.js` (stand, route, besluiten) en het antwoord van Claude in CHATGPT_CLAUDE_HANDOFF.md.
+`stappen.js` doet alle beweging; `veld.js` roept `Stappen.tik` aan. Open plekken (k>=8) hebben geen botsing en mogen een `g.bult` hebben: hoogte waar je op loopt.
+Alles over Noor en spoor.js hierboven is vervallen.

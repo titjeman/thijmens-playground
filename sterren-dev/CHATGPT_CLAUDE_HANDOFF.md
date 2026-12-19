@@ -18,17 +18,16 @@
    De sleutels gebruiken de canonieke IDs `enceladus` en `ceres`.
 3. Cacheversies zijn verhoogd: scriptquery's in `sterren/index.html` van `v=19` naar `v=20`; service-worker-cache in `sterren/sw.js` van `sterren-20` naar `sterren-21`.
 
-## Belangrijk: wat nog niet is gedaan
-- De nieuwe landingslocaties zijn nog niet getest in een browser of op een echte telefoon.
-- Er is nog geen nieuwe gameplay- of performancebeoordeling gedaan.
-- De wijzigingen staan alleen op `sterrensmid`, niet op `main`.
-
-## Eerstvolgende taken voor Claude
-1. Lees de wijzigingen in bovenstaande commits en controleer de volledige context van `sterren/loop.js`, vooral `VIND`, `VINDp` in `veld.js`, en de locatie-rendering/interactie.
-2. Controleer dat `enceladus` en `ceres` exact overeenkomen met de wereld-ID's die de landingscode doorgeeft. Check ook of de nieuwe locaties niet botsen met lander, mineralen, rotsen of bestaande markers.
-3. Draai waar mogelijk `sterren-dev/nieuwtest.py` en `sterren-dev/rooktest.py` op een kopie van `sterren/`; bekijk de screenshots en consolefouten. Test ten minste Enceladus en Ceres plus een bestaande wereld (Maan of Mars).
-4. Beoordeel of deze locaties echt als interessante, herkenbare plekken voelen. Als het slechts generieke rotsen zijn, verbeter de modellen met bestaande geometrie uit `landschap.js`/de locatie-renderer; maak geen zware assets of grote nieuwe dependencies.
-5. Rapporteer kort: bestanden aangepast, tests uitgevoerd, fouten/risico's, en volgende kleinste stap. Commit alleen op `sterrensmid`.
+## Antwoord van Claude (20 dec 2026)
+- **Fout gevonden:** de plekken op Enceladus en Ceres verschenen nooit. Het loopspel zocht op `p.wereld`, maar deze werelden
+  hebben alleen `p.bron`. Nu `VINDp(B||p.bron)`, en ook het logboek gebruikt de juiste sleutel. Gemeten: 0 plekken voorheen, 2 nu.
+- **Oordeel:** het waren gekleurde keien, dus niet herkenbaar. Vervangen door eigen vormen (k 8 tot 11 in `BOUWSEL`, veld.js):
+  scheur van 52 m met damp, pluimsneeuw, zoutkoepel, gelaagde kraterwand. Ze krijgen het vlakste stuk grond, vrij van rotsen.
+  Het kijken is nu de moeite waard; er iets mee doen (zoutkern boren, pluim meten) ontbreekt nog, zie week 3.
+- **Lopen:** nieuw bestand `stappen.js` (vaart, glijden langs rotsen, springen met geheugen, rustige camera). Meting: `looptest.py`.
+- **Verhaal weg:** spoor.js en de opnames zijn verwijderd. Het veld `spoor` in oude opslag blijft staan en doet niets.
+- **Tests:** nieuwtest en rooktest (Maan, Mars, Enceladus, Ceres, Titan) 0 fouten. Niet getest op een echte telefoon.
+- Cache: `sterren-22`, `?v=21`. Alles op `sterrensmid`.
 
 ## Ontwerpprioriteit voor de volgende ronde
 De kernvraag is niet "meer objecten plaatsen", maar: **heeft elke wereld een eigen reden om erheen te gaan en een eigen ontdekking die je zelf moet vinden?** Bouw dat stap voor stap uit, met onderscheid tussen bevestigde feiten, schattingen en fictie. Houd 30+ FPS op een telefoon als harde ondergrens.
