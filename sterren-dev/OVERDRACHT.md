@@ -42,3 +42,8 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 - Nieuw: `sterren/veld.js` (`Veld`): landen en lopen in three.js, astronaut van achteren, scanner, zuurstof, rugzak, keuzemomenten met echte wetenschap. Vervangt het vasthoud-laden in smid.js.
 - Vaste Basis-knop op het beginscherm + snelle sprong naar plekken waar je al was.
 - Daarna: kritische agent die speelt en op plezier beoordeelt, steeds herhalen.
+
+## Ronde 3 (19 dec middag)
+- veld.js (lopen, scannen, keuzes) en spoor.js (verhaal van Noor) getest, geen fouten.
+- Elke wereld speelt anders: Titan vliegen, Europa geisers, Mars stofhozen, Io vallende brokken, bij sterren schuilen voor vlammen. Garage geeft een maanwagen bij elke landing. Test: `werk.py`.
+- [ ] Verslag van de spelrecensent (agent) verwerken, dan live zetten en artifact bijwerken.
