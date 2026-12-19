@@ -95,6 +95,7 @@ function teken(){
  // horizon
  const rand=[];for(let a=0;a<=360;a+=3){const w=eqj([sin(a*G),cos(a*G),0]);rand.push(proj(w))}x.strokeStyle='#eef4ec';x.globalAlpha=.5;x.lineWidth=1.2;x.beginPath();let vo=null;for(const p of rand){if(p)vo?x.lineTo(...p):x.moveTo(...p);vo=p}x.stroke();x.globalAlpha=1;
  ['N','NO','O','ZO','Z','ZW','W','NW'].forEach((t,i)=>{const p=proj(eqj([sin(i*45*G),cos(i*45*G),0]));if(p){x.font='800 24px "Sofia Sans Extra Condensed",sans-serif';x.fillStyle='#eef4ec';x.textAlign='center';x.fillText(t,p[0],p[1]+26);x.textAlign='left'}});
+ if(punt){const k=(performance.now()-punt.t)/1500;if(k<1){x.globalAlpha=1-k;x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(punt.x,punt.y,12+k*26,0,7);x.stroke();x.globalAlpha=1}}
  wijs()}
 function wijs(){if(!doel)return;const h=hoek(doel.v,F);if(h<5)return;let dx=dot(doel.v,R),dy=-dot(doel.v,Op);const l=hypot(dx,dy)||1;dx/=l;dy/=l;const p=proj(doel.v);const r=78;x.save();x.translate(mx+dx*r,my+dy*r);x.rotate(atan2(dy,dx));x.fillStyle='#ff7561';x.beginPath();x.moveTo(20,0);x.lineTo(-6,-13);x.lineTo(-1,0);x.lineTo(-6,13);x.fill();x.restore();if(p){x.strokeStyle='#ff7561';x.lineWidth=2;x.beginPath();x.arc(...p,18,0,7);x.stroke()}}
 
@@ -150,20 +151,42 @@ function rijen(){const q=$('q').value.trim().toLowerCase();let l=q?Object.values
 $('q').oninput=rijen;$('rijen').onclick=e=>{const b=e.target.closest('button');if(b){document.activeElement?.blur?.();open(obj[b.dataset.i])}};
 $('zoek').onclick=()=>{$('q').value='';rijen();vel('lijst')};
 
+// ---- echt in het camerabeeld kijken: zoek een lichtpunt bij de tik, koppel het aan een hemelobject en herstel het kompas
+const oog=document.createElement('canvas'),ox=oog.getContext('2d',{willReadFrequently:true}),Z=150;let punt=null,vast=false;
+const richting=(px,py)=>norm([0,1,2].map(i=>F[i]+R[i]*(px-mx)/f-Op[i]*(py-my)/f));
+function lichtpunt(px,py){const v=$('film');if(mode!=='ar'||!$('oCam').checked||!v.videoWidth)return null;
+ const s=max(W/v.videoWidth,H/v.videoHeight);oog.width=oog.height=Z;ox.drawImage(v,(px-Z/2-W/2)/s+v.videoWidth/2,(py-Z/2-H/2)/s+v.videoHeight/2,Z/s,Z/s,0,0,Z,Z);
+ const d=ox.getImageData(0,0,Z,Z).data,l=new Float32Array(Z*Z);let som=0,kw=0;for(let i=0;i<l.length;i++){const a=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];l[i]=a;som+=a;kw+=a*a}
+ const gem=som/l.length,sd=Math.sqrt(max(0,kw/l.length-gem*gem));let top=0,bi=-1,bs=0;
+ for(let y=1;y<Z-1;y++)for(let q=1;q<Z-1;q++){const i=y*Z+q,m=(l[i]*2+l[i-1]+l[i+1]+l[i-Z]+l[i+Z])/6,w=(m-gem)*(1-.5*min(1,hypot(q-Z/2,y-Z/2)/(Z/2)));if(w>bs){bs=w;bi=i;top=m}}
+ if(bi<0||top-gem<max(28,4*sd*(gem<40?.8:1)))return null;
+ // alleen het vlekje rond de piek; een groot licht vlak is een lamp, raam of wolk
+ const grens=gem+(top-gem)*.5,gezien=new Uint8Array(Z*Z),st=[bi];gezien[bi]=1;let n=0,sx=0,sy=0;while(st.length){const i=st.pop();n++;sx+=i%Z;sy+=i/Z|0;for(const j of[i-1,i+1,i-Z,i+Z])if(j>=0&&j<l.length&&!gezien[j]&&l[j]>grens&&abs(j%Z-i%Z)<2){gezien[j]=1;st.push(j)}}
+ if(n>Z*Z*.2)return null;return[px-Z/2+sx/n+.5,py-Z/2+sy/n+.5]}
+function kandidaten(v){const marge=vast?.45:1,l=[];const kijk=o=>{if(dot(o.v,U)<-.02)return;const h=hoek(o.v,v);if(h<min(16,6+max(0,2-o.m)*3)*marge)l.push([h/(7*marge)+o.m*.3-(o===doel?1:0),o])};
+ for(const p of planeten)if(p.m<3&&p.b!=='Sun')kijk(p);for(const s of sterren){if(s.m>3)break;if(s.naam)kijk(s)}return l.sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,4)}
+function zetGoed(o,v){const a=azalt(v),b=azalt(o.v);calAz+=verschil(b.az,a.az);calAlt+=b.alt-a.alt;vast=true}
+function herken(px,py){basis();const p=lichtpunt(px,py);if(!p)return false;punt={x:p[0],y:p[1],t:performance.now()};const v=richting(...p),l=kandidaten(v);
+ if(!l.length){meld('Ik zie een lichtpunt, maar op deze plek hoort geen heldere ster. Misschien een vliegtuig, satelliet of lamp.');return true}
+ const oud=[calAz,calAlt,vast];const kies=o=>{[calAz,calAlt,vast]=oud;zetGoed(o,v);open(o);
+  const b=document.createElement('div');b.className='anders';b.innerHTML=`<h3>Gezien in je camerabeeld</h3><p>Dit is het waarschijnlijkste object bij het lichtpunt. Het kompas is erop bijgesteld.${l.length>1?' Klopt het niet, kies dan:':''}</p>`+l.filter(x=>x!==o).map(x=>`<button class="leeg" data-i="${esc(x.id)}">${esc(x.naam.replace(/ \(.*/,''))}</button>`).join('')+'<button class="leeg" data-i="">Geen van deze</button>';
+  b.onclick=e=>{const k=e.target.closest('button');if(!k)return;if(k.dataset.i)kies(obj[k.dataset.i]);else{[calAz,calAlt,vast]=oud;sluit();meld('Kompas teruggezet. Waarschijnlijk was het een vliegtuig, satelliet of lamp.')}};
+  $('tekst').querySelector('dl').before(b)};kies(l[0]);return true}
+
 // ---- scannen, slepen, knijpen
 let bezig=false;
-$('scan').onclick=()=>{if(bezig)return;const o=zoekDoel();if(!o){meld('Hier staat niets bekends. Draai een stukje verder.');return}bezig=true;$('ring').classList.add('scan');navigator.vibrate?.(15);setTimeout(()=>{$('ring').classList.remove('scan');bezig=false;navigator.vibrate?.([20,40,20]);open(o)},780)};
+$('scan').onclick=()=>{if(bezig)return;const cam=!!lichtpunt(mx,my),o=zoekDoel();if(!o&&!cam){meld('Hier staat niets bekends. Draai een stukje verder.');return}bezig=true;$('ring').classList.add('scan');navigator.vibrate?.(15);setTimeout(()=>{$('ring').classList.remove('scan');bezig=false;navigator.vibrate?.([20,40,20]);if(!herken(mx,my)&&o)open(o)},780)};
 const vingers=new Map;let knijp=0,sleep=0;
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);vingers.set(e.pointerId,[e.clientX,e.clientY]);sleep=vingers.size>1?99:0;knijp=0};
 cv.onpointermove=e=>{const o=vingers.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];vingers.set(e.pointerId,[e.clientX,e.clientY]);sleep+=abs(dx)+abs(dy);
  if(vingers.size===2){const[a,b]=[...vingers.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(knijp)schaal(knijp/d);knijp=d;return}
  if(sleep<6)return;const k=1/f/G;if(mode==='vrij'){reis=null;az=mod(az-dx*k/max(.25,cos(alt*G)));alt=max(-30,min(89,alt+dy*k))}else if(uitlijnen){const h=azalt(F).alt;calAz-=dx*k/max(.25,cos(h*G));calAlt+=dy*k}};
-cv.onpointerup=cv.onpointercancel=e=>{const o=vingers.get(e.pointerId);vingers.delete(e.pointerId);knijp=0;if(o&&sleep<8&&e.type==='pointerup'&&!uitlijnen&&!$('app').hidden){const v=norm([0,1,2].map(i=>F[i]+R[i]*(e.clientX-mx)/f-Op[i]*(e.clientY-my)/f));const t=zoekDoel(v);if(t)open(t)}};
+cv.onpointerup=cv.onpointercancel=e=>{const o=vingers.get(e.pointerId);vingers.delete(e.pointerId);knijp=0;if(o&&sleep<8&&e.type==='pointerup'&&!uitlijnen&&!$('app').hidden){if(herken(e.clientX,e.clientY))return;const t=zoekDoel(richting(e.clientX,e.clientY));if(t)open(t)}};
 function schaal(k){if(mode==='vrij'){fov=max(18,min(100,fov*k));bewaar('fov',fov)}else if(uitlijnen){camfov=max(40,min(95,camfov*k));bewaar('camfov',camfov)}}
 cv.onwheel=e=>{e.preventDefault();schaal(e.deltaY>0?1.07:.93)};
 $('uitlijn').onclick=()=>{uitlijnen=true;$('lijn').hidden=false;$('bar').hidden=true;$('ring').style.display='none';$('vang').hidden=true};
 $('lijnklaar').onclick=()=>{uitlijnen=false;$('lijn').hidden=true;$('bar').hidden=false;$('ring').style.display='';$('vang').hidden=false};
-$('lijnreset').onclick=()=>{calAz=calAlt=0;camfov=65;bewaar('camfov',65)};
+$('lijnreset').onclick=()=>{calAz=calAlt=0;vast=false;camfov=65;bewaar('camfov',65)};
 
 // ---- instellingen
 $('instel').onclick=()=>{$('lat').value=plek.lat.toFixed(2);$('lon').value=plek.lon.toFixed(2);$('plektekst').textContent=plek.naam;vel('opties')};
@@ -193,7 +216,7 @@ async function metCamera(){
  if(absoluut)return naarAR();
  if(!kompas){naarAR();meld('Geen kompas gevonden. Tik op Uitlijnen en sleep de hemel goed.');return}
  $('plat').hidden=false;platTel=0;fout=null;const i=setInterval(()=>{if(ori){$('plat').style.setProperty('--x',max(-60,min(60,ori.g*1.4))+'px');$('plat').style.setProperty('--y',max(-60,min(60,ori.b*1.1))+'px')}
-  if(platTel>45){clearInterval(i);navigator.vibrate?.(40);naarAR();meld('Noorden gevonden. Richt je telefoon op de hemel.')}},60);
+  if(platTel>45){clearInterval(i);navigator.vibrate?.(40);naarAR();meld('Noorden gevonden. Richt op de hemel en tik op een ster.')}},60);
  $('platover').onclick=()=>{clearInterval(i);naarAR();meld('Klopt de richting niet? Houd hem even plat of tik op Uitlijnen.')}}
 $('metcam').onclick=metCamera;$('zonder').onclick=vrij;
 {const b=['b:Ori','p:Jupiter','b:Cyg','b:Leo','b:UMa'].map(i=>obj[i]).find(o=>azalt(o.v).alt>15)||obj['b:UMa'],k=azalt(b.v);az=k.az;alt=min(75,k.alt)}
