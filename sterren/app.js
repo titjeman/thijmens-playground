@@ -19,7 +19,7 @@ const WIND=['noord','noordoost','oost','zuidoost','zuid','zuidwest','west','noor
 const kleur=bv=>{const p=[[-.3,[155,180,255]],[0,[202,216,255]],[.4,[248,247,255]],[.65,[255,240,220]],[1,[255,214,170]],[1.5,[255,186,120]],[2,[255,160,95]]];let i=0;while(i<p.length-2&&bv>p[i+1][0])i++;const f=max(0,min(1,(bv-p[i][0])/(p[i+1][0]-p[i][0])));return p[i][1].map((c,j)=>round(c+(p[i+1][1][j]-c)*f))};
 const STERNAAM={27989:'Betelgeuze',11767:'Poolster (Polaris)',71681:'Toliman',3179:'Schedar',4427:'Navi (Gamma Cassiopeiae)',97804:'Eta Aquilae',18246:'Zeta Persei',94779:'Kappa Cygni',36046:'Iota Geminorum',28734:'1 Geminorum',19343:'48 Persei',37229:'k Puppis',68002:'Zeta Centauri'};
 const obj={},sterren=STERREN.map(([ra,de,m,bv,hip,naam,letter,beeld,lj])=>({id:'s:'+hip,v:radec(ra,de),ra,de,m,bv,c:kleur(bv),hip,lj,beeld,soort:'ster',naam:STERNAAM[hip]||naam||(letter?letter+' '+(FIGUREN[beeld]?.[1]||''):''),eigen:!!(naam||STERNAAM[hip])}));
-for(const s of sterren)if(s.naam){obj[s.id]=s;s.type=s.bv>1.4?'Rode of oranje ster':s.bv>.8?'Oranje ster':s.bv>.45?'Gele ster':s.bv>.1?'Witte ster':'Blauwwitte ster'}
+for(const s of sterren)if(s.naam){obj[s.id]=s;s.type=STERDIEP[s.hip]?(([R,T])=>{const k=T<4000?['Rode','Rode']:T<4900?['Oranje','Oranje']:T<6200?['Gele','Gele']:T<9900?['Witte','Witte']:['Blauwwitte','Blauwe'];const L=R*R*(T/5772)**4;return L>8000&&R>25?k[1]+' superreus':R>7&&T<6200?k[0]+' reus':k[0]+' ster'})(STERDIEP[s.hip]):s.bv>1.4?'Rode of oranje ster':s.bv>.8?'Oranje ster':s.bv>.45?'Gele ster':s.bv>.1?'Witte ster':'Blauwwitte ster'}
 const diep=DIEP.map(([id,naam,type,ra,de,m,afst,r,t,h])=>obj['d:'+id]={id:'d:'+id,soort:'diep',naam,type,ra,de,v:radec(ra,de),m,afst,r,t,h});
 const beelden=Object.entries(FIGUREN).map(([k,[la,gen,rang,l]])=>{const lijnen=l.map(s=>s.map(p=>radec(...p))),al=lijnen.flat();const v=k==='UMa'?radec(184,56):norm(al.reduce((a,b)=>a.map((x,i)=>x+b[i]),[0,0,0]));return obj['b:'+k]={id:'b:'+k,k,soort:'beeld',naam:BEELDNL[k]||la,la,type:'Sterrenbeeld',lijnen,v,rang,m:rang+1}});
 const planeten=Object.entries(PLANETEN).map(([b,p])=>obj['p:'+b]={id:'p:'+b,b,soort:'planeet',...p,v:[1,0,0],m:0});
@@ -114,7 +114,7 @@ function lus(t){requestAnimationFrame(lus);if(document.hidden||$('info').classLi
 // ---- uitleg
 const tijd=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
 function opkomst(o){const{alt:h}=azalt(o.v);try{if(o.b==='Earth')return'';let b=WERELD[o.b]?.ouder||o.b;if(!b){A.DefineStar(A.Body.Star1,mod(o.ra??atan2(o.v[1],o.v[0])/G)/15,o.de??asin(o.v[2])/G,1000);b=A.Body.Star1}const e=A.SearchRiseSet(b,obs,h>0?-1:1,nu(),1.1);if(!e)return h>0?'Gaat hier niet onder':'Komt hier niet op';const d=e.date;return(h>0?'Gaat onder om ':'Komt op om ')+tijd(d)+(d.getDate()!==nu().getDate()?' (morgen)':'')}catch{return''}}
-const sterkte=m=>m<-3?'extreem helder':m<0?'zeer helder':m<1.6?'helder, ook in de stad':m<3.2?'goed te zien':m<4.6?'alleen bij donkere hemel':m<6?'net zichtbaar, op een echt donkere plek':'alleen met verrekijker of telescoop';
+const sterkte=m=>m<-3?'extreem helder':m<0?'zeer helder':m<1.6?'helder, ook in de stad':m<3.2?'goed te zien':m<4.6?'alleen bij donkere hemel':m<6?'net zichtbaar, op een echt donkere plek':m<10?'alleen met verrekijker of telescoop':'alleen met een grote telescoop';
 const lichtjaar=l=>l<100?nl(l,1):nl(l<1000?round(l/10)*10:round(l/100)*100);
 
 let model=null,nuOpen=null;const ctx={sterren,obj,open:o=>open(o)};
@@ -195,14 +195,15 @@ function lichtpunt(px,py){const v=$('film');if(mode!=='ar'||!$('oCam').checked||
  // alleen het vlekje rond de piek; een groot licht vlak is een lamp, raam of wolk
  const grens=gem+(top-gem)*.5,gezien=new Uint8Array(Z*Z),st=[bi];gezien[bi]=1;let n=0,sx=0,sy=0;while(st.length){const i=st.pop();n++;sx+=i%Z;sy+=i/Z|0;for(const j of[i-1,i+1,i-Z,i+Z])if(j>=0&&j<l.length&&!gezien[j]&&l[j]>grens&&abs(j%Z-i%Z)<2){gezien[j]=1;st.push(j)}}
  if(n>Z*Z*.2)return null;return[px-Z/2+sx/n+.5,py-Z/2+sy/n+.5]}
-function kandidaten(v){const marge=vast?.45:1,l=[];const kijk=o=>{if(dot(o.v,U)<-.02)return;const h=hoek(o.v,v);if(h<(o.m>3&&vast?5:min(16,9+max(0,2-o.m)*2.2))*marge)l.push([h/(vast?1.6:5.5)+o.m*(vast?.16:.27)-(o===doel?1:0),o])};
- for(const p of planeten)if(p.m<3&&p.b!=='Sun')kijk(p);for(const d of diep)if(['M45','M42','M31','M44'].includes(d.id.slice(2)))kijk(d);for(const s of sterren){if(s.m>4.9)break;if(s.naam)kijk(s)}l.sort((a,b)=>a[0]-b[0]);const u=l.slice(0,5).map(a=>a[1]);const t=u[0],duid=l.length<2||l[1][0]-l[0][0]>.22;u.zeker=duid&&(vast||t&&(t.soort==='planeet'||t.m<1.6));return u}
-function zetGoed(o,v){const a=azalt(v),b=azalt(o.v);calAz+=verschil(b.az,a.az);calAlt+=b.alt-a.alt;vast=true}
+let vastOm=0;
+function kandidaten(v){if(vast&&Date.now()-vastOm>12e4)vast=false;const marge=vast?.45:1,l=[];const kijk=o=>{if(dot(o.v,U)<-.02)return;const h=hoek(o.v,v);if(h<(o.m>3&&vast?5:min(16,9+max(0,2-o.m)*2.2))*marge)l.push([h/(vast?1.6:5.5)+o.m*(vast?.16:.27)-(o===doel?1:0),o])};
+ for(const p of planeten)if(p.m<3&&p.b!=='Sun')kijk(p);for(const d of diep)if(['M45','M42','M31','M44'].includes(d.id.slice(2)))kijk(d);for(const s of sterren){if(s.m>4.9)break;if(s.naam)kijk(s)}l.sort((a,b)=>a[0]-b[0]);const u=l.slice(0,5).map(a=>a[1]);const t=u[0];if(vast&&(!t||hoek(t.v,v)>1.2)){vast=false;return kandidaten(v)}const duid=l.length<2||l[1][0]-l[0][0]>.22;u.zeker=duid&&(vast||t&&(t.soort==='planeet'||t.m<1.6));return u}
+function zetGoed(o,v){const a=azalt(v),b=azalt(o.v);calAz+=verschil(b.az,a.az);calAlt+=b.alt-a.alt;vast=true;vastOm=Date.now()}
 function herken(px,py){basis();const p=lichtpunt(px,py);if(!p)return false;punt={x:p[0],y:p[1],t:performance.now()};const v=richting(...p),l=kandidaten(v);
  if(!l.length){vast=false;meld('Ik zie een lichtpunt, maar op deze plek hoort geen heldere ster. Misschien een vliegtuig, satelliet of lamp.');return true}
  const oud=[calAz,calAlt,vast];const kies=(o,zeker)=>{[calAz,calAlt,vast]=oud;if(zeker)zetGoed(o,v);open(o,$('info').classList.contains('open'));
   const b=document.createElement('div');b.className='anders';b.innerHTML=`<p><b>Gezien in je camerabeeld.</b> ${zeker?'Het kompas is hierop bijgesteld.'+(l.length>1?' Toch een andere?':''):l.length>1?'Er staan er meer in de buurt. Is het deze?':'Klopt dit?'}</p>${zeker?'':`<button class="vol" data-i="${esc(o.id)}">Ja, ${esc(o.naam.replace(/ \(.*/,''))}</button>`}`+l.filter(x=>x!==o).map(x=>`<button class="leeg" data-i="${esc(x.id)}">${esc(x.naam.replace(/ \(.*/,''))}</button>`).join('')+'<button class="leeg" data-i="">Geen van deze</button>';
-  b.onclick=e=>{const k=e.target.closest('button');if(!k)return;if(k.dataset.i)kies(obj[k.dataset.i],true);else{[calAz,calAlt,vast]=oud;sluit();meld('Dan laat ik het kompas zoals het was. Waarschijnlijk was het een vliegtuig, satelliet of lamp.')}};
+  b.onclick=e=>{const k=e.target.closest('button');if(!k)return;if(k.dataset.i)kies(obj[k.dataset.i],true);else{[calAz,calAlt]=oud;vast=false;sluit();meld('Dan laat ik het kompas zoals het was. Waarschijnlijk was het een vliegtuig, satelliet of lamp.')}};
   $('tekst').querySelector('.ty').after(b)};kies(l[0],l.zeker);return true}
 
 // ---- scannen, slepen, knijpen
