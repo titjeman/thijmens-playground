@@ -1,5 +1,5 @@
 // Netwerk eerst, anders de bewaarde kopie: zo werkt de app ook zonder bereik
-const K='sterren-2',B=['./','index.html','astronomy.js','sterren.js','teksten.js','texturen.js','render.js','app.js'];
+const K='sterren-3',B=['./','index.html','astronomy.js','sterren.js','teksten.js','werelden.js','render.js','modellen.js','landschap.js','diepte.js','app.js'],T=['moon','moon-n','mercury','mercury-n','venus','venus-op','venus-n','earth','mars','mars-n','jupiter','saturn','uranus','neptune','io','europa','ganymede','callisto','titan','f-m31','f-m42','f-m45','f-m44','f-m13','f-m33','f-m8'].map(n=>'tex/'+n+'.jpg').concat('tex/ringen.png',['moon','mercury','venus','earth','mars','jupiter','saturn','saturnbol','uranus','neptune'].map(n=>'tex/mini-'+n+'.webp'));
 addEventListener('install',e=>{e.waitUntil(caches.open(K).then(c=>c.addAll(B)));skipWaiting()});
-addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('sterren-')&&n!==K).map(n=>caches.delete(n)))).then(()=>clients.claim())));
+addEventListener('activate',e=>{caches.open(K).then(c=>T.forEach(u=>c.add(u).catch(()=>{})));e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('sterren-')&&n!==K).map(n=>caches.delete(n)))).then(()=>clients.claim()))});
 addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const k=r.clone();caches.open(K).then(c=>c.put(e.request,k));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});

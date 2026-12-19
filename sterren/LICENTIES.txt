@@ -1,10 +1,31 @@
-Gebruikte bronnen
+Bronnen van de Sterrenscanner
 
-astronomy.js: Astronomy Engine 2.1.19, MIT-licentie, https://github.com/cosinekitty/astronomy
-sterren.js: afstanden uit de HYG Database (CC BY-SA 4.0), https://github.com/astronexus/HYG-Database
-texturen.js: NASA 3D Resources, vrij van auteursrecht
-sterren.js: posities en figuren uit d3-celestial, met deze licentie:
+PROGRAMMA EN STERRENDATA
+astronomy.js: Astronomy Engine 2.1.19 (Don Cross), MIT-licentie, https://github.com/cosinekitty/astronomy
+sterren.js, afstanden: HYG Database (David Nash), CC BY-SA 4.0, https://github.com/astronexus/HYG-Database
+sterren.js, posities en figuren: d3-celestial (Olaf Frohn), BSD-licentie, volledige tekst onderaan
+Waarden van planeten: NASA Planetary Fact Sheet, https://nssdc.gsfc.nasa.gov/planetary/factsheet/
 
+KAARTEN VAN PLANETEN EN MANEN (map tex, verkleind en van helderheid aangepast)
+Via het Celestia-project, https://github.com/CelestiaProject/CelestiaContent
+jupiter, saturn: Askaniy Anpilogov / NASA / JPL-Caltech / SwRI / MSSS / Björn Jónsson, CC BY 3.0
+ganymede, titan: Askaniy Anpilogov e.a. / NASA / JPL-Caltech / ASI / USGS, CC BY 3.0
+io: ItzImcool, AstroChara / NASA / JPL-Caltech / USGS, CC BY 4.0
+neptune: ItzImcool / NASA / JPL, CC BY 4.0
+moon, mercury, mars, venus, venus-op, earth en de reliëfkaarten (-n): FarGetaNik, uit gegevens van NASA en USGS; wolken van Venus: Björn Jónsson; verspreid met Celestia (GPL 2 of later)
+callisto: Askaniy Anpilogov naar John van Vliet; europa: John van Vliet; verspreid met Celestia (GPL 2 of later)
+ringen: FarGetaNik naar gegevens van Björn Jónsson; verspreid met Celestia (GPL 2 of later)
+uranus: Oleg Pluton (Helleformer), CC BY 4.0, via Stellarium
+
+FOTO'S (map tex, f-*.jpg, via Stellarium, bijgesneden en verkleind)
+f-m31, f-m33, f-m42, f-m45: HG731GZ, CC BY 3.0
+f-m13: Starhopper, CC BY-SA 4.0
+f-m8: Dylan O'Donnell, publiek domein
+f-m44: Giuseppe Donatiello, CC0
+
+Deze app is niet gemaakt of goedgekeurd door NASA of een van de genoemde makers.
+
+D3-CELESTIAL, LICENTIETEKST
 Copyright (c) 2015, Olaf Frohn
 All rights reserved.
 
