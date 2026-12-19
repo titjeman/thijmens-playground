@@ -16,6 +16,7 @@ moon, mercury, mars, venus, venus-op, earth en de reliëfkaarten (-n): FarGetaNi
 callisto: Askaniy Anpilogov naar John van Vliet; europa: John van Vliet; verspreid met Celestia (GPL 2 of later)
 ringen: FarGetaNik naar gegevens van Björn Jónsson; verspreid met Celestia (GPL 2 of later)
 uranus: Oleg Pluton (Helleformer), CC BY 4.0, via Stellarium
+pluto: Kexitt en Oleg Pluton (Helleformer), CC BY 4.0, via Stellarium
 
 FOTO'S (map tex, f-*.jpg, via Stellarium, bijgesneden en verkleind)
 f-m31, f-m33, f-m42, f-m45: HG731GZ, CC BY 3.0

@@ -2,7 +2,7 @@
 const Render=(()=>{
 const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS=`precision highp float;
-uniform vec2 R;uniform float T,seed,incl,glow;uniform int K;uniform vec3 C,D;
+uniform vec2 R;uniform float T,seed,incl,glow,cel,plat;uniform vec4 bg;uniform vec3 bk;uniform int K;uniform vec3 C,D;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21)+seed);p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float h3(vec3 p){p=fract(p*.3183+.1+seed*.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
@@ -14,9 +14,14 @@ vec3 rot(vec3 p,float tilt,float spin){float c=cos(tilt),s=sin(tilt);p=vec3(c*p.
 void main(){
 vec2 u=(gl_FragCoord.xy-.5*R)/min(R.x,R.y)*2.;vec3 c=stars(u+seed,26.,.12,.1)*.5;
 if(K==4){
- float r=length(u)/.62;if(r<1.){float z=sqrt(1.-r*r);vec3 q=rot(vec3(u/.62,z),.2,T*.05);float f=fbm(q*5.+vec3(0,0,T*.07)),g=fbm(q*14.-T*.05);
-  vec3 b=C*(.55+.8*f+.35*g);b=mix(b,C*vec3(.6,.45,.4),smoothstep(.34,.22,fbm(q*2.2+9.))*.55*step(C.b,.8));c=b*(.45+.65*z)+.18*z;}
- float e=max(0.,r-1.),a=atan(u.y,u.x);c+=C*(exp(-e*5.)*.6+exp(-e*1.7)*.16*(.7+.6*n3(vec3(cos(a)*3.,sin(a)*3.,T*.15))))*step(1.,r);
+ vec2 w=u-vec2(0.,.12);vec2 v=vec2(w.x,w.y/plat)/(bg.z>.06?.44:.56);if(bg.z>.06)v+=vec2(.45,0.);float r=length(v);float e=max(0.,r-1.),a=atan(v.y,v.x);
+ c+=C*(exp(-e*6.)*.75+exp(-e*1.7)*.17*(.55+.9*n3(vec3(cos(a)*2.5,sin(a)*2.5,T*.12))))*step(.98,r);
+ if(r<1.02){float z=sqrt(max(0.,1.-r*r));vec3 q=rot(vec3(v,z),.2,T*.05*(plat<.95?2.5:1.));float s=mix(13.,2.1,cel);
+  vec3 wq=q*s+vec3(0.,0.,T*.05)+1.3*cel*vec3(fbm(q*1.7+T*.03),fbm(q*1.7+4.),0.);float f=fbm(wq),g=fbm(wq*2.6+7.);
+  float k=mix(.96+.16*f,.42+.85*smoothstep(.28,.68,f)+.25*g,.25+.75*cel);float rand=mix(.62,1.,pow(z,.55));
+  vec3 b=C*k*rand;b+=vec3(1.)*(1.-cel)*.34*pow(z,.8);if(cel>.2&&cel<.7)b*=1.-.55*smoothstep(.31,.25,fbm(q*3.1+11.));
+  c=mix(c,b,smoothstep(1.,.98,r));}
+ if(bg.z>0.){vec2 o=u-bg.xy-vec2(0.,.12);float l=length(o)/bg.z,m=max(0.,l-1.);c+=bk*(exp(-m*bg.w)*.8)*step(.96,l);if(l<1.02)c=mix(c,mix(bk,vec3(1),.35)*(.65+.4*sqrt(max(0.,1.-l*l))),smoothstep(1.,.95,l));}
 }else if(K==5){
  vec3 p=vec3(u*1.25,T*.02);vec3 w=vec3(fbm(p*1.5),fbm(p*1.5+5.2),0.);float f=fbm(p*1.7+w*2.4),g=fbm(p*3.1+w*3.+8.);
  float m=smoothstep(1.35,.15,length(u*vec2(.85,1.)+(w.xy-.5)*1.1));
@@ -42,11 +47,11 @@ function init(c){cv=c;gl=c.getContext('webgl',{antialias:false,preserveDrawingBu
  pr=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(pr,o)}
  gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  c.addEventListener('webglcontextlost',()=>{stop();gl=null;c.dispatchEvent(new Event('kapot'))},{once:true});const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
- for(const n of['R','T','seed','incl','glow','K','C','D'])U[n]=gl.getUniformLocation(pr,n);return true}
+ for(const n of['R','T','seed','incl','glow','K','C','D','cel','plat','bg','bk'])U[n]=gl.getUniformLocation(pr,n);return true}
 function stop(){cancelAnimationFrame(raf);raf=0}
 function toon(c,r,seed){stop();if(!gl&&!init(c))return false;
  const d=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;gl.viewport(0,0,cv.width,cv.height);
  const C=r.c||[1,.85,.65],D=r.c2||[.5,.7,1],t0=performance.now(),stil=matchMedia('(prefers-reduced-motion:reduce)').matches;let vorig=0;
- gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1i(U.K,KIND[r.k]);gl.uniform3fv(U.C,C);gl.uniform3fv(U.D,D);gl.uniform1f(U.seed,seed||.3);gl.uniform1f(U.incl,r.kantel||.5);gl.uniform1f(U.glow,r.gloed||0);
+ gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1i(U.K,KIND[r.k]);gl.uniform3fv(U.C,C);gl.uniform3fv(U.D,D);gl.uniform1f(U.seed,seed||.3);gl.uniform1f(U.incl,r.kantel||.5);gl.uniform1f(U.glow,r.gloed||0);gl.uniform1f(U.cel,r.cel??.4);gl.uniform1f(U.plat,r.plat||1);gl.uniform4fv(U.bg,r.bij||[0,0,0,1]);gl.uniform3fv(U.bk,r.bijkl||[1,1,1]);
  (function f(n){raf=requestAnimationFrame(f);if(n-vorig<30)return;vorig=n;gl.uniform1f(U.T,stil?3:3+(n-t0)/1000);gl.drawArrays(gl.TRIANGLES,0,3)})(performance.now()+40);return true}
 return{toon,stop}})();

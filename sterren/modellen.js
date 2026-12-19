@@ -43,7 +43,7 @@ const L={
  earth:{S:.76,lucht:1,luk:[.35,.6,1],kantel:23,draai:-10,spin:6,nacht:.003},mars:{n:1.7,lucht:.28,luk:[.95,.66,.45],S:.78,kantel:25,draai:75,spin:4,nacht:.003},
  jupiter:{plat:.935,zacht:.85,lucht:.14,luk:[.9,.8,.65],S:.76,kantel:3,draai:-62,spin:7,warp:.004,nacht:.003},saturn:{plat:.902,zacht:.85,lucht:.12,luk:[1,.88,.6],ring:1,S:.43,tilt:19,kantel:14,draai:0,spin:7,warp:.002,nacht:.003},
  uranus:{plat:.977,zacht:1,lucht:.5,luk:[.55,.9,.95],S:.76,kantel:98,draai:0,spin:5,nacht:.003},neptune:{plat:.983,zacht:.95,lucht:.55,luk:[.35,.6,1],S:.76,kantel:28,draai:30,spin:6,nacht:.003},
- io:{S:.76,kantel:0,spin:5,nacht:.003},europa:{S:.76,kantel:0,spin:5,nacht:.003},ganymede:{S:.76,kantel:0,spin:5,nacht:.003},callisto:{S:.76,kantel:0,spin:5,nacht:.003},titan:{S:.76,kantel:0,spin:5,zacht:.9,lucht:.95,luk:[.95,.62,.25],nacht:.003}};
+ pluto:{S:.76,kantel:120,rol:10,draai:180,spin:5,nacht:.003,lucht:.22,luk:[.4,.6,1]},io:{S:.76,kantel:0,spin:5,nacht:.003},europa:{S:.76,kantel:0,spin:5,nacht:.003},ganymede:{S:.76,kantel:0,spin:5,nacht:.003},callisto:{S:.76,kantel:0,spin:5,nacht:.003},titan:{S:.76,kantel:0,spin:5,zacht:.9,lucht:.95,luk:[.95,.62,.25],nacht:.003}};
 const mul=(a,b)=>[0,1,2].map(r=>[0,1,2].map(c=>a[r][0]*b[0][c]+a[r][1]*b[1][c]+a[r][2]*b[2][c]));
 const rx=a=>[[1,0,0],[0,Math.cos(a),-Math.sin(a)],[0,Math.sin(a),Math.cos(a)]],ry=a=>[[Math.cos(a),0,Math.sin(a)],[0,1,0],[-Math.sin(a),0,Math.cos(a)]],rz=a=>[[Math.cos(a),-Math.sin(a),0],[Math.sin(a),Math.cos(a),0],[0,0,1]],g=Math.PI/180;
 const norm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};

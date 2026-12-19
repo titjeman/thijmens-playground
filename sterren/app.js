@@ -8,7 +8,7 @@ const bewaar=(k,v)=>{try{localStorage.setItem('sterren.'+k,JSON.stringify(v))}ca
 
 // ---- plek en tijd
 let plek=lees('plek',{lat:52.09,lon:5.12,naam:'Utrecht (standaard)'}),obs,E,N,U;
-const nu=()=>new Date();
+let schuif=0;const nu=()=>new Date(Date.now()+schuif*36e5);
 function draai(){obs=new A.Observer(plek.lat,plek.lon,10);const t=A.MakeTime(nu()),m=A.Rotation_EQJ_HOR(t,obs);
  const k=[[1,0,0],[0,1,0],[0,0,1]].map(v=>{const r=A.RotateVector(m,new A.Vector(...v,t));return[r.x,r.y,r.z]});
  N=k.map(v=>v[0]);E=k.map(v=>-v[1]);U=k.map(v=>v[2])}
@@ -17,15 +17,16 @@ const WIND=['noord','noordoost','oost','zuidoost','zuid','zuidwest','west','noor
 
 // ---- objecten
 const kleur=bv=>{const p=[[-.3,[155,180,255]],[0,[202,216,255]],[.4,[248,247,255]],[.65,[255,240,220]],[1,[255,214,170]],[1.5,[255,186,120]],[2,[255,160,95]]];let i=0;while(i<p.length-2&&bv>p[i+1][0])i++;const f=max(0,min(1,(bv-p[i][0])/(p[i+1][0]-p[i][0])));return p[i][1].map((c,j)=>round(c+(p[i+1][1][j]-c)*f))};
-const STERNAAM={27989:'Betelgeuze',11767:'Poolster (Polaris)',71681:'Toliman',3179:'Schedar',4427:'Navi (Gamma Cassiopeiae)'};
+const STERNAAM={27989:'Betelgeuze',11767:'Poolster (Polaris)',71681:'Toliman',3179:'Schedar',4427:'Navi (Gamma Cassiopeiae)',97804:'Eta Aquilae',18246:'Zeta Persei',94779:'Kappa Cygni',36046:'Iota Geminorum',28734:'1 Geminorum',19343:'48 Persei',37229:'k Puppis',68002:'Zeta Centauri'};
 const obj={},sterren=STERREN.map(([ra,de,m,bv,hip,naam,letter,beeld,lj])=>({id:'s:'+hip,v:radec(ra,de),ra,de,m,bv,c:kleur(bv),hip,lj,beeld,soort:'ster',naam:STERNAAM[hip]||naam||(letter?letter+' '+(FIGUREN[beeld]?.[1]||''):''),eigen:!!(naam||STERNAAM[hip])}));
 for(const s of sterren)if(s.naam){obj[s.id]=s;s.type=s.bv>1.4?'Rode of oranje ster':s.bv>.8?'Oranje ster':s.bv>.45?'Gele ster':s.bv>.1?'Witte ster':'Blauwwitte ster'}
 const diep=DIEP.map(([id,naam,type,ra,de,m,afst,r,t,h])=>obj['d:'+id]={id:'d:'+id,soort:'diep',naam,type,ra,de,v:radec(ra,de),m,afst,r,t,h});
 const beelden=Object.entries(FIGUREN).map(([k,[la,gen,rang,l]])=>{const lijnen=l.map(s=>s.map(p=>radec(...p))),al=lijnen.flat();const v=k==='UMa'?radec(184,56):norm(al.reduce((a,b)=>a.map((x,i)=>x+b[i]),[0,0,0]));return obj['b:'+k]={id:'b:'+k,k,soort:'beeld',naam:BEELDNL[k]||la,la,type:'Sterrenbeeld',lijnen,v,rang,m:rang+1}});
 const planeten=Object.entries(PLANETEN).map(([b,p])=>obj['p:'+b]={id:'p:'+b,b,soort:'planeet',...p,v:[1,0,0],m:0});
-function reken(){const t=A.MakeTime(nu());for(const p of planeten){const e=A.Equator(p.b,t,obs,false,true);p.v=norm([e.vec.x,e.vec.y,e.vec.z]);p.ra=e.ra*15;p.de=e.dec;p.au=e.dist;const i=A.Illumination(p.b,t);p.m=i.mag;p.deel=i.phase_fraction}}
+const manen=['Io','Europa','Ganymede','Callisto','Titan','Earth'].map(b=>{const w=WERELD[b];return obj['m:'+b]={id:'m:'+b,b,soort:'planeet',maan:true,naam:w.naam,type:w.type,groot:nl(w.straal*2)+' km doorsnede',t:w.t,h:w.h,v:[0,0,-1],m:b==='Titan'?8.5:5.5}});
+function reken(){const t=A.MakeTime(nu());for(const p of planeten){const e=A.Equator(p.b,t,obs,false,true);p.v=norm([e.vec.x,e.vec.y,e.vec.z]);p.ra=e.ra*15;p.de=e.dec;p.au=e.dist;const i=A.Illumination(p.b,t);p.m=i.mag;p.deel=i.phase_fraction}for(const m of manen){const q=obj['p:'+WERELD[m.b].ouder];if(q){m.v=q.v;m.ra=q.ra;m.de=q.de;m.au=q.au}else{m.v=U.map(x=>-x);m.au=0}}}
 draai();reken();
-setInterval(()=>{draai();reken();tips()},15000);
+setInterval(()=>{draai();reken();tips();dagcheck()},15000);
 
 // ---- kijkrichting
 let mode='vrij',az=180,alt=35,fov=lees('fov',72),camfov=lees('camfov',65),doel=null,vang=null,reis=null;
@@ -36,7 +37,7 @@ const misw=()=>plek.lat>43&&plek.lat<62&&plek.lon>-8&&plek.lon<20?1.1+.28*plek.l
 const matrix=(a,b,g)=>{a*=G;b*=G;g*=G;const cA=cos(a),sA=sin(a),cB=cos(b),sB=sin(b),cG=cos(g),sG=sin(g);return[[cA*cG-sA*sB*sG,cG*sA+cA*sB*sG,-cB*sG],[-cB*sA,cA*cB,sB],[cG*sA*sB+cA*sG,sA*sG-cA*cG*sB,cB*cG]]};
 function opOri(e){if(e.alpha==null&&e.beta==null)return;
  if(e.type==='deviceorientationabsolute'||e.absolute&&e.webkitCompassHeading==null)absoluut=true;else if(absoluut)return;
- ori={a:e.alpha||0,b:e.beta||0,g:e.gamma||0};
+ if(ori&&$('info').classList.contains('open'))Diepte.kijk(-verschil(e.alpha||0,ori.a)*G,abs((e.beta||0)-ori.b)<20?((e.beta||0)-ori.b)*G:0);ori={a:e.alpha||0,b:e.beta||0,g:e.gamma||0};
  if(e.webkitCompassHeading!=null&&e.webkitCompassHeading>=0&&!(e.webkitCompassAccuracy<0)){kompas=true;
   // alleen plat is de kompasrichting eenduidig; rechtop kan hij 180 graden omklappen
   if(abs(ori.b)<40&&abs(ori.g)<35){const d=verschil(360-e.webkitCompassHeading,ori.a);fout=fout==null?d:fout+verschil(d,fout)*.12;platTel++}}}
@@ -63,7 +64,7 @@ addEventListener('resize',maat);maat();
 const melkweg=(()=>{const gp=radec(192.859,27.128),gc=radec(266.405,-28.936),ge=kruis(gp,gc),o=[];let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<360;i++){const l=r()*2*PI,b=(r()+r()+r()-1.5)*.16,near=.5+.5*cos(l);o.push({v:norm(gc.map((c,j)=>(c*cos(l)+ge[j]*sin(l))*cos(b)+gp[j]*sin(b))),s:.07+r()*.11,a:.035+.045*near*r()})}return o})();
 const gloed=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#d7e6e2');q.addColorStop(.4,'#a9c6c455');q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(0,0,64,64);return c})();
 const halo={};const haloVan=c=>halo[c]??=(()=>{const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,`rgba(${c},.75)`);q.addColorStop(.25,`rgba(${c},.22)`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(0,0,64,64);return k})();
-const PK={Moon:[238,236,225],Sun:[255,236,170],Mercury:[222,208,190],Venus:[255,250,230],Mars:[255,150,100],Jupiter:[255,232,200],Saturn:[245,222,160],Uranus:[170,230,230],Neptune:[130,170,255]};
+const PK={Moon:[238,236,225],Sun:[255,236,170],Mercury:[222,208,190],Venus:[255,250,230],Mars:[255,150,100],Jupiter:[255,232,200],Saturn:[245,222,160],Pluto:[220,200,180],Uranus:[170,230,230],Neptune:[130,170,255]};
 let figAan=true,vakken=[];
 function label(t,px,py,font,col,m=1){x.font=font;const w=x.measureText(t).width,h=16,b=[px,py-h,px+w,py+3];if(vakken.some(v=>b[0]<v[2]&&b[2]>v[0]&&b[1]<v[3]&&b[3]>v[1]))return;vakken.push(b);x.globalAlpha=m;x.lineWidth=3;x.lineJoin='round';x.strokeStyle='#04100fcc';x.strokeText(t,px,py);x.fillStyle=col;x.fillText(t,px,py);x.globalAlpha=1}
 function grond(){const a=dot(U,R),b=dot(U,Op),c=dot(U,F),g=p=>a*(p[0]-mx)/f-b*(p[1]-my)/f+c,h=[[0,0],[W,0],[W,H],[0,H]],o=[];h.forEach((p,i)=>{const q=h[(i+1)%4],u=g(p),w=g(q);if(u<0)o.push(p);if(u<0!==w<0){const t=u/(u-w);o.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}});return o}
@@ -99,7 +100,7 @@ function teken(){
 function wijs(){if(!doel)return;const h=hoek(doel.v,F);if(h<5)return;let dx=dot(doel.v,R),dy=-dot(doel.v,Op);const l=hypot(dx,dy)||1;dx/=l;dy/=l;const p=proj(doel.v);const r=78;x.save();x.translate(mx+dx*r,my+dy*r);x.rotate(atan2(dy,dx));x.fillStyle='#ff7561';x.beginPath();x.moveTo(20,0);x.lineTo(-6,-13);x.lineTo(-1,0);x.lineTo(-6,13);x.fill();x.restore();if(p){x.strokeStyle='#ff7561';x.lineWidth=2;x.beginPath();x.arc(...p,18,0,7);x.stroke()}}
 
 // ---- wat zit er in de ring?
-function zoekDoel(rx=F){const lim=min(5,max(1.2,52/f/G));let best=null,bs=99;const kijk=(o,extra=0)=>{const h=hoek(o.v,rx);if(h>lim+extra)return;const s=h/lim+max(-3,o.m)*.11;if(s<bs){bs=s;best=o}};
+function zoekDoel(rx=F,tik=false){{const r=(tik?30:26)/f/G;let b=null,h=r;for(const o of [...planeten.filter(p=>p.m<6.5),...diep.filter(d=>d.m<6.1)]){const a=hoek(o.v,rx);if(a<h+(o.soort==='planeet'?r*.4:0)){h=a;b=o}}for(const q of sterren){if(q.m>4.9)break;if(!q.naam)continue;const a=hoek(q.v,rx)+q.m*r*.06;if(a<h){h=a;b=q}}if(b&&!(doel&&doel.soort==='beeld'&&!tik&&hoek(doel.v,rx)<9))return b}const lim=min(5,max(1.2,52/f/G));let best=null,bs=99;const kijk=(o,extra=0)=>{const h=hoek(o.v,rx);if(h>lim+extra)return;const s=h/lim+max(-3,o.m)*.11;if(s<bs){bs=s;best=o}};
  if(doel&&hoek(doel.v,rx)<(doel.soort==='beeld'?9:lim*1.2))return doel;
  for(const p of planeten)if(p.m<6.5)kijk(p,1);for(const d of diep)if(d.m<6.1)kijk(d);for(const s of sterren){if(s.m>4.2)break;if(s.naam)kijk(s)}
  if(best&&(best.soort!=='ster'||best.m<3.2||fov<45))return best;
@@ -112,7 +113,7 @@ function lus(t){requestAnimationFrame(lus);if(document.hidden||$('info').classLi
 
 // ---- uitleg
 const tijd=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
-function opkomst(o){const{alt:h}=azalt(o.v);try{let b=o.b;if(!b){A.DefineStar(A.Body.Star1,mod(o.ra??atan2(o.v[1],o.v[0])/G)/15,o.de??asin(o.v[2])/G,1000);b=A.Body.Star1}const e=A.SearchRiseSet(b,obs,h>0?-1:1,nu(),1.1);if(!e)return h>0?'Gaat hier niet onder':'Komt hier niet op';const d=e.date;return(h>0?'Gaat onder om ':'Komt op om ')+tijd(d)+(d.getDate()!==nu().getDate()?' (morgen)':'')}catch{return''}}
+function opkomst(o){const{alt:h}=azalt(o.v);try{if(o.b==='Earth')return'';let b=WERELD[o.b]?.ouder||o.b;if(!b){A.DefineStar(A.Body.Star1,mod(o.ra??atan2(o.v[1],o.v[0])/G)/15,o.de??asin(o.v[2])/G,1000);b=A.Body.Star1}const e=A.SearchRiseSet(b,obs,h>0?-1:1,nu(),1.1);if(!e)return h>0?'Gaat hier niet onder':'Komt hier niet op';const d=e.date;return(h>0?'Gaat onder om ':'Komt op om ')+tijd(d)+(d.getDate()!==nu().getDate()?' (morgen)':'')}catch{return''}}
 const sterkte=m=>m<-3?'extreem helder':m<0?'zeer helder':m<1.6?'helder, ook in de stad':m<3.2?'goed te zien':m<4.6?'alleen bij donkere hemel':m<6?'net zichtbaar, op een echt donkere plek':'alleen met verrekijker of telescoop';
 const lichtjaar=l=>l<100?nl(l,1):nl(l<1000?round(l/10)*10:round(l/100)*100);
 
@@ -124,49 +125,58 @@ function held(o){ // bovenste beeld: model, foto of sterrenbeeld
  const w=o.soort==='planeet'?WERELD[o.b]:null,knop=(t,v,aan)=>`<button data-v="${v}" aria-pressed="${!!aan}" class="${aan?'aan':''}">${t}</button>`,kies=b=>kn.querySelectorAll('button').forEach(q=>{q.classList.toggle('aan',q===b);q.setAttribute('aria-pressed',q===b)});
  const oud=r=>{$('gl').hidden=false;if(!Render.toon($('gl'),r,mod((o.ra||40)*.137,1)))kl.textContent='Je telefoon kan deze render niet tonen.'};
  if(w?.model){$('pl').hidden=false;model??=Modellen.maak($('pl'));if(!model){$('pl').hidden=true;kl.textContent='Je telefoon kan het 3D-model niet tonen.';return}
-  const i=A.Illumination(o.b,A.MakeTime(nu())),fa=i.phase_angle*G;let rechts=1;if(o.b==='Moon')rechts=A.MoonPhase(A.MakeTime(nu()))<180?1:-1;else if(o.b==='Venus'||o.b==='Mercury')rechts=A.Elongation(o.b,A.MakeTime(nu())).visibility==='evening'?1:-1;
-  const echt={licht:[rechts*sin(fa),0,cos(fa)],...(o.b==='Saturn'?{tilt:i.ring_tilt,kantel:0,rol:0}:{})},bij='Sleep om te draaien, knijp om in te zoomen.';
-  const toon=v=>{const maan=MAANTXT[v];if(v==='nu'){model.toon(w.model,echt).catch(mis);kl.textContent=`Zo is ${o.b==='Moon'?'hij':o.naam} nu verlicht, gezien vanaf de aarde. ${bij}`}else{model.toon(v).catch(mis);kl.textContent=maan?maan[1]:`3D-model met echte kaarten van ruimtesondes. ${bij}`}},mis=()=>kl.textContent='De kaart kon niet laden. Controleer je verbinding.';
+  const i=o.maan?{phase_angle:0}:A.Illumination(o.b,A.MakeTime(nu())),fa=i.phase_angle*G;let rechts=1;if(o.b==='Moon')rechts=A.MoonPhase(A.MakeTime(nu()))<180?1:-1;else if(!o.maan&&(o.b==='Venus'||o.b==='Mercury'))rechts=A.Elongation(o.b,A.MakeTime(nu())).visibility==='evening'?1:-1;
+  const echt={licht:[rechts*sin(fa),0,cos(fa)],...(o.b==='Saturn'?{tilt:-i.ring_tilt,kantel:0,rol:0}:{})},bij='Sleep opzij om te draaien, knijp om in te zoomen.';
+  const toon=v=>{const maan=MAANTXT[v];if(v==='nu'){model.toon(w.model,echt).catch(mis);kl.textContent=`Zo is ${o.b==='Moon'?'hij':o.naam} nu verlicht, gezien vanaf de aarde. ${bij}`}else{model.toon(v).catch(mis);kl.textContent=maan?maan[1]:`${{uranus:'3D-model, ingekleurd naar gegevens van Voyager 2 en telescopen.',neptune:'3D-model naar foto’s van Voyager 2, deels aangevuld.',europa:'3D-model met echte kaarten, kleuren versterkt.',io:'3D-model met echte kaarten, kleuren versterkt.',earth:'3D-model met echte kaarten, zonder wolken.'}[w.model]||'3D-model met echte kaarten van ruimtesondes.'} ${bij}`}},mis=()=>kl.textContent='De kaart kon niet laden. Controleer je verbinding.';
   const l=(w.modellen||[[w.model,o.b==='Moon'?'Van opzij belicht':o.naam]]).slice(),metNu=['Moon','Venus','Mercury','Saturn','Mars'].includes(o.b);
   if(o.b==='Moon')kn.innerHTML=knop('Zoals nu','nu',1)+knop(l[0][1],l[0][0]);else{kn.innerHTML=l.map(([v,t],j)=>knop(t,v,!j)).join('')+(metNu?knop('Zoals nu','nu'):'');if(l.length===1&&!metNu)kn.innerHTML=''}
   kn.onclick=e=>{const b=e.target.closest('button');if(b){kies(b);toon(b.dataset.v)}};toon(o.b==='Moon'?'nu':l[0][0]);return}
- if(o.soort==='beeld'){$('fig').hidden=false;figuur(o);kl.textContent='Getekend uit de echte sterposities.';return}
- if(o.soort==='ster'){oud({k:'ster',c:o.c.map(c=>(c/255)**(o.bv>1.4?2.9:o.bv>.8?2:1.3))});kl.textContent='Impressie met de echte kleur van de ster. Van bijna geen enkele ster bestaat een scherpe foto.';return}
+ if(o.soort==='beeld'){$('fig').hidden=false;figuur(o);kl.textContent=o.k==='UMa'?'Getekend uit de echte sterposities. Wit: de steelpan.':'Getekend uit de echte sterposities.';return}
+ if(o.soort==='ster'){const q=Diepte.ster(o),vm=STERVORM[o.hip]||{},W=q.T,k=W>9000?[.7,.81,1]:W>7400?[.86,.91,1]:W>6000?[1,.93,.78]:W>5100?[1,.83,.5]:W>4200?[1,.66,.34]:[1,.43,.15];oud({k:'ster',c:k,cel:q.L>8000&&W<5000?1:W<4200?.85:W<5100?.65:W<6500?.4:W<8000?.15:.05,...vm});kl.textContent=`Impressie op basis van temperatuur en grootte. Van bijna geen enkele ster bestaat een scherpe foto. ${vm.bij?VORMTXT.bij:vm.plat?VORMTXT.plat:''}`;return}
  const d=o.soort==='diep'?DIEPDIEP[o.id.slice(2)]:null,foto=()=>{Render.stop();$('gl').hidden=true;$('foto').hidden=false;$('foto').src='tex/'+d.foto;$('foto').alt='Foto van '+o.naam;kl.textContent=`Echte foto, lang belicht. Met je oog zie je minder kleur. Foto: ${d.wie}.`},rend=()=>{$('foto').hidden=true;oud(o.r);kl.textContent=o.b==='Sun'?'Render. Kijk nooit rechtstreeks in de echte zon.':'Render, geen foto.'};
  if(d?.foto){kn.innerHTML=knop('Foto','f',1)+knop('Render','r');kn.onclick=e=>{const b=e.target.closest('button');if(b){kies(b);b.dataset.v==='f'?foto():rend()}};foto()}else rend()}
-function open(o){if(!o)return;nuOpen=o;Diepte.stop();const k=azalt(o.v),feit=[],st=o.hip&&STERTEKST[o.hip];let t=o.t,h=o.h;
+const stapel=[];let inHist=false;
+function open(o,terugkeer){if(!o)return;const was=$('info').classList.contains('open')?nuOpen:null;if(!was)stapel.length=0;else if(!terugkeer&&was!==o)stapel.push(was);$('terug').hidden=!stapel.length;$('info').classList.toggle('metterug',!!stapel.length);if(stapel.length)$('terug').setAttribute('aria-label','Terug naar '+stapel.at(-1).naam);
+ if(!ingebed&&!inHist){try{history.pushState({info:1},'');inHist=true}catch{}}nuOpen=o;Diepte.stop();const k=azalt(o.v),feit=[],st=o.hip&&STERTEKST[o.hip];let t=o.t,h=o.h;
  feit.push(['Nu aan de hemel',k.alt>0?`${round(k.alt)}° hoog, ${wind(k.az)}`:'Onder de horizon'],['Opkomst en ondergang',opkomst(o)]);
  if(o.soort==='planeet'){feit.push(['Grootte',o.groot]);if(o.b!=='Sun')feit.push(['Helderheid',sterkte(o.m)])}
  if(o.soort==='diep')feit.push(['Afstand',o.afst],['Helderheid',sterkte(o.m)]);
  if(o.soort==='ster'){t=st?.[0]||`Een ${o.type.toLowerCase()} in het sterrenbeeld ${BEELDNL[o.beeld]||''}. ${o.bv>.8?'De warme kleur betekent dat hij koeler is dan de zon.':o.bv<.3?'De blauwwitte kleur betekent dat hij veel heter is dan de zon.':'Qua kleur lijkt hij op de zon.'}`;h=st?.[1];if(o.lj)feit.push(['Afstand','ongeveer '+lichtjaar(o.lj)+' lichtjaar']);feit.push(['Helderheid',sterkte(o.m)])}
  if(o.soort==='beeld'){const bt=BEELDTEKST[o.k],he=sterren.find(s=>s.beeld===o.k);t=bt?.[0]||`Een officieel sterrenbeeld, in het Latijn ${o.la}. De sterren lijken bij elkaar te staan, maar staan op heel verschillende afstanden.`;h=bt?.[1];feit.push(['Latijnse naam',o.la],['Helderste ster',he?.naam||'geen heldere'])}
  const d=Diepte.bouw(o,ctx);
- $('tekst').innerHTML=`<h2>${esc(o.naam)}</h2><p class="ty">${esc(o.type)}</p><p class="kort">${esc(t)}</p><div class="doe"><button class="vol" id="wijsaan">Wijs aan</button><button class="leeg" id="lees" hidden>Lees voor</button></div>${h?`<p class="herken"><b>${o.b==='Sun'?'Let op.':'Zo herken je hem.'}</b> ${esc(h)}</p>`:''}<dl>${feit.filter(a=>a[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
- const oud=$('diep'),nw=oud.cloneNode(false);oud.replaceWith(nw);nw.innerHTML=`<nav class="hop" aria-label="Onderwerpen">${d.nav.map(([i,n])=>`<button data-h="d-${i}">${n}</button>`).join('')}</nav>`+d.html;
+ $('tekst').innerHTML=`<h2>${esc(o.naam).replace(/(?<=\w)(stelsel|beer|kruis|driehoek|hoop|worm)\b/g,'&shy;$1')}</h2><p class="ty">${esc(o.type)}</p><p class="kort">${esc(t)}</p><div class="doe"><button class="vol" id="wijsaan">Wijs aan</button><button class="leeg" id="lees" hidden>Lees voor</button></div>${h?`<p class="herken"><b>${o.b==='Sun'?'Let op.':'Zo herken je hem.'}</b> ${esc(h)}</p>`:''}<dl>${feit.filter(a=>a[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
+ const oud=$('diep'),nw=oud.cloneNode(false);oud.replaceWith(nw);nw.innerHTML=`<nav class="hopw" aria-label="Onderwerpen"><div class="hop">${d.nav.map(([i,n])=>`<button data-h="d-${i}">${n}</button>`).join('')}</div></nav>`+d.html;
  nw.querySelector('.hop').onclick=e=>{const b=e.target.closest('button');if(b)nw.querySelector('#'+b.dataset.h)?.scrollIntoView({behavior:'smooth',block:'start'})};
  $('wijsaan').onclick=()=>{sluit();naar(o)};vel('info');held(o);d.start(nw);volg(nw);spraak([o.naam+'.',t,...d.lees])}
 let vg=null;function volg(nw){vg?.disconnect();const b=[...nw.querySelectorAll('.hop button')];vg=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){b.forEach(q=>q.classList.toggle('aan',q.dataset.h===e.target.id));const q=b.find(q=>q.dataset.h===e.target.id),n=q?.parentElement;if(n)n.scrollTo({left:q.offsetLeft-n.clientWidth/2+q.clientWidth/2,behavior:'smooth'})}},{root:$('info'),rootMargin:'-25% 0px -65% 0px'});for(const q of b){const e=nw.querySelector('#'+q.dataset.h);if(e)vg.observe(e)}}
-function spraak(l){const k=$('lees'),S=self.speechSynthesis;if(!S)return;const stem=()=>S.getVoices().find(v=>/^nl/i.test(v.lang)),toon=()=>{if($('lees'))$('lees').hidden=!stem()};toon();S.onvoiceschanged=toon;let aan=false;k.onclick=()=>{S.cancel();if(aan){aan=false;k.textContent='Lees voor';return}aan=true;k.textContent='Stop';const z=l.map(Diepte.kaal).join(' ').match(/[^.!?]+[.!?]+/g)||[];z.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';u.voice=stem();u.rate=1;if(i===z.length-1)u.onend=()=>{aan=false;k.textContent='Lees voor'};S.speak(u)})}}
+// getallen, eenheden en formules zo schrijven dat een stem ze goed uitspreekt
+const spreek=t=>{t=t.trim().replace(/(\d)\.(?=\d{3})/g,'$1').replace(/−/g,'min ').replace(/ ?°C/g,' graden').replace(/km\/u/g,'kilometer per uur').replace(/(\d) km\b/g,'$1 kilometer').replace(/CO₂/g,'C O 2').replace(/[₂₃₄]/g,c=>({'₂':2,'₃':3,'₄':4}[c]));return/[.!?]$/.test(t)?t:t+'.'};
+function spraak(l){const k=$('lees'),S=self.speechSynthesis;if(!S)return;const stem=()=>S.getVoices().find(v=>/^nl/i.test(v.lang)),toon=()=>{if($('lees')){$('lees').hidden=false;$('lees').title=stem()?'':'Geen Nederlandse stem op dit toestel'}};toon();S.onvoiceschanged=toon;let aan=false;k.onclick=()=>{if(!stem()){meld('Je telefoon heeft geen Nederlandse stem. Die zet je aan bij de instellingen voor toegankelijkheid.');return}S.cancel();if(aan){aan=false;k.textContent='Lees voor';return}aan=true;k.textContent='Stop';const z=l.filter(Boolean).map(q=>spreek(Diepte.kaal(q))).join(' ').split(/(?<=[.!?])\s+(?=\S)/).filter(q=>/\p{L}/u.test(q));z.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';u.voice=stem();u.rate=1;if(i===z.length-1)u.onend=()=>{aan=false;k.textContent='Lees voor'};S.speak(u)})}}
 function figuur(o){const c=$('fig'),w=c.clientWidth,h=c.clientHeight,d=min(devicePixelRatio||1,2.5),g=c.getContext('2d');c.width=w*d;c.height=h*d;g.scale(d,d);
  const al=o.lijnen.flat(),m=norm(al.reduce((a,b)=>a.map((v,i)=>v+b[i]),[0,0,0])),e=norm(kruis([0,0,1],m)),n=kruis(m,e),P=v=>{const z=dot(v,m);return[-dot(v,e)/z,-dot(v,n)/z]};
  const q=al.map(P),a=[0,1].map(i=>min(...q.map(p=>p[i]))),b=[0,1].map(i=>max(...q.map(p=>p[i]))),s=min((w-90)/(b[0]-a[0]),(h-150)/(b[1]-a[1])),S=v=>{const p=P(v);return[w/2+(p[0]-(a[0]+b[0])/2)*s,h/2-4+(p[1]-(a[1]+b[1])/2)*s]};
  for(const t of sterren){if(dot(t.v,m)<.6)continue;const p=S(t.v),lid=t.beeld===o.k;g.globalAlpha=lid?1:.4;g.fillStyle=`rgb(${t.c})`;const r=max(.6,(5.2-t.m)*.75);if(lid&&t.m<3){g.drawImage(haloVan(t.c),p[0]-r*4,p[1]-r*4,r*8,r*8)}g.beginPath();g.arc(...p,r,0,7);g.fill()}
- g.globalAlpha=.9;g.strokeStyle='#ff7561';g.lineWidth=1.8;for(const l of o.lijnen){g.beginPath();l.forEach((v,i)=>g[i?'lineTo':'moveTo'](...S(v)));g.stroke()}g.globalAlpha=1;
+ g.globalAlpha=.9;g.strokeStyle='#ff7561';g.lineWidth=1.8;for(const l of o.lijnen){g.beginPath();l.forEach((v,i)=>g[i?'lineTo':'moveTo'](...S(v)));g.stroke()}g.globalAlpha=1;if(o.k==='UMa'){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();[67301,65378,62956,59774,58001,53910,54061,59774].forEach((h,i)=>g[i?'lineTo':'moveTo'](...S(obj['s:'+h].v)));g.stroke()}
  g.font='500 13px "Instrument Sans",sans-serif';const vk=[];for(const t of sterren.filter(t=>t.beeld===o.k&&t.eigen&&t.m<3.4).slice(0,8)){const p=S(t.v),nm=t.naam.replace(/ \(.*/,''),br=g.measureText(nm).width,lx=p[0]+10+br>w-8?p[0]-10-br:p[0]+10,k=[lx,p[1]-12,lx+br,p[1]+6];if(vk.some(v=>k[0]<v[2]&&k[2]>v[0]&&k[1]<v[3]&&k[3]>v[1]))continue;vk.push(k);g.lineWidth=3;g.strokeStyle='#03090b';g.strokeText(nm,lx,p[1]+4);g.fillStyle='#eef4ec';g.fillText(nm,lx,p[1]+4)}}
 let terug=null;
 function vel(i){terug??=document.activeElement;document.querySelectorAll('.vel').forEach(v=>{v.classList.toggle('open',v.id===i);v.scrollTop=0})}
-function sluit(){Render.stop();model?.stop();Diepte.stop();nuOpen=null;document.querySelectorAll('.vel').forEach(v=>v.classList.remove('open'));terug?.focus?.({preventScroll:true});terug=null}
-document.querySelectorAll('.sluit').forEach(b=>b.onclick=sluit);addEventListener('keydown',e=>{if(e.key==='Escape')sluit()});
+addEventListener('popstate',()=>{inHist=false;if($('info').classList.contains('open')){if(stapel.length){open(stapel.pop(),true)}else sluit(true)}else sluit(true)});
+function sluit(vanHist){if(inHist&&vanHist!==true){inHist=false;try{history.back()}catch{}}stapel.length=0;Render.stop();model?.stop();Diepte.stop();nuOpen=null;document.querySelectorAll('.vel').forEach(v=>v.classList.remove('open'));terug?.focus?.({preventScroll:true});terug=null}
+document.querySelectorAll('.sluit').forEach(b=>b.onclick=()=>sluit());$('terug').onclick=()=>open(stapel.pop(),true);addEventListener('keydown',e=>{if(e.key==='Escape')sluit()});
 
 // ---- suggesties en zoeken
-const zicht=o=>{const{alt:h}=azalt(o.v);return h>8};
+const zonhoog=()=>azalt(obj['p:Sun'].v).alt,zicht=o=>{const{alt:h}=azalt(o.v),z=zonhoog();if(h<8)return false;if(o.b==='Moon')return true;if(z>-1)return o.b==='Venus'&&h>12;if(z>-6)return o.m<.2&&o.soort!=='beeld';return z<-11||o.m<3.2};
+let donkerOm=null,gewaarschuwd=false;
+function dagcheck(){const z=zonhoog();if(z>-6){try{donkerOm=A.SearchAltitude('Sun',obs,-1,A.MakeTime(nu()),1,-10)?.date}catch{donkerOm=null}}$('tipkop').textContent=z>-1?`Het is dag${schuif?' op dat tijdstip':''}. Sterren zie je ${donkerOm?'vanaf '+tijd(donkerOm):'vannacht'}`:z>-6?'Schemering: alleen de felste zijn te zien':'Nu te zien';
+ if(mode==='ar'&&z>-1&&!gewaarschuwd){gewaarschuwd=true;meld('Het is dag. Kijk nooit rechtstreeks in de zon, ook niet door je camera met een zoomlens of verrekijker.')}}
 function naar(o){doel=o;tips();const k=azalt(o.v);if(mode==='vrij'){reis={t:performance.now(),az,alt,fov,naz:k.az,nalt:max(-20,min(88,k.alt)),nfov:o.soort==='beeld'?68:52};if(k.alt<0)meld(`${o.naam} staat nu onder de horizon. ${opkomst(o)}.`)}
  else meld(k.alt<0?`${o.naam} staat nu onder de horizon. ${opkomst(o)}.`:`Draai naar het ${wind(k.az)} en volg de pijl.`)}
-function tips(){const sel=BEKEND.map(i=>obj[i]).filter(o=>zicht(o)&&(o.b!=='Uranus'&&o.b!=='Neptune')).slice(0,12);if(doel&&!sel.includes(doel))sel.unshift(doel);
- const oud=$('tips').scrollLeft;$('tips').innerHTML=sel.map(o=>{const k=azalt(o.v);return`<button data-i="${esc(o.id)}" class="${o===doel?'aan':''}" aria-pressed="${o===doel}"><b>${esc(o.naam.replace(/ \(.*/,''))}</b><span>${k.alt>0?`${wind(k.az)}, ${round(k.alt)}° hoog`:'onder de horizon'}</span></button>`}).join('');$('tips').scrollLeft=oud}
+const straks=o=>{const u=(donkerOm-nu())/36e5,a=u*15.04*G,p=[0,0,1];const v=o.v,c=cos(a),s=sin(a);const w=[v[0]*c+v[1]*s,-v[0]*s+v[1]*c,v[2]];return azalt(w).alt>12}; // stand op het moment dat het donker is
+function tips(){const sel=BEKEND.map(i=>obj[i]).filter(o=>zicht(o)&&o.m<5.6).slice(0,12);if(sel.length<4&&zonhoog()>-11)for(const o of BEKEND.map(i=>obj[i]))if(sel.length<9&&!sel.includes(o)&&o.m<6&&donkerOm&&straks(o))sel.push(o);if(doel&&!sel.includes(doel))sel.unshift(doel);
+ const oud=$('tips').scrollLeft;$('tips').innerHTML=sel.map(o=>{const k=azalt(o.v);return`<button data-i="${esc(o.id)}" class="${o===doel?'aan':''}" aria-pressed="${o===doel}"><b>${esc(o.naam.replace(/ \(.*/,''))}</b><span>${!zicht(o)&&zonhoog()>-11&&donkerOm&&straks(o)?'vanavond':k.alt>0?`${wind(k.az)}, ${round(k.alt)}° hoog`:'onder de horizon'}</span></button>`}).join('');$('tips').scrollLeft=oud}
 $('tips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=obj[b.dataset.i];if(o===doel){doel=null;tips()}else naar(o)};
 const plaatje=o=>{const m=o.soort==='planeet'&&WERELD[o.b].model,f=o.soort==='diep'&&DIEPDIEP[o.id.slice(2)].foto;return m?`<img src="tex/mini-${m}.webp" alt="">`:f?`<img class="rond" src="tex/${f}" alt="">`:`<i style="${o.c?`background:rgb(${o.c});box-shadow:0 0 12px rgb(${o.c})`:'border:2px solid #8fc0b8;background:none'}"></i>`};
-function rijen(){const q=$('q').value.trim().toLowerCase();let l=q?Object.values(obj).filter(o=>(o.naam+' '+(o.la||'')+' '+o.type+' '+(o.id)).toLowerCase().includes(q)&&(o.soort!=='ster'||o.eigen)).sort((a,b)=>(b.naam.toLowerCase().startsWith(q)-a.naam.toLowerCase().startsWith(q))||a.m-b.m).slice(0,40):BEKEND.map(i=>obj[i]);
+function rijen(){const q=$('q').value.trim().toLowerCase();let l=q?Object.values(obj).filter(o=>(o.naam+' '+(o.la||'')+' '+o.type+' '+(o.id)+' '+(ZOEKWOORD[o.id]||'')).toLowerCase().includes(q)&&(o.soort!=='ster'||o.eigen)).sort((a,b)=>(b.naam.toLowerCase().startsWith(q)-a.naam.toLowerCase().startsWith(q))||a.m-b.m).slice(0,40):BEKEND.map(i=>obj[i]);
  const rij=o=>{const k=azalt(o.v);return`<button data-i="${esc(o.id)}">${plaatje(o)}<div>${esc(o.naam)}<span>${esc(o.type)}</span></div><em>${k.alt>0?`${wind(k.az)}<br>${round(k.alt)}° hoog`:'nu niet te zien'}</em></button>`};
  const a=l.filter(o=>azalt(o.v).alt>0),b=l.filter(o=>azalt(o.v).alt<=0);$('rijen').innerHTML=(a.length?`<h3>${q?'Boven de horizon':'Nu boven de horizon'}</h3>`+a.map(rij).join(''):'')+(b.length?'<h3>Onder de horizon</h3>'+b.map(rij).join(''):'')||'<p class="fijn">Niets gevonden. Probeer een andere naam.</p>'}
 $('q').oninput=rijen;$('rijen').onclick=e=>{const b=e.target.closest('button');if(b){document.activeElement?.blur?.();open(obj[b.dataset.i])}};
@@ -184,15 +194,15 @@ function lichtpunt(px,py){const v=$('film');if(mode!=='ar'||!$('oCam').checked||
  // alleen het vlekje rond de piek; een groot licht vlak is een lamp, raam of wolk
  const grens=gem+(top-gem)*.5,gezien=new Uint8Array(Z*Z),st=[bi];gezien[bi]=1;let n=0,sx=0,sy=0;while(st.length){const i=st.pop();n++;sx+=i%Z;sy+=i/Z|0;for(const j of[i-1,i+1,i-Z,i+Z])if(j>=0&&j<l.length&&!gezien[j]&&l[j]>grens&&abs(j%Z-i%Z)<2){gezien[j]=1;st.push(j)}}
  if(n>Z*Z*.2)return null;return[px-Z/2+sx/n+.5,py-Z/2+sy/n+.5]}
-function kandidaten(v){const marge=vast?.45:1,l=[];const kijk=o=>{if(dot(o.v,U)<-.02)return;const h=hoek(o.v,v);if(h<min(16,6+max(0,2-o.m)*3)*marge)l.push([h/(7*marge)+o.m*.3-(o===doel?1:0),o])};
- for(const p of planeten)if(p.m<3&&p.b!=='Sun')kijk(p);for(const s of sterren){if(s.m>3)break;if(s.naam)kijk(s)}return l.sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,4)}
+function kandidaten(v){const marge=vast?.45:1,l=[];const kijk=o=>{if(dot(o.v,U)<-.02)return;const h=hoek(o.v,v);if(h<(o.m>3?5:min(16,6+max(0,2-o.m)*3))*marge)l.push([h/(vast?1.6:5.5)+o.m*(vast?.16:.27)-(o===doel?1:0),o])};
+ for(const p of planeten)if(p.m<3&&p.b!=='Sun')kijk(p);for(const d of diep)if(['M45','M42','M31','M44'].includes(d.id.slice(2)))kijk(d);for(const s of sterren){if(s.m>4.9)break;if(s.naam)kijk(s)}l.sort((a,b)=>a[0]-b[0]);const u=l.slice(0,5).map(a=>a[1]);u.zeker=l.length<2||l[1][0]-l[0][0]>.22;return u}
 function zetGoed(o,v){const a=azalt(v),b=azalt(o.v);calAz+=verschil(b.az,a.az);calAlt+=b.alt-a.alt;vast=true}
 function herken(px,py){basis();const p=lichtpunt(px,py);if(!p)return false;punt={x:p[0],y:p[1],t:performance.now()};const v=richting(...p),l=kandidaten(v);
  if(!l.length){meld('Ik zie een lichtpunt, maar op deze plek hoort geen heldere ster. Misschien een vliegtuig, satelliet of lamp.');return true}
- const oud=[calAz,calAlt,vast];const kies=o=>{[calAz,calAlt,vast]=oud;zetGoed(o,v);open(o);
-  const b=document.createElement('div');b.className='anders';b.innerHTML=`<h3>Gezien in je camerabeeld</h3><p>Dit is het waarschijnlijkste object bij het lichtpunt. Het kompas is erop bijgesteld.${l.length>1?' Klopt het niet, kies dan:':''}</p>`+l.filter(x=>x!==o).map(x=>`<button class="leeg" data-i="${esc(x.id)}">${esc(x.naam.replace(/ \(.*/,''))}</button>`).join('')+'<button class="leeg" data-i="">Geen van deze</button>';
-  b.onclick=e=>{const k=e.target.closest('button');if(!k)return;if(k.dataset.i)kies(obj[k.dataset.i]);else{[calAz,calAlt,vast]=oud;sluit();meld('Kompas teruggezet. Waarschijnlijk was het een vliegtuig, satelliet of lamp.')}};
-  $('tekst').querySelector('.doe').after(b)};kies(l[0]);return true}
+ const oud=[calAz,calAlt,vast];const kies=(o,zeker)=>{[calAz,calAlt,vast]=oud;if(zeker)zetGoed(o,v);open(o);
+  const b=document.createElement('div');b.className='anders';b.innerHTML=`<p><b>Gezien in je camerabeeld.</b> ${zeker?'Het kompas is hierop bijgesteld.'+(l.length>1?' Toch een andere?':''):'Er staan er meer dicht bij elkaar. Klopt deze?'}</p>${zeker?'':`<button class="vol" data-i="${esc(o.id)}">Ja, ${esc(o.naam.replace(/ \(.*/,''))}</button>`}`+l.filter(x=>x!==o).map(x=>`<button class="leeg" data-i="${esc(x.id)}">${esc(x.naam.replace(/ \(.*/,''))}</button>`).join('')+'<button class="leeg" data-i="">Geen van deze</button>';
+  b.onclick=e=>{const k=e.target.closest('button');if(!k)return;if(k.dataset.i)kies(obj[k.dataset.i],true);else{[calAz,calAlt,vast]=oud;sluit();meld('Dan laat ik het kompas zoals het was. Waarschijnlijk was het een vliegtuig, satelliet of lamp.')}};
+  $('tekst').querySelector('.ty').after(b)};kies(l[0],l.zeker);return true}
 
 // ---- scannen, slepen, knijpen
 let bezig=false;
@@ -202,17 +212,17 @@ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);vingers.set(e.pointerId,[
 cv.onpointermove=e=>{const o=vingers.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];vingers.set(e.pointerId,[e.clientX,e.clientY]);sleep+=abs(dx)+abs(dy);
  if(vingers.size===2){const[a,b]=[...vingers.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(knijp)schaal(knijp/d);knijp=d;return}
  if(sleep<6)return;const k=1/f/G;if(mode==='vrij'){reis=null;az=mod(az-dx*k/max(.25,cos(alt*G)));alt=max(-30,min(89,alt+dy*k))}else if(uitlijnen){const h=azalt(F).alt;calAz-=dx*k/max(.25,cos(h*G));calAlt+=dy*k}};
-cv.onpointerup=cv.onpointercancel=e=>{const o=vingers.get(e.pointerId);vingers.delete(e.pointerId);knijp=0;if(o&&sleep<8&&e.type==='pointerup'&&!uitlijnen&&!$('app').hidden){if(herken(e.clientX,e.clientY))return;const t=zoekDoel(richting(e.clientX,e.clientY));if(t)open(t)}};
+cv.onpointerup=cv.onpointercancel=e=>{const o=vingers.get(e.pointerId);vingers.delete(e.pointerId);knijp=0;if(o&&sleep<8&&e.type==='pointerup'&&!uitlijnen&&!$('app').hidden){if(herken(e.clientX,e.clientY))return;const t=zoekDoel(richting(e.clientX,e.clientY),true);if(t)open(t)}};
 function schaal(k){if(mode==='vrij'){fov=max(18,min(100,fov*k));bewaar('fov',fov)}else if(uitlijnen){camfov=max(40,min(95,camfov*k));bewaar('camfov',camfov)}}
 cv.onwheel=e=>{e.preventDefault();schaal(e.deltaY>0?1.07:.93)};
-$('uitlijn').onclick=()=>{uitlijnen=true;$('lijn').hidden=false;$('bar').hidden=true;$('ring').style.display='none';$('vang').hidden=true};
+$('uitlijn').onclick=()=>{if(mode!=='ar'){if(ingebed){$('melding').innerHTML='In dit venster mag de camera niet aan. <a href="https://titjeman.github.io/thijmens-playground/sterren/" target="_blank" rel="noopener">Open de app los</a>';$('melding').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('melding').hidden=true,9000)}else metCamera();return}uitlijnen=true;$('lijn').hidden=false;$('bar').hidden=true;$('ring').style.display='none';$('vang').hidden=true};
 $('lijnklaar').onclick=()=>{uitlijnen=false;$('lijn').hidden=true;$('bar').hidden=false;$('ring').style.display='';$('vang').hidden=false};
 $('lijnreset').onclick=()=>{calAz=calAlt=0;vast=false;camfov=65;bewaar('camfov',65)};
 
 // ---- instellingen
 $('instel').onclick=()=>{$('lat').value=plek.lat.toFixed(2);$('lon').value=plek.lon.toFixed(2);$('plektekst').textContent=plek.naam;vel('opties')};
 $('oFig').onchange=e=>figAan=e.target.checked;$('oNacht').onchange=e=>$('nacht').hidden=!e.target.checked;
-$('oCam').onchange=e=>$('film').hidden=!e.target.checked;$('oLicht').oninput=e=>$('film').style.filter=`brightness(${e.target.value})`;
+$('oCam').onchange=e=>{if(e.target.checked)startCam().catch(()=>{e.target.checked=false;meld('Geen toegang tot de camera.')});else stopCam()};$('oTijd').oninput=e=>{schuif=+e.target.value;$('tijdtxt').textContent=schuif?nu().toLocaleString('nl-NL',{weekday:'long',hour:'2-digit',minute:'2-digit'}):'nu';draai();reken();dagcheck();tips()};$('oLicht').oninput=e=>$('film').style.filter=`brightness(${e.target.value})`;
 function zetPlek(la,lo,naam){plek={lat:la,lon:lo,naam};bewaar('plek',plek);$('plektekst').textContent=naam;draai();reken();tips()}
 $('lat').onchange=$('lon').onchange=()=>{const a=$('lat').valueAsNumber,o=$('lon').valueAsNumber;if(abs(a)<=90&&abs(o)<=180)zetPlek(a,o,'Zelf ingevuld')};
 const gps=()=>navigator.geolocation?.getCurrentPosition(p=>zetPlek(p.coords.latitude,p.coords.longitude,'Locatie van je telefoon'),()=>meld('Locatie niet beschikbaar. Ik gebruik '+plek.naam+'.'),{timeout:12000,maximumAge:6e5});$('gps').onclick=gps;
@@ -220,8 +230,10 @@ let mt;function meld(t){$('melding').textContent=t;$('melding').hidden=false;cle
 
 // ---- starten
 const ingebed=(()=>{try{return self!==top}catch{return true}})();
-function vrij(){mode='vrij';document.querySelectorAll('.ar').forEach(e=>e.hidden=true);$('uitlijn').style.visibility='hidden';$('start').hidden=$('plat').hidden=true;$('app').hidden=false;maat();tips()}
-function naarAR(){$('plat').hidden=true;$('app').hidden=false;mode='ar';maat();tips();navigator.wakeLock?.request('screen').catch(()=>{})}
+function vrij(){mode='vrij';document.querySelectorAll('.ar').forEach(e=>e.hidden=true);$('uitlijn').textContent='Camera aan';stopCam();$('start').hidden=$('plat').hidden=true;$('app').hidden=false;maat();tips();dagcheck()}
+function stopCam(){$('film').srcObject?.getTracks().forEach(t=>t.stop());$('film').srcObject=null;$('film').hidden=true}
+async function startCam(){const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});$('film').srcObject=s;$('film').style.filter=`brightness(${$('oLicht').value})`;$('film').hidden=false;await $('film').play().catch(()=>{})}
+function naarAR(){document.querySelectorAll('.ar').forEach(e=>e.hidden=false);$('uitlijn').textContent='Uitlijnen';$('plat').hidden=true;$('app').hidden=false;mode='ar';maat();tips();dagcheck();navigator.wakeLock?.request('screen').catch(()=>{})}
 async function metCamera(){
  const knop=$('metcam');knop.disabled=true;knop.textContent='Toestemming vragen…';
  try{ // moet als eerste na de tik: iOS eist een handeling van de gebruiker
@@ -229,7 +241,7 @@ async function metCamera(){
   for(const t of['deviceorientationabsolute','deviceorientation'])addEventListener(t,opOri);
  }catch{knop.disabled=false;knop.textContent='Start met camera';meld('Zonder bewegingssensoren weet de app niet waar je kijkt. Sluit de pagina, open hem opnieuw en kies ‘Sta toe’.');return}
  gps();
- try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});$('film').srcObject=s;$('film').style.filter='brightness(1.3)';$('film').hidden=false;await $('film').play().catch(()=>{})}
+ try{await startCam();$('oCam').checked=true}
  catch{$('oCam').checked=false;meld('Geen toegang tot de camera. Je ziet nu de getekende hemel, die wel meebeweegt.')}
  $('start').hidden=true;
  await new Promise(r=>{let n=0;const i=setInterval(()=>{if(absoluut||kompas||++n>25){clearInterval(i);r()}},100)});
