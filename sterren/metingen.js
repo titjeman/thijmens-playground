@@ -1,0 +1,39 @@
+// Metingen: temperatuur in zon en schaduw, hoe hoog je springt, en een valproef met hamer en veer.
+const Metingen = (() => {
+const {sqrt, hypot, round, max, min, abs} = Math;
+// zon en schaduw in graden, rho = dichtheid van de lucht (kg per m3; op aarde 1,2)
+const M = {
+  Moon: [120, -130, 0], Mercury: [430, -170, 0], Venus: [465, 465, 65], Mars: [5, -60, .02], Io: [-145, -165, 0], Europa: [-150, -185, 0],
+  Ganymede: [-120, -170, 0], Callisto: [-115, -175, 0], Titan: [-179, -179, 5.4], Pluto: [-226, -236, 0], enceladus: [-190, -205, 0], ceres: [-40, -120, 0],
+  puin: [80, -70, 0], ijs: [-70, -150, 0], ster: [28, 6, 1.2], rood: [74, 38, .9], blauw: [145, 70, .6], rest: [-40, -180, 0], wit: [-40, -180, 0], kilo: [-40, -180, 0], nevel: [-200, -220, 0],
+};
+const van = p => M[p.wereld] || M[p.bron] || M[p.k] || M.puin;
+const echt = p => !!(p.wereld || p.bron);
+const nl = (x, d = 0) => x.toLocaleString('nl-NL', {minimumFractionDigits: d, maximumFractionDigits: d});
+const graden = t => nl(round(t)) .replace('-', '−') + '°';
+// met dezelfde afzet kom je op aarde ongeveer 45 cm hoog
+const sprong = g => .45 * 9.81 / g;
+const afst = m => m >= 100 ? 'honderden meters' : m >= 10 ? nl(m) + ' m' : m >= 1 ? nl(m, 1) + ' m' : nl(m * 100) + ' cm';
+const lucht = r => r === 0 ? 'geen lucht' : r < .1 ? 'bijna geen lucht' : r < 2 ? 'lucht zoals thuis' : r < 10 ? 'lucht vier keer zo dik' : 'lucht zo zwaar als water op 900 m diep';
+function tegels(p) { const [z, s, r] = van(p), g = p.g || 9.81; return `<div class="meet"><div><b>${graden(z)}</b><span>${z === s ? 'overal even warm' : `in de zon, ${graden(s)} in de schaduw`}</span></div><div><b>${afst(sprong(g))}</b><span>${g < 9.5 ? 'zo hoog spring je hier' : 'zo hoog spring je, net als thuis'}</span></div><div><b>${nl(100 * g / 9.81, g < .5 ? 1 : 0)}%</b><span>van je gewicht, ${lucht(r)}</span></div></div>`; }
+
+// sta je achter een rots of in de schaduw van de lander?
+function schaduw(s) { const [a, , c] = [s.zd.x, 0, s.zd.z], l = hypot(a, c) || 1, ux = a / l, uz = c / l, hel = s.zd.y / l; for (const [x, z, r] of [[0, 0, 2.1], ...s.blok]) { if (r < .75) continue; const dx = x - s.x, dz = z - s.z, langs = dx * ux + dz * uz; if (langs > -r * .4 && langs < r * 1.5 / max(.2, hel) && abs(dx * uz - dz * ux) < r) return true; } return false; }
+function tik(s, dt, n) { const [z, d] = van(s.p); if (n - (s.mt || 0) > 220) { s.mt = n; s.sch = s.tun ? true : schaduw(s); } let doel = s.tun ? -20 : s.sch ? d : z; if (s.decor?.heet) { const h = s.decor.heet(s.x, s.z); if (h) doel = max(doel, h); } s.temp = s.temp == null ? doel : s.temp + (doel - s.temp) * min(1, dt * 1.4); if (s.proef) val(s, dt); }
+// een pak moet koelen of verwarmen, en dat kost lucht
+const last = s => 1 + max(0, min(s.temp ?? 0, 600) - 70) / 420 + max(0, -110 - (s.temp ?? 0)) / 900;
+
+// ---- valproef: hamer en veer, met de echte zwaartekracht en luchtweerstand
+function valtijd(g, r, vt0, h = 1.5) { const vt = r ? vt0 * sqrt(g / 9.81 * 1.2 / r) : Infinity; let y = h, v = 0, t = 0; while (y > 0 && t < 60) { v += (g - (r ? g * (v / vt) ** 2 : 0)) * .002; y -= v * .002; t += .002; } return t; }
+const HAMER = 45, VEER = 1.1;
+function proef(s, T, meld) { if (s.proef) return; const st = (k, o) => new T.MeshStandardMaterial({color: k, roughness: .5, ...o}), h = new T.Group(), v = new T.Group(); const st_ = new T.Mesh(new T.CylinderGeometry(.018, .02, .3, 10), st(0xb98a4a)), ko = new T.Mesh(new T.BoxGeometry(.15, .06, .06), st(0xaab0b4, {metalness: .9, roughness: .25})); ko.position.y = .15; h.add(st_, ko);
+  const sh = new T.Shape(); sh.moveTo(0, -.16); sh.quadraticCurveTo(.06, 0, 0, .17); sh.quadraticCurveTo(-.06, 0, 0, -.16); v.add(new T.Mesh(new T.ShapeGeometry(sh), st(0xf6f2ea, {side: 2}))); v.rotation.z = 1.2; h.rotation.z = 1.5;
+  for (const q of [h, v]) { q.scale.setScalar(2.3); q.traverse(o => { o.castShadow = true; }); s.S.add(q); }
+  s.draai = s.yaw + Math.PI; const rx = Math.cos(s.yaw), rz = -Math.sin(s.yaw), vx = Math.sin(s.yaw) * -.5, vz = Math.cos(s.yaw) * -.5; const r = van(s.p)[2], g = s.p.g || 9.81;
+  s.proef = {h, v, y: [1.5, 1.5], sn: [0, 0], t: 0, d: [0, 0], r, g, p: [[s.x + rx * .75 + vx, s.z + rz * .75 + vz], [s.x - rx * .75 + vx, s.z - rz * .75 + vz]], w: 1.1, meld}; }
+function val(s, dt) { const q = s.proef; if (q.w > 0) q.w -= dt; else { q.t += dt; [HAMER, VEER].forEach((vt0, i) => { if (q.y[i] <= 0) return; const vt = q.r ? vt0 * sqrt(q.g / 9.81 * 1.2 / q.r) : Infinity; for (let k = 0; k < 4; k++) { q.sn[i] += (q.g - (q.r ? q.g * (q.sn[i] / vt) ** 2 : 0)) * dt / 4; q.y[i] -= q.sn[i] * dt / 4; } if (q.y[i] <= 0) { q.y[i] = 0; q.d[i] = q.t; } }); }
+  [q.h, q.v].forEach((m, i) => { const [x, z] = q.p[i]; m.position.set(x + (i && q.r > .5 && q.y[i] > 0 ? Math.sin(q.t * 5) * .12 : 0), s.H(x, z) + q.y[i] + .05, z); if (i && q.r > .5 && q.y[i] > 0) m.rotation.z = 1.2 + Math.sin(q.t * 5) * .6; });
+  if (!q.klaar && q.y[0] <= 0 && (q.y[1] <= 0 || q.t > 9)) { q.klaar = true; const a = valtijd(q.g, q.r, HAMER), b = valtijd(q.g, q.r, VEER), ta = valtijd(9.81, 1.2, HAMER), tb = valtijd(9.81, 1.2, VEER), se = x => nl(x, x < 10 ? 2 : 0) + ' s'; const uit = q.r === 0 ? 'Zonder lucht vallen ze precies even snel. Astronaut David Scott liet dat in 1971 op de maan zien.' : q.r < .1 ? 'De lucht is zo dun dat de veer bijna net zo snel valt als de hamer.' : q.r < 2 ? 'De lucht houdt de veer tegen, net als thuis.' : q.r < 10 ? 'Dikke lucht en weinig zwaartekracht: de veer dwarrelt, en zelfs jij zou hier kunnen vliegen.' : 'De lucht is zo dik dat de veer bijna blijft hangen. Zelfs de hamer wordt merkbaar afgeremd.';
+    setTimeout(() => q.meld(`<table class="val"><tr><td></td><th>hier</th><th>thuis</th></tr><tr><th>Hamer</th><td>${se(a)}</td><td>${se(ta)}</td></tr><tr><th>Veer</th><td>${se(b)}</td><td>${se(tb)}</td></tr></table>${uit}`), 500); setTimeout(() => { s.S.remove(q.h, q.v); if (s.proef === q) s.proef = null; }, 9000); } }
+return {M, van, echt, tegels, tik, last, proef, graden, sprong, valtijd};
+})();
