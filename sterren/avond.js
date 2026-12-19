@@ -1,0 +1,61 @@
+// Vanavond: elke avond één reis en één ding om te zoeken. En het logboek met alles wat je ontdekte.
+// Alles staat alleen op deze telefoon.
+const Avond=(()=>{
+const $=i=>document.getElementById(i),{min,max,floor,round}=Math,KEY='sterren.log',esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+let App=null,log={g:{},av:[],bez:{},oud:[]};try{const l=JSON.parse(localStorage.getItem(KEY)||'{}')||{},ob=x=>x&&typeof x==='object'&&!Array.isArray(x);log={...log,...l,g:ob(l.g)?l.g:{},bez:ob(l.bez)?l.bez:{},av:Array.isArray(l.av)?l.av:[],oud:Array.isArray(l.oud)?l.oud:[],zoek:ob(l.zoek)?l.zoek:undefined}}catch{}
+const bewaar=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch{}};
+// een avond loopt door tot zes uur 's ochtends
+const dag=(t=Date.now())=>{const d=new Date(t-216e5);return floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const heeft=id=>id in log.g;
+function zie(id){if(heeft(id))return false;log.g[id]=dag();bewaar();return true}
+function bezoek(b){const n=log.bez[b]||0;log.bez[b]=n+1;bewaar();return n}
+let vers=false;function stempel(){const d=dag();if(log.av.includes(d))return;log.av.push(d);vers=true;bewaar();try{navigator.storage?.persist?.()}catch{}}
+// ---- de reis van vanavond: voor iedereen dezelfde bestemming. De route is persoonlijk: hij kiest wat jij nog niet zag.
+const DOEL={p:['Titan','Moon','Jupiter','Europa','Mars','Saturn','Io','Neptune','Mercury','Callisto','Venus','Pluto','Ganymede','Uranus','Sun'].map(b=>(/^(Io|Europa|Ganymede|Callisto|Titan)$/.test(b)?'m:':'p:')+b),
+ s:[27989,32349,91262,24436,11767,21421,80763,69673,102098,37826,65474,97649,14576,65378,95947,62956,677,46390,26727,113368,49669,37279,24608,36850].map(h=>'s:'+h),
+ d:['M42','M31','M45','GC','M13','M44','M8','M33','h+chi','Hyaden'].map(i=>'d:'+i)},PATROON='psdps';
+function schud(l,z){const r=Onderweg.zaad(z),a=l.slice();for(let i=a.length-1;i>0;i--){const j=floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function bestemming(d){const s=PATROON[d%5],l=DOEL[s].filter(i=>App.obj[i]),per=[...PATROON].filter(c=>c===s).length,n=floor(d/5)*per+[...PATROON.slice(0,d%5)].filter(c=>c===s).length;return App.obj[schud(l,s)[n%l.length]]}
+const naam=o=>o.naam.replace(/ \(.*/,''),soort=o=>o.soort==='planeet'?o.b==='Sun'?'onze eigen ster':o.b==='Moon'?'onze buurman':o.b==='Pluto'?'een dwergplaneet':o.maan?'een verre maan':'een andere planeet':o.soort==='ster'?'een ster die je echt kunt zien':o.b==='GC'||o.id==='d:GC'?'het midden van de Melkweg':'iets wat geen ster is en geen planeet';
+// het beste moment van deze avond: tussen het donker en half een, of anders nu
+function avondtijd(){const d=dag(),n=new Date(d*864e5),mid=+new Date(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),12),p=App.plek();let don=mid+11.2*36e5;try{const s=Astronomy.SearchAltitude('Sun',new Astronomy.Observer(p.lat,p.lon,10),-1,Astronomy.MakeTime(new Date(mid)),1,-9);if(s&&s.date-mid<13*36e5)don=+s.date+24e5}catch{}const van=max(Date.now(),don),tot=max(mid+12.5*36e5,van+54e5);return[van,tot]}
+function moment(o){const[van,tot]=avondtijd();let best=null;for(let t=van;t<=tot;t+=18e5){const k=App.straks(o.v,(t-App.nu())/36e5);if(!best||k.alt>best.k.alt)best={t,k};if(k.alt>=22){best={t,k};break}}return best}
+const wanneer=t=>{if(t-Date.now()<15e5)return'nu';const d=new Date(round(t/18e5)*18e5),u=d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});return d.getHours()<6?`vannacht rond ${u}`:`vanavond rond ${u}`},groot=s=>s.replace(/^./,c=>c.toUpperCase());
+const waar=k=>k.alt>75?'bijna recht boven je':`in het ${App.wind(k.az)}en, ${k.alt<20?'laag boven de horizon':k.alt<45?'halverwege omhoog':'hoog aan de hemel'}`;
+function waarom(o){if(o.b==='Sun')return'Van heel dichtbij, voor één keer zonder eclipsbril.';const ouder=WERELD[o.b]?.ouder&&o.b!=='Moon'?App.obj['p:'+WERELD[o.b].ouder]:null,q=ouder||o,m=moment(q),k=m.k,w=wanneer(m.t);if(k.alt<8)return'Hij staat vanavond onder de horizon. Je reist dwars door de aarde heen.';const zwak=q.soort==='diep'&&!['M45','M42','Hyaden'].includes(q.id.slice(2))||['Uranus','Neptune','Pluto'].includes(q.b)||q.b==='Mercury';return zwak?`${groot(w)} staat hij ${waar(k)}. Met het blote oog zie je hem niet of nauwelijks.`:ouder?`Kijk ${w} naar ${naam(ouder)}, ${waar(k)}. Daar draait hij omheen.`:`Je kunt hem ${w} echt zien: ${waar(k)}.`}
+// ---- zoek buiten: iets wat vanavond goed te zien is en niet net aan de beurt was
+const ZOEK=['p:Moon','p:Venus','p:Jupiter','p:Mars','p:Saturn','b:UMa','b:Ori','b:Cas','b:Cyg','b:Leo','b:Gem','b:Tau','d:M45','s:11767','s:32349','s:27989','s:24436','s:91262','s:69673','s:24608','s:21421','s:37826','s:37279','s:65474','s:97649','s:102098','s:80763','s:49669','s:113368'];
+function zoekDoel(){const d=dag();const oud=log.zoek?.dag===d&&App.obj[log.zoek.id];if(oud&&(log.zoek.klaar||moment(oud).k.alt>12))return oud;const kan=ZOEK.map(i=>App.obj[i]).filter(o=>o&&moment(o).k.alt>(o.soort==='planeet'?14:22)&&(o.soort!=='planeet'||o.m<2));const l=schud(kan,'z'+d),o=l.find(o=>!log.oud.includes(o.id))||l[0]||App.obj['b:UMa'];log.zoek={dag:d,id:o.id};log.oud=[...log.oud,o.id].slice(-8);bewaar();return o}
+function gevonden(o){const z=log.zoek;if(App.mode()!=='ar'||!z||z.dag!==dag()||z.klaar||z.id!==o.id)return;z.klaar=true;stempel();bewaar();setTimeout(()=>App.meld(`Gevonden! Dit was het zoekdoel van vanavond.`),700)}
+function gescand(o){if(o.soort==='sat'&&o.nr!==25544)return;if(zie('c:'+o.id))bewaar();stempel()}
+// ---- reizen
+function reis(klaar){const d=dag();App.reis(bestemming(d),log.reis===d?{}:{vanavond:d},klaar)}
+function aangekomen(o,opt){if(opt.vanavond)log.reis=opt.vanavond;stempel();log.n=(log.n||0)+1;bewaar()}
+function slot(s){const n=s.nieuw.length,x=[];if(vers){x.push(`Stempel erbij: dit is avond ${log.av.length}.`);vers=false;s.stempel=x[0]}else if(s.stempel)x.push(s.stempel);x.push(n?`${n} ${n===1?'nieuwe ontdekking':'nieuwe ontdekkingen'} in je logboek.`:'Een andere route levert weer andere dingen op.');if(s.opt.vanavond)x.push(`Morgen gaat de reis naar ${soort(bestemming(dag()+1))}.`);return x.join(' ')}
+// ---- rang
+const RANG=[[0,'Sterrenkijker'],[10,'Verkenner'],[25,'Reiziger'],[50,'Navigator'],[85,'Kapitein'],[130,'Legende']];
+function rang(){const n=Object.keys(log.g).length,i=RANG.findLastIndex?RANG.findLastIndex(r=>n>=r[0]):RANG.filter(r=>n>=r[0]).length-1,v=RANG[i+1];return{n,naam:RANG[i][1],volg:v,deel:v?(n-RANG[i][0])/(v[0]-RANG[i][0]):1}}
+const balk=r=>`<div class="rang"><div><b>${r.naam}</b><span>${r.n} ${r.n===1?'ontdekking':'ontdekkingen'}${r.volg?`, nog ${r.volg[0]-r.n} tot ${r.volg[1]}`:''}</span></div><i><u style="width:${round(r.deel*100)}%"></u></i></div>`;
+// ---- het scherm Vanavond
+const vink='<svg viewBox="0 0 24 24" width="22" height="22" aria-label="Klaar"><path d="M4 12.5l5.5 5.5L20 6.5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function week(){const d=dag(),ma=d-((d+3)%7);return'<div class="week" role="img" aria-label="'+log.av.filter(x=>x>=ma).length+' avonden deze week">'+['ma','di','wo','do','vr','za','zo'].map((n,i)=>`<span class="${log.av.includes(ma+i)?'ja':''} ${ma+i===d?'nu':''}">${log.av.includes(ma+i)?vink:'<i></i>'}${n}</span>`).join('')+'</div>'}
+function teken(){const d=dag(),o=bestemming(d),z=zoekDoel(),zm=moment(z),k=zm.k,klaar=log.reis===d,zk=log.zoek.klaar,n=log.av.length;const beeld=o.soort==='planeet'&&o.b!=='Sun'?`tex/mini-${WERELD[o.b].model}.webp`:o.soort==='diep'&&DIEPDIEP[o.id.slice(2)]?.foto?`tex/${DIEPDIEP[o.id.slice(2)].foto}`:'',her=z.h||(z.hip&&STERTEKST[z.hip]?.[1])||BEELDTEKST[z.k]?.[1]||'';
+ $('avin').innerHTML=`${week()}
+ <article class="groot"><div class="plaat ${o.soort==='diep'?'foto':''}">${beeld?`<img src="${beeld}" alt="">`:`<i style="background:rgb(${o.c||[255,210,140]});box-shadow:0 0 34px 8px rgb(${o.c||[255,210,140]})"></i>`}</div><span>Reis van vanavond</span><h3>${esc(naam(o))}</h3><p>${waarom(o)}</p><button class="vol" data-a="reis">${klaar?'Nog eens, andere route':'Vertrek'}</button>${klaar?`<em>${vink} Geweest</em>`:''}</article>
+ <article><span>Zoek buiten</span><h3>${esc(naam(z))}</h3><p>${zk?'Gevonden. Morgen is er een nieuw zoekdoel.':`${groot(wanneer(zm.t))} ${waar(k)}.${her?' '+her:''}`}</p>${zk?`<em>${vink} Gevonden</em>`:'<button class="leeg" data-a="zoek">Wijs aan</button>'}</article>
+ <p class="fijn">${n?`Je keek al ${n} ${n===1?'avond':'avonden'}. Een avond overslaan mag, je raakt niets kwijt.`:'Na je reis of vondst krijg je een stempel voor deze avond.'} Bewolkt? De reis kan altijd.</p>
+ <p class="morgen">Morgen gaat de reis naar <b>${soort(bestemming(d+1))}</b>.</p>
+ <button class="lb" data-a="log">${balk(rang())}<span>Open je logboek</span></button>`}
+function toon(){teken();App.vel('avond')}
+function klik(e){const a=e.target.closest('[data-a]')?.dataset.a;if(a==='reis')reis(teken);if(a==='zoek'){const o=zoekDoel();App.sluit();const u=(moment(o).t-Date.now())/36e5;if(App.mode()!=='ar'&&u>.3)App.zetTijd(u);App.naar(o);App.meld(App.mode()==='ar'?`Volg de pijl naar ${naam(o)} en tik erop.`:`Dit is ${naam(o)}. Zoek hem nu buiten met de camera.`)}if(a==='log')logboek()}
+// ---- logboek
+function logboek(){const r=rang(),L=Onderweg.L,ja=L.filter(q=>heeft('o:'+q.id)),nee=L.filter(q=>!heeft('o:'+q.id)),wer=DOEL.p,dicht=(n,h)=>n?`<details class="nog"><summary>Nog ${n} te ontdekken</summary>${h}</details>`:'',kop=(t,a,b)=>`<h3>${t}<span>${a}${b?` van ${b}`:''}</span></h3>`;
+ const grond=Object.entries(Loop.VIND).flatMap(([b,l])=>l.map(v=>({v,b,id:`l:${b}:${v.n}`}))),gj=grond.filter(q=>heeft(q.id)),sd=Object.keys(log.g).filter(i=>/^w:[sd]:/.test(i)).map(i=>App.obj[i.slice(2)]).filter(Boolean),ze=Object.keys(log.g).filter(i=>i.startsWith('c:')).map(i=>App.obj[i.slice(2)]).filter(Boolean),wn=b=>b==='Moon'?'de maan':(App.obj['p:'+b]||App.obj['m:'+b])?.naam||b;
+ $('login').innerHTML=balk(r)+kop('Werelden bezocht',wer.filter(i=>heeft('w:'+i)).length,wer.length)+`<div class="werelden">${wer.map(i=>{const o=App.obj[i],h=heeft('w:'+i);return`<button class="${h?'ja':''}" data-o="${i}" ${h?'':'aria-label="Nog niet bezocht"'}>${o.b==='Sun'?'<i class="zon"></i>':`<img src="tex/mini-${WERELD[o.b].model}.webp" alt="">`}${h?esc(naam(o)):'?'}</button>`}).join('')}</div>`
+ +kop('Onderweg ontdekt',ja.length,L.length)+`<div class="vondst">${ja.map(q=>`<details><summary>${q.n}${q.z?'<em>zeldzaam</em>':''}</summary><p>${q.t}${heeft('f:'+q.id)?' '+q.t2:'</p><p class="meer">Kom je hem nog eens tegen, dan krijg je een tweede weetje.'}</p></details>`).join('')}${dicht(nee.length,nee.map(q=>`<div><b>?</b>${q.h}${q.z?'<em>zeldzaam</em>':''}</div>`).join(''))}</div>`
+ +kop('Gevonden op de grond',gj.length,grond.length)+`<div class="vondst">${gj.map(q=>`<details><summary>${q.v.n}<em>${wn(q.b)}</em></summary><p>${q.v.t}</p></details>`).join('')}${[...new Set(grond.filter(q=>!heeft(q.id)).map(q=>q.b))].map(b=>`<div><b>?</b>Nog ${grond.filter(q=>q.b===b&&!heeft(q.id)).length} op ${wn(b)}</div>`).join('')}</div>`
+ +kop('Sterren en nevels bezocht',sd.length)+`<p>${sd.length?sd.map(o=>esc(naam(o))).join(', ')+'.':'Vlieg naar een ster of nevel, dan staat hij hier.'}</p>`
+ +kop('Zelf gezien met de camera',ze.length)+`<p>${ze.length?ze.map(o=>esc(naam(o))).join(', ')+'.':'Scan buiten een ster of planeet. Wat de camera herkent, komt hier.'}</p><p class="fijn">Je logboek staat alleen op deze telefoon. Wis je de gegevens van je browser, dan is het weg.</p>`;App.vel('logboek')}
+function begin(a){App=a;$('avin').onclick=klik;$('login').onclick=e=>{const b=e.target.closest('[data-o]');if(b)App.open(App.obj[b.dataset.o])};if(log.av.length){const p=$('start').querySelector('p'),h=$('start').querySelector('h1');h.textContent=log.av.includes(dag())?'Nog een rondje?':'Goed dat je er bent';p.textContent=`${log.reis===dag()?'De reis van vanavond heb je gehad. Er zijn nog genoeg andere routes.':`Vanavond gaat de reis naar ${naam(bestemming(dag()))}.`} Je bent ${rang().naam} met ${rang().n} ${rang().n===1?'ontdekking':'ontdekkingen'}.`}}
+const chip=()=>log.reis===dag()?'reis gedaan':`reis naar ${naam(bestemming(dag()))}`;
+return{begin,zie,heeft,bezoek,aangekomen,slot,gevonden,gescand,reis,toon,logboek,chip,bestemming,dag,zoekDoel,get log(){return log}}})();
