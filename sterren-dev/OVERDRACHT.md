@@ -18,8 +18,8 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 - Artifact: slug 23feadb1-df83-4e67-8049-cddd8200b7bc (laatste versie 1797675547-dd34).
 
 ## Voortgang
-- [ ] 1 smid.js: regels en opslag
-- [ ] 2 buit pakken in de reis
+- [x] 1 smid.js: regels en opslag
+- [x] 2 buit pakken in de reis (nog niet getest; basis.js moet nog gemaakt worden, zonder dat bestand start de app niet)
 - [ ] 3 maanbasis
 - [ ] 4 koppeling met menu, Vanavond en camera
 - [ ] 5 testen (economie 30 avonden, schermen), feiten, live zetten, artifact
