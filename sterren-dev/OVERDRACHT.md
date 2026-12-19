@@ -49,3 +49,9 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 - [x] Spelrecensent gaf 5/10 (verhaal 8). Verwerkt: kruisje kost ver van de lander de helft, flessen zelf kiezen, rennen kost meer, 8 zwaardere vondsten plus een grote ader ver weg, minder labels, Noor als ondertitel terwijl je loopt, slot met de aarde, 8 nieuwe keuzekaarten, planetoïde bol met buit boven op rotsen, buit bewaard als de app sluit, knop 'Land op de maan' op het beginscherm.
 - Nog open uit het verslag: tunnel van 40 m echt in lopen, dampbron timen, recorders op een plank in de koepel, Noors spulletjes op elke plek, Aldebaran minder op Mars laten lijken.
 - Test: `ronde3.py`. Live op main.
+
+## Ronde 4 (19 dec 15:00)
+- Tweede beoordeling: 6,5/10 (was 5), gemeten over 72 botlandingen. Daarna verwerkt: 5 in plaats van 8 vondsten per landing, accu voor de maanwagen, wandelen zuiniger, veilige keuze toont de grote ader, 13 s waarschuwing en pijl naar dekking, stofhoos en inslagen beter zichtbaar, verlichte aarde bij het slot.
+- Lavatunnel van 60 m om echt in te lopen (maan en Mars, `tunnelIn` in veld.js). Recorders van Noor staan bij de koepel.
+- Nog NIET opnieuw beoordeeld na deze laatste wijzigingen. Nooit op een echte telefoon getest.
+- Ideeen: tunnels op meer plekken, Noors spulletjes op elke wereld, dampbron timen, tweede verhaal na opname 12, Engels.

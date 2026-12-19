@@ -16,7 +16,7 @@ try:
   land('m:Europa');g.evaluate("(()=>{const s=Veld.v,q=s.e.l[1];s.x=q.x;s.z=q.z;q.f=6;s.o2=1})()");W(1500);print('hoogte Europa',g.evaluate("Veld.v.y-Veld.v.H(Veld.v.x,Veld.v.z)"),g.evaluate("vmeld.textContent"));sh('europa');g.go_back();W(500)
   land('p:Mars');g.evaluate("(()=>{const s=Veld.v,q=s.e.l[0];s.x=q.x-9;s.z=q.z-9;s.yaw=.78;q.m=31})()");W(900);sh('mars');print(g.evaluate("vmeld.textContent"));g.go_back();W(500)
   land('m:Io');g.evaluate("Veld.v.x=-20;Veld.v.z=20;Veld.v.e.k=20");W(1600);sh('io');W(3500);print('io',g.evaluate("vmeld.textContent"),g.evaluate("Veld.v.dk.length"));g.go_back();W(500)
-  land('s:65474');g.evaluate("(()=>{const s=Veld.v,q=s.blok.find(q=>q[2]>.9);s.x=q[0]+q[2]+.6;s.z=q[1];s.e.k=99})()");W(2500);sh('vlam1');g.evaluate("Veld.v.e.k=8.8");W(1100);sh('vlam2');print(g.evaluate("vmeld.textContent"),g.evaluate("Veld.v.o2"));g.go_back();W(500)
+  land('s:65474');g.evaluate("(()=>{const s=Veld.v,q=s.blok.find(q=>q[2]>.9);s.x=q[0]+q[2]+.6;s.z=q[1];s.e.k=99})()");W(2500);sh('vlam1');g.evaluate("Veld.v.e.k=12.8");W(1100);sh('vlam2');print(g.evaluate("vmeld.textContent"),g.evaluate("Veld.v.o2"));g.go_back();W(500)
   land('p:Moon');g.evaluate("Veld.v.x=5.6;Veld.v.z=-6.6");W(700);sh('wagen1');g.evaluate("vdoe.click();Veld.v.jy=1;Veld.v.yaw=2.4");W(5500);sh('wagen2');print('rijdt',g.evaluate("[Veld.v.x,Veld.v.z,Veld.v.vaart]"));g.evaluate("Veld.v.jy=0;vspring.click()");W(500);print('uit',g.evaluate("[Veld.v.rijdt,vspring.textContent]"));g.go_back();W(400)
   g.evaluate("App=__sterren.App;App.basis('bouw')");W(2500);sh('basis')
   b.close()
