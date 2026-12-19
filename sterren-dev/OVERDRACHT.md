@@ -15,12 +15,12 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 ## Werkwijze
 - Testscripts in `sterren-dev/` (paden wijzen naar /home/claude/app; zet daar een kopie van `sterren/` neer). `r10.py` = hele avond, `r12.py` = nieuwigheid, `alles.py` = alle objecten.
 - Na elke wijziging: cache-naam in `sw.js` ophogen en `?v=` in `index.html`.
-- Artifact: slug 23feadb1-df83-4e67-8049-cddd8200b7bc (laatste versie 1797675547-dd34).
+- Artifact: slug 23feadb1-df83-4e67-8049-cddd8200b7bc (laatste versie 1797677204-06de).
 
 ## Voortgang
 - [x] 1 smid.js: regels en opslag
-- [x] 2 buit pakken in de reis (nog niet getest; basis.js moet nog gemaakt worden, zonder dat bestand start de app niet)
-- [x] 3 maanbasis (basis.js, nog niet getest)
+- [x] 2 buit pakken in de reis, getest
+- [x] 3 maanbasis (basis.js), getest
 - [x] 4 koppeling met menu, Vanavond en camera
 - [x] 5 (economie gemeten: alles af na ~40 avonden; daarna main en artifact) testen (economie 30 avonden, schermen), feiten, live zetten, artifact
 
