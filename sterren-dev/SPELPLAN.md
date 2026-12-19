@@ -28,7 +28,8 @@ Geen avondlimiet meer. Een raket vliegt op waterstof en zuurstof, en die maak je
 echte plan voor de maan.
 - Elke vlucht kost brandstof: dichtbij weinig, ver veel.
 - Tank leeg? **Water splitsen** op je basis: 1 water is 4 procent tank. Direct weer verder.
-- Op ijswerelden tank je ter plekke: daar kom je altijd met een volle tank vandaan.
+- IJs dat je op een ijswereld naar je lander brengt, gaat meteen de tank in (8% per stuk). Niets doen levert niets op.
+- Een betere motor opent verre plekken: niveau 1 Jupiter en Saturnus, niveau 3 Pluto en de sterren. Een ster die je zelf met de camera vond, is altijd open.
 - Geen water en een lege tank? **De maan is altijd bereikbaar**, en daar ligt ijs in de schaduw. Je zit dus nooit vast.
 - Niets doen mag ook: zonnepanelen vullen de tank langzaam, ook als de app dicht is.
 

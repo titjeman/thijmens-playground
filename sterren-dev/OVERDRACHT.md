@@ -62,16 +62,22 @@ Besluiten van Thijmen: filmisch realistisch, wezens verzonnen maar denkbaar, alt
 
 Nieuwe bestanden in `sterren/` (leesbaar geschreven, houd dat zo):
 - `scherm.js` horizontaal: rechtop gehouden telefoon = `body.kantel`, spel een kwartslag gedraaid; `Scherm.W/H/xy(e)` gebruiken in plaats van innerWidth/clientX. `body.liggend` = lage, brede opmaak.
-- `mineralen.js` 46 soorten: `L` (naam, grondstof `s`, vorm `v`, kleuren, uitleg), `W` (kans per wereld), `V` (vormen), `maak()`, `plaatje()` (beeld voor rugzak en verzameling), `omgeving()` (spiegelende hemel).
+- `mineralen.js` 44 soorten: `L` (naam, grondstof `s`, vorm `v`, kleuren, uitleg), `W` (kans per wereld), `V` (vormen), `maak()`, `plaatje()` (beeld voor rugzak en verzameling), `omgeving()` (spiegelende hemel).
 - `metingen.js` temperatuur in zon en schaduw, tegels op de landingskaart, valproef met echte luchtweerstand, `last()` = extra zuurstofverbruik door hitte of kou.
 - `rugzak.js` inhoud bekijken en neerleggen. `v.tas` is per MINERAAL; `Mineralen.naarStof(tas)` maakt er grondstoffen van. `v.ruim` en `Smid.s.m` zijn per grondstof.
 - `decor.js` horizon per wereld (`STIJL`), lava, meer, regen, onweer, noorderlicht, ijstorens. `wezens.js` planten, schildloper, zeilvlies. `reiziger.js` het pak met buigende gewrichten.
-- `heelal.js` 46 verre objecten en soorten sterren, plus `GLSL_GAT` (zwart gat met gebogen licht), gebruikt in render.js en reis.js.
+- `heelal.js` 59 verre objecten, waarvan 16 soorten sterren, plus `GLSL_GAT` (zwart gat met gebogen licht), gebruikt in render.js en reis.js.
 - `stem.js` + `stem/*.mp3` opnames (Piper). Nieuwe teksten: `stemmen.py` opnieuw draaien en de duur in stem.js bijwerken.
-- `smid.js`: avondlimiet weg. `tank()`, `vlucht(p)`, `water(p)`, `haalt(p)`, `tanken(n)`, `start(p)`. De maan haal je altijd; ijswerelden vullen de tank.
+- `smid.js`: avondlimiet weg. `tank()`, `vlucht(p)`, `water(p)`, `haalt(p)`, `tanken(n)`, `start(p)`. De maan haal je altijd. IJs dat je op een ijswereld naar de lander brengt vult de tank (8% per stuk). Drie ringen (`RING`): motor 0 dichtbij, 1 Jupiter en Saturnus, 3 Pluto en sterren; `slot(p)` zegt welk niveau nodig is. Zelf met de camera gevonden sterren zijn altijd open.
 
 Testen (Playwright met /usr/bin/google-chrome; geen gpu, dus traag):
 - `python3 rooktest.py <map sterren> <uitvoermap> [werelden, met komma]` alle schermen, oude opslag, geen fouten. Bekijk de beelden!
 - `python3 galerij.py <map>` alle mineralen op een plaat. `python3 econ2.py <map>` bot die vier uur speelt: "keer vast" moet 0 zijn.
 - Let op in tests: `history.back()` van de browser slaat stappen zonder echte tik over; gebruik `__sterren.App.terug()`.
 Verouderd: veldtest, werk, ronde3, tunnel, econ en smidtest (oude opmaak en avondlimiet).
+- `python3 nieuwtest.py <map> <uitvoermap>` nieuwe speler met echte tikken. `kijk.py` zet de camera op een plek naar keuze.
+
+Oordeel criticus op 19 dec, voor de verbeteringen: wil ik verder 6, uiterlijk 6,5, duidelijkheid 6, reden om door te gaan 4.
+Daarna verwerkt: ringen en eerlijke brandstof, echte zwaartekracht per wereld, eigen waarden en een eigen herkenningspunt per ster
+(decor.js, `p.hip % 5`), aansluitende horizon, tunnel altijd op de maan, aanwijzingen tijdens de eerste landingen, camera over de schouder.
+Nog niet opnieuw beoordeeld en nog nooit getest op een echte telefoon door Claude.

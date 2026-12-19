@@ -7,19 +7,20 @@ const M = {
   Ganymede: [-120, -170, 0], Callisto: [-115, -175, 0], Titan: [-179, -179, 5.4], Pluto: [-226, -236, 0], enceladus: [-190, -205, 0], ceres: [-40, -120, 0],
   puin: [80, -70, 0], ijs: [-70, -150, 0], ster: [28, 6, 1.2], rood: [74, 38, .9], blauw: [145, 70, .6], rest: [-40, -180, 0], wit: [-40, -180, 0], kilo: [-40, -180, 0], nevel: [-200, -220, 0],
 };
-const van = p => M[p.wereld] || M[p.bron] || M[p.k] || M.puin;
+// bij een verre ster is alles verzonnen, maar elke ster houdt altijd dezelfde waarden
+const van = p => { const b = M[p.wereld] || M[p.bron] || M[p.k] || M.puin; if (!p.hip) return b; const a = (p.hip * 13 % 97) / 97, c = (p.hip * 29 % 89) / 89; return [b[0] - 30 + round(a * 60), b[1] - 45 + round(a * 50), round((.25 + c * c * 3.2) * 100) / 100]; };
 const echt = p => !!(p.wereld || p.bron);
 const nl = (x, d = 0) => x.toLocaleString('nl-NL', {minimumFractionDigits: d, maximumFractionDigits: d});
 const graden = t => nl(round(t)) .replace('-', '−') + '°';
 // met dezelfde afzet kom je op aarde ongeveer 45 cm hoog
 const sprong = g => .45 * 9.81 / g;
-const afst = m => m >= 100 ? 'honderden meters' : m >= 10 ? nl(m) + ' m' : m >= 1 ? nl(m, 1) + ' m' : nl(m * 100) + ' cm';
-const lucht = r => r === 0 ? 'geen lucht' : r < .1 ? 'bijna geen lucht' : r < 2 ? 'lucht zoals thuis' : r < 10 ? 'lucht vier keer zo dik' : 'lucht zo zwaar als water op 900 m diep';
-function tegels(p) { const [z, s, r] = van(p), g = p.g || 9.81; return `<div class="meet"><div><b>${graden(z)}</b><span>${z === s ? 'overal even warm' : `in de zon, ${graden(s)} in de schaduw`}</span></div><div><b>${afst(sprong(g))}</b><span>${g < 9.5 ? 'zo hoog spring je hier' : 'zo hoog spring je, net als thuis'}</span></div><div><b>${nl(100 * g / 9.81, g < .5 ? 1 : 0)}%</b><span>van je gewicht, ${lucht(r)}</span></div></div>`; }
+const afst = m => m >= 3000 ? 'de ruimte in' : m >= 100 ? 'honderden meters' : m >= 10 ? nl(m) + ' m' : m >= 1 ? nl(m, 1) + ' m' : nl(m * 100) + ' cm';
+const lucht = r => r === 0 ? 'geen lucht' : r < .1 ? 'bijna geen lucht' : r < 2 ? 'lucht zoals thuis' : r < 10 ? 'dikke lucht' : 'de druk van 900 m onder water';
+function tegels(p) { const [z, s, r] = van(p), g = p.g || 9.81; return `<div class="meet"><div><b>${graden(z)}</b><span>${z === s ? 'overal even warm' : `in de zon, ${graden(s)} in de schaduw`}</span></div><div><b>${afst(sprong(g))}</b><span>${sprong(g) >= 3000 ? 'spring je zonder stuurraketjes' : g < .3 ? 'zou je springen; stuurraketjes houden je bij de grond' : sprong(g) > .4 && sprong(g) < .5 ? 'zo hoog spring je, net als thuis' : 'zo hoog spring je hier, thuis 45 cm'}</span></div><div><b>${g < .005 ? 'bijna 0' : nl(100 * g / 9.81, g < .5 ? 1 : 0)}%</b><span>van je gewicht, ${lucht(r)}</span></div></div>${p.hip ? '<p class="fijn">Deze planeet is verzonnen. De ster is echt.</p>' : ''}`; }
 
 // sta je achter een rots of in de schaduw van de lander?
 function schaduw(s) { const [a, , c] = [s.zd.x, 0, s.zd.z], l = hypot(a, c) || 1, ux = a / l, uz = c / l, hel = s.zd.y / l; for (const [x, z, r] of [[0, 0, 2.1], ...s.blok]) { if (r < .75) continue; const dx = x - s.x, dz = z - s.z, langs = dx * ux + dz * uz; if (langs > -r * .4 && langs < r * 1.5 / max(.2, hel) && abs(dx * uz - dz * ux) < r) return true; } return false; }
-function tik(s, dt, n) { const [z, d] = van(s.p); if (n - (s.mt || 0) > 220) { s.mt = n; s.sch = s.tun ? true : schaduw(s); } let doel = s.tun ? -20 : s.sch ? d : z; if (s.decor?.heet) { const h = s.decor.heet(s.x, s.z); if (h) doel = max(doel, h); } s.temp = s.temp == null ? doel : s.temp + (doel - s.temp) * min(1, dt * 1.4); if (s.proef) val(s, dt); }
+function tik(s, dt, n) { const [z, d] = van(s.p); if (n - (s.mt || 0) > 220) { s.mt = n; s.sch = s.tun ? true : schaduw(s); } let doel = s.tun ? (s.p.wereld === 'Moon' ? 17 : -20) : s.sch ? d : z; if (s.decor?.heet) { const h = s.decor.heet(s.x, s.z); if (h) doel = max(doel, h); } s.temp = s.temp == null ? doel : s.temp + (doel - s.temp) * min(1, dt * 1.4); if (s.proef) val(s, dt); if (s.e?.t === 'zon' && !s.sch && s.temp > 300 && !s.zw && hypot(s.x, s.z) > 14) { s.zw = 1; s.meldw?.('Je pak gloeit. Zoek de schaduw van een grote rots, dan zakt het verbruik.'); } if (s.e?.t === 'zon' && s.sch && s.zw === 1 && s.temp < 60) { s.zw = 2; s.meldw?.('Schaduw. Je pak koelt af en je zuurstof gaat weer langer mee.'); } }
 // een pak moet koelen of verwarmen, en dat kost lucht
 const last = s => 1 + max(0, min(s.temp ?? 0, 600) - 70) / 420 + max(0, -110 - (s.temp ?? 0)) / 900;
 

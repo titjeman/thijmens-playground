@@ -23,7 +23,7 @@ try:
   for t in['taak','bouw','schip','sonde','verz']:
    g.evaluate(f"document.querySelector('#btab [data-t={t}]').click()");W(500);sh('03'+t)
   for i,w in enumerate(WERELDEN):
-   g.evaluate("Smid.s.tk=100")
+   g.evaluate("Smid.s.tk=100;Smid.s.sch.motor=3")
    g.evaluate("""w=>{const A=__sterren.App,o=A.obj[w],p=w[0]=='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o});A.veld(p,{})}""",w)
    g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v",timeout=90000);W(1500);n=f'1{i:02d}'+w.replace(':','_')
    if i<2: sh(n+'_kaart')
