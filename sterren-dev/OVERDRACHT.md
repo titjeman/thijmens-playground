@@ -36,3 +36,9 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 - [x] c (gebouwd, nog testen) opdrachten: drie per avond, met beloning
 - [x] d (gebouwd, nog testen) leven op de basis: astronauten, karretje, lancering sonde
 - [x] e (gebouwd, nog testen) Marsbasis, opent na de maanbasis
+
+## RICHTING GEWIJZIGD door Thijmen (19 dec 11:53) — dit geldt boven het ontwerp hierboven
+"Verzamelen met een knop vasthouden is bizar saai. Ik dacht aan rondlopen op de planeet om dingen te verzamelen. Het moet een spel worden dat volwassenen ook leuk vinden, geen niche vlieg- en schietspel. Ik kom ook moeilijk bij mijn thuisbasis." Ook: "Wees kritisch met een agent die blijft checken of het daadwerkelijk leuk is en blijf uitbreiden."
+- Nieuw: `sterren/veld.js` (`Veld`): landen en lopen in three.js, astronaut van achteren, scanner, zuurstof, rugzak, keuzemomenten met echte wetenschap. Vervangt het vasthoud-laden in smid.js.
+- Vaste Basis-knop op het beginscherm + snelle sprong naar plekken waar je al was.
+- Daarna: kritische agent die speelt en op plezier beoordeelt, steeds herhalen.
