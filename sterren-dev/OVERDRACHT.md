@@ -55,3 +55,23 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 - Lavatunnel van 60 m om echt in te lopen (maan en Mars, `tunnelIn` in veld.js). Recorders van Noor staan bij de koepel.
 - Nog NIET opnieuw beoordeeld na deze laatste wijzigingen. Nooit op een echte telefoon getest.
 - Ideeen: tunnels op meer plekken, Noors spulletjes op elke wereld, dampbron timen, tweede verhaal na opname 12, Engels.
+
+## Ronde 5 (19 dec 2026, avond): nieuw fundament
+Besluiten van Thijmen: filmisch realistisch, wezens verzonnen maar denkbaar, altijd horizontaal, team mag zelf live zetten.
+**Lees SPELPLAN.md (hele spel) en autonomous-city/apps/TEAM.md (werkwijze, rooster).**
+
+Nieuwe bestanden in `sterren/` (leesbaar geschreven, houd dat zo):
+- `scherm.js` horizontaal: rechtop gehouden telefoon = `body.kantel`, spel een kwartslag gedraaid; `Scherm.W/H/xy(e)` gebruiken in plaats van innerWidth/clientX. `body.liggend` = lage, brede opmaak.
+- `mineralen.js` 46 soorten: `L` (naam, grondstof `s`, vorm `v`, kleuren, uitleg), `W` (kans per wereld), `V` (vormen), `maak()`, `plaatje()` (beeld voor rugzak en verzameling), `omgeving()` (spiegelende hemel).
+- `metingen.js` temperatuur in zon en schaduw, tegels op de landingskaart, valproef met echte luchtweerstand, `last()` = extra zuurstofverbruik door hitte of kou.
+- `rugzak.js` inhoud bekijken en neerleggen. `v.tas` is per MINERAAL; `Mineralen.naarStof(tas)` maakt er grondstoffen van. `v.ruim` en `Smid.s.m` zijn per grondstof.
+- `decor.js` horizon per wereld (`STIJL`), lava, meer, regen, onweer, noorderlicht, ijstorens. `wezens.js` planten, schildloper, zeilvlies. `reiziger.js` het pak met buigende gewrichten.
+- `heelal.js` 46 verre objecten en soorten sterren, plus `GLSL_GAT` (zwart gat met gebogen licht), gebruikt in render.js en reis.js.
+- `stem.js` + `stem/*.mp3` opnames (Piper). Nieuwe teksten: `stemmen.py` opnieuw draaien en de duur in stem.js bijwerken.
+- `smid.js`: avondlimiet weg. `tank()`, `vlucht(p)`, `water(p)`, `haalt(p)`, `tanken(n)`, `start(p)`. De maan haal je altijd; ijswerelden vullen de tank.
+
+Testen (Playwright met /usr/bin/google-chrome; geen gpu, dus traag):
+- `python3 rooktest.py <map sterren> <uitvoermap> [werelden, met komma]` alle schermen, oude opslag, geen fouten. Bekijk de beelden!
+- `python3 galerij.py <map>` alle mineralen op een plaat. `python3 econ2.py <map>` bot die vier uur speelt: "keer vast" moet 0 zijn.
+- Let op in tests: `history.back()` van de browser slaat stappen zonder echte tik over; gebruik `__sterren.App.terug()`.
+Verouderd: veldtest, werk, ronde3, tunnel, econ en smidtest (oude opmaak en avondlimiet).
