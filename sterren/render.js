@@ -53,5 +53,5 @@ function toon(c,r,seed){stop();if(!gl&&!init(c))return false;
  const d=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;gl.viewport(0,0,cv.width,cv.height);
  const C=r.c||[1,.85,.65],D=r.c2||[.5,.7,1],t0=performance.now(),stil=matchMedia('(prefers-reduced-motion:reduce)').matches;let vorig=0;
  gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1i(U.K,KIND[r.k]);gl.uniform3fv(U.C,C);gl.uniform3fv(U.D,D);gl.uniform1f(U.seed,seed||.3);gl.uniform1f(U.incl,r.kantel||.5);gl.uniform1f(U.glow,r.gloed||0);gl.uniform1f(U.cel,r.cel??.4);gl.uniform1f(U.plat,r.plat||1);gl.uniform4fv(U.bg,r.bij||[0,0,0,1]);gl.uniform3fv(U.bk,r.bijkl||[1,1,1]);
- (function f(n){raf=requestAnimationFrame(f);if(n-vorig<30)return;vorig=n;gl.uniform1f(U.T,stil?3:3+(n-t0)/1000);gl.drawArrays(gl.TRIANGLES,0,3)})(performance.now()+40);return true}
+ (function f(n){raf=requestAnimationFrame(f);if(n-vorig<30||document.body.classList.contains('laag'))return;vorig=n;gl.uniform1f(U.T,stil?3:3+(n-t0)/1000);gl.drawArrays(gl.TRIANGLES,0,3)})(performance.now()+40);return true}
 return{toon,stop}})();

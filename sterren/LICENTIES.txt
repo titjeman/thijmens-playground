@@ -2,7 +2,10 @@ Bronnen van de Sterrenscanner
 
 PROGRAMMA EN STERRENDATA
 astronomy.js: Astronomy Engine 2.1.19 (Don Cross), MIT-licentie, https://github.com/cosinekitty/astronomy
-sterren.js, afstanden: HYG Database (David Nash), CC BY-SA 4.0, https://github.com/astronexus/HYG-Database
+three.module.min.js: three.js r170, MIT-licentie, https://threejs.org
+satelliet-lib.js: satellite.js 6.0.2 (Shashwat Kandadai e.a.), MIT-licentie, https://github.com/shashwatak/satellite-js
+Baangegevens van satellieten: CelesTrak (T.S. Kelso), https://celestrak.org, met wheretheiss.at als reserve
+sterren.js, afstanden en eigen bewegingen: HYG Database (David Nash), CC BY-SA 4.0, https://github.com/astronexus/HYG-Database
 sterren.js, posities en figuren: d3-celestial (Olaf Frohn), BSD-licentie, volledige tekst onderaan
 Waarden van planeten: NASA Planetary Fact Sheet, https://nssdc.gsfc.nasa.gov/planetary/factsheet/
 
