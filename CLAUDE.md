@@ -40,4 +40,4 @@ YouTube-upload gebouwd (8 nov), wacht op Thijmens eenmalige Google-setup. Let op
 Volgende: Sync-prompt laten meenemen `done.json.youtube` → `outputs/video-*.youtubeUrl` (Thijmen moet akkoord geven) → views automatisch ophalen → geluidseffecten (CC0) voor clips → ElevenLabs → TikTok/Instagram.
 
 ## Sterrenscanner (los van het dorp)
-App in `sterren/`, live op https://titjeman.github.io/thijmens-playground/sterren/. Verder werken: lees eerst `sterren-dev/OVERDRACHT.md`.
+App in `sterren/`, live op https://titjeman.github.io/thijmens-playground/sterren/. Verder werken: lees eerst `sterren-dev/OVERDRACHT.md` en daarna `sterren-dev/CHATGPT_CLAUDE_HANDOFF.md` voor de meest recente ChatGPT-wijzigingen en eerstvolgende tests.
