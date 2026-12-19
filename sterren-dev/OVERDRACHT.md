@@ -68,7 +68,7 @@ Nieuwe bestanden in `sterren/` (leesbaar geschreven, houd dat zo):
 - `decor.js` horizon per wereld (`STIJL`), lava, meer, regen, onweer, noorderlicht, ijstorens. `wezens.js` planten, schildloper, zeilvlies. `reiziger.js` het pak met buigende gewrichten.
 - `heelal.js` 59 verre objecten, waarvan 16 soorten sterren, plus `GLSL_GAT` (zwart gat met gebogen licht), gebruikt in render.js en reis.js.
 - `stem.js` + `stem/*.mp3` opnames (Piper). Nieuwe teksten: `stemmen.py` opnieuw draaien en de duur in stem.js bijwerken.
-- `smid.js`: avondlimiet weg. `tank()`, `vlucht(p)`, `water(p)`, `haalt(p)`, `tanken(n)`, `start(p)`. De maan haal je altijd. IJs dat je op een ijswereld naar de lander brengt vult de tank (8% per stuk). Drie ringen (`RING`): motor 0 dichtbij, 1 Jupiter en Saturnus, 3 Pluto en sterren; `slot(p)` zegt welk niveau nodig is. Zelf met de camera gevonden sterren zijn altijd open.
+- `smid.js`: avondlimiet weg. `tank()`, `vlucht(p)`, `water(p)`, `haalt(p)`, `tanken(n)`, `start(p)`. De maan haal je altijd. IJs dat je op een ijswereld naar de lander brengt vult de tank (8% per stuk). `RING` ordent alleen de lijst: niets zit op slot (besluit Thijmen). Gasreuzen staan in Op pad en openen loop.js (duik).
 
 Testen (Playwright met /usr/bin/google-chrome; geen gpu, dus traag):
 - `python3 rooktest.py <map sterren> <uitvoermap> [werelden, met komma]` alle schermen, oude opslag, geen fouten. Bekijk de beelden!
@@ -78,6 +78,6 @@ Verouderd: veldtest, werk, ronde3, tunnel, econ en smidtest (oude opmaak en avon
 - `python3 nieuwtest.py <map> <uitvoermap>` nieuwe speler met echte tikken. `kijk.py` zet de camera op een plek naar keuze.
 
 Oordeel criticus op 19 dec, voor de verbeteringen: wil ik verder 6, uiterlijk 6,5, duidelijkheid 6, reden om door te gaan 4.
-Daarna verwerkt: ringen en eerlijke brandstof, echte zwaartekracht per wereld, eigen waarden en een eigen herkenningspunt per ster
+Daarna verwerkt: eerlijke brandstof (ringen zijn op verzoek van Thijmen weer weg), echte zwaartekracht per wereld, eigen waarden en een eigen herkenningspunt per ster
 (decor.js, `p.hip % 5`), aansluitende horizon, tunnel altijd op de maan, aanwijzingen tijdens de eerste landingen, camera over de schouder.
 Nog niet opnieuw beoordeeld en nog nooit getest op een echte telefoon door Claude.

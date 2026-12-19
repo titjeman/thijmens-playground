@@ -13,7 +13,7 @@ daar echt kunnen liggen, en bouwt daarmee je basis en schip. Je kunt er twee uur
 | Scherm | Altijd horizontaal, ook met schermvergrendeling aan. Duimen links en rechts, midden vrij. |
 | Wezens | Verzonnen, maar wetenschappelijk denkbaar. Altijd met uitleg waarom het daar zou kunnen, en met het label "Verzonnen". |
 | Feiten | Kloppen. Wat we niet weten, staat er als onbekend. |
-| Nooit | Quiz, deelkaart, schieten, vasthouden om te verzamelen, wachten tot morgen, betalen om door te gaan. |
+| Nooit | Quiz, deelkaart, schieten, vasthouden om te verzamelen, wachten tot morgen, werelden ontgrendelen, betalen om door te gaan. |
 | Bewaren | Voortgang van de speler gaat nooit verloren. Oude opslag moet blijven werken. |
 
 ## De lus (wat je steeds doet)
@@ -29,7 +29,7 @@ echte plan voor de maan.
 - Elke vlucht kost brandstof: dichtbij weinig, ver veel.
 - Tank leeg? **Water splitsen** op je basis: 1 water is 4 procent tank. Direct weer verder.
 - IJs dat je op een ijswereld naar je lander brengt, gaat meteen de tank in (8% per stuk). Niets doen levert niets op.
-- Een betere motor opent verre plekken: niveau 1 Jupiter en Saturnus, niveau 3 Pluto en de sterren. Een ster die je zelf met de camera vond, is altijd open.
+- **Niets zit op slot** (besluit Thijmen, 19 dec 21:18): elke planeet, maan en ster is vanaf de eerste minuut te kiezen. Ver kost meer brandstof, en een betere motor maakt elke vlucht goedkoper. In de gasreuzen duik je.
 - Geen water en een lege tank? **De maan is altijd bereikbaar**, en daar ligt ijs in de schaduw. Je zit dus nooit vast.
 - Niets doen mag ook: zonnepanelen vullen de tank langzaam, ook als de app dicht is.
 
