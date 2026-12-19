@@ -46,4 +46,6 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 ## Ronde 3 (19 dec middag)
 - veld.js (lopen, scannen, keuzes) en spoor.js (verhaal van Noor) getest, geen fouten.
 - Elke wereld speelt anders: Titan vliegen, Europa geisers, Mars stofhozen, Io vallende brokken, bij sterren schuilen voor vlammen. Garage geeft een maanwagen bij elke landing. Test: `werk.py`.
-- [ ] Verslag van de spelrecensent (agent) verwerken, dan live zetten en artifact bijwerken.
+- [x] Spelrecensent gaf 5/10 (verhaal 8). Verwerkt: kruisje kost ver van de lander de helft, flessen zelf kiezen, rennen kost meer, 8 zwaardere vondsten plus een grote ader ver weg, minder labels, Noor als ondertitel terwijl je loopt, slot met de aarde, 8 nieuwe keuzekaarten, planetoïde bol met buit boven op rotsen, buit bewaard als de app sluit, knop 'Land op de maan' op het beginscherm.
+- Nog open uit het verslag: tunnel van 40 m echt in lopen, dampbron timen, recorders op een plank in de koepel, Noors spulletjes op elke plek, Aldebaran minder op Mars laten lijken.
+- Test: `ronde3.py`. Live op main.
