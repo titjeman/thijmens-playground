@@ -81,3 +81,7 @@ Oordeel criticus op 19 dec, voor de verbeteringen: wil ik verder 6, uiterlijk 6,
 Daarna verwerkt: eerlijke brandstof (ringen zijn op verzoek van Thijmen weer weg), echte zwaartekracht per wereld, eigen waarden en een eigen herkenningspunt per ster
 (decor.js, `p.hip % 5`), aansluitende horizon, tunnel altijd op de maan, aanwijzingen tijdens de eerste landingen, camera over de schouder.
 Nog niet opnieuw beoordeeld en nog nooit getest op een echte telefoon door Claude.
+
+
+## Actuele overdracht voor Claude
+Lees ook `sterren-dev/CHATGPT_CLAUDE_HANDOFF.md`. Dat bestand bevat de laatste commits van ChatGPT, wat nog niet getest is en de eerstvolgende concrete taken. Houd de wijzigingen op `sterrensmid` totdat Thijmen akkoord geeft.
