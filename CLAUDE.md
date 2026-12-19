@@ -38,3 +38,6 @@ Ploegleiders loggen per agent tokens/duur in `runs/ploeg-*` (`usage`), zichtbaar
 Gebouwd: ploegen, 13 agents met talenten (zichtbaar als poppetjes), verbruikspagina, volgende-stappen-lijst, schone versie, clip-pijplijn (testjob NASA in de inbox). GTA 6 verschijnt 19 nov.
 YouTube-upload gebouwd (8 nov), wacht op Thijmens eenmalige Google-setup. Let op: niet-geaudit API-project kan uploads op privé vergrendelen (script meldt dit in `warning`).
 Volgende: Sync-prompt laten meenemen `done.json.youtube` → `outputs/video-*.youtubeUrl` (Thijmen moet akkoord geven) → views automatisch ophalen → geluidseffecten (CC0) voor clips → ElevenLabs → TikTok/Instagram.
+
+## Sterrenscanner (los van het dorp)
+App in `sterren/`, live op https://titjeman.github.io/thijmens-playground/sterren/. Verder werken: lees eerst `sterren-dev/OVERDRACHT.md`.

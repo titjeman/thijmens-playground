@@ -1,6 +1,6 @@
 # Sterrensmid: overdracht (lees dit eerst)
 
-**Branch:** `sterrensmid`. De live app staat op `main`, map `sterren/` (GitHub Pages). Pas naar `main` als alles getest is.
+**Status:** staat live op `main`, map `sterren/` (GitHub Pages). Nieuw werk eerst op branch `sterrensmid`, pas na testen naar `main`.
 **Opdracht van Thijmen (19 dec 2026):** bouw concept 1 t/m 5 in de Sterrenscanner, zeer speels, maar feiten blijven kloppen. Hij wil verder kunnen waar het gebleven is.
 
 ## Ontwerp
@@ -23,3 +23,9 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 - [x] 3 maanbasis (basis.js, nog niet getest)
 - [x] 4 koppeling met menu, Vanavond en camera
 - [x] 5 (economie gemeten: alles af na ~40 avonden; daarna main en artifact) testen (economie 30 avonden, schermen), feiten, live zetten, artifact
+
+## Volgende ideeën
+- Testen op een echte telefoon: voelt de hitte eerlijk, loopt de 3D-basis soepel?
+- Wie alles af heeft (na ~40 avonden, gemeten met `econ.py`) heeft niets meer te bouwen: tweede basis op Mars?
+- Geluid bij laden, uitbarsting en bouwen. Engels. Daarna pas app-winkels.
+- Geschatte getallen in econ.py: kans dat een lading mislukt en hoeveel iemand laadt. Na een test met echte spelers bijstellen.
