@@ -22,4 +22,4 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 - [x] 2 buit pakken in de reis (nog niet getest; basis.js moet nog gemaakt worden, zonder dat bestand start de app niet)
 - [x] 3 maanbasis (basis.js, nog niet getest)
 - [x] 4 koppeling met menu, Vanavond en camera
-- [ ] (bezig: economie 30 avonden meten, daarna main) 5 testen (economie 30 avonden, schermen), feiten, live zetten, artifact
+- [x] 5 (economie gemeten: alles af na ~40 avonden; daarna main en artifact) testen (economie 30 avonden, schermen), feiten, live zetten, artifact
