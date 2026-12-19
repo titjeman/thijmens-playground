@@ -282,7 +282,7 @@ requestAnimationFrame(lus);
 // ---- wat de andere onderdelen mogen gebruiken
 const App={obj,sterren,beelden,nu,azalt,verschil,hoek,wind,open:o=>open(o),sluit:()=>sluit(),naar,meld,zetTijd,zicht,spreekUit,ingebed,wissel,paneel,paneelWeg,vel:i=>vel(i),over:o=>overOpen(o),basis:(tab,k)=>laag('basis',()=>Basis.open(App,tab),k),straks:overUren,reis:(o,opt,k)=>laag('reis',()=>Reis.open(o,App,opt),k),stem:()=>!!stemNL(),plek:()=>plek,mode:()=>mode,F:()=>F,kijk:()=>azalt(F),donker:()=>donkerOm,doel:()=>doel,hemel:(a,h)=>eqj([sin(a*G)*cos(h*G),cos(a*G)*cos(h*G),sin(h*G)]),doelWeg(){doel=null;volg_=null;tips()},volg(o){volg_=o},zoom(v){if(reis)reis.nfov=v;else fov=v},open_:()=>nuOpen,klaar:()=>tips(),
  terug(f){naLaag=f||null;if(hd&&!ingebed)history.back();else laagDicht()},loop:(b,k)=>laag('loop',()=>Loop.open(b,App),k)};
-Kalender.begin(App);Tour.begin(App);Ruimte.begin(App);Avond.begin(App);Smid.begin(App);
+Kalender.begin(App);Tour.begin(App);Ruimte.begin(App);Avond.begin(App);Smid.begin(App);$('oKlank').checked=Klank.aan;$('oKlank').onchange=e=>Klank.zet(e.target.checked);
 if(ingebed)vrij();else{$('start').hidden=false;if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 self.__sterren={App,obj,azalt,get F(){return F},get mode(){return mode},get vang(){return vang},open,naar};

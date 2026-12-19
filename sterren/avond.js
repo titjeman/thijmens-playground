@@ -7,7 +7,7 @@ const bewaar=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch{}};
 // een avond loopt door tot zes uur 's ochtends
 const dag=(t=Date.now())=>{const d=new Date(t-216e5);return floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const heeft=id=>id in log.g;
-function zie(id){if(heeft(id))return false;log.g[id]=dag();bewaar();return true}
+function zie(id){if(heeft(id))return false;log.g[id]=dag();bewaar();if(id.startsWith('o:'))Smid.telt('nieuw');return true}
 function bezoek(b){const n=log.bez[b]||0;log.bez[b]=n+1;bewaar();return n}
 let vers=false;function stempel(){const d=dag();if(log.av.includes(d))return;log.av.push(d);vers=true;bewaar();try{navigator.storage?.persist?.()}catch{}}
 // ---- de reis van vanavond: voor iedereen dezelfde bestemming. De route is persoonlijk: hij kiest wat jij nog niet zag.
@@ -43,7 +43,7 @@ function teken(){const d=dag(),o=bestemming(d),z=zoekDoel(),zm=moment(z),k=zm.k,
  $('avin').innerHTML=`${week()}
  <article class="groot"><div class="plaat ${o.soort==='diep'?'foto':''}">${beeld?`<img src="${beeld}" alt="">`:`<i style="background:rgb(${o.c||[255,210,140]});box-shadow:0 0 34px 8px rgb(${o.c||[255,210,140]})"></i>`}</div><span>Reis van vanavond</span><h3>${esc(naam(o))}</h3><p>${waarom(o)}</p><button class="vol" data-a="reis">${klaar?'Nog eens, andere route':'Vertrek'}</button>${klaar?`<em>${vink} Geweest</em>`:''}</article>
  <article><span>Zoek buiten</span><h3>${esc(naam(z))}</h3><p>${zk?'Gevonden. Morgen is er een nieuw zoekdoel.':`${groot(wanneer(zm.t))} ${waar(k)}.${her?' '+her:''}`}</p>${zk?`<em>${vink} Gevonden</em>`:'<button class="leeg" data-a="zoek">Wijs aan</button>'}</article>
- ${Smid.alarm()?`<article class="alarm"><span>Sterrenalarm, alleen vanavond</span><h3>${esc(Smid.alarm().n)}</h3><p>Beleef hem opnieuw, en pak buit die je bijna nergens vindt.</p><button class="vol" data-a="alarm">Erheen</button></article>`:''}<article class="thuis"><span>Maanbasis</span><h3>${Smid.sondeKlaar()?'Je sonde is terug':'Bouw en smeed'}</h3><p>${Smid.sondeKlaar()?'Kijk wat hij heeft meegenomen.':`Je kunt vanavond nog ${Smid.ladingen()} keer buit pakken op je reizen.`}</p><button class="leeg" data-a="basis">Naar de basis</button></article>
+ ${Smid.alarm()?`<article class="alarm"><span>Sterrenalarm, alleen vanavond</span><h3>${esc(Smid.alarm().n)}</h3><p>Beleef hem opnieuw, en pak buit die je bijna nergens vindt.</p><button class="vol" data-a="alarm">Erheen</button></article>`:''}<article class="thuis"><span>Maanbasis</span><h3>${Smid.takenOpen()?'Er ligt een beloning klaar':Smid.sondeKlaar()?'Je sonde is terug':'Bouw en smeed'}</h3><p>${Smid.sondeKlaar()?'Kijk wat hij heeft meegenomen.':`Je kunt vanavond nog ${Smid.ladingen()} keer buit pakken op je reizen.`}</p><button class="leeg" data-a="basis">Naar de basis</button></article>
  <p class="fijn">${n?`Je keek al ${n} ${n===1?'avond':'avonden'}. Een avond overslaan mag, je raakt niets kwijt.`:'Na je reis of vondst krijg je een stempel voor deze avond.'} Bewolkt? De reis kan altijd.</p>
  <p class="morgen">Morgen gaat de reis naar <b>${soort(bestemming(d+1))}</b>.</p>
  <button class="lb" data-a="log">${balk(rang())}<span>Open je logboek</span></button>`}
@@ -59,4 +59,4 @@ function logboek(){const r=rang(),L=Onderweg.L,ja=L.filter(q=>heeft('o:'+q.id)),
  +kop('Zelf gezien met de camera',ze.length)+`<p>${ze.length?ze.map(o=>esc(naam(o))).join(', ')+'.':'Scan buiten een ster of planeet. Wat de camera herkent, komt hier.'}</p><p class="fijn">Je logboek staat alleen op deze telefoon. Wis je de gegevens van je browser, dan is het weg.</p>`;App.vel('logboek')}
 function begin(a){App=a;$('avin').onclick=klik;$('login').onclick=e=>{const b=e.target.closest('[data-o]');if(b)App.open(App.obj[b.dataset.o])};if(log.av.length){const p=$('start').querySelector('p'),h=$('start').querySelector('h1');h.textContent=log.av.includes(dag())?'Nog een rondje?':'Goed dat je er bent';p.textContent=`${log.reis===dag()?'De reis van vanavond heb je gehad. Er zijn nog genoeg andere routes.':`Vanavond gaat de reis naar ${naam(bestemming(dag()))}.`} Je bent ${rang().naam} met ${rang().n} ${rang().n===1?'ontdekking':'ontdekkingen'}.`}}
 const chip=()=>log.reis===dag()?'reis gedaan':`reis naar ${naam(bestemming(dag()))}`;
-return{moment,begin,zie,heeft,bezoek,aangekomen,slot,gevonden,gescand,reis,toon,logboek,chip,bestemming,dag,zoekDoel,get log(){return log}}})();
+return{over:()=>Onderweg.L.filter(q=>!heeft('o:'+q.id)).length,moment,begin,zie,heeft,bezoek,aangekomen,slot,gevonden,gescand,reis,toon,logboek,chip,bestemming,dag,zoekDoel,get log(){return log}}})();

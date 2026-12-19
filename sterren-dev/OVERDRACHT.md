@@ -31,8 +31,8 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 - Geschatte getallen in econ.py: kans dat een lading mislukt en hoeveel iemand laadt. Na een test met echte spelers bijstellen.
 
 ## Ronde 2 (19 dec, bezig)
-- [ ] a geluid: laden, uitbarsting, binnen, bouwen, lancering
-- [ ] b schip en straal in beeld bij buit pakken
-- [ ] c opdrachten: drie per avond, met beloning
-- [ ] d leven op de basis: astronauten, karretje, lancering sonde
-- [ ] e Marsbasis, opent na de maanbasis
+- [x] a (gebouwd, nog testen) geluid: laden, uitbarsting, binnen, bouwen, lancering
+- [x] b (gebouwd, nog testen) schip en straal in beeld bij buit pakken
+- [x] c (gebouwd, nog testen) opdrachten: drie per avond, met beloning
+- [x] d (gebouwd, nog testen) leven op de basis: astronauten, karretje, lancering sonde
+- [x] e (gebouwd, nog testen) Marsbasis, opent na de maanbasis
