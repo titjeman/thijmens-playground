@@ -3,7 +3,7 @@ Object.assign(STERTEKST,{
 59774:['Megrez, de zwakste van de zeven steelpansterren. Hier zit de steel aan de pan vast. Hij hoort bij de familie van vijf sterren die samen zijn geboren.','Waar de pan en de steel elkaar raken.'],
 58001:['Phecda, de onderste hoek van de pan van de Grote Beer. Hij draait razendsnel en heeft een ring van gas om zich heen.','De onderkant van de pan, aan de kant van de steel.'],
 65477:['Alcor, het ruitertje naast Mizar. Wie hem kon zien, had goede ogen. Waarschijnlijk horen de twee echt bij elkaar.','Vlak naast Mizar, het midden van de steel.'],
-25336:['Een hete blauwe ster, zo’n tien keer zo zwaar als de zon. De naam betekent ‘vrouwelijke krijger’.','De rechterschouder van Orion.'],
+25336:['Een hete blauwe ster, zo’n acht keer zo zwaar als de zon. De naam betekent ‘vrouwelijke krijger’.','De rechterschouder van Orion.'],
 27366:['Een blauwe superreus, zo’n 26.000 graden heet. Hij lijkt zwakker dan Rigel omdat hij vooral ultraviolet licht uitzendt.','De linkervoet van Orion.'],
 25428:['Een hete ster op de grens van de Stier en de Voerman. Hij hoort officieel bij de Stier, maar maakt ook de vijfhoek van de Voerman af.','De punt van een van de hoorns van de Stier.'],
 28360:['Twee bijna gelijke sterren die in vier dagen om elkaar heen draaien. Elke twee dagen schuift de ene voor de andere.','De ster links van Capella.'],
@@ -38,9 +38,9 @@ Object.assign(STERTEKST,{
 92855:['Een hete blauwe ster in het handvat van de theepot.','In de Boogschutter, laag in de zomer.'],
 90185:['De helderste ster van de Boogschutter.','De onderkant van de theepot, in Nederland net boven de horizon.'],
 85927:['De giftige stekel van de Schorpioen. In Nederland komt hij niet of nauwelijks boven de horizon.'],
-71683:['Na de zon de dichtstbijzijnde heldere ster, samen met Toliman. Vlakbij draait Proxima Centauri, met een planeet zo groot als de aarde.','Niet te zien vanuit Nederland.'],
+71683:['Na de zon de dichtstbijzijnde heldere ster, samen met Toliman. Vlakbij draait Proxima Centauri, met een planeet die ongeveer zo zwaar is als de aarde.','Niet te zien vanuit Nederland.'],
 30438:['De op één na helderste ster van de nacht. Ruimteschepen gebruiken hem als baken om de weg te vinden.','Niet te zien vanuit Nederland.'],
-7588:['Een van de platste sterren die we kennen: hij draait zo snel dat hij op een uitgerekt ei lijkt.','Niet te zien vanuit Nederland.'],
+7588:['Een van de platste sterren die we kennen: hij draait zo snel dat hij eruitziet als een platgedrukte bal.','Niet te zien vanuit Nederland.'],
 17702:['Alcyone, de helderste van de Plejaden. Duizend keer zo fel als de zon, met een ring van gas om zijn evenaar.','Het midden van het kluitje van de Plejaden.']});
 // waarom: hoe de ster eruitziet in de render
 const STERVORM={97649:{plat:.83},49669:{plat:.76},7588:{plat:.72},91262:{plat:.88},105199:{plat:.84},746:{plat:.85},86032:{plat:.86},
@@ -60,11 +60,11 @@ Per:['De Perseïden zijn stof van komeet Swift-Tuttle. In de nacht van 12 op 13 
 Sgr:['Uit deze richting kwam in 1977 het Wow!-signaal, een radiopiep die nog steeds niet met zekerheid is verklaard.'],
 Sco:['In Polynesië is dit geen schorpioen, maar de vishaak waarmee Maui eilanden uit zee trok.'],
 Aql:['Met Vega en Deneb vormt Altair de Zomerdriehoek. In Japan en China zijn Altair en Vega geliefden, gescheiden door de Melkweg.'],
-And:['Andromeda werd aan een rots geketend als offer voor een zeemonster, tot Perseus haar redde.'],
+And:['Het Andromedastelsel is naar dit beeld genoemd, niet andersom.'],
 Peg:['Het paard sprong volgens de mythe uit het bloed van Medusa.','Vlak bij het vierkant staat 51 Pegasi. Daar werd in 1995 de eerste planeet bij een zonachtige ster gevonden.'],
 Vir:['Hier ligt sterrenstelsel M87, met het eerste zwarte gat dat ooit is gefotografeerd.'],
 CMa:['Als Sirius vlak voor de zon opkwam, begon in het oude Egypte de overstroming van de Nijl. Onze ‘hondsdagen’ komen hiervandaan.'],
-Aur:['Capella betekent ‘geitje’. De voerman draagt haar op zijn schouder.'],
+Aur:['Capella betekent ‘geitje’ in het Latijn.'],
 Boo:['Het licht van Arcturus opende in 1933 de wereldtentoonstelling van Chicago, via een lichtgevoelige cel.'],
 Her:['De zon vliegt, met ons erbij, met ongeveer 70.000 km/u in de richting van Hercules.'],
 Dra:['Rond de bouw van de piramides was Thuban, in deze draak, de poolster.'],
@@ -74,14 +74,14 @@ Cet:['Mira betekent ‘de wonderbaarlijke’. De ster sleept een staart van 13 l
 Aqr:['Hier ligt TRAPPIST-1, een kleine rode ster met zeven planeten die ongeveer zo groot zijn als de aarde.'],
 Cnc:['Een van de planeten hier, 55 Cancri e, is zo heet dat zijn oppervlak waarschijnlijk uit lava bestaat.'],
 Psc:['De zon staat aan het begin van de lente in dit beeld.'],Ari:['Vroeger begon hier de lente. Daarom is Ram het eerste teken van de dierenriem.'],Cap:['Neptunus werd in 1846 vlak bij dit beeld ontdekt.'],Lib:['Het enige beeld van de dierenriem dat geen levend wezen is.'],
-Cru:['Het kleinste van alle 88 beelden. Het staat op de vlaggen van onder andere Australië en Nieuw-Zeeland.'],Cen:['Hier staat Proxima Centauri, na de zon de dichtstbijzijnde ster.'],Sct:['Het schild van de Poolse koning Jan Sobieski, die in 1683 Wenen hielp bevrijden.'],Com:['Het afgeknipte haar van koningin Berenice van Egypte, het enige beeld dat naar een echt bestaand persoon verwijst, samen met Schild.']};
+Cru:['Het kleinste van alle 88 beelden. Het staat op de vlaggen van onder andere Australië en Nieuw-Zeeland.'],Cen:['Hier staat Proxima Centauri, na de zon de dichtstbijzijnde ster.'],Sct:['Het schild van de Poolse koning Jan Sobieski, die in 1683 Wenen hielp bevrijden.'],Com:['Het afgeknipte haar van koningin Berenice van Egypte, die echt heeft bestaan.']};
 // wie bedacht het beeld?
 const MAKER={};for(const k of'Aps Cha Dor Gru Hyi Ind Mus Pav Phe TrA Tuc Vol'.split(' '))MAKER[k]='Bedacht door Nederlandse zeelieden. Pieter Dirkszoon Keyser en Frederick de Houtman legden deze zuidelijke sterren rond 1596 vast tijdens de eerste Nederlandse reis naar Indië.';
 for(const k of'Cam Mon Col Cru'.split(' '))MAKER[k]='Op de kaart gezet door Petrus Plancius, een dominee en kaartenmaker uit Amsterdam, rond 1600.';
 for(const k of'CVn Lac LMi Lyn Sct Sex Vul'.split(' '))MAKER[k]='Bedacht door Johannes Hevelius uit Gdansk, rond 1687, om lege stukken hemel op te vullen.';
 for(const k of'Ant Cae Cir For Hor Men Mic Nor Oct Pic Pyx Ret Scl Tel'.split(' '))MAKER[k]='Bedacht door de Fransman Lacaille, die rond 1752 bij Kaap de Goede Hoop duizenden sterren telde. Hij vernoemde beelden naar gereedschap en instrumenten.';
-for(const k of'Car Pup Vel'.split(' '))MAKER[k]='Ooit één enorm schip, de Argo van Jason. Het is in drieën geknipt omdat het te groot was.';MAKER.Com='Al in de oudheid bekend, maar pas in de 16e eeuw een officieel beeld.';
+for(const k of'Car Pup Vel'.split(' '))MAKER[k]='Ooit één enorm schip, de Argo van Jason. Het is in drieën geknipt omdat het te groot was.';MAKER.Men='Bedacht door de Fransman Lacaille rond 1752. Hij noemde dit beeld naar de Tafelberg bij Kaapstad, waar hij de sterren telde.';MAKER.Com='Al in de oudheid bekend, maar pas in de 16e eeuw een officieel beeld.';
 const OUDBEELD='Een van de 48 beelden die Ptolemaeus bijna 1.900 jaar geleden al opschreef in Egypte.';
 // schijnbare breedte × hoogte aan de hemel, in boogminuten (volle maan = 31)
 const HEMELMAAT={M31:[190,60],M42:[85,60],M45:[110,110],Hyaden:[330,330],M44:[95,95],M13:[20,20],'h+chi':[60,30],M33:[70,42],M8:[90,40]};
-const ZOEKWOORD={'b:UMa':'steelpan grote wagen big dipper','b:UMi':'kleine steelpan','d:GC':'zwart gat sagittarius a','s:11767':'noordster north star','d:M45':'zevengesternte subaru pleiaden','d:M31':'andromedanevel','b:Cyg':'noorderkruis','s:97649':'zomerdriehoek','s:91262':'zomerdriehoek','s:102098':'zomerdriehoek','s:32349':'winterdriehoek hondsster','s:27989':'betelgeuse beetlejuice winterdriehoek','p:Venus':'avondster morgenster','p:Moon':'volle maan','m:Earth':'wereld thuis'};
+const ZOEKWOORD={'b:UMa':'steelpan grote wagen big dipper','b:UMi':'kleine steelpan','d:GC':'zwart gat zwarte gat sagittarius a','s:11767':'noordster noorderster north star','d:M45':'zevengesternte subaru pleiaden','d:M31':'andromedanevel','b:Cyg':'noorderkruis','s:97649':'zomerdriehoek','s:91262':'zomerdriehoek','s:102098':'zomerdriehoek','s:32349':'winterdriehoek hondsster','s:27989':'betelgeuse beetlejuice winterdriehoek','p:Venus':'avondster morgenster','p:Moon':'volle maan','m:Earth':'wereld thuis'};

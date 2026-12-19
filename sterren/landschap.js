@@ -1,7 +1,7 @@
 // Uitzicht ter plekke: een berekend landschap of wolkendek met de juiste lucht, zon en zwaarte van die wereld
 const Landschap=(()=>{
 const FS=`precision highp float;
-uniform vec2 R;uniform float T,yaw,pit,ruw,krater,wolk,mist,zongr,sterren,deeltje,barst,flits,bolr,golf,zaad,ringb,meer,rots,slier,rook;uniform vec3 wv;uniform vec3 zon,zk,lo,hi,ga,gb,mk,bol,bolk;uniform sampler2D X,V;
+uniform vec2 R;uniform float T,yaw,pit,ruw,krater,wolk,mist,zongr,sterren,deeltje,barst,flits,bolr,golf,zaad,ringb,meer,rots,slier,rook,vlak;uniform vec3 wv;uniform vec3 zon,zk,lo,hi,ga,gb,mk,bol,bolk;uniform sampler2D X,V;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p,int o){float s=0.,a=.5;for(int i=0;i<7;i++){if(i>=o)break;s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.47;}return s;}
@@ -10,6 +10,7 @@ float H(vec2 p,int o){p+=zaad*vec2(37.,-23.);
  float a=ruw*(fb(p*.11,o)*3.6-1.9);a+=ruw*2.2*smoothstep(14.,60.,length(vec2(p.y-zaad*-23.,(p.x-zaad*37.)*.6)))*fb(p*.045+7.,3);
  if(golf>0.)a+=golf*(.5+.5*sin(p.x*1.1+p.y*.55+fb(p*.35,3)*5.))*.32;
  if(krater>0.)a+=krater*(kr(p,17.)+kr(p+31.,7.)+kr(p+5.,2.9)*.8+(o>4?kr(p,1.1)*.7:0.));
+ if(vlak>.5)a+=9.*smoothstep(26.,60.,length(vec2(p.y-zaad*-23.,(p.x-zaad*37.)*.55)))*pow(fb(p*.09+2.,4),1.6);
  if(barst>0.){float v=abs(fb(p*.55,4)-.45);a-=barst*.35*smoothstep(.05,0.,v);}
  if(rots>0.){for(int i=0;i<2;i++){float s=i==0?1.7:.62;vec2 g=floor(p/s),f=fract(p/s)-.5;float w=h(g+s);if(w>.72){vec2 q=vec2(h(g+1.7),h(g+5.3))*.4-.2;float k=.1+.2*h(g+2.9);vec2 e=(f-q)/k;e.x*=.8+.5*h(g+4.);float l=dot(e,e);if(l<1.)a+=rots*s*k*sqrt(1.-l)*(.45+.9*n(p*6./s));}}}
  return max(a,meer);}
@@ -31,7 +32,7 @@ void main(){vec2 u=(gl_FragCoord.xy-.5*R)/R.y*1.15;float cy=cos(yaw),sy=sin(yaw)
  float t=.05,g=-1.;for(int i=0;i<90;i++){vec3 p=o+d*t;float y=p.y-H(p.xz,4);if(y<.002*t){g=t;break;}t+=max(.02,y*.42)+t*.004;if(t>130.||(d.y>0.&&p.y>14.))break;}
  if(g<0.&&(d.y<-.004||(t<130.&&o.y+d.y*t<13.)))g=min(t,130.);
  vec3 s=lucht(d),c=s;
- if(g>0.){vec3 p=o+d*g;float e=max(.012,g*.006);float ver=smoothstep(22.,85.,g);float a=H(p.xz,7);vec3 N=normalize(vec3(a-H(p.xz+vec2(e,0.),7),e,a-H(p.xz+vec2(0.,e),7)));bool nat=a<=meer+.001;if(nat)N=normalize(vec3(.015*(n(p.xz*3.+T*.4)-.5),1.,.03*(n(p.xz*vec2(1.5,5.)+T*.5)-.5)));
+ if(g>0.){vec3 p=o+d*g;float e=max(.012,g*.006);float ver=smoothstep(22.,85.,g);float a=H(p.xz,7);vec3 N=normalize(vec3(a-H(p.xz+vec2(e,0.),7),e,a-H(p.xz+vec2(0.,e),7)));bool nat=vlak<.5&&a<=meer+.001;if(vlak>.5&&a<=meer+.001){N=normalize(vec3(.06*(n(p.xz*1.4)-.5),1.,.06*(n(p.xz*1.4+5.)-.5)));}if(nat)N=normalize(vec3(.015*(n(p.xz*3.+T*.4)-.5),1.,.03*(n(p.xz*vec2(1.5,5.)+T*.5)-.5)));
   float li=max(0.,dot(N,zon)),sh=1.;{float q=.15;for(int i=0;i<14;i++){vec3 w=p+zon*q;float y=w.y-H(w.xz,4);sh=min(sh,smoothstep(-.02,.06+q*.03,y));q*=1.45;}}sh=mix(sh,.75,ver);N=normalize(mix(N,vec3(0.,1.,0.),ver*.8));li=max(0.,dot(N,zon));
   float v=fb(p.xz*.7,5);vec3 b=mix(ga,gb,smoothstep(.3,.7,v+N.y*.25-.12));if(wolk<.5)b*=.72+.5*n(p.xz*9.)*exp(-g*.08)+.1;
   if(barst>0.){float k=abs(fb(p.xz*.55,4)-.45);b*=mix(.45,1.,smoothstep(0.,.05,k));}
@@ -40,7 +41,7 @@ void main(){vec2 u=(gl_FragCoord.xy-.5*R)/R.y*1.15;float cy=cos(yaw),sy=sin(yaw)
  if(deeltje>0.){for(int i=0;i<3;i++){float l=float(i);vec2 q=u*(5.+l*5.)+vec2(deeltje>1.5?T*.35:-T*(2.2+l),deeltje>1.5?T*(3.4-l*.7):T*.12);vec2 k=floor(q),z=fract(q)-.5;float w=h(k+l*7.);if(w>.72){vec2 m=vec2(h(k+2.),h(k+6.))*.6-.3;z-=m;float a=deeltje>1.5?smoothstep(.03,0.,abs(z.x-z.y*.1))*smoothstep(.22,.0,abs(z.y)):smoothstep(.05,0.,length(z*vec2(.45,1.)));c=mix(c,(deeltje>1.5?vec3(1.,.9,.6):mk*1.25),a*.35);}}}
  c*=1.-.25*dot(u,u);gl_FragColor=vec4(pow(1.-exp(-c*1.5),vec3(1./2.1)),1.);}`;
 // zongr = schijnbare straal van de zon in radialen (op aarde .00465), hier echt op schaal
-const Z=.00465,basis={ruw:.7,krater:0,wolk:0,mist:.004,sterren:0,deeltje:0,barst:0,flits:0,golf:0,bolr:0,zaad:0,ringb:0,meer:-99,rots:0,slier:0,rook:0,wv:[.5,.8,.5],bol:[0,.4,1],bolk:[1,1,1],zk:[1,.95,.85],zon:[.45,.32,.83]};
+const Z=.00465,basis={ruw:.7,krater:0,wolk:0,mist:.004,sterren:0,deeltje:0,barst:0,flits:0,golf:0,bolr:0,zaad:0,ringb:0,meer:-99,rots:0,slier:0,rook:0,vlak:0,wv:[.5,.8,.5],bol:[0,.4,1],bolk:[1,1,1],zk:[1,.95,.85],zon:[.45,.32,.83]};
 const W={
 Moon:{zonw:1,bolr:.0166,rots:.5,ruw:.55,krater:1,sterren:.55,mist:0,lo:[0,0,0],hi:[0,0,0],ga:[.2,.195,.185],gb:[.42,.41,.39],mk:[0,0,0],zongr:Z,zon:[-.75,.3,.6],bol:[.16,.40,1],tex:'earth.jpg'},
 Mercury:{zonw:1,zaad:7,rots:.5,ruw:.6,krater:1,sterren:.5,mist:0,lo:[0,0,0],hi:[0,0,0],ga:[.2,.18,.16],gb:[.43,.39,.35],mk:[0,0,0],zk:[1.35,1.3,1.2],zongr:Z*2.6,zon:[.3,.36,.9]},
@@ -51,8 +52,8 @@ Saturn:{zonw:1,zaad:1,ringb:.42,wv:[.3,.9,.75],wolk:1,mist:.014,flits:.4,lo:[.9,
 Uranus:{zonw:1,zaad:2,slier:.25,wv:[.22,.7,.32],wolk:1,mist:.018,lo:[.45,.74,.78],hi:[.1,.3,.4],ga:[.32,.6,.66],gb:[.78,.95,.96],mk:[.46,.74,.78],zk:[.5,.6,.6],zongr:Z*.052,zon:[-.3,.3,.9]},
 Neptune:{zonw:1,zaad:3.4,slier:.85,wv:[.28,1.1,1.],wolk:1,mist:.014,lo:[.2,.42,.76],hi:[.03,.1,.3],ga:[.13,.3,.62],gb:[.75,.88,1],mk:[.2,.42,.75],zk:[.45,.52,.62],zongr:Z*.033,zon:[.35,.28,.9]},
 Titan:{zaad:3,meer:-.2,rots:.35,ruw:1.1,mist:.022,lo:[.7,.42,.14],hi:[.5,.3,.1],ga:[.2,.11,.05],gb:[.36,.21,.09],mk:[.68,.4,.14],zk:[.2,.12,.05],zongr:.0001,deeltje:2},
-Pluto:{zonw:1,zaad:9,rots:.35,ruw:.9,barst:.35,sterren:.6,mist:.0005,lo:[.03,.05,.09],hi:[0,0,0],ga:[.46,.36,.28],gb:[.88,.82,.74],mk:[.03,.05,.09],zk:[.8,.8,.85],zongr:.0009,zon:[-.5,.26,.85]},
-Io:{zonw:1,zaad:6,rots:.7,rook:1,ruw:.6,krater:.25,sterren:.5,mist:0,lo:[0,0,0],hi:[0,0,0],ga:[.42,.26,.07],gb:[.82,.7,.28],mk:[0,0,0],zongr:Z*.19,zon:[.7,.28,.5],bolr:.17,bol:[.2,.5,1],tex:'jupiter.jpg'},
+Pluto:{zonw:1,zaad:9,rots:.5,ruw:.5,meer:-.35,vlak:1,sterren:.6,mist:.0012,lo:[.07,.11,.19],hi:[0,0,0],ga:[.78,.66,.54],gb:[1,.95,.87],mk:[.08,.12,.2],zk:[1.5,1.45,1.4],zongr:.0009,zon:[-.5,.26,.85]},
+Io:{zonw:1,zaad:6,rots:.7,rook:1,ruw:.75,sterren:.5,mist:0,lo:[0,0,0],hi:[0,0,0],ga:[.42,.26,.07],gb:[.82,.7,.28],mk:[0,0,0],zongr:Z*.19,zon:[.7,.28,.5],bolr:.17,bol:[.2,.5,1],tex:'jupiter.jpg'},
 Ganymede:{zonw:1,zaad:8,ruw:.5,krater:.5,golf:1.1,sterren:.55,mist:0,lo:[0,0,0],hi:[0,0,0],ga:[.3,.28,.26],gb:[.68,.67,.64],mk:[0,0,0],zongr:Z*.19,zon:[-.5,.3,.8],bolr:.066,bol:[.22,.42,1],tex:'jupiter.jpg'},
 Callisto:{zonw:1,zaad:5,ruw:.4,krater:1,rots:.5,sterren:.55,mist:0,lo:[0,0,0],hi:[0,0,0],ga:[.16,.14,.12],gb:[.5,.47,.43],mk:[0,0,0],zongr:Z*.19,zon:[.55,.26,.8],bolr:.038,bol:[-.2,.42,1],tex:'jupiter.jpg'},
 Europa:{zonw:1,zaad:0,ruw:.35,barst:1.2,sterren:.5,mist:0,lo:[0,0,0],hi:[0,0,0],ga:[.5,.4,.34],gb:[.86,.86,.84],mk:[0,0,0],zongr:Z*.19,zon:[-.8,.3,.5],bolr:.104,bol:[.2,.36,1],tex:'jupiter.jpg'}};
@@ -64,5 +65,5 @@ function maak(cv){const gl=cv.getContext('webgl',{antialias:false,preserveDrawin
  const io=new IntersectionObserver(e=>zicht=e.at(-1).isIntersecting);let tel=0,som=0;
  function lus(n){raf=requestAnimationFrame(lus);if(!zicht||n-vorig<38)return;const dt=n-vorig;vorig=n;if(dt<600&&++tel>4){som+=dt;if(tel===24){if(som/20>75&&kw>.3){kw*=.68;maat()}tel=som=0}}if(stil&&t0)return;t0=1;teken(6+n/1000%600)}
  cv.style.touchAction='pan-y';cv.onpointerdown=e=>{sl=[e.clientX,e.clientY];try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(!sl)return;yaw-=(e.clientX-sl[0])*.005;pit=Math.max(-.25,Math.min(.6,pit+(e.clientY-sl[1])*.004));sl=[e.clientX,e.clientY];if(stil)teken(6)};cv.onpointerup=cv.onpointercancel=()=>sl=null;
- return{toon(p){cancelAnimationFrame(raf);w={...basis,...p};yaw=0;pit=.06;t0=0;maat();const z=Math.hypot(...w.zon);w.zon=w.zon.map(v=>v/z);for(const k of['ruw','krater','wolk','mist','zongr','sterren','deeltje','barst','flits','golf','bolr','zaad','ringb','meer','rots','slier','rook'])gl.uniform1f(u(k),w[k]);for(const k of['zon','zk','lo','hi','ga','gb','mk','bol','bolk','wv'])gl.uniform3fv(u(k),w[k]);leeg();if(w.tex)fetch('tex/'+w.tex).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(i=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i)).catch(()=>{});io.observe(cv);vorig=performance.now();raf=requestAnimationFrame(lus)},stop(){cancelAnimationFrame(raf);io.disconnect()},beeld:teken,kijk(a,b){yaw+=a;pit=Math.max(-.25,Math.min(.7,pit+b))},vast(){kw=1;maat()}}}
+ return{toon(p){cancelAnimationFrame(raf);w={...basis,...p};yaw=0;pit=.06;t0=0;maat();const z=Math.hypot(...w.zon);w.zon=w.zon.map(v=>v/z);for(const k of['ruw','krater','wolk','mist','zongr','sterren','deeltje','barst','flits','golf','bolr','zaad','ringb','meer','rots','slier','rook','vlak'])gl.uniform1f(u(k),w[k]);for(const k of['zon','zk','lo','hi','ga','gb','mk','bol','bolk','wv'])gl.uniform3fv(u(k),w[k]);leeg();if(w.tex)fetch('tex/'+w.tex).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(i=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i)).catch(()=>{});io.observe(cv);vorig=performance.now();raf=requestAnimationFrame(lus)},stop(){cancelAnimationFrame(raf);io.disconnect()},beeld:teken,kijk(a,b){yaw+=a;pit=Math.max(-.25,Math.min(.7,pit+b))},vast(){kw=1;maat()}}}
 return{maak,W,Z}})();
