@@ -75,7 +75,7 @@ for (const [id, kat, naam, type, ra, de, m, lj, afst, r, t, h, ls, weet, gr] of 
 // het echte beeld van een zwart gat: lichtstralen die door de zwaartekracht buigen, stap voor stap gevolgd
 const GLSL_GAT = `
 vec3 zwartgat(vec2 u,float tijd,vec3 kl,float straal,out float dek){vec3 o=vec3(0.,1.35,-11.),d=normalize(vec3(u.x*.62,u.y*.62-.11,1.));float ck=cos(.35),sk=sin(.35);o.xy=mat2(ck,sk,-sk,ck)*o.xy;d.xy=mat2(ck,sk,-sk,ck)*d.xy;vec3 c=vec3(0.);float al=0.;vec3 h=cross(o,d);float h2=dot(h,h);vec3 p=o;bool in_=false;
-for(int i=0;i<150;i++){float r=length(p);if(r<1.){in_=true;break;}if(r>14.&&dot(p,d)>0.)break;float st=clamp(r*.075,.03,.5);vec3 a=-1.5*h2*p/pow(r,5.);d+=a*st;vec3 q=p+d*st;
+for(int i=0;i<150;i++){float r=length(p);if(r<1.){in_=true;break;}if(r>14.&&dot(p,d)>0.)break;float st=clamp(r*.075,.03,.5)*(.86+.28*fract(sin(dot(u,vec2(91.7,47.3))+float(i)*7.1)*4375.5));vec3 a=-1.5*h2*p/pow(r,5.);d+=a*st;vec3 q=p+d*st;
 if(p.y*q.y<0.){vec3 s=mix(p,q,abs(p.y)/(abs(p.y)+abs(q.y)));float R=length(s.xz);if(R>2.35&&R<6.6){float an=atan(s.z,s.x),w=an*1.+tijd*1.9/pow(R,1.5)*3.;float f=fbm(vec3(R*2.6,cos(w)*2.2,sin(w)*2.2))*.75+.5*fbm(vec3(R*7.,cos(w)*3.,sin(w)*3.));float warm=pow(2.35/R,2.1);float dop=1.+.62*(-s.z*0.+s.x)/R*1.;float l=f*f*2.6*warm*pow(max(.15,dop),2.6)*smoothstep(6.6,4.6,R)*smoothstep(2.35,2.6,R);vec3 k=mix(kl*vec3(1.,.62,.42),mix(kl,vec3(1.),.55),clamp(warm*1.15*dop-.15,0.,1.));c+=(1.-al)*k*l*2.1;al+=(1.-al)*clamp(l*.9,0.,.85);}}
 if(straal>0.){float ax=length(q.xz),ay=abs(q.y);c+=(1.-al)*vec3(.45,.62,1.)*straal*.05*exp(-ax*ax/(.012+.004*ay*ay))*st*smoothstep(.9,2.5,ay)*exp(-ay*.16);}p=q;}
 dek=in_?1.:al;return in_?c:c;}`;

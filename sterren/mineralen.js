@@ -55,7 +55,7 @@ const L = {
   diamant:     {n: 'Diamant', s: 'koolstof', v: 'octa', k: [0xb9d4e6, 0x6f94b0], r: .02, t: 'Koolstof die flink onder druk heeft gestaan. Er is een verre planeet die misschien voor een groot deel uit diamant en grafiet bestaat.'},
   magnetiet:   {n: 'Magnetiet', s: 'ijzer', v: 'octa', k: [0x34383e, 0x7a828c], m: .85, r: .25, t: 'Het sterkst magnetische mineraal dat er is. Duiven en sommige bacteriën hebben er korreltjes van in hun lijf om het noorden te vinden.'},
   kwarts:      {n: 'Kwarts', s: 'zuurstof', v: 'kristal', k: [0xe6eef2, 0xa8c0cc], r: .04, t: 'Silicium en zuurstof. Knijp erin en er ontstaat een beetje stroom. In een horloge trilt er een stukje 32.768 keer per seconde.'},
-  goudader:    {n: 'Goud', s: 'goud', v: 'goud', k: [0xffc02e, 0xe8e4dc], m: 1, r: .18, t: 'Vrijwel al het goud ontstaat als dode sterren botsen. De ring van je oma is dus ouder dan de aarde.'},
+  goudader:    {n: 'Goud', s: 'goud', v: 'goud', k: [0xffc02e, 0xe8e4dc], m: 1, r: .18, t: 'Vrijwel al het goud ontstaat als dode sterren botsen. In metaalrijke planetoïden zit er meer van dan in gewone steen. De ring van je oma is dus ouder dan de aarde.'},
 };
 // welke soort levert deze wereld voor een grondstof, en hoe vaak
 const W = {
@@ -72,7 +72,8 @@ const W = {
   enceladus:{oceaanijs: .55, silica: .3, co2ijs: .15},
   ceres:    {natteklei: .4, soda: .35, kometenijs: .25},
   komeet:   {kometenijs: .7, donkerstof: .3},
-  puin:     {kamaciet: .46, pallasiet: .18, natteklei: .22, meteorijzer: .14},
+  psyche:   {kamaciet: .46, pallasiet: .24, magnetiet: .18, goudader: .12},
+  puin:     {kamaciet: .44, pallasiet: .18, natteklei: .22, meteorijzer: .13, goudader: .03},
   ster:     {diamant: .18, grafiet: .3, kwarts: .22, magnetiet: .3},
   rood:     {sic: .5, grafiet: .28, korund: .22},
   blauw:    {korund: .4, amethist: .42, rutiel: .18},
