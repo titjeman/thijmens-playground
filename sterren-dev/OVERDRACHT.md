@@ -29,3 +29,10 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 - Wie alles af heeft (na ~40 avonden, gemeten met `econ.py`) heeft niets meer te bouwen: tweede basis op Mars?
 - Geluid bij laden, uitbarsting en bouwen. Engels. Daarna pas app-winkels.
 - Geschatte getallen in econ.py: kans dat een lading mislukt en hoeveel iemand laadt. Na een test met echte spelers bijstellen.
+
+## Ronde 2 (19 dec, bezig)
+- [ ] a geluid: laden, uitbarsting, binnen, bouwen, lancering
+- [ ] b schip en straal in beeld bij buit pakken
+- [ ] c opdrachten: drie per avond, met beloning
+- [ ] d leven op de basis: astronauten, karretje, lancering sonde
+- [ ] e Marsbasis, opent na de maanbasis
