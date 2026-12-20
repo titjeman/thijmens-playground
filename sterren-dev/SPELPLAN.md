@@ -6,6 +6,7 @@
 - De thuisbasis wordt het hart, met de bediening van een gemoedelijk bouwspel: schermvullend, tikken en slepen in het beeld,
   korte productieketens en een bestelbord. Geen namen, figuren of beelden van een bestaand spel overnemen.
 - Alle planeten zo realistisch mogelijk, elk met iets leuks om te doen. Schuilen voor straling vindt hij gaaf: uitbreiden.
+- Simpele werelden mogen kort zijn. Plekken met iets zeldzaams duren langer en zijn moeilijker. Alles blijft wel vanaf het begin bereikbaar.
 - Niets live (main) zonder zijn akkoord. Werk op `sterrensmid`.
 - Plan voor vier weken staat in het dashboard en wacht op zijn akkoord voordat de basis wordt verbouwd.
 
