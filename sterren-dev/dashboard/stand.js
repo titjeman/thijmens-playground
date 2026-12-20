@@ -15,7 +15,7 @@ launch: {
  later: [
   ['Geld vragen of in de App Store','Enkele planeetkaarten hebben een licentie die daar lastig bij past. Die moeten dan eerst vervangen worden. Gratis op een website is geen probleem zolang de bronnen vermeld blijven.'],
   ['Een eigen webadres','Niet nodig, wel makkelijker te delen.']],
- klaar: ['Laadschermen met echte voortgang','Pauze, ook als je even een andere app opent','Geluid, trillen, kijksnelheid en beeldkwaliteit instellen','Waarschuwing voor schrik en flitsen, met een rustige stand','Voortgang met reservekopie, en mee te nemen naar een andere telefoon','Uitleg in plaats van een bevroren scherm als er iets misgaat','Werkt zonder internet na de eerste keer','Plaatje en tekst als je de link deelt','Twintig werelden, zestien bezigheden, negentien vreemde vondsten, een slot en een zware stand']},
+ klaar: ['Laadschermen met echte voortgang','Pauze, ook als je even een andere app opent','Geluid, trillen, kijksnelheid en beeldkwaliteit instellen','Waarschuwing voor schrik en flitsen, met een rustige stand','Voortgang met reservekopie, en mee te nemen naar een andere telefoon','Uitleg in plaats van een bevroren scherm als er iets misgaat','Werkt zonder internet na de eerste keer','Plaatje en tekst als je de link deelt','Basis: elk gebouw dient je tochten, bouwen via een winkel, krediet koopt grondstoffen','Twintig werelden, zestien bezigheden, negentien vreemde vondsten, een slot en een zware stand']},
 volgende: [
  {n: 'Vijf landingen op jouw telefoon', w: 'De survivalversie is gemeten met een bot en bekeken op beeld. Of het spannend en eerlijk voelt en soepel loopt, weet alleen jij.', k: 'Klaar als je Maan, Mars, Europa, Venus en Pluto hebt gedaan en zegt waar je doodging en of je snapte waarom.'},
  {n: 'Balans bijstellen op wat jij meemaakt', w: 'Alle getallen staan in één bestand, overleven.js. De tijden per wereld staan hieronder bij het bewijs.', k: 'Klaar als een eerste dood leerzaam voelt en een derde landing op dezelfde plek merkbaar langer duurt.'},
@@ -108,6 +108,7 @@ ideeen: [
  ['Schip aankleden',3,3,2,'nee','Je ziet het schip maar enkele seconden.'],
  ['Wrakken en verlaten stations',3,4,3,'nee','Vraagt een verhaal, en dat wil je juist niet.']],
 besluiten: [
+ ['20 dec','Groente is weg, de kas maakt lucht','De kas maakt zuurstof en koolstof voor je pak en flessen. Gebouwen bouw je via de knop Bouwen, er staan geen lege kavels meer.'],
  ['20 dec','Altijd meteen live','Besluit van Thijmen. Elke ronde gaat naar main en staat dan op de site.'],
  ['20 dec','De knop rechtsboven is nu pauze','Stoppen zit in het pauzescherm. Instellingen ook.'],
  ['20 dec','Niet meer in beeld wat er te doen is','Besluit van Thijmen. Geen tellers voor klussen, grotten of kernen. De uitleg komt pas als je erbij staat.'],

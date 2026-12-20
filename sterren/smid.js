@@ -44,7 +44,7 @@ const PAK=['zuurstof','warm','koel','straling','energie','beweging','pantser'];
 let App=null,s={};const ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 let kop=0;function laadop(){s={};try{s=ob(JSON.parse(Proef.lees(KEY)||'{}'))}catch{try{s=ob(JSON.parse(localStorage.getItem(Proef.key(KEY)+'.kopie')||'{}'))}catch{}}for(const k of['m','sch','geb','klaar'])s[k]=ob(s[k])}laadop();
 // testmodus: na elke wijziging is alles weer vol
-function vul(){for(const k in STOF)s.m[k]=Proef.VEEL;s.sp=ob(s.sp);for(const k of['groente','maaltijd','plaat','glas'])s.sp[k]=Proef.VEEL;s.kr=Proef.VEEL;s.tk=ruimte();s.tkt=Date.now();s.vl=max(2,+s.vl||0)}
+function vul(){for(const k in STOF)s.m[k]=Proef.VEEL;s.sp=ob(s.sp);for(const k of['plaat','glas'])s.sp[k]=Proef.VEEL;s.kr=Proef.VEEL;s.tk=ruimte();s.tkt=Date.now();s.vl=max(2,+s.vl||0)}
 const bewaar=()=>{if(window.OPSLAG_DICHT)return;if(Proef.aan)vul();try{localStorage.setItem(Proef.key(KEY),JSON.stringify(s));if(s.vl>0&&Date.now()-kop>6e4){kop=Date.now();localStorage.setItem(Proef.key(KEY)+'.kopie',JSON.stringify(s));navigator.storage?.persist?.().catch(()=>0)}}catch{if(!kop){kop=1;App?.meld?.(BT.t('opslagVol'))}}};
 // wisselen tussen testmodus en normaal: elk zijn eigen opslag
 function wisselProef(){bewaar();Proef.zet(!Proef.aan);laadop();Avond.laadop();if(Proef.aan)bewaar();vers()}

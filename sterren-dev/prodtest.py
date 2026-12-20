@@ -13,9 +13,9 @@ try:
      for(const w of['kas','smelter'])P.oogst(w);
      if(!Smid.geb('smelter')&&Smid.kan(Smid.prijs(Smid.BOUW.smelter.k)))Smid.bouw('smelter');
      for(let i=0;i<3;i++)if(P.lever(i)){const t=(nu-t0)/6e4;gat=Math.max(gat,t-laatst);laatst=t;lv++}
-     for(const w of['kas','smelter'])P.beter(w);while(P.heb('ijs')<8&&P.heb('kr')>75)P.ruil();
+     for(const w of['kas','smelter'])P.beter(w);while(P.heb('ijs')<8&&P.heb('kr')>75)P.koopStof('ijs');
      // maak wat gevraagd wordt
-     const tek={};for(const o of P.bestellingen())for(const k in o.v)tek[k]=(tek[k]||0)+o.v[k];for(const k in P.RECEPT){const onder=P.rij(P.RECEPT[k].w).filter(q=>q.r===k).length*P.RECEPT[k].uit;if((tek[k]||0)>P.heb(k)+onder)P.zetAan(k)}if((tek.maaltijd||0)>P.heb('maaltijd')&&P.heb('groente')<2)P.zetAan('groente');if(P.heb('groente')<4)P.zetAan('groente');
+     const tek={};for(const o of P.bestellingen())for(const k in o.v)tek[k]=(tek[k]||0)+o.v[k];for(const k in P.RECEPT){const u=P.uitVan(k),onder=P.rij(P.RECEPT[k].w).filter(q=>q.r===k).length*P.RECEPT[k].uit;if((tek[u]||0)>P.heb(u)+onder)P.zetAan(k)}if(P.heb('zuurstof')<6)P.zetAan('lucht');
      // om de 6 minuten een landing met een gewone rugzak
      if(m%6===5){const c=wer.filter(p=>Smid.haalt(p)),p=c[land%c.length]||wer[0];if(Smid.start(p)){const l=p.b,u={};let kg=10;const ks=Object.keys(l);for(let i=0;i<12;i++){let r=Math.random(),k=ks[0];for(const q of ks){r-=l[q];if(r<=0){k=q;break}}u[k]=(u[k]||0)+1}Smid.thuis(p,u);land++}}
      if(m===29||m===59||m===119)punt[m+1]={geleverd:lv,krediet:P.heb('kr'),kas:P.niveau('kas'),smelter:Smid.geb('smelter')?P.niveau('smelter'):0}}

@@ -190,3 +190,12 @@ Verzoek: een reden om bij het nest te komen, elke locatie iets te bieden (ook ma
 - Testversie op de telefoon (privé artifact 23feadb1) is bijgewerkt. De testmodus staat daar vanzelf aan.
 - Test: `laadtest.py`. Dashboard opent nu met een gewone launchlijst.
 - Open: echte telefoons, echte spelers, volledig Engels, foutmeldingen die bij ons aankomen, licentie van enkele planeetkaarten (GPL en CC BY-SA) voor je geld vraagt of naar een app-winkel gaat.
+
+## Ronde 16 (20 dec 2026, avond): basis logisch gemaakt
+Kritiek van Thijmen: waarvoor is groente, het lab is onduidelijk en lelijk, half gebouwde kavels overal.
+- Groente en maaltijden zijn weg. De kas maakt zuurstof (`lucht`) en koolstof (`kool`), allebei grondstoffen die je pak en flessen nodig hebben. `RECEPT[r].s` zegt wat eruit komt, `Productie.uitVan(r)`. Oude groente en maaltijden worden één keer krediet (`Productie.oud`).
+- Bestellingen vragen zuurstof, koolstof, ijs, platen en glas. Krediet koop je terug in grondstoffen bij de silo (`koopStof`, vijf per keer, per dag steeds de helft duurder).
+- Geen lege kavels meer. Knop "Bouwen" opent `tekst.winkel` met alle gebouwen van maan en Mars en het versieren. Een gebouw verschijnt pas als het gebouwd is.
+- Lab: één lijst uitvindingen (kennis + monsteronderzoek), wat je nu kunt maken staat bovenaan, bij de rest staat wat er mist en waar je het haalt (`WAAR`). Gereedschap staat nu bij Vondsten.
+- Bot (prodtest, 2 uur, gemeten): 23 tot 35 bestellingen, 1.200 tot 1.850 krediet.
+

@@ -2,23 +2,26 @@
 // pr = wat er loopt per gebouw, sp = gemaakte spullen, kr = krediet, nv = niveau per gebouw, be = bestellingen, lv = aantal geleverd
 const Productie = (() => {
 const {min, max, floor, round, random, ceil} = Math, SEC = 1000;
-const RECEPT = { // w = in welk gebouw, in = kost, uit = hoeveel, d = seconden
-  groente: {w: 'kas', in: {ijs: 2}, uit: 3, d: 90}, maaltijd: {w: 'kas', in: {groente: 2, ijs: 1}, uit: 1, d: 180},
+// Alles op de basis dient je tochten: de kas maakt lucht en koolstof voor flessen en pakonderdelen, de smelterij platen en glas
+const RECEPT = { // w = in welk gebouw, in = kost, uit = hoeveel, d = seconden, s = wat eruit komt (anders de naam zelf)
+  lucht: {w: 'kas', in: {ijs: 2}, uit: 3, d: 90, s: 'zuurstof'}, kool: {w: 'kas', in: {ijs: 3}, uit: 2, d: 180, s: 'koolstof'},
   plaat: {w: 'smelter', in: {ijzer: 4}, uit: 2, d: 120}, glas: {w: 'smelter', in: {silicium: 3}, uit: 2, d: 180}};
 const WAARDE = {groente: 3, maaltijd: 12, plaat: 7, glas: 9, ijzer: 2, ijs: 2, koolstof: 4, zuurstof: 4, silicium: 4, titaan: 7};
 const BETER = [null, {kr: 60, plaat: 4, glas: 2}, {kr: 180, plaat: 10, glas: 6}], TEAM = ['Europa', 'Mars', 'Titan', 'Io', 'Ceres', 'Pluto', 'Ganymedes'];
 const S = () => Smid.s, ob = k => (S()[k] && typeof S()[k] === 'object' ? S()[k] : (S()[k] = {}));
-const isSpul = k => !!RECEPT[k], heb = k => k === 'kr' ? +S().kr || 0 : isSpul(k) ? +ob('sp')[k] || 0 : Smid.heb(k);
+const SPUL = ['plaat', 'glas'], uitVan = r => RECEPT[r]?.s || r, isSpul = k => SPUL.includes(k), heb = k => k === 'kr' ? +S().kr || 0 : isSpul(k) ? +ob('sp')[k] || 0 : Smid.heb(k);
 const geef = (k, n) => { if (k === 'kr') S().kr = heb(k) + n; else if (isSpul(k)) ob('sp')[k] = heb(k) + n; else Smid.geef(k, n); };
 const kan = l => Object.entries(l).every(([k, n]) => heb(k) >= n), betaal = l => { for (const k in l) geef(k, -l[k]); };
 const niveau = w => min(3, max(1, +ob('nv')[w] || 1)), plekken = w => 1 + niveau(w), duur = r => RECEPT[r].d * .8 ** (niveau(RECEPT[r].w) - 1) * SEC;
 const rij = w => Array.isArray(ob('pr')[w]) ? S().pr[w] : (S().pr[w] = []);
 
+// oude opslag: groente en maaltijden bestaan niet meer. Wat je had, wordt krediet, en wat groeide wordt lucht
+function oud() { const sp = ob('sp'); for (const k of ['groente', 'maaltijd']) if (sp[k]) { S().kr = heb('kr') + (Proef.aan ? 0 : sp[k] * WAARDE[k]); delete sp[k]; } for (const w in ob('pr')) for (const q of rij(w)) if (!RECEPT[q.r]) q.r = q.r === 'maaltijd' ? 'kool' : 'lucht'; if (Array.isArray(S().be)) S().be = S().be.filter(o => Object.keys(o.v).every(k => k !== 'groente' && k !== 'maaltijd')); }
 function begin() { // elke basis begint met een werkende kas en een eerste oogst
-  if (S().bh) return false; S().bh = 1; S().geb ??= {};
+  oud(); if (S().bh) return false; S().bh = 1; S().geb ??= {};
   if (!S().geb.kas) S().geb.kas = Avond.dag();
   if (Smid.heb('ijs') < 4) Smid.geef('ijs', 4);
-  rij('kas').push({r: 'groente', b: Date.now() - 1, e: Date.now()}); Smid.bewaar(); return true;
+  rij('kas').push({r: 'lucht', b: Date.now() - 1, e: Date.now()}); Smid.bewaar(); return true;
 }
 // klok teruggezet? dan duurt iets nooit langer dan zijn eigen rij
 function rechtzetten() { const n = Date.now(); for (const w in ob('pr')) { let vorige = n; for (const q of rij(w)) { const m = vorige + duur(q.r); if (q.e > m) { q.e = m; q.b = vorige; } vorige = max(n, q.e); } } }
@@ -27,7 +30,7 @@ function zetAan(r) {
   betaal(R.in); const b = max(Date.now(), l.at(-1)?.e || 0); l.push({r, b, e: b + duur(r)}); Smid.bewaar(); return true;
 }
 const klaar = w => rij(w).filter(q => q.e <= Date.now());
-function oogst(w) { const l = klaar(w), u = {}; if (!l.length) return null; for (const q of l) u[q.r] = (u[q.r] || 0) + RECEPT[q.r].uit; S().pr[w] = rij(w).filter(q => !l.includes(q)); for (const k in u) geef(k, u[k]); Smid.bewaar(); return u; }
+function oogst(w) { const l = klaar(w), u = {}; if (!l.length) return null; for (const q of l) u[uitVan(q.r)] = (u[uitVan(q.r)] || 0) + RECEPT[q.r].uit; S().pr[w] = rij(w).filter(q => !l.includes(q)); for (const k in u) geef(k, u[k]); Smid.bewaar(); return u; }
 // hoe ver is wat er nu loopt: 0 tot 1
 function voortgang(w) { const n = Date.now(), q = rij(w).find(q => q.e > n); return q ? {r: q.r, f: max(0, min(1, (n - q.b) / (q.e - q.b))), rest: ceil((q.e - n) / SEC)} : null; }
 // een landing telt als een volle ronde: thuis ligt alles klaar
@@ -41,10 +44,10 @@ function koop(k) { if (heeft(k) || heb('kr') < MOOI[k]) return false; geef('kr',
 
 // ---- bestellingen: drie tegelijk, geen tijdslimiet
 function nieuw(i) {
-  const lv = +S().lv || 0; if (!lv && !i && !S().be0) { S().be0 = 1; return {w: 'Europa', v: {groente: 3}, kr: 20}; }
-  const kies = l => l.splice(floor(random() * l.length), 1)[0], maak = ['groente', 'maaltijd'], v = {}; if (Smid.geb('smelter')) maak.push('plaat', 'glas');
-  const n = 1 + (random() < min(.7, .2 + lv * .03)); for (let k = 0; k < n; k++) { const s = kies(maak), m = s === 'maaltijd' ? 1 : 2; v[s] = m + floor(random() * (1.5 + min(4, lv / 6))) + (s === 'groente' ? 1 : 0); }
-  if (random() < .4) { const ruw = ['ijzer', 'ijs', 'koolstof', 'zuurstof', 'silicium', 'titaan'].filter(k => Smid.heb(k) > 0); if (ruw.length) v[kies(ruw)] = 2 + floor(random() * 4); }
+  const lv = +S().lv || 0; if (!lv && !i && !S().be0) { S().be0 = 1; return {w: 'Europa', v: {zuurstof: 3}, kr: 20}; }
+  const kies = l => l.splice(floor(random() * l.length), 1)[0], maak = Smid.geb('smelter') ? ['plaat', 'glas', 'zuurstof'] : ['zuurstof', 'koolstof', 'ijs'], v = {};
+  const n = 1 + (random() < min(.7, .2 + lv * .03)); for (let k = 0; k < n; k++) { if (!maak.length) break; const s = kies(maak); v[s] = 2 + floor(random() * (1.5 + min(4, lv / 6))) + (SPUL.includes(s) ? 0 : 1); }
+  if (random() < .4) { const ruw = ['ijzer', 'ijs', 'koolstof', 'zuurstof', 'silicium', 'titaan'].filter(k => Smid.heb(k) > 0 && !v[k]); if (ruw.length) v[kies(ruw)] = 2 + floor(random() * 4); }
   const som = Object.entries(v).reduce((a, [k, q]) => a + WAARDE[k] * q, 0), o = {w: TEAM[floor(random() * TEAM.length)], v, kr: round(som * 1.5) + 3};
   if (random() < .25) o.x = random() < .5 ? {titaan: 2} : random() < .7 ? {koolstof: 4} : {goud: 1};
   return o;
@@ -53,6 +56,11 @@ function bestellingen() { if (!Array.isArray(S().be)) S().be = []; while (S().be
 const anders = i => { bestellingen()[i] = nieuw(3); Smid.bewaar(); };
 function lever(i) { const o = bestellingen()[i]; if (!o || !kan(o.v)) return null; betaal(o.v); geef('kr', o.kr); if (o.x) for (const k in o.x) geef(k, o.x[k]); S().lv = (+S().lv || 0) + 1; S().be[i] = nieuw(3); Smid.bewaar(); return o; }
 const teLeveren = () => bestellingen().filter(o => kan(o.v)).length;
+// krediet koopt wat je tekortkomt, vijf tegelijk. Duurder dan zelf halen, nooit onmogelijk
+const KOOP = {ijs: 15, ijzer: 20, koolstof: 30, zuurstof: 30, silicium: 35, titaan: 60};
+// elke aankoop van dezelfde stof is die dag de helft duurder: de handel vult gaten, de tochten blijven nodig
+const kp = () => { const d = Avond.dag(); if (S().kp?.d !== d) S().kp = {d, n: {}}; return S().kp.n; }, prijsVan = k => Math.round(KOOP[k] * (1 + .5 * (kp()[k] || 0)));
+function koopStof(k) { if (!KOOP[k]) return false; const p = prijsVan(k); if (heb('kr') < p) return false; geef('kr', -p); kp()[k] = (kp()[k] || 0) + 1; Smid.geef(k, 5); Smid.bewaar(); return true; }
 function ruil() { if (heb('kr') < 15) return false; geef('kr', -15); geef('ijs', 5); Smid.bewaar(); return true; }
-return {RECEPT, WAARDE, BETER, begin, rechtzetten, zetAan, klaar, oogst, voortgang, ronde, beter, niveau, plekken, duur, rij, heb, kan, bestellingen, anders, lever, teLeveren, ruil, isSpul, betaal, geef, MOOI, heeft, koop};
+return {KOOP, prijsVan, koopStof, uitVan, SPUL, RECEPT, WAARDE, BETER, begin, rechtzetten, zetAan, klaar, oogst, voortgang, ronde, beter, niveau, plekken, duur, rij, heb, kan, bestellingen, anders, lever, teLeveren, ruil, isSpul, betaal, geef, MOOI, heeft, koop};
 })();
