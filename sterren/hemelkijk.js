@@ -1,0 +1,39 @@
+// Omhoogkijken tijdens een landing: de echte sterren boven jouw hoofd, met uitleg, en je kunt erheen.
+// In ons zonnestelsel staan de sterrenbeelden precies zoals thuis. Bij een andere ster rekent dit uit waar alles vandaar staat, en hoe helder.
+const Hemelkijk = (() => {
+const $ = i => document.getElementById(i), {sin, cos, PI, min, max, hypot, sqrt, log10, acos, abs, round} = Math, t_ = BT.t, A = Astronomy; let T = null, nu = null;
+const naar3 = v => [v[0], v[2], -v[1]], nl = (x, d = 0) => x.toLocaleString(BT.en ? 'en-GB' : 'nl-NL', {maximumFractionDigits: d});
+const AU = {Moon: 'Earth', Io: 'Jupiter', Europa: 'Jupiter', Ganymede: 'Jupiter', Callisto: 'Jupiter', Titan: 'Saturn', enceladus: 'Saturn'};
+// alles wat je kunt aanwijzen, met richting en helderheid vanaf deze plek
+function lijst(p, App) {
+  const l = [], thuis = p.hip ? App.sterren.find(s => s.hip === p.hip) : null, H = thuis?.lj ? thuis.v.map(x => x * thuis.lj) : null;
+  for (const s of App.sterren) { if (s.hip === p.hip) continue; let v = s.v, m = s.m; if (H) { if (!s.lj) continue; const q = s.v.map((x, i) => x * s.lj - H[i]), d = hypot(...q); if (d < .3) continue; v = q.map(x => x / d); m = s.m + 5 * log10(d / s.lj); } if (m < 6.2) l.push({o: s, v: naar3(v), m, c: s.c}); }
+  if (H) { const d = hypot(...H); l.push({o: App.obj['p:Sun'], v: naar3(H.map(x => -x / d)), m: 4.83 + 5 * log10(d / 32.6), c: [255, 244, 214], zon: 1, d}); }
+  else if (p.wereld || p.bron === 'enceladus') { const ik = p.wereld ? AU[p.wereld] || p.wereld : 'Saturn', t = A.MakeTime(new Date()); try { const h = A.HelioVector(ik, t); for (const b of ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']) { if (b === ik) continue; const q = A.HelioVector(b, t), v = [q.x - h.x, q.y - h.y, q.z - h.z], d = hypot(...v), o = App.obj[b === 'Earth' ? 'm:Earth' : 'p:' + b]; if (o) l.push({o, v: naar3(v.map(x => x / d)), m: {Mercury: 1, Venus: -2, Earth: -2, Mars: 0, Jupiter: -2, Saturn: .5, Uranus: 5, Neptune: 6, Pluto: 6}[b], c: {Earth: [150, 190, 255], Mars: [255, 160, 110]}[b] || [255, 240, 214], pl: 1, au: d}); } } catch {} }
+  for (const o of Object.values(App.obj)) if (o.soort === 'diep' && !H) l.push({o, v: naar3(o.v), m: o.m, c: [190, 214, 230], diep: 1});
+  return l;
+}
+function maak(s, T_, App) {
+  T = T_; if (!App) return; const l = lijst(s.p, App), g = new T.Group(), P = [], C = [], S = [], R = 590, zicht = l.filter(q => !q.diep && q.m < 6.2); for (const q of zicht) { P.push(...q.v.map(x => x * R)); const f = min(1, .5 + (5 - q.m) * .14); C.push(...q.c.map(x => x / 255 * f)); S.push(max(1.5, min(8, (5.6 - q.m) * 1.15))); }
+  const G = new T.BufferGeometry; G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('kl', new T.Float32BufferAttribute(C, 3)); G.setAttribute('gr', new T.Float32BufferAttribute(S, 1));
+  const m = new T.ShaderMaterial({uniforms: {px: {value: min(devicePixelRatio || 1, 2)}, al: {value: 1}}, vertexShader: 'attribute vec3 kl;attribute float gr;varying vec3 c;uniform float px;void main(){c=kl;gl_PointSize=gr*px*1.9;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 c;uniform float al;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float k=smoothstep(1.,.0,d);gl_FragColor=vec4(c*(k*k*1.1+smoothstep(.45,.0,d)),al*k);}', transparent: true, depthWrite: false, blending: T.AdditiveBlending});
+  const punten = new T.Points(G, m); punten.frustumCulled = false; g.add(punten); const lijn = []; if (!s.p.hip) for (const b of App.beelden) for (const q of b.lijnen) for (let i = 0; i < q.length - 1; i++) lijn.push(...naar3(q[i]).map(x => x * R), ...naar3(q[i + 1]).map(x => x * R)); const lg = new T.BufferGeometry; lg.setAttribute('position', new T.Float32BufferAttribute(lijn, 3)); const lm = new T.LineSegments(lg, new T.LineBasicMaterial({color: 0x8fc0b8, transparent: true, opacity: .34, depthWrite: false, fog: false})); lm.frustumCulled = false; lm.visible = false; g.add(lm);
+  // de hemel draait per landing anders boven je hoofd, net als door de nacht
+  const q = new T.Quaternion().setFromEuler(new T.Euler(.5 + (s.p.naam.length % 5) * .22, (s.p.hip || s.p.naam.charCodeAt(0)) % 6, .3)); g.quaternion.copy(q); for (const o of l) o.w = new T.Vector3(...o.v).applyQuaternion(q);
+  s.hemel.traverse(o => { if (o.isPoints && o !== punten) { o.material.size = 1; o.material.opacity = .3; } }); s.hemel.add(g); s.st = {l, g, lm, punten, dag: !(s.sc.sterren || (s.sc.hi || [0, 0, 0]).reduce((a, c) => a + c, 0) < .12)}; g.visible = !s.st.dag;
+}
+function aan(s) { if (!s?.st || s.tun || s.af || s.hk) return; s.hk = {p: .75, k: 0}; s.jx = s.jy = 0; if (s.rijdt) Veld.uitstap(); $('hk').hidden = false; $('veld').classList.add('kijkt'); s.st.lm.visible = true; s.ik.visible = false; if (s.st.dag) s.meldw(t_('hkDag'), 4600); else s.meldw(t_(s.p.hip ? 'hkVer' : 'hkZelfde'), 5200); Klank.ping(.8); nu = null; toon(null, s); }
+function uit(s) { if (!s?.hk) return false; s.hk = null; $('hk').hidden = true; $('veld').classList.remove('kijkt'); if (s.st) s.st.lm.visible = false; s.ik.visible = true; s.cam.fov = 50; s.cam.updateProjectionMatrix(); return true; }
+function kijk(s, dx, dy) { s.yaw += dx * .0042; s.hk.p = max(-.1, min(1.5, s.hk.p + dy * .0042)); }
+function camera(s, dt) {
+  const t = s.st; if (t) t.g.visible = !t.dag || !!s.hk || (s.ex?.donker || 0) > .5; if (!s.hk) return; const c = s.cam, p = s.hk.p, y = s.cy + 1.7; if (abs(c.fov - 62) > .1) { c.fov = 62; c.updateProjectionMatrix(); } c.position.set(s.x, y, s.z); c.lookAt(s.x + sin(s.yaw) * cos(p), y + sin(p), s.z + cos(s.yaw) * cos(p));
+  s.hk.k += dt; if (s.hk.k < .09) return; s.hk.k = 0; const r = (Hemelkijk.r ??= new T.Vector3).set(sin(s.yaw) * cos(p), sin(p), cos(s.yaw) * cos(p)); let best = null, bs = .115; for (const q of t.l) { if (!q.o.naam || q.w.y < -.03 || q.m > 5.2 && !q.pl && !q.diep) continue; const h = acos(min(1, q.w.dot(r))) + max(-.04, (q.m - 1) * .006) + (q.diep ? .02 : 0); if (h < bs) { bs = h; best = q; } } if (best !== nu) { nu = best; toon(best, s); if (best) navigator.vibrate?.(8); }
+}
+const kort = (q, s) => { const o = q.o; if (q.zon) return t_('hkZon', {n: nl(round(q.d))}); if (o.b === 'Earth') return t_('hkAarde'); if (q.pl) return t_('hkPl', {n: nl(q.au, 1)}); if (q.diep) return o.afst ? `${o.type}. ${o.afst}` : o.type; const d = Diepte.ster(o); return t_('hkSter', {n: nl(o.lj || 0, o.lj < 100 ? 1 : 0), r: d.R ? nl(d.R, d.R < 10 ? 1 : 0) : '?', t: d.T ? nl(round(d.T / 100) * 100) : '?'}); };
+const plek = o => Smid.plek(o.soort === 'ster' ? {n: o.naam.replace(/ \(.*/, ''), ster: o, o} : {n: o.naam, w: o.b, o}), kan = o => o.soort !== 'beeld' && o.b !== 'Earth' && o.b !== 'Sun';
+function toon(q, s) { $('hkring').classList.toggle('raak', !!q); $('hkk').hidden = !q; $('hkhint').hidden = !!q; $('hkhint').textContent = t_('hkHint'); if (!q) return; const o = q.o, p = kan(o) ? plek(o) : null, zelf = p && p.naam === s.p.naam; $('hkk').innerHTML = `<div><b>${o.naam}</b><em>${o.type || ''}</em><p>${kort(q, s)}</p>${p ? `<small class="to${Expeditie.zwaarte(p)}">${Expeditie.label(p)}</small>` : ''}</div><div class="hkb"><button data-i="1">${t_('hkInfo')}</button>${kan(o) && !zelf ? `<button class="vol" data-h="1">${t_('hkHeen')}</button>` : ''}</div>`; }
+$('hk').onclick = e => { const b = e.target.closest('button'), s = Veld.v; if (!b || !s) return; if (b.id === 'hkweg') return void uit(s); if (!nu) return; if (b.dataset.i) Veld.app.over(nu.o); else if (b.dataset.h) { const o = nu.o; s.best = o; uit(s); Veld.bestemd(); } };
+// reis naar wat je koos: landen als dat kan, anders langsvliegen
+function ga(App, o) { const p = plek(o); if (p) { if (!App.veld(p, {})) return; } else App.reis(o, {spel: 1}); }
+return {maak, aan, uit, kijk, camera, ga, get nu() { return nu; }};
+})();

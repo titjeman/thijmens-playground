@@ -132,3 +132,8 @@ Een onderdeel is pas klaar als het op een schermafbeelding van 844 x 390 pixels:
 4. **Basis als plek**: gebouwen met zichtbare niveaus, je eigen vondsten op sokkels.
 5. **Twee uur**: bot speelt 2 uur zonder muur of herhaling; tien nieuwe dingen per uur.
 6. **Klaar voor anderen**: Engels, uitleg in het spel zelf, testen met vijf mensen, eventueel app-winkel.
+
+## Ronde 11: besluiten (20 dec 2026)
+- Over de jagers staat nergens iets in het spel. Spelers ontdekken zelf wat hij hoort of ziet. Werkt dat niet, dan maken we zijn gedrag duidelijker, nooit de tekst.
+- Lus: landen, taken doen, monster meenemen, onderzoeken in het lab, nieuwe mogelijkheid, verder kunnen.
+- Volgorde eigen bezigheden: Ceres, Ganymedes en Venus gebouwd. Daarna Io, Enceladus en Titan, pas na de test met spelers.

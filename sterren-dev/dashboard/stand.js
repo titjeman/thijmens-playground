@@ -3,9 +3,9 @@
 window.STAND = {
 bijgewerkt: '20 december 2026',
 volgende: [
- {n: 'Iets te doen bij de blikvangers', w: 'De werelden zien er nu eigen uit, maar op Ceres, Ganymedes en Venus valt nog weinig te doen. Bijvoorbeeld een zoutkern boren of de koepel op Venus beklimmen voor uitzicht.', k: 'Klaar als de Criticus elke wereld minstens een 6 geeft.'},
- {n: 'Vijf minuten op jouw telefoon', w: 'De basis en het lopen zijn op een computer getest, met nagebootste tikken. Alleen jij kunt voelen of slepen en knijpen prettig gaat en of het vloeiend loopt.', k: 'Klaar als we weten wat er hapert.'},
- {n: 'De jagers fijn afstellen', w: 'Twintig jagers zijn met een bot gemeten, niet met mensen. Bij de twee die alleen bewegen als je niet kijkt, op Callisto en bij Spica, liep de bot in 3 van de 6 tochten vast.', k: 'Klaar als jij op drie werelden minstens één keer schrikt en minstens één keer ontkomt.'}],
+ {n: 'Een half uur op jouw telefoon', w: 'Ronde 11 is gemeten met een bot. Of het eng is, prettig rent en vloeiend loopt, kan alleen jij voelen.', k: 'Klaar als jij Maan, Europa en Pluto hebt gespeeld en zegt wat er hapert.'},
+ {n: 'Vijf spelers laten testen', w: 'Het testblad ligt klaar in sterren-dev/SPELERTEST.md, met per onderdeel wanneer het goed genoeg is.', k: 'Klaar als minstens 3 van de 5 morgen weer willen spelen.'},
+ {n: 'Eigen bezigheid voor Io, Enceladus en Titan', w: 'Ceres, Ganymedes en Venus hebben er nu een. Eerst horen of spelers die leuk vinden.', k: 'Klaar als elke wereld een eigen reden heeft om te gaan.'}],
 // [naam, waarvoor, wat de speler eraan heeft, moeite 1-3, hangt af van, must|kan, status, week, bewijs]
 functies: [
  ['Sterren scannen met de camera','Sterrenkijken','Richt je telefoon, tik en lees wat het is',3,'','must','gebouwd',0,'625 sterren, 88 sterrenbeelden en 69 verre objecten geteld. Het hemelscherm is getest, de camera alleen door jou gebruikt'],
@@ -21,10 +21,10 @@ functies: [
  ['Kas en smelterij maken spullen','Productie','Vier recepten, drie niveaus, planten groeien zichtbaar mee',2,'Basis schermvullend','must','getest',1,'Bot: 30 tot 31 leveringen in 2 uur, zie besluiten'],
  ['Bestelbord','Productie','Elke sessie drie tot zes kleine doelen, te weigeren zonder straf',2,'Productie','must','getest',1,'Bot en echte tikken. Langste tijd zonder levering was 22 minuten, op 20 dec in drie nieuwe botruns 10 tot 17. Doel onder 10'],
  ['Productie loopt door tijdens een landing','Ritme','Thuiskomen is uitpakken: er ligt altijd iets klaar',1,'Productie','must','getest',1,'Bot met 20 landingen'],
- ['Eén eigen bezigheid per wereld','Verkennen','Elke wereld een reden om te gaan',3,'','must','bezig',3,''],
+ ['Eén eigen bezigheid per wereld','Verkennen','Ceres: vers en oud zout vergelijken. Ganymedes: bewegend poollicht volgen. Venus: met een ballon naar de toppen',3,'','must','bezig',3,'3 van de 14 werelden af, beelden bekeken. Ballon met bot: 0, 2 en 3 van de 3 toppen'],
  ['Eigen grote vondst per wereld','Verkennen','Eerst lag op vier ijsmanen hetzelfde koolzuurijs, nu overal iets anders',1,'','must','getest',1,'groottest.py: 12 werelden, 12 verschillende vondsten, pas zichtbaar na scannen'],
- ['Monsters onderzoeken in het lab','Wetenschap','Meten geeft kennis en betere uitrusting',2,'Lab','must','gepland',3,''],
- ['Verzamelboek per wereld','Verzamelen','Zie wat er nog ligt: 3 van 5 mineralen, 1 van 2 plekken',1,'','must','bezig',3,''],
+ ['Monsters onderzoeken in het lab','Wetenschap','Elk monster is een onderzoek, met nieuwe mogelijkheden zoals een dubbele sprong of een stille boor',2,'','must','gebouwd',3,'Onderzoek doen werkt, beelden bekeken. Nog geen balans gemeten'],
+ ['Verzamelboek per wereld','Verzamelen','Per wereld: mineralen, plekken, onderzoek en wat nog onbekend is',1,'','must','gebouwd',3,'Beelden bekeken'],
  ['Label bij elk gegeven: gemeten, geschat, verzonnen','Wetenschap','Je weet altijd wat echt is',1,'','must','bezig',3,''],
  ['Prestatie op een gewone telefoon','Techniek','Vloeiend lopen',2,'Test op telefoon','must','gepland',4,''],
  ['Basis aankleden met krediet','Eigen plek','Lichtslingers, boom, bank, maankei en basketbalveld',1,'Productie','must','getest',1,'Beelden bekeken'],
@@ -37,6 +37,10 @@ functies: [
  ['Blikvanger per wereld','Verkennen','Ahuna Mons op Ceres, kliffen op Mercurius, ijsschollen op Europa',2,'Eigen grond','must','getest',1,'Acht werelden bekeken vanaf de landing. Nog geen nieuw cijfer van de Criticus'],
  ['Symbolen als 3D-voorwerpen','Uitstraling','Groente, platen, munt en grondstoffen herken je in één oogopslag',1,'','must','getest',1,'Bekeken op 20, 26 en 34 pixels'],
  ['Rondlopen op je basis','Sfeer','Je versieringen van dichtbij bekijken',1,'Basis schermvullend','kan','getest',1,'Werkt. Oordeel Criticus: veranderen. Houden als uitje, met iets wat van boven niet kan'],
+ ['Moeilijke werelden zijn horror','Spanning','Donker, hij besluipt je, schrikmomenten, drie levens en 38 tellen wachten voor je weg kunt',3,'Jagers','must','getest',1,'Bot hield het op Pluto 27 minuten vol en redde het niet. Op Vega gaf hij na 5 tot 22 minuten op. Schrikbeelden van 14 jagers bekeken. Nooit met mensen'],
+ ['Taken per landing','Verkennen','Buitenpost weer aan, meetpalen, kristallen in een grot',3,'Diepe kernen','must','getest',1,'Bot in minuten: Maan 1,5 / Europa 15 / Io 18. Alle drie uitgespeeld'],
+ ['Pak moet sterk genoeg zijn','Keuzes','Je mag overal heen, maar met een zwak pak leef je er 35 tot 130 tellen',2,'','must','getest',1,'Gemeten op Europa, Venus en Vega'],
+ ['Omhoogkijken tijdens een landing','Sterrenkijken','Tik een echte ster aan, lees alles en vlieg erheen',2,'','must','getest',1,'Beelden bekeken, reis erheen werkt'],
  ['Engels','Iedereen','Nieuwe teksten zijn al tweetalig, de rest volgt als ze vaststaan',2,'Teksten vast','must','bezig',4,''],
  ['Museum met draaibare vondsten','Trots','Je mooiste stukken op een sokkel',2,'Verzamelboek','kan','niet',4,''],
  ['Rover die zelf ophaalt','Automatisch','Stuur hem naar een wereld die je kent',2,'Productie','kan','niet',4,''],
@@ -69,6 +73,8 @@ ideeen: [
  ['Schip aankleden',3,3,2,'nee','Je ziet het schip maar enkele seconden.'],
  ['Wrakken en verlaten stations',3,4,3,'nee','Vraagt een verhaal, en dat wil je juist niet.']],
 besluiten: [
+ ['20 dec','Nergens informatie over de jagers','Besluit van Thijmen. Geen namen, tips, meldingen of boekpagina. Is iets onduidelijk, dan passen we zijn gedrag aan.'],
+ ['20 dec','Niets op slot, wel een pak dat moet kloppen','Je kunt fysiek overal heen. Kou, hitte of straling maakt het kort als je pak te zwak is.'],
  ['20 dec','Landschappen door Opus, niet door Fable','Fable vraagt op dit abonnement los tegoed en is niet gestart. Jij koos Opus.'],
  ['20 dec','Criticus: cijfers na naspelen','Verder willen 5, uiterlijk 6, duidelijkheid 7, reden om door te gaan 5, gemiddeld 5,8. Vorige keer 6, 6,5, 6 en 4. Het is het oordeel van een agent op stilstaande beelden, geen meting bij spelers.'],
  ['20 dec','Rondlopen op de basis: veranderen','Van boven is sneller: een tik per gebouw, tegen 50 meter lopen langs vier gebouwen met dezelfde knoppen. Wel voelt de basis op ooghoogte als een plek. Blijft een vrijwillig uitje. Het krijgt je eigen vondsten op sokkels, anders gaat het er eind week 4 uit.'],

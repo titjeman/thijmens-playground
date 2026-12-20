@@ -133,3 +133,15 @@ Eigen opslag: `sterren.smid.proef` en `sterren.log.proef`; `Proef.key()` en `Pro
 - Nieuwe lampen halverwege een landing laten het beeld haperen. Maak ze vooraf op sterkte 0 (`voorbereid`, `e.bl`, `e.fl`).
 - Tests: `expeditietest.py <app> <aantal> <werelden> [dom]`, `jagerkijk.py [ids]` (portret plus landschap), `jagerfilm.py` (filmstrook). Altijd de beelden bekijken na een wijziging aan een lijf of vorm.
 - Nog zwak: kijk-jagers (Callisto, Spica) liet de bot 3 van 6 keer vastlopen; bossen halen 400.000 tot 600.000 driehoeken; nooit op een telefoon gemeten; gasreuzen en de tunnel hebben geen jager.
+
+## Ronde 11 (20 dec 2026): moeilijke werelden, taken, lab, omhoogkijken
+Besluiten van Thijmen: jagers waren veel te makkelijk; moeilijke werelden zijn horror; **nergens tekst, melding of hint over de jagers**, ook niet in boek of eindscherm; alles blijft vrij te bezoeken maar met een te zwak pak ga je snel dood; tussenwerelden rond 15 minuten, moeilijke rond 30.
+- `stappen.js`: sprint met volle duim en adem (`s.lucht_`, `s.moe`), korte strakke sprong, los laten is een klein sprongetje, stenen tot 1 m zijn beloopbaar.
+- `hemelkijk.js`: ster-knop tijdens elke landing. Echte sterren, ook berekend vanaf andere sterren. Kaart met "Alles erover" en "Erheen" (`s.best`).
+- `klussen.js`: buitenpost met accu's, meetpalen, kristallen in de grot, en `regie` (geluiden, flikkeren, gedaantes). `grot.js`: doolhof.
+- `eigen.js`: eigen bezigheid `WIE` (Ceres zout vergelijken, Ganymedes poollicht volgen, Venus ballon) en lab `TECH`. De ballon: wind draait .3 rad per meter hoogte, zodat elke richting boven de toppen bestaat.
+- `expeditie.js`: `nodig(p)` en `pakTijd` (te zwak pak: 2 niveaus tekort 60 s, 1 tekort 120 s), drie levens op moeilijke werelden, 38 s motoren opwarmen voor vertrek.
+- `jagers.js`: `sluip` (stalken), `begSchrik`/`schrik`, leert van gooien, `e.reeks` geeft na elke jacht langer rust, `e.gaat`: wie 11 s stil is, verveelt hem.
+- Zuurstof: 5 flessen op tussenwerelden, 6 op moeilijke, en een reservefles bij je (`s.reserve`).
+- Tests: `tochttest.py <app> <n> <werelden> [dom] [pak=n]` speelt een hele tocht, `ballontest.py`, `eigenbeeld.py`, `klusbeeld.py`. Spelers: `SPELERTEST.md`.
+- Nog zwak: de bot haalt op moeilijke werelden zelden de hele tocht; tijden van mensen zijn onbekend; niets is op een telefoon gemeten; gasreuzen en tunnel hebben geen jager; alleen drie werelden hebben een eigen bezigheid.

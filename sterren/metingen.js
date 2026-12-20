@@ -22,7 +22,7 @@ function tegels(p) { const [z, s, r] = van(p), g = p.g || 9.81; return `<div cla
 function schaduw(s) { const [a, , c] = [s.zd.x, 0, s.zd.z], l = hypot(a, c) || 1, ux = a / l, uz = c / l, hel = s.zd.y / l; for (const [x, z, r] of [[0, 0, 2.1], ...s.blok]) { if (r < .75) continue; const dx = x - s.x, dz = z - s.z, langs = dx * ux + dz * uz; if (langs > -r * .4 && langs < r * 1.5 / max(.2, hel) && abs(dx * uz - dz * ux) < r) return true; } return false; }
 function tik(s, dt, n) { const [z, d] = van(s.p); if (n - (s.mt || 0) > 220) { s.mt = n; s.sch = s.tun ? true : schaduw(s); } let doel = s.tun ? (s.p.wereld === 'Moon' ? 17 : -20) : s.sch ? d : z; if (s.decor?.heet) { const h = s.decor.heet(s.x, s.z); if (h) doel = max(doel, h); } s.temp = s.temp == null ? doel : s.temp + (doel - s.temp) * min(1, dt * 1.4); if (s.proef) val(s, dt); if (s.e?.t === 'zon' && !s.sch && s.temp > 300 && !s.zw && hypot(s.x, s.z) > 14) { s.zw = 1; s.meldw?.('Je pak gloeit. Zoek de schaduw van een grote rots, dan zakt het verbruik.'); } if (s.e?.t === 'zon' && s.sch && s.zw === 1 && s.temp < 60) { s.zw = 2; s.meldw?.('Schaduw. Je pak koelt af en je zuurstof gaat weer langer mee.'); } }
 // een pak moet koelen of verwarmen, en dat kost lucht
-const last = s => 1 + max(0, min(s.temp ?? 0, 600) - 70) / 420 + max(0, -110 - (s.temp ?? 0)) / 900;
+const last = s => 1 + max(0, min(s.temp ?? 0, 600) - 70) / 800 + max(0, -110 - (s.temp ?? 0)) / 900;
 
 // ---- valproef: hamer en veer, met de echte zwaartekracht en luchtweerstand
 function valtijd(g, r, vt0, h = 1.5) { const vt = r ? vt0 * sqrt(g / 9.81 * 1.2 / r) : Infinity; let y = h, v = 0, t = 0; while (y > 0 && t < 60) { v += (g - (r ? g * (v / vt) ** 2 : 0)) * .002; y -= v * .002; t += .002; } return t; }
