@@ -229,3 +229,8 @@ Gemeten met vaste toevalsgetallen (tri.py, driehoeken per beeld inclusief schadu
 - Wachttijden: nieuw gebouw 5 min, daarna 30 min, 3 u, 10 u, 24 u (koepel ×1,5). Pak: 10 min, 1 u, 4 u, 10 u, 24 u. Testmodus 60× sneller.
 - Test: `klustest.py`.
 - Besproken, niet gebouwd: de basis als verkenbaar gebied met robot. Advies: basis blijft veilig; de maan wordt het verkenbare gebied vanuit de luchtsluis.
+
+## Fase 0 (20 dec 2026, avond): ontwerpmap
+- Nieuwe map `game-design/` (README, GAME_VISION, MONSTERS, MATERIALS, EXPEDITIONS, LONG_TERM_PROGRESSION, ROADMAP, DECISIONS). Die is voortaan leidend voor het ontwerp; deze overdracht blijft voor techniek.
+- `sterren-dev/tri.py` (driehoeken meten) staat nu in de repo.
+- Eerstvolgende stap: roadmap 1.1, zeldzaamheid tegenover kans.

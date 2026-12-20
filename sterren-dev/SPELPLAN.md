@@ -1,3 +1,5 @@
+> **Sinds 20 dec 2026 is `game-design/` de bron van waarheid voor het ontwerp.** Dit bestand is achtergrond. Bij tegenspraak wint `game-design/`.
+
 # Spelplan Sterrensmid (het hele spel in kaart)
 
 **Centrale stand: `sterren-dev/dashboard/` (index.html toont, `stand.js` bevat functies, status, route en besluiten).**
