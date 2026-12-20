@@ -207,7 +207,7 @@ function maak(T_, {S, H, p, sc, lijn, grond, M = 1}) {
       if (lijn) { const a = abs(f3(x * .022 + z0, z * .022) - .5), b = abs(ru(x * .05 + 7, z * .02 + 3) - .5); k.lerp(lijn, max(exp(-a * 46) * .85, exp(-b * 60) * .5)); }
   };
   if (M === 1) { // fijn raster bij de lander, grof aan de rand
-    const n = 270, R = 200, as = u => R * (.4 * u + .6 * u * u * u), ps = new Float32Array((n + 1) ** 2 * 3), cs = new Float32Array(ps.length), ix = new Uint32Array(n * n * 6), k = new T.Color;
+    const n = 220, R = 200, as = u => R * (.4 * u + .6 * u * u * u), ps = new Float32Array((n + 1) ** 2 * 3), cs = new Float32Array(ps.length), ix = new Uint32Array(n * n * 6), k = new T.Color;
     for (let j = 0, i = 0; j <= n; j++) for (let q = 0; q <= n; q++, i++) {
       const x = as(q / n * 2 - 1), z = as(j / n * 2 - 1), y = H(x, z); ps[i * 3] = x; ps[i * 3 + 1] = y; ps[i * 3 + 2] = z;
       kleur(x, z, y, k);
@@ -227,7 +227,7 @@ function maak(T_, {S, H, p, sc, lijn, grond, M = 1}) {
   }
   { // losse keitjes en gruis waar je loopt: veel en klein
     const ijs = w.st[0][0] === 'scherf', g = uitVlakken(omhulsel(Array.from({length: 9}, (_, i) => new T.Vector3(hs(i, 71) - .5, hs(i, 72) - .5, hs(i, 73) - .5).normalize().multiplyScalar(.8 + .3 * hs(i, 74)))), 0, 1, 0), m = new T.MeshStandardMaterial({color: 0xffffff, roughness: ijs ? .4 : .95, flatShading: true}), l = [];
-    for (let i = 0, hx = 0, hz = 0; i < 1700; i++) { if (i % 24 === 0) { const r = 6 + sqrt(random()) * 84, a = random() * 2 * PI; hx = cos(a) * r; hz = sin(a) * r; } const a = random() * 2 * PI, v = i % 24 < 17, d = v ? random() * 4.5 : 4 + sqrt(random()) * 82, x = (v ? hx : 0) + cos(a) * d, z = (v ? hz : 0) + sin(a) * d; if (hypot(x, z) > 4) l.push([x, z, .025 + random() ** 3.4 * .2, .25, false]); } zet(g, m, l);
+    for (let i = 0, hx = 0, hz = 0; i < 1700; i++) { if (i % 24 === 0) { const r = 6 + sqrt(random()) * 84, a = random() * 2 * PI; hx = cos(a) * r; hz = sin(a) * r; } const a = random() * 2 * PI, v = i % 24 < 17, d = v ? random() * 4.5 : 4 + sqrt(random()) * 82, x = (v ? hx : 0) + cos(a) * d, z = (v ? hz : 0) + sin(a) * d; if (hypot(x, z) > 4) l.push([x, z, .025 + random() ** 3.4 * .2, .25, false]); } zet(g, m, l).castShadow = false;
   }
   // groot land: rotsvelden verder weg, per vak van 90 meter, zodat alleen tekent wat dichtbij is
   const vakken = []; if (M > 1) { const per = new Map, G = {}, MAT = {}, rand = 136 * M;

@@ -207,3 +207,11 @@ Kritiek van Thijmen: waarvoor is groente, het lab is onduidelijk en lelijk, half
 - Pakscherm toont op hoeveel werelden je pak het aankan, en per onderdeel welke werelden erbij komen (`Werf.haalbaar`, `Werf.erbij`).
 - Test: `werftest.py`.
 
+## Ronde 18 (20 dec 2026, nacht): minder driehoeken, nieuwe raket
+Gemeten met vaste toevalsgetallen (tri.py, driehoeken per beeld inclusief schaduw):
+- Maan 440k naar 340k, Mars 479k naar 373k: grondraster 270 naar 220 (midden 0,73 m per punt), bolletjes in mineralen 14x10 naar 9x7 (die stonden er 104 keer, met schaduw), gruis werpt geen schaduw meer.
+- Ster 21421 gemiddeld 786k naar 634k (3 zaden): kleine planten verder dan 85 m en middelgrote verder dan 135 m worden niet getekend, tapijt rond je voeten 33 naar 28 m.
+- Ster 91262 blijft rond 700k: het koraal is groot (tot 4,6 m) en blijft tot 190 m zichtbaar. Volgende stap daar: een eenvoudiger koraal op afstand.
+- Basis 174k, niet aangepast.
+- Raket op de basis opnieuw: één draaiprofiel voor romp en neus, gepijlde vinnen met ronde randen, klokvormige straalpijpen, banden en een patrijspoort.
+
