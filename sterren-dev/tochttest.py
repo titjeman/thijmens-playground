@@ -27,7 +27,7 @@ BOT=r"""async([w,slim])=>{const s=Veld.v,e=s.ex,K=e.K;let n=s.t,t=0;s.komt=0;con
   else if(e.z===2&&!e.klaarV){merk('vertrek');doel=[0,5.2];if(L<6&&s.bij==='lander')knop()}else break;
   if(e.storm&&!e.storm.stof&&slim&&!G){if(Expeditie.dekking(s))hoe=0;else if(e.dek){doel=e.dek;hoe=1}}
   kijk=0;if(j&&slim&&j.st!=='rust'&&!(e.vertrek>0)){const z_=e.soort.zin,g_=e.soort.gang,hunt=j.st==='jaagt';
-   if(e.pak>=3){uit.op=1;break}if((dj<22||hunt&&dj<32)&&t-gooi>3.2&&e.worp>0&&!G){const a=Math.atan2(s.x-j.x,s.z-j.z);s.yaw=a+(Math.random()<.5?1.9:-1.9);Expeditie.gooi(s);gooi=t}
+   if(e.pak>=3){uit.op=1;break}
    if(z_==='trilling'){if(dj<21)hoe=Math.min(hoe,.5);if(dj<11&&!hunt)hoe=0}if(z_==='beweging'&&(dj<15&&!hunt||dj<9))hoe=0;if(z_==='warmte'&&(dj<15||hunt&&dj<36))hoe=0;
    if(z_==='lamp'){const wil=dj>48;if(e.lampAan!==wil&&!document.getElementById('vlamp').hidden)document.getElementById('vlamp').click()}
    if(z_==='kijk'&&dj<24&&(!G||G.vrij(s.x,s.z,j.x,j.z))){kijk=1;hoe=0}

@@ -22,7 +22,7 @@ BOT="""async([w,slim])=>{const s=Veld.v,e=s.ex;let n=s.t,t=0;s.komt=0;const st=(
   if(e.storm&&!e.storm.stof&&slim){if(Expeditie.dekking(s))hoe=0;else if(e.dek){doel=e.dek;hoe=1}}
   if(j&&slim&&j.st!=='rust'){const z_=e.soort.zin,g_=e.soort.gang,hunt=j.st==='jaagt',rots=r=>s.blok.filter(q=>q[2]>1.2).map(q=>[q,Math.hypot(q[0]-s.x,q[1]-s.z)]).sort((a,b)=>a[1]-b[1])[0];
    const achter=q=>{const a=z_==='zon'?Math.atan2(-s.zd.x,-s.zd.z):Math.atan2(q[0][0]-j.x,q[0][1]-j.z);return[q[0][0]+Math.sin(a)*(q[0][2]+1),q[0][1]+Math.cos(a)*(q[0][2]+1)]};
-   if(dj<34&&t-gooi>3.2&&hunt||dj<24&&t-gooi>3.2){const weg=Math.atan2(s.x-j.x,s.z-j.z);s.yaw=weg+(Math.random()<.5?1.9:-1.9);Expeditie.gooi(s);gooi=t}
+   
    if(z_==='trilling'){if(dj<40)hoe=Math.min(hoe,.4);if(dj<11&&!hunt)hoe=0}
    if(z_==='beweging'){if(dj<15&&!hunt||dj<8)hoe=0}
    if(z_==='warmte'&&(dj<16||hunt&&dj<36))hoe=0;

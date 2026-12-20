@@ -12,11 +12,13 @@ function lijst() {
   if (a) g.push(['plAlarm', [{alarm: a, naam: a.n, t: a.t}]]); g.push(['plG0', gr(0)], ['plG1', gr(1)], ['plG2', GAS.map(i => ({gas: i, naam: App.obj['p:' + i].naam}))], ['plG3', gr(3)], ['plRoute', [{route: o, naam: naam(o)}]]); l = g.flatMap(q => q[1]); return g;
 }
 // wat je er kunt doen, zonder te verklappen wat er rondloopt
-function doen(p) { const u = [], z = Expeditie.zwaarte(p), w = p.wereld || p.bron; if (Eigen.soort(p)) u.push(t_('ue_' + Eigen.soort(p))); if (w === 'Titan') u.push(t_('d_vlieg')); if (w === 'Europa' || w === 'enceladus') u.push(t_('d_geiser')); if (w === 'Mars') u.push(t_('d_hoos')); if (w === 'Moon' || w === 'Mars') u.push(t_('d_tunnel')); if (p.k === 'puin') u.push(t_('d_rots')); u.push(t_('d_kern', {n: Expeditie.ZWAAR[z].kr.length})); if (z) u.push(t_('d_grot'), t_('d_post')); return u; }
+function doen(p) { const u = [], z = Expeditie.zwaarte(p), w = p.wereld || p.bron; if (Eigen.soort(p)) u.push(t_('ue_' + Eigen.soort(p))); if (w === 'Titan') u.push(t_('d_vlieg')); if (w === 'Europa') u.push(t_('d_geiser')); u.push(t_('d_kern')); return u; }
 // voorraad die bij deze gevaren past
 function raad(p) { const g = Overleven.gevaren(p), u = {}; for (const q of g) { if (q.i === 'koud' && q.o) u.warmte = q.o; if (q.i === 'warm' && q.o) u.koelte = q.o; if (q.i === 'dosis' && q.o) u.pil = q.o; if (q.i === 'druk' && q.o) u.kit = q.o; } const z = Expeditie.zwaarte(p); if (z) { u.fles = 1; u.cel = u.cel || (g.some(q => q.i === 'koud') ? 1 : 0); } if (z === 2) u.kist = 1; return Object.keys(u).filter(k => u[k]).sort((a, b) => u[b] - u[a]).slice(0, 4); }
 const stip = t => t >= 900 ? 0 : t >= 240 ? 1 : 2;
 const gevaarRij = q => `<div class="pg o${q.o}">${Overleven.I[q.i]}<span><b>${t_(q.n)}</b><small>${q.w || t_('oor' + q.o)}</small></span></div>`;
+// wat je alleen hier krijgt: het gereedschap van de bezigheid en de vreemde vondst
+function uniek(p) { const w = Eigen.soort(p), r = Nest.id(p), l = []; if (w && Bezig.SOORT[w]) l.push([Bezig.heeft(w), t_(Bezig.heeft(w) ? 'gerHeb' : 'gerNog', {n: t_('ger_' + w)}), t_('gert_' + w)]); if (r) l.push([Nest.heeft(r), Nest.heeft(r) ? t_('relHeb', {n: t_('rel_' + r)}) : t_('relNog'), '']); return l.length ? `<h4>${t_('plUniek')}</h4><div class="pun_">${l.map(([h, a, b]) => `<div class="${h ? 'ok' : ''}"><b>${h ? '✓ ' : ''}${a}</b>${b ? `<small>${b}</small>` : ''}</div>`).join('')}</div>` : ''; }
 function info(p) {
   if (p.alarm) return `<p class="pt">${p.t}</p>`; if (p.route) return `<p class="pt">${t_('plRouteT', {n: naam(p.route)})}</p>`; if (p.gas) return `<p class="pt">${Basis.GAS[p.gas]}</p><p class="pt">${t_('plGasT')}</p>`;
   const v = Basis.volledig(p), nog = v.l.filter(q => !q[1]).length, r = raad(p), P = Overleven.profiel(p), graf = Uitrusting.grafVan(p);
@@ -24,9 +26,9 @@ function info(p) {
   return `<div class="ptab"><button data-tab="0" aria-pressed="${!tab}">${t_('plT1')}</button><button data-tab="1" aria-pressed="${!!tab}">${t_('plT2', {n: round(v.f * 100)})}</button></div>${tab ? '' : `${graf ? `<p class="pgraf">${t_('plGraf', {n: Object.entries(graf.tas).map(([i, n]) => `${n} ${Mineralen.L[i]?.n.toLowerCase()}`).join(', ')})}</p>` : ''}
   <h4>${t_('plGevaar')}</h4><div class="pgs">${Overleven.gevaren(p).sort((a, c) => c.o - a.o || c.f - a.f).map(gevaarRij).join('')}</div>
   <h4>${t_('plMee')}<em>${t_('plVak', {n: Uitrusting.vol(), m: Uitrusting.vakken()})}</em></h4>${zak(p, r)}${setRij(P)}`}
-  ${tab ? `<h4>${t_('plVind')}</h4><div class="pms">${min_}</div>
+  ${tab ? `${uniek(p)}<h4>${t_('plVind')}</h4><div class="pms">${min_}</div>
   <h4>${t_('plDoen')}</h4><ul>${doen(p).map(q => `<li>${q}</li>`).join('')}</ul>
-  <h4>${nog ? t_('plOnb') : t_('plOnb0')}<em>${t_('compleet', {n: round(v.f * 100)})}</em></h4>${nog ? `<p class="pt">${[['bk_min'], ['bk_plek'], ['bk_ond'], ['bk_kern']].map(([s]) => { const q = v.l.filter(x => x[0] === s && !x[1]).length; return q ? `${q} ${t_(s).toLowerCase()}` : ''; }).filter(Boolean).join(', ')}</p>` : ''}` : ''}`;
+  <h4>${nog ? t_('plOnb') : t_('plOnb0')}<em>${t_('compleet', {n: round(v.f * 100)})}</em></h4>` : ''}`;
 }
 // tik op een stuk om het in te pakken; eronder staat wat het doet en kun je het er weer uit halen
 function zak(p, r) {

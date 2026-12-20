@@ -167,3 +167,14 @@ Richting van Thijmen: de omgeving is de vijand, voorbereiden moet ertoe doen. St
 - Besluiten die hiermee vervallen: de rugzak is na je dood niet meer voorgoed weg; hij ligt er tot je hem haalt of daar nog eens doodgaat.
 - Teksten: `overtekst.js`, nl en en.
 - Nog zwak: niets gemeten met mensen of op een telefoon. De bot redt Titan met pak 3 zelden door de jager. Camouflage van jagers en een automatische rover zijn niet gemaakt.
+
+## Ronde 14 (20 dec 2026, avond): elke plek een eigen reden, nesten, doelen, schoner scherm
+Verzoek: een reden om bij het nest te komen, elke locatie iets te bieden (ook maan en planetoïden, Titan mag blijven), geen info over de wezens, en zelf bepalen wat het spel compleet maakt. Daarna: scherm schoner tijdens een bezoek, geen tellers of lijst van wat er te doen is, en het gooien van een steen weg.
+- `bezig.js` (`Bezig`): 13 nieuwe bezigheden, elk met eigen gereedschap dat voorgoed werkt (`Bezig.heeft(k)`). De werking zit waar die vraag gesteld wordt: overleven.js, veld.js, expeditie.js, uitrusting.js.
+- `nest.js` (`Nest`): op 19 plekken één vreemde vondst in het nest plus buit; 6 meesterstukken uit 3 of 4 vondsten (`Nest.meester(k)`). Pas van jou als je levend thuiskomt. Na je eerste scan staat er 'Onbekend signaal'. Nergens staat van wie het nest is.
+- `doelen.js` (`Doelen`): 16 mijlpalen, slotscherm (`Basis` → `eind`), zware stand (`Doelen.factor()` = 1.35) en voortgang als code naar een ander toestel.
+- Scherm tijdens een landing: `#vklus` (tellers) en `#vgooi` zijn weg, met alle code erachter. Grot en buitenpost krijgen pas een pijl binnen 46 m of na een scan. De uitleg van een bezigheid komt één keer, als je erbij staat (`Bezig.uitleg`). De taakregel verdwijnt na 8 s, behalve bij boren, dragen, vertrekken of als je ergens mee bezig bent (dan een balkje). Rugzak leeg = alleen een pictogram, stroom in procenten pas onder 50%.
+- Plan toont geen aantallen kernen, grotten of plekken meer.
+- Tests: `bezigtest.py` speelt alles uit en controleert dat er geen tellers in beeld staan.
+- Niet gemeten: hoe lang het hele spel duurt, of de jagers zonder gooien nog eerlijk zijn, en alles op een echte telefoon.
+- Gemeten met een bot zonder gooien, pak 3: Europa klaar in 14,4 minuten en nooit gepakt. Io na 27 minuten gestopt door zuurstof, ook daar niet gepakt. Van elk één tocht, dus een indicatie.

@@ -45,7 +45,7 @@ let App=null,s={};const ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 function laadop(){s={};try{s=ob(JSON.parse(Proef.lees(KEY)||'{}'))}catch{}for(const k of['m','sch','geb','klaar'])s[k]=ob(s[k])}laadop();
 // testmodus: na elke wijziging is alles weer vol
 function vul(){for(const k in STOF)s.m[k]=Proef.VEEL;s.sp=ob(s.sp);for(const k of['groente','maaltijd','plaat','glas'])s.sp[k]=Proef.VEEL;s.kr=Proef.VEEL;s.tk=ruimte();s.tkt=Date.now();s.vl=max(2,+s.vl||0)}
-const bewaar=()=>{if(Proef.aan)vul();try{localStorage.setItem(Proef.key(KEY),JSON.stringify(s))}catch{}};
+const bewaar=()=>{if(window.OPSLAG_DICHT)return;if(Proef.aan)vul();try{localStorage.setItem(Proef.key(KEY),JSON.stringify(s))}catch{}};
 // wisselen tussen testmodus en normaal: elk zijn eigen opslag
 function wisselProef(){bewaar();Proef.zet(!Proef.aan);laadop();Avond.laadop();if(Proef.aan)bewaar();vers()}
 const heb=k=>+s.m[k]||0,lvl=k=>k==='schild'?PAK.reduce((a,q)=>a+lvl(q),0)/PAK.length|0:min(5,+(PAK.includes(k)?s.sch[k]??(k==='beweging'?max(s.sch.schild||0,s.sch.motor||0):s.sch.schild):s.sch[k])||0),geb=k=>!!s.geb[k],geef=(k,n)=>{s.m[k]=heb(k)+n};

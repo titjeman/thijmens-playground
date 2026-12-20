@@ -41,7 +41,7 @@ function begin(s, T_, b_) {
   // zeldzame grondstoffen: ver weg, zwaar, en het loshakken hoort de jager
   const l = Mineralen.lijst(p), kl = Object.keys(l).sort((a, b) => l[a] - l[b]).slice(0, 3); for (let i = 0; i < Z.nest; i++) { const [x, y] = s.plek(s.rand * (.5 + .06 * i), s.rand * (.72 + .04 * i)); e.nest.push(s.erts(i % 3 ? kl[i % kl.length] : Mineralen.zeldzaam(p), Z.nkg + (i % 2), x, y, {nest: 1, ader: 1, groot: 1.45})); }
   for (let i = 0; i < Z.post; i++) { const a = i / Z.post * 2 * PI + random() * .7, d = s.rand * (i % 2 ? .72 : .42), x = cos(a) * d, y = sin(a) * d, g = postmodel(); if (s.decor.meer && hypot(s.decor.meer[0] - x, s.decor.meer[1] - y) < s.decor.meer[2] + 4) continue; g.position.set(x, s.H(x, y), y); g.rotation.y = random() * 6; s.S.add(g); s.dk.push({s: 'exp', id: 'post', x, z: y, g, ver: 1.6}); }
-  if (e.jager) Jagers.begin(s, e, T); if (z) { e.fles_ = 0; Klussen.begin(s, e, T); } e.worp = z === 2 ? 5 : 8; if (z === 2 || e.soort?.donker) voorbereid(s, e); e.bl = new T.PointLight(0xffb45a, 0, 20, 1.6); e.fl = new T.PointLight(0xff7a3a, 0, 26, 1.5); s.S.add(e.bl, e.fl); return e;
+  if (e.jager) Jagers.begin(s, e, T); if (z) { e.fles_ = 0; Klussen.begin(s, e, T); } if (z === 2 || e.soort?.donker) voorbereid(s, e); e.bl = new T.PointLight(0xffb45a, 0, 20, 1.6); s.S.add(e.bl); return e;
 }
 // een nieuwe plek voor de kern, ver van de vorige
 function plaats(s) {
@@ -52,12 +52,13 @@ function plaats(s) {
   const n = z === 2 ? 9 : z ? 5 : 3, m = s.land?.rots(0, {vlak: true}); if (m) m.color.setRGB(...(s.sc.gb || [.4, .4, .4]).map(v => v * .7)); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI + random() * .4, d = 10 + (i % 3) * 4.5 + random() * 2, r = 1.7 + random() * .9, x = e.x + cos(a) * d, y = e.y + sin(a) * d; for (const k of z === 2 && i % 2 ? [0, 1] : [0]) { const X = x + k * (r * 2 + .9) * cos(a + 1.5), Y = y + k * (r * 2 + .9) * sin(a + 1.5); if (hypot(X, Y) < 9) continue; const q = new T.Mesh(Grond.blokvorm(T, i * 2 + k + 3), m); q.scale.set(r, r * 1.25, r); q.rotation.y = i * 1.3; q.position.set(X, s.H(X, Y) + r * .35, Y); q.castShadow = q.receiveShadow = true; s.S.add(q); s.blok.push([X, Y, r * .92]); } }
 }
 const waarschuw = s => { const q = Overleven.schat(s.p); return q.t < 600 ? `<p class="uitz pakm">${t_('pakZwak', {o: t_('o_' + q.wie), n: Overleven.tijd(q.t)})}</p>` : ''; };
-const tekst = s => { const e = s.ex; return e ? `<br><i class="nw">${s.W ? t_('uue_' + s.W.w) + '<br>' : ''}${e.K ? t_('klusIntro') : s.W ? '' : t_('exIntro')}</i>` : ''; };
-function wis() { for (const i of ['vkaartje', 'vtaak', 'vlamp', 'vgooi', 'vstorm']) $(i).hidden = true; $('vrand').style.opacity = 0; $('vst').hidden = $('vnood').hidden = $('vklus').hidden = true; $('vkou').style.opacity = 0; $('vlawaai').style.opacity = 0; Klank.sfeer(0); }
+const tekst = s => { const e = s.ex; return e && !(+Smid.s.kernen > 0) ? `<br><i class="nw">${t_('exIntro')}</i>` : ''; };
+function wis() { for (const i of ['vkaartje', 'vtaak', 'vlamp', 'vstorm']) $(i).hidden = true; $('vrand').style.opacity = 0; $('vst').hidden = $('vnood').hidden = true; $('vkou').style.opacity = 0; $('vlawaai').style.opacity = 0; Klank.sfeer(0); }
 
 // ---------------------------------------------------------------- zoeken: elke scan geeft een afstand, en dus een cirkel op je kaartje
 function scan(s) {
-  const e = s.ex; if (!e || e.fase) return false; const d = hypot(e.x - s.x, e.y - s.z); if (d < 15) { vind(s); return true; }
+  const e = s.ex; for (const q of s.dk) if (q.id === 'spoor' && !q.zicht && !q.weg) { q.zicht = true; Veld.baken(q); }
+  if (!e || e.fase) return false; const d = hypot(e.x - s.x, e.y - s.z); if (d < (Bezig.heeft('luister') ? 35 : 15) || Nest.meester('kompas')) { vind(s); return true; }
   if (e.peil.some(q => hypot(q.x - s.x, q.z - s.z) < 18)) { s.meldw(t_('peilDicht')); return true; }
   const f = 1 + (random() - .5) * [.04, .07, .1][e.z]; e.peil.push({x: s.x, z: s.z, d: d * f}); if (e.peil.length > 4) e.peil.shift(); s.meldw(t_('peilD', {n: round(d * f)}), 4600); Klank.dreun(.5); return true;
 }
@@ -65,7 +66,7 @@ function vind(s) { const e = s.ex; e.fase = 1; const g = new T.Group(), r = new 
 const knop = q => { const e = q.e; return q.ov ? Uitrusting.knop(q) : q.ei ? Eigen.knop(q) : q.kl ? Klussen.knop(q, Veld.v) : q.id === 'post' ? t_('postPak') : q.id === 'plek' ? t_('boorNeer') : q.id === 'kern' || e?.fase === 3 ? t_('kernPak') : e?.vastNu ? t_('boorLos') : t_(e?.aan ? 'boorUit' : 'boorAan'); };
 const naamQ = q => q.ov ? Uitrusting.naam(q) : q.ei ? Eigen.naam(q) : q.kl ? Klussen.naam(q) : t_(q.id === 'post' ? 'post' : q.id === 'plek' ? 'plek' : q.id === 'kern' ? 'kern' : q.e?.vastNu ? 'boorVast' : 'boor');
 function doe(s, q) {
-  const e = s.ex; if (q.ov) return Uitrusting.doe(s, q); if (q.ei) return Eigen.doe(s, q); if (q.kl) return Klussen.doe(s, q); if (s.zwaar && (q.id === 'kern' || e.fase === 3 && q.id === 'boor')) return s.meldw(t_('handenVol'), 3000); if (q.id === 'post') { e.worp += 3; q.weg = true; s.o2 = 1; s.flessen++; Klank.adem(); s.meldw(t_('postOp')); }
+  const e = s.ex; if (q.ov) return Uitrusting.doe(s, q); if (q.ei) return Eigen.doe(s, q); if (q.kl) return Klussen.doe(s, q); if (s.zwaar && (q.id === 'kern' || e.fase === 3 && q.id === 'boor')) return s.meldw(t_('handenVol'), 3000); if (q.id === 'post') { q.weg = true; s.o2 = 1; s.flessen++; Klank.adem(); s.meldw(t_('postOp')); }
   else if (q.id === 'plek') { e.fase = 2; e.aan = true; s.S.remove(q.g); const g = e.g = boormodel(); g.li = e.bl; g.position.set(e.x, s.H(e.x, e.y), e.y); e.bl.position.copy(g.position); e.bl.position.y += 3.2; s.S.add(g); Object.assign(q, {id: 'boor', g, e, ver: 2.4}); s.blok.push([e.x, e.y, 1.1]); Klank.bouw(); if (e.z === 2) s.meldw(t_('donker'), 5000); }
   else if (q.id === 'kern' || e.fase === 3) { pakKern(s, q); }
   else if (e.vastNu) { e.vastNu = false; e.aan = true; s.buk = 1; Klank.bouw(); navigator.vibrate?.(40); }
@@ -85,7 +86,7 @@ function binnen(s) {
 // ---------------------------------------------------------------- elke tel
 function tik(s, dt, n, dicht, sn, klap) {
   const e = s.ex; if (!e) return; if (n - (e.ht || 0) > 160) { e.ht = n; scherm(s); } if (dicht || s.af) return; Eigen.tik(s, dt, n); if (e.vertrek > 0) vertrek(s, e, dt); if (e.K) Klussen.regie(s, e, dt, n, sn); if (s.tun) { if (s.tun.grot && e.jager) { e.k += dt; Jagers.tik(s, e, dt, n, sn, klap); grotlamp(s, e, n); } return; }
-  e.k += dt; if (e.j) $('vgooi').disabled = e.k < (e.gt_ || 0); if ($('vgooi').n !== e.worp) { $('vgooi').n = e.worp; $('vgooi').textContent = `${t_('gooi_' + Jagers.werp(e.soort || {}))} ${e.worp}`; } for (const q of e.nest) if (q.weg && !q.ng) { q.ng = 1; if (e.jager) { Klank.dreun(.8); Jagers.hoor(e, s.x, s.z, 85); for (const j of e.J) if (e.soort.zin === 'kijk' && j.st === 'rust') j.t = 0; } } const bijB = e.g ? hypot(e.x - s.x, e.y - s.z) : 99, bijL = hypot(s.x, s.z) < 7;
+  e.k += dt; for (const q of e.nest) if (q.weg && !q.ng) { q.ng = 1; if (e.jager && !Bezig.heeft('toon')) { Klank.dreun(.8); Jagers.hoor(e, s.x, s.z, 85); for (const j of e.J) if (e.soort.zin === 'kijk' && j.st === 'rust') j.t = 0; } } const bijB = e.g ? hypot(e.x - s.x, e.y - s.z) : 99, bijL = hypot(s.x, s.z) < 7;
   if (e.g) {
     const g = e.g; if (e.fase === 2 && e.aan) {
       e.diep = min(1, e.diep + dt / e.Z.tijd); g.as.rotation.y += dt * 7; g.hoop.scale.setScalar(.2 + e.diep); g.as.position.y = -.5 * e.diep + .03 * sin(n / 40); e.gt = (e.gt || 0) - dt; if (e.gt < 0) { e.gt = .33; Klank.boor(max(.06, min(1, 9 / max(5, bijB)))); if (bijB < 14) s.beef = max(s.beef || 0, .05); }
@@ -97,8 +98,8 @@ function tik(s, dt, n, dicht, sn, klap) {
   }
   if (bijL && s.W?.mee) Eigen.binnen(s); if (e.fase === 4 && bijL) { binnen(s); Klussen.klaar(s); }
   if (e.z === 2 || e.soort?.donker) donker(s, e, dt, n, bijB, bijL); if (e.storm) storm(s, e, dt, n, bijL); if (e.jager) Jagers.tik(s, e, dt, n, sn, klap);
-  if (e.fm) { e.ft -= dt; e.fl.intensity = e.ft > 0 ? (45 + 20 * random()) * min(1, e.ft) : 0; e.fl.position.copy(e.fm.position); e.fl.position.y += .6; if (e.ft < 0) { s.S.remove(e.fm); e.fm = null; } }
-  for (const q of e.stenen || []) { q.t += dt; const f = min(1, q.t / .9); q.m.position.set(q.a[0] + (q.c[0] - q.a[0]) * f, q.a[1] + (q.c[1] - q.a[1]) * f + sin(f * PI) * 5, q.a[2] + (q.c[2] - q.a[2]) * f); q.m.rotation.x += dt * 9; if (f === 1 && !q.af) { q.af = 1; Klank.stap(1.2); Klank.dreun(.25); if (e.jager) Jagers.hoor(e, q.c[0], q.c[2], 48); } }
+  // een buitenpost of grot krijgt pas een pijl als je er dichtbij komt of hem scant
+  if (e.K && !s.tun && (e.zk = (e.zk || 0) - dt) < 0) { e.zk = .7; for (const q of [e.K.st, e.K.in_]) if (!q.zicht && hypot(q.x - s.x, q.z - s.z) < 46) { q.zicht = true; Veld.baken(q); } }
 }
 function stop(s) { const e = s.ex; e.aan = false; e.vastNu = true; s.meldw(t_('taakVast') + '.', 4200); Klank.mis(); navigator.vibrate?.([60, 40, 60]); }
 
@@ -121,14 +122,14 @@ function spikkels(k) { const c = $('vstorm'), x = c.getContext('2d'); if (c.widt
 // ---- het donker
 // alle lampen staan vanaf het begin klaar op nul: een nieuwe lamp halverwege laat het beeld haperen
 function voorbereid(s, e) { e.li = s.S.children.filter(o => o.isHemisphereLight || o.isDirectionalLight).map(o => [o, o.intensity]); e.env = s.S.environmentIntensity; e.he = []; s.hemel.traverse(o => { const m = o.material; if (m && !o.isPoints) e.he.push([m, m.color ? m.color.clone() : null, m.opacity]); }); e.fog = s.S.fog && {k: s.S.fog.color.clone(), d: s.S.fog.density}; s.S.fog ??= new T.FogExp2(0x000000, 0);
-    const la = e.lamp = new T.SpotLight(0xfff1d8, 0, e.z === 2 ? 34 : 40, e.z === 2 ? .52 : .62, .8, 1.35); la.position.set(.16, 1.8, .25); la.target.position.set(0, .5, 9); s.ik.add(la, la.target); e.lampAan = true; }
+    const la = e.lamp = new T.SpotLight(0xfff1d8, 0, (e.z === 2 ? 34 : 40) * (Bezig.heeft('keten') ? 1.4 : 1), e.z === 2 ? .52 : .62, .8, 1.35); la.position.set(.16, 1.8, .25); la.target.position.set(0, .5, 9); s.ik.add(la, la.target); e.lampAan = true; }
 function donker(s, e, dt, n, bijB, bijL) {
   const wil = max(e.soort?.donker || 0, e.z === 2 ? min(1, .88 + .05 * (e.nr + (e.fase >= 2 ? 1 : 0) + (e.K ? (e.K.accu + e.K.palen) / 3 : 0))) : 0); if (e.k < 1) e.donker = wil * .96; if (!wil && !e.donker) return; e.donker = abs(wil - e.donker) < .004 ? wil : naar(e.donker, wil, dt, wil ? 7 : 3);
   if (!e.li) voorbereid(s, e);
   const d = e.donker * (Eigen.heeft('restlicht') && !e.lampAan ? .8 : 1), u = 1 - .93 * d; for (const [o, i] of e.li) o.intensity = i * (o.isHemisphereLight ? 1 - .88 * d : u); s.S.environmentIntensity = e.env * (1 - .9 * d); for (const [m, k, o] of e.he) { if (k) m.color.copy(k).multiplyScalar(1 - .975 * d); if (m.transparent) m.opacity = o * (1 - .9 * d); }
   s.S.fog.color.copy(e.fog ? e.fog.k : _a.z ??= new T.Color(0)).multiplyScalar(1 - .97 * d); s.S.fog.density = (e.fog ? e.fog.d : 0) + (e.z === 2 ? .03 : .02) * d;
   // de lamp flikkert als er iets in de buurt is
-  const bang = e.j && e.j.d < 26 ? 1 - e.j.d / 26 : 0, fl = s.flik > 0 ? (random() < .5 ? .05 : .7) : bang && random() < bang * .12 ? .25 : 1; e.lamp.intensity = e.lampAan ? 170 * min(1, d * 2) * fl * (s.ov.e > .01 ? 1 : .12) : 0; $('vlamp').hidden = d < .4;
+  const bang = e.j && e.j.d < 26 ? 1 - e.j.d / 26 : 0, fl = s.flik > 0 ? (random() < .5 ? .05 : .7) : bang && random() < bang * .12 ? .25 : 1; e.lamp.intensity = e.lampAan ? (Bezig.heeft('keten') ? 290 : 170) * min(1, d * 2) * fl * (s.ov.e > .01 || Bezig.heeft('keten') ? 1 : .12) : 0; $('vlamp').hidden = d < .4;
   if (s.p.wereld === 'Pluto') { // kou en krakend ijs
     if (d > .5 && !e.kr) { e.kr = 1; s.meldw(t_('kraak'), 5200); } e.kt = (e.kt ?? 6) - dt; if (d > .5 && e.kt < 0) { e.kt = 5 + random() * 9; Klank.kraak(.5 + random() * .5); s.beef = .22; navigator.vibrate?.(30); } }
 
@@ -147,18 +148,19 @@ function gepakt(s, e) {
   s.weg_ = 1; s.laatvallen(X, Z); if (e.accu) Klussen.laatvallen(s, s.tun ? s.tun.x : X, s.tun ? s.tun.z : Z); if (s.tun?.grot) Grot.eruit(s); Jagers.weg(s, e, null, [24, 14, 8][e.z]); if (e.fase === 4) { e.fase = 3.5; s.zwaar = 0; s.ik.remove(e.rug); const g = kernmodel(0xc9a6ff); g.rotation.z = PI / 2; g.scale.setScalar(1.3); g.position.set(X, s.H(X, Z) + .22, Z); s.S.add(g); e.bl.position.set(X, g.position.y + 1, Z); e.bl.color.set(0xc9a6ff); e.bl.intensity = 14; s.dk.push({s: 'exp', id: 'kern', x: X, z: Z, g, e, zicht: true, ver: 1.4}); }
   Object.assign(s, {x: 1.8, z: 5.2, wx: 0, wz: 0, yaw: PI, draai: PI, op: true, hop: false, vy: 0, jx: 0, jy: 0}); s.y = s.cy = s.H(s.x, s.z); s.o2 = max(s.o2, .55); s.bij = null; $('vrand').style.opacity = 0; setTimeout(() => { w.style.transition = 'opacity 1.4s'; w.style.opacity = 0; s.meldw(t_('jPak'), 5600); setTimeout(() => { w.style.background = w.style.transition = ''; }, 1500); }, 1100);
 }
-function gooi(s) { const e = s?.ex; if (!e?.J || e.k < (e.gt_ || 0)) return; if (!(e.worp > 0)) return s.meldw(t_('opGooi'), 2600); e.worp--; e.gt_ = e.k + 3; const w = Jagers.werp(e.soort), m = w === 'steen' ? Grond.steen(T, .16, 0x8c8579, 3) : new T.Mesh(new T.CylinderGeometry(.05, .05, .4, 10), new T.MeshBasicMaterial({color: w === 'baken' ? 0x7fc4ff : 0xff7a3a})); e.fl.color.set(w === 'baken' ? 0x7fc4ff : 0xff7a3a); e.fm = w === 'steen' ? null : m; e.ft = 8; const r = 24, x = s.x + sin(s.yaw) * r, z = s.z + cos(s.yaw) * r; s.S.add(m); (e.stenen ??= []).push({m, t: 0, a: [s.x, s.y + 1.6, s.z], c: [x, s.H(x, z) + .1, z]}); s.buk = .6; Klank.stap(.5); }
 
 // ---------------------------------------------------------------- schermdelen: de opdracht en het kaartje met cirkels
 function regel(s) { const e = s.ex, D = e.Z.diep, n = round(e.diep * D); return e.fase === 0 ? t_(e.peil.length > 1 ? 'peil2' : e.peil.length ? 'peil1' : 'peil0') : e.fase === 1 ? t_('gevonden') : e.fase === 2 ? e.vastNu ? t_('taakVast') : t_(e.aan ? 'taakBoor' : 'taakStil', {n, m: D}) : e.fase === 3 ? t_('taakKern') : e.fase === 3.5 ? t_('taakLigt') : e.fase === 4 ? t_('taakDraag') : t_('taakAf'); }
 // hoeveel lawaai je maakt, en hoeveel adem je nog hebt: de rand om je duim
 function geluidje(s) { const l = $('vlawaai'), v = hypot(s.wx || 0, s.wz || 0), k = v < .4 ? 0 : v < 2.7 ? 1 : v < 4.7 ? 2 : s.sprint > .5 ? 4 : 3; l.style.opacity = 1; l.className = 'g' + k; l.style.setProperty('--a', round((s.lucht_ ?? 1) * 100) + '%'); }
+// alleen als je ergens mee bezig bent: hoe ver je bent (0 tot 1). Wat er verder te doen is, staat nergens: dat ontdek je
+function bezig(s) { const W = s.W; if (!W || W.klaar) return 0; return W.w === 'licht' ? W.binnen ? W.lad % 1 || .01 : 0 : W.w === 'magneet' ? W.sterk > .25 ? W.sterk : 0 : Bezig.SOORT[W.w] ? W.f || 0 : 0; }
 function scherm(s) {
-  const e = s.ex, v = $('vtaak'), k = $('vkaartje'), m = e.Z.kr.length, r = s.ov?.haal > 0 ? t_('haalT', {n: Math.ceil(s.ov.haal)}) : e.vertrek > 0 ? t_('vertrekT_', {n: Math.ceil(e.vertrek)}) : e.accu ? t_('accuT') : (m > 1 && e.fase < 5 ? t_('kernNr', {n: e.nr + 1, m}) + ' ' : '') + regel(s); const K = e.K; v.hidden = !!s.tun; const kb = $('vklus'); kb.hidden = !K && !s.W; if (K || s.W) { const h_ = (K ? Klussen.stand(s) : '') + Eigen.stand(s), tel = [...h_.matchAll(/(\d+)\/(\d+)/g)].reduce((a, q) => [a[0] + +q[1], a[1] + +q[2]], [0, 0]), h = `<b class="${tel[0] >= tel[1] ? 'ok' : ''}">${t_('klussen')} ${tel[0]}/${tel[1]} ›</b>`; if (kb.h !== h) { kb.h = h; kb.innerHTML = h; } } geluidje(s); k.hidden = !!s.tun || e.fase > 0 || !e.peil.length; if (e.accu) { v.hidden = false; } if (v.r !== r + (e.fase === 2)) { v.r = r + (e.fase === 2); v.innerHTML = `<span></span>${e.fase === 2 ? '<i><u></u></i>' : ''}`; v.firstChild.textContent = r; } if (e.fase === 2) v.querySelector('u').style.width = e.diep * 100 + '%'; v.className = e.vastNu ? 'mis' : e.fase === 5 ? 'af' : ''; if (k.hidden) return;
+  const e = s.ex, v = $('vtaak'), k = $('vkaartje'), bz = !s.tun && bezig(s), r = s.ov?.haal > 0 ? t_('haalT', {n: Math.ceil(s.ov.haal)}) : e.vertrek > 0 ? t_('vertrekT_', {n: Math.ceil(e.vertrek)}) : e.accu ? t_('accuT') : bz ? t_('ue_' + s.W.w) : regel(s); v.hidden = !!s.tun; geluidje(s); k.hidden = !!s.tun || e.fase > 0 || !e.peil.length; if (e.accu) { v.hidden = false; } { const nu = performance.now(), balk = bz || (e.fase === 2 && !(s.ov?.haal > 0) ? e.diep : 0) , blijft = bz || e.fase > 1 && e.fase < 5 || e.accu || s.ov?.haal > 0 || e.vertrek > 0; if (v.r !== r) { v.r = r; v.sinds = nu; v.innerHTML = r + '<i><u></u></i>'; } v.querySelector('i').hidden = !(bz || e.fase === 2); v.querySelector('u').style.width = balk * 100 + '%'; if (!blijft && nu - v.sinds > 8000) v.hidden = true; } v.className = e.vastNu ? 'mis' : e.fase === 5 ? 'af' : ''; if (k.hidden) return;
   const N = 176, x = k.getContext('2d'), sc = N / 2 / (s.rand - 6); if (k.width !== N) k.width = k.height = N; x.clearRect(0, 0, N, N); x.save(); x.beginPath(); x.arc(N / 2, N / 2, N / 2 - 1, 0, 7); x.clip(); x.fillStyle = '#07161ae0'; x.fillRect(0, 0, N, N); x.translate(N / 2, N / 2); x.rotate(s.yaw); x.scale(-1, -1); // vooruit is boven
   x.lineWidth = 5; x.strokeStyle = '#c9a6ffcc'; for (const q of e.peil) { x.beginPath(); x.arc(q.x * sc, q.z * sc, q.d * sc, 0, 7); x.stroke(); } if (Eigen.heeft('kompas')) { x.strokeStyle = '#8fe8d0'; for (const q of e.peil) { const a = atan2(e.x - q.x, e.y - q.z); x.beginPath(); x.moveTo(q.x * sc, q.z * sc); x.lineTo((q.x + sin(a) * q.d) * sc, (q.z + cos(a) * q.d) * sc); x.stroke(); } } x.fillStyle = '#fff6e688'; for (const q of e.peil) { x.beginPath(); x.arc(q.x * sc, q.z * sc, 4, 0, 7); x.fill(); }
   x.fillStyle = '#ff7a52'; x.fillRect(-6, -6, 12, 12); x.save(); x.translate(s.x * sc, s.z * sc); x.rotate(-s.draai); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, 13); x.lineTo(8, -8); x.lineTo(-8, -8); x.fill(); x.restore(); x.restore();
 }
-$('vlamp').onclick = () => { const e = Veld.v?.ex; if (!e) return; e.lampAan = !e.lampAan; $('vlamp').textContent = t_(e.lampAan ? 'lampUit' : 'lampAan'); Klank.stap(.3); }; $('vgooi').onclick = () => gooi(Veld.v); $('vlamp').textContent = t_('lampUit'); $('vgooi').textContent = t_('gooi');
-return {begStorm, spikkels, vraagStart, begin, tik, scan, knop, naamQ, doe, tekst, waarschuw, wis, label, zwaarte, gooi, gepakt, stop, dekking, vind, ZWAAR};
+$('vlamp').onclick = () => { const e = Veld.v?.ex; if (!e) return; e.lampAan = !e.lampAan; $('vlamp').textContent = t_(e.lampAan ? 'lampUit' : 'lampAan'); Klank.stap(.3); }; $('vlamp').textContent = t_('lampUit');
+return {begStorm, spikkels, vraagStart, begin, tik, scan, knop, naamQ, doe, tekst, waarschuw, wis, label, zwaarte, gepakt, stop, dekking, vind, ZWAAR};
 })();

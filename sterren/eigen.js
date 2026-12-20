@@ -3,7 +3,7 @@
 const Eigen = (() => {
 const {sin, cos, PI, min, max, hypot, atan2, random, floor, round, abs, exp} = Math, t_ = BT.t; let T = null;
 const hs = (a, b = 0) => { const q = sin(a * 127.1 + b * 311.7) * 43758.5453; return q - floor(q); }, stap = (a, b, x) => { const t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const WIE = {ceres: 'zout', Ganymede: 'licht', Venus: 'ballon'}, soort = p => WIE[p.wereld || p.bron];
+const WIE = {ceres: 'zout', Ganymede: 'licht', Venus: 'ballon'}, soort = p => WIE[p.wereld || p.bron] || Bezig.soort(p);
 
 // ---------------------------------------------------------------- lab: elk monster is goed voor één onderzoek. Je kiest zelf welk
 const TECH = {
@@ -15,7 +15,7 @@ function onderzoek(k) { if (!kan(k)) return false; ob('mon')[TECH[k].mon]--; ob(
 
 // ---------------------------------------------------------------- klaarzetten. Moet voor de rest van de expeditie, want Venus verandert de grond
 function begin(s, T_) {
-  T = T_; Vulling.zetT(T); const w = soort(s.p); if (!w) return; const W = s.W = {w, n: 0, max: 3, klaar: false}; ({zout, licht, ballon})[w](s, W);
+  T = T_; Vulling.zetT(T); const w = soort(s.p); if (!w || (Smid.s.vl || 0) < 2) return; const W = s.W = {w, n: 0, max: 3, klaar: false}; if (Bezig.SOORT[w]) return Bezig.begin(s, W, T); ({zout, licht, ballon})[w](s, W);
 }
 const zet = (s, id, x, z, g, o = {}) => { g.position.set(x, s.H(x, z), z); s.S.add(g); const q = {s: 'exp', ei: 1, id, x, z, g, ver: 1.6, ...o}; s.dk.push(q); return q; };
 const vrijePlek = (s, r1, r2, ruim, af = []) => { let best = [r1, 0], bs = 1e9; for (let i = 0; i < 80; i++) { const r = r1 + random() * (r2 - r1), a = random() * 2 * PI, x = cos(a) * r, z = sin(a) * r; let q = 0; for (const o of s.dk) if (hypot(o.x - x, o.z - z) < ruim + 8) q += 20; for (const [a, b, d] of af) q += max(0, d - hypot(a - x, b - z)); for (let k = 0; k < 6; k++) q += abs(s.H(x + cos(k) * ruim, z + sin(k) * ruim) - s.H(x, z)) * .7; if (q < bs) { bs = q; best = [x, z]; } } for (let i = s.blok.length - 1; i >= 0; i--) if (hypot(s.blok[i][0] - best[0], s.blok[i][1] - best[1]) < ruim) s.blok[i][2] = Math.min(s.blok[i][2], .3); return best; };
@@ -49,20 +49,19 @@ const wind = y => { const a = y * .3 + .6, v = 1.4 + min(2.8, y * .12); return [
 
 // ---------------------------------------------------------------- elke tel
 function tik(s, dt, n) {
-  const W = s.W; if (!W) return; if (W.w === 'zout') { for (const q of W.l) if (q.damp && hypot(q.x - s.x, q.z - s.z) < 60) { const p = q.damp.geometry.attributes.position, a = p.array; for (let i = 1; i < a.length; i += 3) { a[i] += dt * (.5 + (i % 7) * .07); if (a[i] > 3.4) a[i] = .1; } p.needsUpdate = true; q.damp.material.opacity = .5 + .35 * sin(n / 130); } }
+  const W = s.W; if (!W) return; Bezig.uitleg(s, dt); if (Bezig.SOORT[W.w]) return Bezig.tik(s, dt, n); if (W.w === 'zout') { for (const q of W.l) if (q.damp && hypot(q.x - s.x, q.z - s.z) < 60) { const p = q.damp.geometry.attributes.position, a = p.array; for (let i = 1; i < a.length; i += 3) { a[i] += dt * (.5 + (i % 7) * .07); if (a[i] > 3.4) a[i] = .1; } p.needsUpdate = true; q.damp.material.opacity = .5 + .35 * sin(n / 130); } }
   if (W.w === 'licht') { W.m.uniforms.t.value = n / 1000; if (!W.doel || hypot(W.doel[0] - W.x, W.doel[1] - W.z) < 3) { const a = atan2(W.z, W.x) + (random() - .35) * 1.5, r = s.rand * (.22 + random() * .36); W.doel = [cos(a) * r, sin(a) * r]; } const v = W.binnen ? 2.6 + W.lad * .9 : 3.4, d = hypot(W.doel[0] - W.x, W.doel[1] - W.z) || 1; W.vx = (W.vx || 0) + ((W.doel[0] - W.x) / d * v - (W.vx || 0)) * min(1, dt * .7); W.vz = (W.vz || 0) + ((W.doel[1] - W.z) / d * v - (W.vz || 0)) * min(1, dt * .7); W.x += W.vx * dt; W.z += W.vz * dt; W.g.position.set(W.x, s.H(W.x, W.z) - .4, W.z); W.li.intensity = 17 + 8 * sin(n / 210);
     const af = hypot(W.x - s.x, W.z - s.z), in_ = af < 7 && !s.tun; W.binnen = in_; if (in_ && !W.klaar) { const o = floor(W.lad); W.lad = min(W.max, W.lad + dt / 20); if (n - (W.pt || 0) > 420 - 120 * (W.lad % 1)) { W.pt = n; Klank.korrel(W.lad % 1); } if (floor(W.lad) > o) { W.n++; Klank.klaar(); navigator.vibrate?.([30, 40, 60]); if (W.n >= W.max) { W.klaar = true; W.mee = 1; s.meldw(t_('lichtKlaar'), 5200); } else s.meldw(t_('lichtSpoel', {n: W.n, m: W.max}), 3000); } } else if (!W.klaar) W.lad = max(W.n, W.lad - dt / 40); }
   if (W.w === 'ballon') { const b = W.aan; W.bal.visible = !!b; W.st.l.visible = !!b; if (b) { const h = max(0, s.y - s.H(s.x, s.z)), hoog = s.y - (W.y0 ?? 0), [wx, wz] = wind(max(0, hoog)); if (s.op && !s.druk && b.t > 1) { W.aan = null; s.stijf = 1; Veld.knop(); document.getElementById('vspring').textContent = 'Spring'; Klank.stap(1); } else { b.t += dt; s.op = false; s.sp = false; s.hop = false; const doel = s.druk && hoog < 44 ? 4.2 : b.t < .5 ? 2 : -2.6; b.v = (b.v || 0) + (doel - (b.v || 0)) * min(1, dt * 1.8); s.vy = b.v + s.g * dt; if (h > .3) { s.x += wx * dt; s.z += wz * dt; const r = hypot(s.x, s.z); if (r > s.rand) { s.x *= s.rand / r; s.z *= s.rand / r; } } s.ballonrem = .65; } W.bal.position.set(s.x, s.y + .4, s.z); W.bal.rotation.set(.06 * sin(n / 700) + wz * .02, n / 9000, .06 * cos(n / 830) - wx * .02);
       const q = W.st, a = q.a; q.p.forEach((o, i) => { const y = s.y - 14 + o[1] * .9, [vx, vz] = wind(max(0, y - (W.y0 ?? 0))); o[0] += vx * dt; o[2] += vz * dt; if (abs(o[0]) > 23) o[0] = -o[0] * .96; if (abs(o[2]) > 23) o[2] = -o[2] * .96; const X = s.x + o[0], Z = s.z + o[2]; a.set([X, y, Z, X - vx * .38, y, Z - vz * .38], i * 6); }); q.l.geometry.attributes.position.needsUpdate = true; } else s.ballonrem = 1; }
 }
 const naam = q => t_('e_' + q.id), knop = q => t_('eb_' + q.id);
-function doe(s, q) { const W = s.W; if (q.id === 'zout') { if (W.buis.length >= 3) return s.meldw(t_('buisVol'), 3600); q.weg = true; if (q.straal) q.straal.visible = false; W.buis.push(q.oud); W.n = W.buis.length; W.mee = 1; s.buk = 1; Klank.ping(.9); s.meldw(t_('buisOk', {n: W.n}), 3600); }
+function doe(s, q) { const W = s.W; if (Bezig.SOORT[W.w]) return Bezig.doe(s, q); if (q.id === 'zout') { if (W.buis.length >= 3) return s.meldw(t_('buisVol'), 3600); q.weg = true; if (q.straal) q.straal.visible = false; W.buis.push(q.oud); W.n = W.buis.length; W.mee = 1; s.buk = 1; Klank.ping(.9); s.meldw(t_('buisOk', {n: W.n}), 3600); }
   else if (q.id === 'rijp') { q.weg = true; s.S.remove(q.g); if (q.straal) q.straal.visible = false; W.n++; W.mee = 1; s.buk = 1; Klank.ping(1.3); zet(s, 'ballonpost', q.x, q.z, new T.Group(), {ver: 2.6}); if (W.n >= W.max) W.klaar = true; s.meldw(t_(W.klaar ? 'rijpKlaar' : 'rijpOk', {n: W.max - W.n}), 4200); }
   else if (q.id === 'ballonpost') { W.aan = {t: 0}; W.y0 = s.H(s.x, s.z); s.op = false; s.vy = 2; document.getElementById('vspring').textContent = t_('stijg'); Klank.adem(); s.meldw(t_('ballonTip'), 5600); } s.bij = null; }
 // terug bij de lander: nu pas weet je wat je hebt
-function binnen(s) { const W = s.W; if (!W?.mee) return; const eerst = k => { const w = s.p.wereld || s.p.bron; ob('onderz')[w] = (ob('onderz')[w] || 0) + k; };
+function binnen(s) { const W = s.W; if (!W?.mee) return; if (Bezig.SOORT[W.w]) return Bezig.binnen(s); const eerst = k => { const w = s.p.wereld || s.p.bron; ob('onderz')[w] = (ob('onderz')[w] || 0) + k; };
   if (W.w === 'zout') { if (W.buis.length < 3 || W.klaar) return; W.klaar = true; W.mee = 0; const v = W.buis.filter(x => x < .3).length; if (v) { geef('pekel', v > 1 ? 2 : 1); eerst(1); Klank.klaar(); } else Klank.mis(); s.meldw(t_(v > 1 ? 'zout2' : v ? 'zout1' : 'zout0', {n: v}), 7500); Smid.bewaar(); }
   else if (W.klaar) { W.mee = 0; geef(W.w === 'licht' ? 'plasma' : 'rijp', 1); eerst(1); Klank.klaar(); s.meldw(t_(W.w === 'licht' ? 'plasmaIn' : 'rijpIn'), 6500); } }
-const stand = s => { const W = s.W; return W ? `<b class="${W.klaar ? 'ok' : ''}">${t_('se_' + W.w)} ${W.w === 'licht' && !W.klaar ? `${round(W.lad / W.max * 100)}%` : `${W.n}/${W.max}`}</b>` : ''; }, uitleg = s => s.W ? `<b class="kl_ ${s.W.klaar ? 'ok' : ''}">${t_('ue_' + s.W.w)}</b><br>${t_('uue_' + s.W.w)}` : '';
-return {begin, tik, doe, naam, knop, binnen, stand, uitleg, heeft, mon, kan, open, onderzoek, geef, TECH, soort, wind};
+return {zet, vrijePlek, begin, tik, doe, naam, knop, binnen, heeft, mon, kan, open, onderzoek, geef, TECH, soort, wind};
 })();

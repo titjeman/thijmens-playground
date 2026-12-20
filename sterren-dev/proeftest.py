@@ -7,7 +7,7 @@ def ok(n,b,x=''):print('ok  ' if b else 'FOUT',n,x)
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);c=b.new_context(viewport={'width':844,'height':390},has_touch=True,service_workers='block');g=c.new_page();g.on('pageerror',lambda e:print('FOUT',str(e)[:300]))
-  g.goto('http://localhost:8197/');g.evaluate("n=>{localStorage.setItem('sterren.smid',JSON.stringify(n));localStorage.setItem('sterren.log',JSON.stringify({g:{'w:p:Moon':1},av:[1],bez:{},oud:[]}))}",NORM);g.wait_for_timeout(400);g.reload();g.wait_for_timeout(800);g.evaluate("document.getElementById('zonder').click()");g.evaluate("Basis.open(__sterren.App)");g.wait_for_function("!!Basis.sc",timeout=60000);g.wait_for_timeout(1500)
+  g.goto('http://localhost:8197/sw.js');g.evaluate("n=>{localStorage.setItem('sterren.smid',JSON.stringify(n));localStorage.setItem('sterren.log',JSON.stringify({g:{'w:p:Moon':1},av:[1],bez:{},oud:[]}))}",NORM);g.wait_for_timeout(400);g.goto('http://localhost:8197/');g.wait_for_timeout(800);g.evaluate("document.getElementById('zonder').click()");g.evaluate("Basis.open(__sterren.App)");g.wait_for_function("!!Basis.sc",timeout=60000);g.wait_for_timeout(1500)
   st=lambda:g.evaluate("({aan:Proef.aan,ijzer:Smid.heb('ijzer'),kr:Productie.heb('kr'),tk:Smid.tank(),vond:Object.keys(Avond.log.g).length})")
   a=st();ok('start normaal',not a['aan'] and a['ijzer']==7 and a['kr']==25,a);g.screenshot(path='/tmp/pr_uit.png')
   g.tap('[data-proef]');g.wait_for_timeout(700);a=st();ok('testmodus aan, alles vol',a['aan'] and a['ijzer']==9999 and a['tk']==100,a);g.screenshot(path='/tmp/pr_aan.png')

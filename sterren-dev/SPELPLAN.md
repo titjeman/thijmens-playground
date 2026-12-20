@@ -139,3 +139,8 @@ Een onderdeel is pas klaar als het op een schermafbeelding van 844 x 390 pixels:
 - Over de jagers staat nergens iets in het spel. Spelers ontdekken zelf wat hij hoort of ziet. Werkt dat niet, dan maken we zijn gedrag duidelijker, nooit de tekst.
 - Lus: landen, taken doen, monster meenemen, onderzoeken in het lab, nieuwe mogelijkheid, verder kunnen.
 - Volgorde eigen bezigheden: Ceres, Ganymedes en Venus gebouwd. Daarna Io, Enceladus en Titan, pas na de test met spelers.
+
+## Ronde 14: besluiten (20 dec 2026)
+- Wat er op een wereld te doen is, staat niet in beeld. Geen tellers, geen lijst. Je ontdekt het door te lopen en te scannen.
+- Gooien bestaat niet meer. Ontkomen doe je met afstand, stilte, licht uit en dekking.
+- Elke plek heeft iets dat je nergens anders krijgt: gereedschap van de bezigheid en een vreemde vondst bij het nest. Titan blijft voorlopig zoals hij was.
