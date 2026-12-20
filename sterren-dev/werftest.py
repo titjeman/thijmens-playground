@@ -13,18 +13,18 @@ try:
   r=g.evaluate("""()=>{const S=Smid.s,R={};S.vl=3;S.m={ijzer:200,ijs:200,koolstof:100,silicium:100,titaan:40,goud:10,kristal:10,zuurstof:80};S.sp={plaat:30,glas:30};S.kr=0;Productie.begin();
    const v=t=>{window.__t+=t};
    R.koepel1=Werf.kop();R.kasMag=Werf.waarom('kas');
-   R.bouwZon=Werf.start('zon');R.zonMeteen=Smid.geb('zon');R.robotBezig=Werf.waarom('smelter');v(121);R.zonNa=Smid.geb('zon');
-   R.koepel=Werf.start('koepel');v(599);R.k2voor=Werf.kop();v(2);Werf.check();R.k2=Werf.kop();
-   Smid.bouw('smelter');v(121);Werf.check();Productie.zetAan('plaat');const e0=Productie.rij('smelter')[0].e;R.verb=Werf.start('smelter');R.stil=Productie.rij('smelter')[0].e-e0;R.recDicht=!Productie.zetAan('glas');v(301);Werf.check();R.sm=Productie.niveau('smelter');
+   R.bouwZon=Werf.start('zon');R.zonMeteen=Smid.geb('zon');R.robotBezig=Werf.waarom('smelter');v(301);R.zonNa=Smid.geb('zon');
+   R.koepel=Werf.start('koepel');v(2699);R.k2voor=Werf.kop();v(2);Werf.check();R.k2=Werf.kop();
+   Smid.bouw('smelter');v(301);Werf.check();Productie.zetAan('plaat');const e0=Productie.rij('smelter')[0].e;R.verb=Werf.start('smelter');R.stil=Productie.rij('smelter')[0].e-e0;R.recDicht=!Productie.zetAan('glas');v(1801);Werf.check();R.sm=Productie.niveau('smelter');
    R.staal=Productie.zetAan('staal');
-   R.pak=Smid.verbeter('warm');R.lvlMeteen=Smid.lvl('warm');R.bank=Werf.pakWaarom('koel');v(61);Werf.check();R.lvlNa=Smid.lvl('warm');
-   Smid.verbeter('warm');v(301);Werf.check();R.w2=Smid.lvl('warm');R.cap=Werf.pakWaarom('warm');R.l3kost=Smid.SCHIP.warm.k[2];
+   R.pak=Smid.verbeter('warm');R.lvlMeteen=Smid.lvl('warm');R.bank=Werf.pakWaarom('koel');v(601);Werf.check();R.lvlNa=Smid.lvl('warm');
+   Smid.verbeter('warm');v(3601);Werf.check();R.w2=Smid.lvl('warm');R.cap=Werf.pakWaarom('warm');R.l3kost=Smid.SCHIP.warm.k[2];
    R.haalbaar=Werf.haalbaar().length;return R}""")
   print(r)
   ok('koepel begint op 1, kas mag niet hoger',r['koepel1']==1 and r['kasMag']=='wfKoepel')
-  ok('bouwen duurt 2 minuten',r['bouwZon'] and not r['zonMeteen'] and r['robotBezig']=='wfRobot' and r['zonNa'])
-  ok('koepel naar 2 duurt 10 minuten',r['koepel'] and r['k2voor']==1 and r['k2']==2)
-  ok('smelterij stil tijdens verbeteren',r['verb'] and r['stil']==300000 and r['recDicht'] and r['sm']==2)
+  ok('bouwen duurt 5 minuten',r['bouwZon'] and not r['zonMeteen'] and r['robotBezig']=='wfRobot' and r['zonNa'])
+  ok('koepel naar 2 duurt 45 minuten',r['koepel'] and r['k2voor']==1 and r['k2']==2)
+  ok('smelterij stil tijdens verbeteren',r['verb'] and r['stil']==1800000 and r['recDicht'] and r['sm']==2)
   ok('staal pas op niveau 2',r['staal'])
   ok('pak in de werkplaats: één tegelijk, oud niveau tot klaar',r['pak'] and r['lvlMeteen']==0 and r['bank']=='wfBank' and r['lvlNa']==1)
   ok('koepel 2 laat pak tot 3, niveau 3 vraagt staal',r['w2']==2 and r['cap']!='wfKoepel' and 'staal' in r['l3kost'])

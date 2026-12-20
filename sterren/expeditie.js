@@ -85,7 +85,7 @@ function binnen(s) {
 
 // ---------------------------------------------------------------- elke tel
 function tik(s, dt, n, dicht, sn, klap) {
-  const e = s.ex; if (!e) return; if (n - (e.ht || 0) > 160) { e.ht = n; scherm(s); } if (dicht || s.af) return; Eigen.tik(s, dt, n); if (e.vertrek > 0) vertrek(s, e, dt); if (e.K) Klussen.regie(s, e, dt, n, sn); if (s.tun) { if (s.tun.grot && e.jager) { e.k += dt; Jagers.tik(s, e, dt, n, sn, klap); grotlamp(s, e, n); } return; }
+  const e = s.ex; if (!e) return; if (n - (e.ht || 0) > 160) { e.ht = n; scherm(s); } if (dicht || s.af) return; Eigen.tik(s, dt, n); if (e.vertrek > 0) vertrek(s, e, dt); if (e.K) Klussen.regie(s, e, dt, n, sn); Klussen.tik(s, e, dt); if (s.tun) { if (s.tun.grot && e.jager) { e.k += dt; Jagers.tik(s, e, dt, n, sn, klap); grotlamp(s, e, n); } return; }
   e.k += dt; for (const q of e.nest) if (q.weg && !q.ng) { q.ng = 1; if (e.jager && !Bezig.heeft('toon')) { Klank.dreun(.8); Jagers.hoor(e, s.x, s.z, 85); for (const j of e.J) if (e.soort.zin === 'kijk' && j.st === 'rust') j.t = 0; } } const bijB = e.g ? hypot(e.x - s.x, e.y - s.z) : 99, bijL = hypot(s.x, s.z) < 7;
   if (e.g) {
     const g = e.g; if (e.fase === 2 && e.aan) {
@@ -99,7 +99,7 @@ function tik(s, dt, n, dicht, sn, klap) {
   if (bijL && s.W?.mee) Eigen.binnen(s); if (e.fase === 4 && bijL) { binnen(s); Klussen.klaar(s); }
   if (e.z === 2 || e.soort?.donker) donker(s, e, dt, n, bijB, bijL); if (e.storm) storm(s, e, dt, n, bijL); if (e.jager) Jagers.tik(s, e, dt, n, sn, klap);
   // een buitenpost of grot krijgt pas een pijl als je er dichtbij komt of hem scant
-  if (e.K && !s.tun && (e.zk = (e.zk || 0) - dt) < 0) { e.zk = .7; for (const q of [e.K.st, e.K.in_]) if (!q.zicht && hypot(q.x - s.x, q.z - s.z) < 46) { q.zicht = true; Veld.baken(q); } }
+  if (e.K && !s.tun && (e.zk = (e.zk || 0) - dt) < 0) { e.zk = .7; for (const q of [e.K.st, e.K.in_]) if (q && !q.zicht && hypot(q.x - s.x, q.z - s.z) < 46) { q.zicht = true; Veld.baken(q); } }
 }
 function stop(s) { const e = s.ex; e.aan = false; e.vastNu = true; s.meldw(t_('taakVast') + '.', 4200); Klank.mis(); navigator.vibrate?.([60, 40, 60]); }
 

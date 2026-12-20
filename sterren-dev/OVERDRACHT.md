@@ -215,3 +215,17 @@ Gemeten met vaste toevalsgetallen (tri.py, driehoeken per beeld inclusief schadu
 - Basis 174k, niet aangepast.
 - Raket op de basis opnieuw: één draaiprofiel voor romp en neus, gepijlde vinnen met ronde randen, klokvormige straalpijpen, banden en een patrijspoort.
 
+
+## Ronde 19 (20 dec 2026, nacht): echte sprong, botsing, water, sterren
+- Springhoogte per wereld uit de echte zwaartekracht (`Metingen.sprong`, max 6 m, in tunnels 1,4 m); val met dezelfde g. Maan 2,7 m, Mars 1,2 m. Rennend springen 10/10 (looptest).
+- Stenen wijken voor bezienswaardigheden en klusobjecten (`grond.vrij`, `veld.opruim`); Apollo-lander staat vrij en blokkeert.
+- Meren op Titan en glasvlakte liggen op de laagste oeverhoogte (`decor.oever`): geen zwevend water meer.
+- Sterren kijken via het sterretje: slepen niet meer omgekeerd.
+
+## Ronde 20 (20 dec 2026, nacht): meer soorten klussen, accu neerleggen, lange bouwtijden
+- Klussen per landing willekeurig: grot altijd, daarnaast 2 (z1) of 3 (z2) uit post, palen, boor, inslag, wrak (`K.V`). Post is dus niet meer altijd daar; `K.st` kan ontbreken (veilig/expeditie/jagers/klaar bewaakt).
+- Boor: 21 s in de buurt blijven, maakt lawaai; weglopen zet hem stil. Inslag: na 70-190 s slaat 55-90 m verderop een brok in, baken, 150 s om het hete monster te pakken. Wrak: zware zwarte doos naar je eigen lander (krediet, titaan, chip).
+- Gedragen accu of doos neerleggen: knop "Neerleggen" zodra je iets draagt en niet bij de post of lander staat (`Klussen.laatvallen`).
+- Wachttijden: nieuw gebouw 5 min, daarna 30 min, 3 u, 10 u, 24 u (koepel ×1,5). Pak: 10 min, 1 u, 4 u, 10 u, 24 u. Testmodus 60× sneller.
+- Test: `klustest.py`.
+- Besproken, niet gebouwd: de basis als verkenbaar gebied met robot. Advies: basis blijft veilig; de maan wordt het verkenbare gebied vanuit de luchtsluis.

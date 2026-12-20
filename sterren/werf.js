@@ -9,7 +9,7 @@ const VER = {
   kas: {2: {plaat: 4, ijs: 10}, 3: {staal: 4, glas: 4}, 4: {staal: 8, glas: 6, legering: 1}, 5: {legering: 4, chip: 2}},
   smelter: {2: {plaat: 6, koolstof: 6}, 3: {staal: 6, glas: 4}, 4: {legering: 3, staal: 6}, 5: {legering: 5, chip: 3}},
   zon: {2: {glas: 4, plaat: 2}, 3: {glas: 8, staal: 3}, 4: {chip: 2, glas: 8}, 5: {chip: 4, legering: 2}}};
-const TB = [0, 120, 300, 1800, 5400, 14400], TP = [60, 300, 1200, 3600, 10800]; // seconden. TB: nieuw gebouw (1) en elk niveau erna, TP: pak naar niveau 1 t/m 5
+const TB = [0, 300, 1800, 10800, 36000, 86400], TP = [600, 3600, 14400, 36000, 86400]; // seconden. TB: nieuw gebouw (1) en elk niveau erna, TP: pak naar niveau 1 t/m 5
 const snel = () => Proef.aan ? 1 / 60 : 1, nu = () => Date.now();
 const prijs = l => Smid.prijs(l), kan = l => Productie.kan(prijs(l)), betaal = l => Productie.betaal(prijs(l));
 function niveau(k) { if (k === 'koepel' || k === 'mkoepel' && Smid.geb(k)) { if (nv()[k] == null) nv()[k] = k === 'koepel' ? max(1, min(4, Math.max(0, ...Smid.PAK.map(Smid.lvl)) - 1, +nv().kas || 1, +nv().smelter || 1)) : 1; return min(5, +nv()[k] || 1); } return Smid.geb(k) ? min(5, max(1, +nv()[k] || 1)) : 0; }
@@ -17,7 +17,7 @@ const kop = () => niveau('koepel'), bw = () => S().bw || null, pw = () => S().pw
 const werkt = k => Smid.geb(k) && bw()?.k !== k, rest = q => q ? max(0, ceil((q.e - nu()) / 1000)) : 0, deel = q => q ? min(1, max(0, (nu() - q.b) / (q.e - q.b))) : 0;
 // waarom kan het (nog) niet? '' = het kan
 function waarom(k) { const n = niveau(k), op = Smid.BOUW[k]?.op; if (bw()) return bw().k === k ? 'wfBezig' : 'wfRobot'; if (!n) { if (op && !Smid.marsOpen()) return 'marsDicht'; return kan(Smid.BOUW[k].k) ? '' : 'mist'; } if (!VER[k] || n >= 5) return 'wfMax'; if (k !== 'koepel' && n >= kop()) return 'wfKoepel'; return kan(VER[k][n + 1]) ? '' : 'mist'; }
-const kosten = k => { const n = niveau(k); return n ? VER[k]?.[n + 1] : Smid.BOUW[k]?.k; }, duur = k => (TB[min(5, niveau(k) + 1)] || 0) * (k === 'koepel' ? 2 : 1) * snel();
+const kosten = k => { const n = niveau(k); return n ? VER[k]?.[n + 1] : Smid.BOUW[k]?.k; }, duur = k => (TB[min(5, niveau(k) + 1)] || 0) * (k === 'koepel' ? 1.5 : 1) * snel();
 function start(k) { if (waarom(k)) return false; const n = niveau(k) + 1, d = duur(k) * 1000; betaal(kosten(k)); S().bw = {k, n, b: nu(), e: nu() + d};
   // wat in de kas of smelterij liep, wacht tot het gebouw klaar is
   for (const q of Productie.rij(k)) { q.b += d; q.e += d; } Smid.telt('smeed'); Smid.bewaar(); check(); return true; }
