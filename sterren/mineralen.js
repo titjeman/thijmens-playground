@@ -2,6 +2,7 @@
 // s = de grondstof die het oplevert (null: alleen voor je verzameling), v = vorm, k = kleuren, t = uitleg.
 const Mineralen = (() => {
 const L = {
+  grotkristal: {n: 'Grotkristal', s: 'kristal', v: 'kristal', k: [0xffd98a, 0xc9781a], r: .08, g: .35, t: 'Kristallen worden reusachtig als er heel lang niets verandert. In een grot bij Naica in Mexico zijn ze 12 meter lang en honderdduizenden jaren oud. Jij slijpt er vizieren en isolatie van voor een beter ruimtepak.'},
   // maan
   maanbasalt:  {n: 'Maanbasalt', s: 'ijzer', v: 'bel', k: [0x2d2c2e, 0x4b4a4c], t: 'Gestolde lava van ruim drie miljard jaar oud. De donkere vlekken die je vanaf de aarde op de maan ziet, zijn hiervan gemaakt.'},
   ilmeniet:    {n: 'Ilmeniet', s: 'titaan', v: 'platen', k: [0x2c3038, 0x5a6674], m: .8, r: .28, t: 'Zwart en zwaar, met titanium en ijzer erin. Sommige maanvlakten zitten er vol mee. Verhit je het met waterstof, dan komt er ook water vrij.'},
@@ -92,7 +93,7 @@ const trek = l => { let r = Math.random(); for (const k in l) if ((r -= l[k]) <=
 // de grote vondst: op elke wereld iets wat bij die wereld hoort, niet vier keer hetzelfde koolzuurijs
 const GROOT = {Mercury: 'grafiet', Europa: 'co2ijs', Ganymede: 'zuurstofijs', Callisto: 'donkerstof', Titan: 'tholine', Pluto: 'methaanijs', enceladus: 'silica', ceres: 'soda'};
 const zeldzaam = p => { const g = GROOT[p.wereld] || GROOT[p.bron]; if (g) return g; const l = lijst(p), m = Object.keys(l).filter(i => L[i].s); return m.sort((a, b) => l[a] - l[b])[0]; };
-const KG = {ijzer: 1.4, goud: 1.4, titaan: 1.1};
+const KG = {kristal: .5, ijzer: 1.4, goud: 1.4, titaan: 1.1};
 const kg = id => KG[L[id]?.s] || .9;
 const stoffen = p => { const u = {}; for (const i in lijst(p)) if (L[i].s) u[L[i].s] = (u[L[i].s] || 0) + lijst(p)[i]; return u; };
 const naarStof = tas => { const u = {}; for (const i in tas) if (L[i]?.s && tas[i]) u[L[i].s] = (u[L[i].s] || 0) + tas[i]; return u; };

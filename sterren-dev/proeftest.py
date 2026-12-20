@@ -20,6 +20,7 @@ try:
   def route(q):
     f='/home/claude/app/'+(q.request.url.split('github.io/')[1].split('?')[0] or 'index.html');q.fulfill(path=f) if os.path.isfile(f) else q.fulfill(status=404)
   r.route('https://x.github.io/**',route);r.goto('https://x.github.io/');r.evaluate("localStorage.setItem('sterren.proef','1')");r.reload();r.wait_for_timeout(800);a=r.evaluate("({mag:Proef.mag,aan:Proef.aan,ijzer:Smid.heb('ijzer')})");ok('op de echte site bestaat hij niet',not a['mag'] and not a['aan'] and a['ijzer']==0,a)
+  r.goto('https://x.github.io/?test');r.wait_for_timeout(800);a=r.evaluate("({mag:Proef.mag})");r.goto('https://x.github.io/');r.wait_for_timeout(500);c=r.evaluate('Proef.mag');r.goto('https://x.github.io/?test=0');r.wait_for_timeout(500);ok('met ?test kan het wel, met ?test=0 weer niet',a['mag'] and c and not r.evaluate('Proef.mag'),a)
   # en in een artifact-adres staat hij vanzelf aan
   def ro2(q):
     f='/home/claude/app/'+(q.request.url.split('.com/')[1].split('?')[0] or 'index.html');q.fulfill(path=f) if os.path.isfile(f) else q.fulfill(status=404)

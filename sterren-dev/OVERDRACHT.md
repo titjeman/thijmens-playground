@@ -145,3 +145,12 @@ Besluiten van Thijmen: jagers waren veel te makkelijk; moeilijke werelden zijn h
 - Zuurstof: 5 flessen op tussenwerelden, 6 op moeilijke, en een reservefles bij je (`s.reserve`).
 - Tests: `tochttest.py <app> <n> <werelden> [dom] [pak=n]` speelt een hele tocht, `ballontest.py`, `eigenbeeld.py`, `klusbeeld.py`. Spelers: `SPELERTEST.md`.
 - Nog zwak: de bot haalt op moeilijke werelden zelden de hele tocht; tijden van mensen zijn onbekend; niets is op een telefoon gemeten; gasreuzen en tunnel hebben geen jager; alleen drie werelden hebben een eigen bezigheid.
+
+## Ronde 12 (20 dec 2026): uitzicht, dood en winst, grotkristal, live
+- **Live:** Thijmen speelt de GitHub-versie. `main` is bijgewerkt; tag `live-oud-20dec` is de stand daarvoor. Nieuw werk blijft op `sterrensmid` tot hij akkoord geeft.
+- `uitzicht.js`: `B` (hemellichamen per wereld, breedte in graden), `omgeving` (bij sterren, per `p.hip % 4`), `DUBBEL` (echte begeleiders), `zon` (grootte zonneschijf), `tekst` (kaart), `kijk` (aanwijsbaar bij omhoogkijken). Kleine schijven staan 1,6 keer groter dan echt. Kijkhoogte na landing is nu `pit: .1`, anders zie je geen lucht.
+- `uitslag.js` en `einde()` in veld.js: dood = hele rugzak weg, lander veilig. `Veld.dood(reden)`. Gegrepen is meteen dood, behalve met het reservepak uit het lab. Ophalen laat ook de hele rugzak achter. De schub telt pas bij opstijgen (`s.mons`).
+- Grotkristal (`kristal` in STOF, `grotkristal` in Mineralen): alleen in grotten, nodig voor ruimtepak 3, 4 en 5. Luchtbel `bron` in elke grot vult je tank een keer.
+- Testmodus op GitHub: `?test` achter het adres zet hem aan op dat toestel, `?test=0` weer uit.
+- `app.webmanifest` en app-iconen: op het beginscherm opent hij zonder adresbalk.
+- Nog zwak: balans van grotkristal niet gemeten met een speler; op moeilijke werelden kost een greep nu de hele tocht.

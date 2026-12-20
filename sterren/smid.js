@@ -2,7 +2,7 @@
 // Wat je waar vindt, klopt met hoe de natuur het maakt. Het scheppen zelf is spel.
 const Smid=(()=>{
 const $=i=>document.getElementById(i),{min,max,random,floor,round,sin,cos,PI}=Math,KEY='sterren.smid';
-const STOF={ijzer:{n:'IJzer',k:'#b9c0c8'},ijs:{n:'Water',k:'#8fd3ff'},koolstof:{n:'Koolstof',k:'#8d8f99'},zuurstof:{n:'Zuurstof',k:'#7fa8ff'},silicium:{n:'Silicium',k:'#c79bff'},titaan:{n:'Titanium',k:'#7fe0c4'},goud:{n:'Goud',k:'#ffd04a'},licht:{n:'Sterrenlicht',k:'#fff3c4'}};
+const STOF={ijzer:{n:'IJzer',k:'#b9c0c8'},ijs:{n:'Water',k:'#8fd3ff'},koolstof:{n:'Koolstof',k:'#8d8f99'},zuurstof:{n:'Zuurstof',k:'#7fa8ff'},silicium:{n:'Silicium',k:'#c79bff'},titaan:{n:'Titanium',k:'#7fe0c4'},goud:{n:'Goud',k:'#ffd04a'},licht:{n:'Sterrenlicht',k:'#fff3c4'},kristal:{n:'Grotkristal',k:'#ffb24a'}};
 // hitte per seconde laden, verdeling van de buit, waarom
 const PLEK={
 rots:{n:'Rotswereld',h:.08,b:{ijzer:.84,silicium:.12,titaan:.04},w:'In de grond van rotswerelden zit veel ijzer. Op Mars is het verroest, en daarom is hij rood.'},
@@ -16,7 +16,7 @@ nevel:{n:'Nevel',h:.1,b:{zuurstof:.4,koolstof:.4,ijs:.2},w:'In zulke wolken zwev
 rest:{n:'Ontplofte ster',h:.22,b:{titaan:.5,silicium:.25,ijzer:.25},w:'Bij een supernova ontstaat onder meer titanium. Telescopen zagen het gloeien in de resten.'},
 wit:{n:'Ontplofte witte dwerg',h:.22,b:{ijzer:.6,titaan:.4},w:'Dit soort ontploffing maakt enorm veel ijzer. Een flink deel van het ijzer in je bloed is zo ontstaan.'},
 kilo:{n:'Botsende neutronensterren',h:.26,b:{goud:.5,titaan:.5},w:'Toen dit in 2017 gebeurde, ontstond naar schatting meerdere keren het gewicht van de aarde aan goud.'}};
-const SCHIP={schild:{n:'Ruimtepak',t:'Je zuurstof gaat langer mee, vooral bij hete sterren.',k:[{ijzer:6},{ijzer:10,koolstof:6},{koolstof:14,silicium:5},{silicium:18,titaan:7},{titaan:14,goud:5,licht:4}]},
+const SCHIP={schild:{n:'Ruimtepak',t:'Je zuurstof gaat langer mee, vooral bij hete sterren.',k:[{ijzer:6},{ijzer:10,koolstof:6},{koolstof:14,silicium:5,kristal:3},{silicium:18,titaan:7,kristal:5},{titaan:14,goud:5,licht:4,kristal:9}]},
 ruim:{n:'Rugzak',t:'Je kunt 5 kilo meer dragen.',k:[{ijzer:8},{ijzer:16,ijs:4},{koolstof:12,ijzer:12},{silicium:18,koolstof:18},{titaan:14,silicium:22}]},
 boor:{n:'Scanner',t:'Je scan reikt verder en vindt meer.',k:[{ijzer:5,ijs:3},{ijzer:12,koolstof:4},{koolstof:12,silicium:5},{silicium:18,titaan:7},{titaan:12,goud:5}]},
 motor:{n:'Motor',t:'Elke vlucht kost 8 procent minder brandstof. Zo kom je verder op één tank.',k:[{ijs:8},{ijs:14,koolstof:6},{zuurstof:12,ijs:12},{zuurstof:26,titaan:8},{zuurstof:32,goud:6,licht:4}]}};
