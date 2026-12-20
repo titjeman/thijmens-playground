@@ -6,6 +6,7 @@
 - De thuisbasis wordt het hart, met de bediening van een gemoedelijk bouwspel: schermvullend, tikken en slepen in het beeld,
   korte productieketens en een bestelbord. Geen namen, figuren of beelden van een bestaand spel overnemen.
 - Alle planeten zo realistisch mogelijk, elk met iets leuks om te doen. Schuilen voor straling vindt hij gaaf: uitbreiden.
+- Simpele werelden mogen kort zijn. Plekken met iets zeldzaams duren langer en zijn moeilijker. Alles blijft wel vanaf het begin bereikbaar.
 - Niets live (main) zonder zijn akkoord. Werk op `sterrensmid`.
 - Plan voor vier weken staat in het dashboard en wacht op zijn akkoord voordat de basis wordt verbouwd.
 
@@ -100,6 +101,15 @@ tempo, geluid en gevoel zijn niet beoordeeld. Cijfers: wil ik hierheen / leer ik
 ## Wezens
 Alleen bij verre sterren, op Titan en in verborgen oceanen. Niet op de maan of Mars (daar hooguit sporen of vragen).
 Elk wezen heeft: waar het van leeft, hoe het beweegt, hoe het op jou reageert, één gedrag dat je pas ziet als je rustig bent.
+
+### Jagers (besluit Thijmen, 20 dec 2026)
+Op sommige plekken loopt een gevaarlijk wezen rond. **Je kunt nooit terugvechten.** Je ontkomt door slim weg te rennen, en dat moet echt werken.
+Voorstel van Claude voor de uitwerking, mag nog veranderen:
+- Alleen op lange plekken met iets zeldzaams, en alleen waar wezens al mogen. Vooraf staat erbij dat er iets jaagt. Simpele werelden blijven rustig.
+- Je merkt hem op tijd: geluid, trilling, sporen. Nooit ineens achter je.
+- Ontkomen: zicht breken achter rotsen, door een nauwe spleet waar hij niet past, omlopen om een obstakel, iets omgooien dat hem ophoudt, stil blijven als hij op geluid jaagt, of de lander halen.
+- Hij is op open terrein iets sneller, maar draait traag. Elke soort heeft een eigen zintuig en dus een eigen zwakte.
+- Gepakt: je wordt wakker bij de lander en je rugzak blijft liggen waar het gebeurde. Geen bloed. Basis, schip en verzameling blijven altijd veilig.
 
 ## Verhaal
 Vervallen (besluit 20 dec). Geen nieuw verhaal maken.
