@@ -32,8 +32,13 @@ const LJ=9.4607e12,ALARM=[{n:'De botsing van 2017',s:'kilo',d:1.3e8,kl:[.75,.8,1
 {n:'Supernova 1987A',s:'rest',d:1.68e5,kl:[1,.6,.45],hip:30438,t:'In 1987 ontplofte er een ster in een klein buurstelsel. Voor het eerst sinds 1604 kon je er een gewoon met je ogen zien.'},
 {n:'De ster van Kepler, 1604',s:'wit',d:1.7e4,kl:[1,.9,.7],hip:80763,t:'De laatste ontploffing in onze eigen Melkweg die mensen met het blote oog zagen. Johannes Kepler volgde hem een jaar lang.'}];
 // ---- opslag
-let App=null,s={};const ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};try{s=ob(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
-for(const k of['m','sch','geb','klaar'])s[k]=ob(s[k]);const bewaar=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+let App=null,s={};const ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+function laadop(){s={};try{s=ob(JSON.parse(Proef.lees(KEY)||'{}'))}catch{}for(const k of['m','sch','geb','klaar'])s[k]=ob(s[k])}laadop();
+// testmodus: na elke wijziging is alles weer vol
+function vul(){for(const k in STOF)s.m[k]=Proef.VEEL;s.sp=ob(s.sp);for(const k of['groente','maaltijd','plaat','glas'])s.sp[k]=Proef.VEEL;s.kr=Proef.VEEL;s.tk=ruimte();s.tkt=Date.now();s.vl=max(2,+s.vl||0)}
+const bewaar=()=>{if(Proef.aan)vul();try{localStorage.setItem(Proef.key(KEY),JSON.stringify(s))}catch{}};
+// wisselen tussen testmodus en normaal: elk zijn eigen opslag
+function wisselProef(){bewaar();Proef.zet(!Proef.aan);laadop();Avond.laadop();if(Proef.aan)bewaar();vers()}
 const heb=k=>+s.m[k]||0,lvl=k=>min(5,+s.sch[k]||0),geb=k=>!!s.geb[k],geef=(k,n)=>{s.m[k]=heb(k)+n};
 // elke avond nieuwe taken
 function vers(){const d=Avond.dag();if(s.dag===d)return;s.dag=d;s.op=0;s.klaar={};bewaar()}
@@ -90,5 +95,5 @@ const VAST=['p:Moon','p:Mars','p:Mercury','p:Venus','m:Io','m:Europa','m:Ganymed
 function bekend(){const l=VAST.map(i=>App.obj[i]).filter(Boolean),g=ob(Avond.log.g);for(const i of[...STER,...Object.keys(g).map(i=>i.match(/^[wc]:((?:p|m|s):.+)/)?.[1]).filter(Boolean)]){const o=App.obj[i];if(o&&!l.includes(o))l.push(o)}const u=l.map(o=>plek(o.soort==='ster'?{n:o.naam.replace(/ \(.*/,''),ster:o,o}:{n:o.naam,w:o.b,o})).filter(Boolean);for(const q of Onderweg.L)if(BRON[q.id]&&(BRONNEN.includes(q.id)||Avond.heeft('o:'+q.id))){const x=plek({bron:q.id,n:q.n});if(x)u.push(x)}return u.map(x=>({...x,x2:dubbel(x)}))}
 function licht(){vers();geef('licht',1);bewaar();App.meld('Zelf gevonden: 1 sterrenlicht voor je maanbasis.')}
 const kort=()=>takenOpen()?'een taak is klaar':sondeKlaar()?'je sonde is terug':alarm()?'sterrenalarm vanavond':`tank ${round(tank()/ruimte()*100)}%`;
-function begin(a){App=a;vers();if(s.open){const u=ob(s.open);s.open=null;for(const k in u)if(STOF[k]&&u[k]>0)geef(k,u[k]);bewaar()}}
-return{bewaar,DOE,LEVER,loon,taken,taakKlaar,telt,innen,takenOpen,marsOpen,tank,ruimte,vlucht,water,haalt,ring,tanken,zonTijd,PERWATER,ken,vond,STOF,PLEK,SCHIP,BOUW,SONDE,ALARM,begin,heb,lvl,geb,verbeter,bouw,kost,prijs,kan,rij,stuur,sondeKlaar,haalSonde,alarm,alarmDoel,plek,knop,start,thuis,bekend,knal,licht,kort,sterSoort,get s(){return s},geef}})();
+function begin(a){App=a;if(Proef.aan)bewaar();vers();if(s.open){const u=ob(s.open);s.open=null;for(const k in u)if(STOF[k]&&u[k]>0)geef(k,u[k]);bewaar()}}
+return{wisselProef,bewaar,DOE,LEVER,loon,taken,taakKlaar,telt,innen,takenOpen,marsOpen,tank,ruimte,vlucht,water,haalt,ring,tanken,zonTijd,PERWATER,ken,vond,STOF,PLEK,SCHIP,BOUW,SONDE,ALARM,begin,heb,lvl,geb,verbeter,bouw,kost,prijs,kan,rij,stuur,sondeKlaar,haalSonde,alarm,alarmDoel,plek,knop,start,thuis,bekend,knal,licht,kort,sterSoort,get s(){return s},geef}})();

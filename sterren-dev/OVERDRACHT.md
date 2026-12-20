@@ -119,3 +119,7 @@ Nog zwak: modellen zoals Venera 13 zijn grof, de horizonbergen zijn nog glad, en
 - Jager "trilloper": toestanden ver, zoekt, jaagt, rust, weg. Hoort rennen op 30 m, rustig lopen op 13, sluipen op 5. Pakt je pas als hij je eerst gehoord heeft.
 - Meten: `expeditietest.py <app> <aantal>` (bot). Bekijken: `expeditiekijk.py`. Na een wijziging in ZWAAR of jager() altijd opnieuw meten.
 - Nog zwak: een mens is nooit gemeten, slechts een soort jager, Titan heeft geen jager, en sneller dan 30 beelden per seconde op een telefoon is niet bewezen.
+
+## Testmodus (20 dec 2026, wens van Thijmen)
+`proef.js`: onbeperkt brandstof, grondstoffen, spullen en krediet. Knop "Testmodus aan/uit" linksboven op de basis. Staat in het artifact vanzelf aan, lokaal uit, en bestaat niet op github.io.
+Eigen opslag: `sterren.smid.proef` en `sterren.log.proef`; `Proef.key()` en `Proef.lees()` kiezen de sleutel. `vul()` in smid.js zet bij elke `bewaar()` alles vol. Komt er een ander webadres voor de echte app, controleer dan `mag` in proef.js. Test: `proeftest.py`.

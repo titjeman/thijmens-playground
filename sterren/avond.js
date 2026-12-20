@@ -2,8 +2,8 @@
 // Alles staat alleen op deze telefoon.
 const Avond=(()=>{
 const $=i=>document.getElementById(i),{min,max,floor,round}=Math,KEY='sterren.log',esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
-let App=null,log={g:{},av:[],bez:{},oud:[]};try{const l=JSON.parse(localStorage.getItem(KEY)||'{}')||{},ob=x=>x&&typeof x==='object'&&!Array.isArray(x);log={...log,...l,g:ob(l.g)?l.g:{},bez:ob(l.bez)?l.bez:{},av:Array.isArray(l.av)?l.av:[],oud:Array.isArray(l.oud)?l.oud:[],zoek:ob(l.zoek)?l.zoek:undefined}}catch{}
-const bewaar=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch{}};
+let App=null,log;function laadop(){log={g:{},av:[],bez:{},oud:[]};try{const l=JSON.parse(Proef.lees(KEY)||'{}')||{},ob=x=>x&&typeof x==='object'&&!Array.isArray(x);log={...log,...l,g:ob(l.g)?l.g:{},bez:ob(l.bez)?l.bez:{},av:Array.isArray(l.av)?l.av:[],oud:Array.isArray(l.oud)?l.oud:[],zoek:ob(l.zoek)?l.zoek:undefined}}catch{}}laadop();
+const bewaar=()=>{try{localStorage.setItem(Proef.key(KEY),JSON.stringify(log))}catch{}};
 // een avond loopt door tot zes uur 's ochtends
 const dag=(t=Date.now())=>{const d=new Date(t-216e5);return floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const heeft=id=>id in log.g;
@@ -59,4 +59,4 @@ function logboek(){const r=rang(),L=Onderweg.L,ja=L.filter(q=>heeft('o:'+q.id)),
  +kop('Zelf gezien met de camera',ze.length)+`<p>${ze.length?ze.map(o=>esc(naam(o))).join(', ')+'.':'Scan buiten een ster of planeet. Wat de camera herkent, komt hier.'}</p><p class="fijn">Je logboek staat alleen op deze telefoon. Wis je de gegevens van je browser, dan is het weg.</p>`;App.vel('logboek')}
 function begin(a){App=a;$('avin').onclick=klik;$('login').onclick=e=>{const b=e.target.closest('[data-o]');if(b)App.open(App.obj[b.dataset.o])};if(log.av.length){$('metbasis').querySelector('span').textContent=`Verder op je maanbasis, ${Smid.kort()}`;const p=$('start').querySelector('p'),h=$('start').querySelector('h1');h.textContent=log.av.includes(dag())?'Nog een rondje?':'Goed dat je er bent';p.textContent=`${log.reis===dag()?'De reis van vanavond heb je gehad. Er zijn nog genoeg andere routes.':`Vanavond gaat de reis naar ${naam(bestemming(dag()))}.`} Je bent ${rang().naam} met ${rang().n} ${rang().n===1?'ontdekking':'ontdekkingen'}.`}}
 const chip=()=>log.reis===dag()?'reis gedaan':`reis naar ${naam(bestemming(dag()))}`;
-return{over:()=>Onderweg.L.filter(q=>!heeft('o:'+q.id)).length,moment,begin,zie,heeft,bezoek,aangekomen,slot,gevonden,gescand,reis,toon,logboek,chip,bestemming,dag,zoekDoel,get log(){return log}}})();
+return{laadop,over:()=>Onderweg.L.filter(q=>!heeft('o:'+q.id)).length,moment,begin,zie,heeft,bezoek,aangekomen,slot,gevonden,gescand,reis,toon,logboek,chip,bestemming,dag,zoekDoel,get log(){return log}}})();

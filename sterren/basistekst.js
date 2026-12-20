@@ -24,6 +24,8 @@ const N = {
   jJaagt: ['Het heeft je gehoord!', 'It heard you!'], jKwijt: ['Het is je kwijt. Blijf stil.', 'It lost you. Stay quiet.'], jBoor: ['Het heeft je boor stilgelegd.', 'It stopped your drill.'],
   jPak: ['Je werd meegesleurd en laat alles vallen. Je wordt wakker bij de lander.', 'You were dragged off and dropped everything. You wake up at the lander.'], gooi: ['Gooi steen', 'Throw stone'], lampUit: ['Lamp uit', 'Lamp off'], lampAan: ['Lamp aan', 'Lamp on'],
   kernen: ['{n} boorkernen binnengehaald', '{n} drill cores secured'],
+  proefAan: ['Testmodus aan', 'Test mode on'], proefUit: ['Testmodus uit', 'Test mode off'],
+  proefJa: ['Testmodus: brandstof, grondstoffen en krediet zijn onbeperkt. Je normale spel blijft apart bewaard.', 'Test mode: unlimited fuel, resources and credits. Your normal game is kept separately.'], proefNee: ['Normale modus: je speelt verder met je eigen voorraad.', 'Normal mode: you continue with your own stock.'],
   vondsten: ['Vondsten', 'Finds'], doelen: ['Doelen', 'Goals'], dicht: ['Sluiten', 'Close'],
   kas: ['Kas', 'Greenhouse'], smelter: ['Smelterij', 'Smelter'], bord: ['Bestelbord', 'Order board'], silo: ['Silo', 'Silo'], schip: ['Je schip en pak', 'Your ship and suit'], sonde: ['Sonde', 'Probe'], koepel: ['Je koepel', 'Your dome'],
   kasT: ['Water en licht worden eten. In 2022 groeiden er op aarde voor het eerst plantjes in echte maangrond.', 'Water and light become food. In 2022, plants grew in real lunar soil for the first time, back on Earth.'],
