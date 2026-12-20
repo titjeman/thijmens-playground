@@ -89,7 +89,9 @@ const lijst = p => W[p.wereld] || W[p.bron] || (KOMEET.includes(p.bron) && W.kom
 const GEWOON = {ijzer: 'meteorijzer', ijs: 'oceaanijs', koolstof: 'grafiet', zuurstof: 'kwarts', silicium: 'olivijn', titaan: 'ilmeniet', goud: 'goudader'};
 const voor = (p, stof) => { const l = lijst(p), kan = Object.keys(l).filter(i => L[i].s === stof); return kan.length ? kan[Math.floor(Math.random() * kan.length)] : GEWOON[stof]; };
 const trek = l => { let r = Math.random(); for (const k in l) if ((r -= l[k]) <= 0) return k; return Object.keys(l)[0]; };
-const zeldzaam = p => { const l = lijst(p), m = Object.keys(l).filter(i => L[i].s); return m.sort((a, b) => l[a] - l[b])[0]; };
+// de grote vondst: op elke wereld iets wat bij die wereld hoort, niet vier keer hetzelfde koolzuurijs
+const GROOT = {Mercury: 'grafiet', Europa: 'co2ijs', Ganymede: 'zuurstofijs', Callisto: 'donkerstof', Titan: 'tholine', Pluto: 'methaanijs', enceladus: 'silica', ceres: 'soda'};
+const zeldzaam = p => { const g = GROOT[p.wereld] || GROOT[p.bron]; if (g) return g; const l = lijst(p), m = Object.keys(l).filter(i => L[i].s); return m.sort((a, b) => l[a] - l[b])[0]; };
 const KG = {ijzer: 1.4, goud: 1.4, titaan: 1.1};
 const kg = id => KG[L[id]?.s] || .9;
 const stoffen = p => { const u = {}; for (const i in lijst(p)) if (L[i].s) u[L[i].s] = (u[L[i].s] || 0) + lijst(p)[i]; return u; };

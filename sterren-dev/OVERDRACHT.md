@@ -101,3 +101,7 @@ Akkoord van Thijmen op het plan. Week 1 en het grootste deel van week 2 staan op
 - Nog zwak: langste tijd zonder levering 22 minuten in de bot; Mars heeft nog geen productie; ijzer, zuurstof en titanium stapelen op.
 - Symbolen: `sterren/ic/*.webp`, gemaakt uit 3D-modellen in `sterren-dev/iconen/`. Nieuw symbool: model toevoegen in modellen.mjs, `three.module.min.js` ernaast zetten, `maak.py` draaien, naam toevoegen in sw.js. Nooit meer platte tekeningetjes (Thijmen vond die goedkoop).
 - Rondlopen op de basis (`stap`, `volg` in basis.js) zit bewust achter de koepel en niet op het hoofdscherm. Niet uitbreiden tot spelers het uit zichzelf gebruiken. Test: `loopbasis.py`.
+
+## Criticus (zondag 20 dec 2026)
+Cijfers per wereld en de volgorde staan in SPELPLAN.md. `GROOT` in mineralen.js bepaalt de grote vondst per wereld; test: `groottest.py`.
+Let op bij beelden uit `rooktest.py`: die test maakt alle vondsten zichtbaar, dus ook de labels "Grote vondst". In het spel verschijnen die pas na Scan.
