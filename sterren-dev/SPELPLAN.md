@@ -7,7 +7,7 @@
   korte productieketens en een bestelbord. Geen namen, figuren of beelden van een bestaand spel overnemen.
 - Alle planeten zo realistisch mogelijk, elk met iets leuks om te doen. Schuilen voor straling vindt hij gaaf: uitbreiden.
 - Simpele werelden mogen kort zijn. Plekken met iets zeldzaams duren langer en zijn moeilijker. Alles blijft wel vanaf het begin bereikbaar.
-- Niets live (main) zonder zijn akkoord. Werk op `sterrensmid`.
+- Besluit van Thijmen (20 dec 2026): altijd naar `main` pushen, zodat het meteen live staat. `sterrensmid` loopt gelijk mee.
 - Plan voor vier weken staat in het dashboard en wacht op zijn akkoord voordat de basis wordt verbouwd.
 
 **Richting sinds 20 dec 2026, avond (gaat boven "een rustig verkenningsspel" hieronder):** Sterrensmid is een hardcore space-survivalgame. Voorbereiden, omgevingsgevaar, verkennen, risico beheren en techniek horen bij elkaar. De omgeving is de belangrijkste vijand. Meedogenloos mag, oneerlijk niet: elk gevaar is vooraf te zien en onderweg op te lossen. Lus: voorbereiden, landen, verkennen, risico beheren, ontdekken, terugkeren, onderzoeken, verbeteren.

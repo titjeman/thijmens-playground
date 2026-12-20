@@ -7,7 +7,7 @@ launch: {
  jij: [
   ['Speel vijf landingen op je telefoon','Open de <a href="https://claude.ai/artifact/5SoJ3YnA6scxk6QyVwwBoR">testversie</a>, die kan alleen jij zien. Zet op de basis eerst de testmodus uit, anders heb je van alles oneindig. Ga naar Maan, Mars, Europa, Venus en Pluto. Zeg waar je vastliep, doodging of je verveelde. Niemand heeft deze versie nog op een echte telefoon gespeeld.'],
   ['Laat drie tot vijf anderen spelen','Kijk mee en help niet. Vraag daarna: wat was leuk, waar liep je vast, en zou je morgen weer spelen?'],
-  ['Zeg of het live mag','Nu staat de oude versie nog online. Zonder jouw ja verandert daar niets.']],
+  ['Vertel wat je vond','Alles staat live op je site. Elke ronde gaat meteen online.']],
  claude: [
   ['Bijstellen na jullie tests','Moeilijkheid, snelheid en wat onduidelijk bleek.'],
   ['Alles in het Engels','De nieuwe teksten zijn al tweetalig. Er staan nog een paar honderd zinnen alleen in het Nederlands. Alleen nodig als je buiten Nederland wilt.'],
@@ -108,6 +108,7 @@ ideeen: [
  ['Schip aankleden',3,3,2,'nee','Je ziet het schip maar enkele seconden.'],
  ['Wrakken en verlaten stations',3,4,3,'nee','Vraagt een verhaal, en dat wil je juist niet.']],
 besluiten: [
+ ['20 dec','Altijd meteen live','Besluit van Thijmen. Elke ronde gaat naar main en staat dan op de site.'],
  ['20 dec','De knop rechtsboven is nu pauze','Stoppen zit in het pauzescherm. Instellingen ook.'],
  ['20 dec','Niet meer in beeld wat er te doen is','Besluit van Thijmen. Geen tellers voor klussen, grotten of kernen. De uitleg komt pas als je erbij staat.'],
  ['20 dec','Gooien is weg','Besluit van Thijmen. Het was onduidelijk en het verdween vanzelf. Ontkomen doe je met afstand, stilte, licht uit en dekking.'],
