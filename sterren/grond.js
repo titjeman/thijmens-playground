@@ -95,7 +95,8 @@ const treden = (h, t, r) => { const q = h / t, i = floor(q); return (i + stap(1 
 const LAND = {
   Moon: (x, z) => kuilen(x, z, 8, .5, .42, 3) + kuilen(x, z, 3.4, .35, .36, 9),
   Mercury: (x, z) => kuilen(x, z, 9, .62, .46, 5) + kuilen(x, z, 4, .5, .4, 11),
-  Venus: (x, z) => treden(ru(x * .07, z * .07) * 3.2 + ru(x * .21, z * .21) * .8, .42, .22) - 1.6,
+  // met een pannenkoekkoepel: een brede, platte berg van stroperige lava, zoals er op Venus tientallen zijn
+  Venus: (x, z, X, Z) => 11 * stap(44, 33, hypot(X - 14, Z - 84) + 3 * ru(X * .2, Z * .2)) + 5 * stap(25, 18, hypot(X + 30, Z - 62) + 2 * ru(X * .2, Z * .2)) + treden(ru(x * .07, z * .07) * 3.2 + ru(x * .21, z * .21) * .8, .42, .22) - 1.6,
   Mars: (x, z) => { const m = stap(.42, .62, ru(x * .03 + 5, z * .03)), p = (x * .9 + z * .42) * .19 + 2.2 * ru(x * .05, z * .05), s = p - floor(p); return m * .62 * (s < .7 ? gl(s / .7) : 1 - gl((s - .7) / .3)) + (1 - m) * (treden(ru(x * .09, z * .09) * 2.4, .4, .25) - 1); },
   Io: (x, z) => treden(ru(x * .06 + 3, z * .06) * 3 + ru(x * .24, z * .24) * .7, .5, .3) - 1.6 + .16 * ru(x * .9, z * .9),
   // dubbele ruggen: twee richels met een geul ertussen, zoals op de foto's van Galileo
@@ -212,9 +213,27 @@ function maak(T_, {S, H, p, sc, lijn, grond}) {
   }
   // weerschijn van de planeet aan de hemel, en wat extra licht uit de ruimte
   if (w.weer && sc.bol) { const q = new T.DirectionalLight(w.weer[0], w.weer[1]); q.position.set(...sc.bol).multiplyScalar(50); S.add(q); }
-  return {blok, vul: w.vul, rots: (k, opt) => rotsMat(w, stofk, opt), stofk};
+  const uit = {blok, vul: w.vul, rots: (k, opt) => rotsMat(w, stofk, opt), stofk};
+  blikvanger(p, {S, H, sc, blok, stofk}); return uit;
 }
 // losse steen in elke kleur, voor vondsten en herkenningspunten. Met fijne breuken, ook van dichtbij.
 const brokken = []; function steen_(T_, r, k, z) { T = T_; const n = ((z | 0) % 7 + 7) % 7; brokken[n] ??= (() => { const P = []; for (let i = 0; i < 17; i++) P.push(new T.Vector3(hs(i, n + 50) - .5, (hs(i, n + 51) - .5) * .85, hs(i, n + 52) - .5).normalize().multiplyScalar(.84 + .22 * hs(i, n + 53))); return uitVlakken(omhulsel(P), .13, n, r > .9 ? 2 : 1); })(); const c = new T.Color(k), licht = c.r + c.g + c.b > 1.7; const m = rotsMat({a: '', b: ''}, [c.r, c.g, c.b], {vlak: true, stof: .25, ijs: licht}); m.color.copy(c).multiplyScalar(1.25); const q = new T.Mesh(brokken[n].clone().scale(r, r, r), m); q.castShadow = q.receiveShadow = true; return q; }
-return {steen: steen_, maak, vorm, kies, toren: (T_, z) => { T = T_; return toren(z); }, blokvorm: (T_, z) => { T = T_; const P = []; for (let i = 0; i < 19; i++) P.push(new T.Vector3(hs(i, z) - .5, (hs(i, z + 1) - .5) * .8, hs(i, z + 2) - .5).normalize().multiplyScalar(.82 + .26 * hs(i, z + 3))); return uitVlakken(omhulsel(P), .15, z, 2); }, SOORT, kaart};
+// ---------------------------------------------------------------- blikvangers: één groot landschap dat je bij de landing meteen ziet
+// f geeft de hoogte op (x, z) rond het midden, k de kleur. Het raster ligt buiten het gebied waar je loopt.
+function berg(w, b, d, nx, nz, f, k, schaal = 5) { const g = new T.PlaneGeometry(b, d, nx, nz); g.rotateX(-PI / 2); const q = g.attributes.position, c = []; for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), y = f(x, z); q.setY(i, y); c.push(...k(x, z, y)); } g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return new T.Mesh(g, grondMat({...w, sa: w.sa * schaal, sb: w.sb * schaal, n: w.n * 1.2})); }
+const f4 = (x, z) => .5 * ru(x, z) + .27 * ru(x * 2.1 + 3, z * 2.1) + .15 * ru(x * 4.3, z * 4.3 + 7) + .08 * ru(x * 8.7, z * 8.7);
+const BLIK = {
+  // Ahuna Mons: een losse berg van bijna vier kilometer hoog, met lichte strepen op steile flanken
+  ceres(w) { const m = berg(w, 190, 190, 110, 110, (x, z) => { const r = hypot(x, z * 1.15) / 72 + .13 * (f4(x * .05, z * .05) - .5); return 58 * (1 - stap(.34, 1, r)) + 3.5 * f4(x * .09, z * .09) - 4 - 10 * stap(1, 1.3, r); }, (x, z, y) => { const a = Math.atan2(z, x), fl = stap(8, 22, y) * stap(56, 44, y), s = stap(.48, .66, ru(a * 17, y * .025)) * fl, q = .11 + .07 * f4(x * .1, z * .1) + .42 * s; return [q, q, q * 1.04]; }, 4); m.position.set(26, 0, 178); return [m]; },
+  // lichte, gegroefde banden die trapsgewijs omhoog komen, zoals in Uruk Sulcus
+  Ganymede(w) { const m = berg(w, 420, 130, 210, 90, (x, z) => { const u = klem((z + 60) / 115), p = u * 7.5 + .55 * ru(x * .02, 3) + .16 * ru(x * .09, u * 9), s = abs(p - floor(p) - .5) * 2; return 46 * u ** 1.3 * (.8 + .4 * ru(x * .012, 8)) + 7.5 * gl(s) * stap(0, .12, u) + 2.2 * f4(x * .12, z * .12) - 7; }, (x, z) => { const u = klem((z + 60) / 115), p = u * 7.5 + .55 * ru(x * .02, 3) + .16 * ru(x * .09, u * 9), s = abs(p - floor(p) - .5) * 2, q = .1 + .5 * gl(s) ** 1.6; return [q * .98, q * .97, q * .95]; }, 3); m.position.set(10, 0, 186); return [m]; },
+  // een rupes: de korst schoof over zichzelf toen Mercurius afkoelde en kromp
+  Mercury(w) { const m = berg(w, 440, 130, 200, 90, (x, z) => { const rand = -22 + 26 * ru(x * .013, 5) + 9 * ru(x * .06, 9); return 46 * stap(rand - 15, rand + 9, z) * (.82 + .3 * ru(x * .01, 2)) + 4 * f4(x * .06, z * .06) + 3 * f4(x * .2, z * .05) - 6; }, (x, z, y) => { const q = .16 + .2 * f4(x * .07, z * .07) + .05 * sin(y * .9); return [q * 1.08, q * .95, q * .82]; }, 4); m.position.set(0, 0, 182); return [m]; },
+  // chaosterrein: schollen zo groot als huizen die ooit losbraken, kantelden en weer vastvroren
+  Europa(w, s) { const l = [], m = rotsMat(w, s.stofk, {ijs: true, vlak: true, stof: .55}); m.color.setRGB(.66, .78, .88); for (let i = 0; i < 17; i++) { const a = (hs(i, 1) - .5) * 1.5, d = 139 + hs(i, 2) * 26, g = VORM.plaat(i % 5 + 20), q = new T.Mesh(g, m), r = 13 + hs(i, 3) ** 2 * 22; q.position.set(sin(a) * d, 5 + r * .16, cos(a) * d); q.scale.set(r, r * 1.5, r * .8); q.rotation.set((hs(i, 4) - .35) * .95, hs(i, 5) * 6, (hs(i, 6) - .5) * .8); l.push(q); } return l; },
+  // Benben Saxum: een steen van tientallen meters, groter dan een huis, op een wereld van 500 meter
+  puin(w, s) { const m = rotsMat(w, s.stofk, {vlak: true, stof: .3}); m.color.setRGB(.2, .19, .18); const l = []; for (const [x, z, r, i] of [[17, 42, 12, 4], [-19, 34, 5, 9], [40, 26, 4, 13], [-34, 8, 6, 17]]) { const P = []; for (let k = 0; k < 24; k++) P.push(new T.Vector3(hs(k, i) - .5, (hs(k, i + 1) - .5) * .85, hs(k, i + 2) - .5).normalize().multiplyScalar(.8 + .28 * hs(k, i + 3))); const q = new T.Mesh(uitVlakken(omhulsel(P), .16, i, 2), m); q.scale.setScalar(r); q.position.set(x, s.H(x, z) + r * .42, z); q.rotation.set(.3, i, .2); l.push(q); s.blok.push([x, z, r * .86]); } return l; },
+};
+function blikvanger(p, s) { const k = p.k === 'puin' ? 'puin' : p.wereld || p.bron, f = BLIK[k]; if (!f) return; for (const m of f(kies(p, s.sc), s)) { m.castShadow = k === 'puin'; m.receiveShadow = k === 'puin'; s.S.add(m); } }
+return {blikvanger, steen: steen_, maak, vorm, kies, toren: (T_, z) => { T = T_; return toren(z); }, blokvorm: (T_, z) => { T = T_; const P = []; for (let i = 0; i < 19; i++) P.push(new T.Vector3(hs(i, z) - .5, (hs(i, z + 1) - .5) * .8, hs(i, z + 2) - .5).normalize().multiplyScalar(.82 + .26 * hs(i, z + 3))); return uitVlakken(omhulsel(P), .15, z, 2); }, SOORT, kaart};
 })();

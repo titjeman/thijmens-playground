@@ -105,3 +105,9 @@ Akkoord van Thijmen op het plan. Week 1 en het grootste deel van week 2 staan op
 ## Criticus (zondag 20 dec 2026)
 Cijfers per wereld en de volgorde staan in SPELPLAN.md. `GROOT` in mineralen.js bepaalt de grote vondst per wereld; test: `groottest.py`.
 Let op bij beelden uit `rooktest.py`: die test maakt alle vondsten zichtbaar, dus ook de labels "Grote vondst". In het spel verschijnen die pas na Scan.
+
+## Ronde 8 (20 dec 2026): landschappen en materialen
+`grond.js` maakt alle grond, landvormen, rotsen en blikvangers. `WERELD_` = materiaal per wereld, `LAND` = landvormen (telt op bij H), `BLIK` = groot landschap voor de landing, `SOORT` = texturen (berekend, geen bestanden).
+`kei()` in veld.js gebruikt nu `Grond.steen`. Het licht komt van opzij via `ZIJLICHT` in veld.js. Vergelijken: `landschap.py <app> <uitmap>` geeft van elke wereld vaste beelden.
+Let op: een andere rots- of grondvariant met eigen shadercode heeft een eigen `customProgramCacheKey` nodig, anders deelt three.js de verkeerde shader.
+Nog zwak: modellen zoals Venera 13 zijn grof, de horizonbergen zijn nog glad, en snelheid op een telefoon is niet gemeten.

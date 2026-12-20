@@ -3,7 +3,7 @@
 window.STAND = {
 bijgewerkt: '20 december 2026',
 volgende: [
- {n: 'Ceres en Ganymedes een blikvanger', w: 'De Criticus gaf ze de laagste cijfers: ze lijken op een tweede maan. Elk krijgt één groot, echt landschap dat je vanaf de landing ziet.', k: 'Klaar als je beide werelden zonder naam uit elkaar houdt.'},
+ {n: 'Iets te doen bij de blikvangers', w: 'De werelden zien er nu eigen uit, maar op Ceres, Ganymedes en Venus valt nog weinig te doen. Bijvoorbeeld een zoutkern boren of de koepel op Venus beklimmen voor uitzicht.', k: 'Klaar als de Criticus elke wereld minstens een 6 geeft.'},
  {n: 'Vijf minuten op jouw telefoon', w: 'De basis en het lopen zijn op een computer getest, met nagebootste tikken. Alleen jij kunt voelen of slepen en knijpen prettig gaat en of het vloeiend loopt.', k: 'Klaar als we weten wat er hapert.'},
  {n: 'Stralingsstorm op werelden zonder lucht', w: 'Jij vond schuilen gaaf. Waarschuwing, kiezen tussen lander, tunnel of overhang, en een beloning voor wie op tijd zit.', k: 'Klaar als je hem drie keer achter elkaar anders oplost.'}],
 // [naam, waarvoor, wat de speler eraan heeft, moeite 1-3, hangt af van, must|kan, status, week, bewijs]
@@ -29,6 +29,8 @@ functies: [
  ['Label bij elk gegeven: gemeten, geschat, verzonnen','Wetenschap','Je weet altijd wat echt is',1,'','must','bezig',3,''],
  ['Prestatie op een gewone telefoon','Techniek','Vloeiend lopen',2,'Test op telefoon','must','gepland',4,''],
  ['Basis aankleden met krediet','Eigen plek','Lichtslingers, boom, bank, maankei en basketbalveld',1,'Productie','must','getest',1,'Beelden bekeken'],
+ ['Eigen grond en rotsen per wereld','Verkennen','Ribbels op Mars, veelhoeken op Pluto, barsten op Europa',3,'','must','getest',1,'16 werelden voor en na bekeken. Gemiddeld 287.000 driehoeken, eerst 461.000. Nog niet op een telefoon'],
+ ['Blikvanger per wereld','Verkennen','Ahuna Mons op Ceres, kliffen op Mercurius, ijsschollen op Europa',2,'Eigen grond','must','getest',1,'Acht werelden bekeken vanaf de landing. Nog geen nieuw cijfer van de Criticus'],
  ['Symbolen als 3D-voorwerpen','Uitstraling','Groente, platen, munt en grondstoffen herken je in één oogopslag',1,'','must','getest',1,'Bekeken op 20, 26 en 34 pixels'],
  ['Rondlopen op je basis','Sfeer','Je versieringen van dichtbij bekijken',1,'Basis schermvullend','kan','getest',1,'Werkt. Oordeel Criticus: veranderen. Houden als uitje, met iets wat van boven niet kan'],
  ['Engels','Iedereen','Nieuwe teksten zijn al tweetalig, de rest volgt als ze vaststaan',2,'Teksten vast','must','bezig',4,''],
@@ -43,8 +45,8 @@ functies: [
  ['Samen spelen','','',3,'','kan','uitgesteld',0,'Vraagt een server en beheer']],
 weken: [
  {t:'Week 1',d:'20 t/m 26 december',n:'De basis wordt een plek',doen:['Af: schermvullende basis met slepen en inzoomen','Af: tikken op een gebouw opent een klein dok onderin','Af: silo en bestelbord als dingen in het beeld','Af: zes tabs terug naar twee knoppen, Op pad en Boek','Nog: proberen op jouw telefoon'],test:'Oude opslag laadt, alle knoppen minstens 44 pixels, rooktest',af:'Nieuwe speler bouwt en vertrekt zonder het oude paneel',kan:'Gebouwen verplaatsen'},
- {t:'Week 2',d:'27 december t/m 2 januari',n:'Alles krijgt een bestemming',doen:['Al af: kas en smelterij met elk twee recepten','Al af: bestelbord met drie bestellingen en krediet','Al af: productie telt door tijdens landingen','Nog: blikvanger voor Ceres en Ganymedes','Nog: stralingsstorm op de maan en Europa','Nog: lab met monsters','Nog: wachttijd tussen leveringen korter maken'],test:'Bot speelt twee uur: nooit vast, voorraad loopt niet vol of leeg',af:'Elke grondstof heeft minstens twee nuttige bestemmingen',kan:'Rover die ophaalt'},
- {t:'Week 3',d:'3 t/m 9 januari',n:'Elke wereld zijn eigen reden',doen:['Blikvanger voor Venus, Mercurius en Bennu','Stralingsstorm afmaken op alle werelden zonder lucht','Eigen bezigheid voor Pluto, Callisto, Ganymedes en Ceres','Monsters voor het lab, verzamelboek per wereld','Labels gemeten, geschat en verzonnen overal gelijk'],test:'Elke wereld bekeken op beeld, feiten met bron',af:'Criticus geeft elke wereld minstens een 7 voor “wil ik hierheen”',kan:'Triton en Charon'},
+ {t:'Week 2',d:'27 december t/m 2 januari',n:'Alles krijgt een bestemming',doen:['Al af: kas en smelterij met elk twee recepten','Al af: bestelbord met drie bestellingen en krediet','Al af: productie telt door tijdens landingen','Af: eigen landschap en blikvanger voor acht werelden','Nog: stralingsstorm op de maan en Europa','Nog: lab met monsters','Nog: wachttijd tussen leveringen korter maken'],test:'Bot speelt twee uur: nooit vast, voorraad loopt niet vol of leeg',af:'Elke grondstof heeft minstens twee nuttige bestemmingen',kan:'Rover die ophaalt'},
+ {t:'Week 3',d:'3 t/m 9 januari',n:'Elke wereld zijn eigen reden',doen:['Stralingsstorm afmaken op alle werelden zonder lucht','Eigen bezigheid voor Pluto, Callisto, Ganymedes en Ceres','Monsters voor het lab, verzamelboek per wereld','Labels gemeten, geschat en verzonnen overal gelijk'],test:'Elke wereld bekeken op beeld, feiten met bron',af:'Criticus geeft elke wereld minstens een 7 voor “wil ik hierheen”',kan:'Triton en Charon'},
  {t:'Week 4',d:'10 t/m 16 januari',n:'Glad maken en live',doen:['Snelheid op een gewone telefoon','Eerste vijf minuten met echte mensen','Alles vertalen naar het Engels, met een taalkeuze','Balans van prijzen en tijden','Live zetten na jouw akkoord'],test:'Drie telefoons, vijf spelers, volledige rooktest',af:'Boven 30 beelden per seconde en geen fouten',kan:'Museum, exoplanetenlijst'}],
 // idee, plezier 1-5, moeite 1-5 (5 = veel werk), hergebruik 1-5, past in deze maand, oordeel
 ideeen: [
@@ -63,6 +65,7 @@ ideeen: [
  ['Schip aankleden',3,3,2,'nee','Je ziet het schip maar enkele seconden.'],
  ['Wrakken en verlaten stations',3,4,3,'nee','Vraagt een verhaal, en dat wil je juist niet.']],
 besluiten: [
+ ['20 dec','Landschappen door Opus, niet door Fable','Fable vraagt op dit abonnement los tegoed en is niet gestart. Jij koos Opus.'],
  ['20 dec','Criticus: cijfers na naspelen','Verder willen 5, uiterlijk 6, duidelijkheid 7, reden om door te gaan 5, gemiddeld 5,8. Vorige keer 6, 6,5, 6 en 4. Het is het oordeel van een agent op stilstaande beelden, geen meting bij spelers.'],
  ['20 dec','Rondlopen op de basis: veranderen','Van boven is sneller: een tik per gebouw, tegen 50 meter lopen langs vier gebouwen met dezelfde knoppen. Wel voelt de basis op ooghoogte als een plek. Blijft een vrijwillig uitje. Het krijgt je eigen vondsten op sokkels, anders gaat het er eind week 4 uit.'],
  ['20 dec','Eerst landschap, dan lab','Een lab met monsters is nog een ding om op te rapen. De werelden lijken nu te veel op elkaar, dus eerst een blikvanger voor de zwakste.'],
@@ -77,7 +80,7 @@ besluiten: [
  ['19 dec','Geen enkele wereld op slot','Techniek maakt reizen goedkoper, nooit mogelijk.'],
  ['19 dec','Brandstof in plaats van een avondlimiet','Water wordt waterstof en zuurstof. De maan haal je altijd.']],
 risicos: [
- ['Hoog','Snelheid op telefoons','Een landing tekent 407.000 tot 512.000 driehoeken en 135 tot 413 tekenopdrachten (gemeten). De volle basis: 121.000 en 229, na samenvoegen (eerst 547).','Minder gruis en keien op afstand, kleinere schaduw. Het spel verlaagt de scherpte nu al vanzelf.'],
+ ['Hoog','Snelheid op telefoons','Een landing tekent 234.000 tot 364.000 driehoeken en 132 tot 543 tekenopdrachten (gemeten). De grond zelf vraagt wel meer rekenwerk per pixel, en dat is nog niet op een telefoon gemeten. De volle basis: 121.000 en 229, na samenvoegen (eerst 547).','Minder gruis en keien op afstand, kleinere schaduw. Het spel verlaagt de scherpte nu al vanzelf.'],
  ['Hoog','Basis verbouwen zonder voortgang te verliezen','Gebouwen, schip en voorraad staan in één opslagsleutel, sterren.smid.','Nieuwe velden erbij, nooit hernoemen. De rooktest start met een oude opslag.'],
  ['Midden','Productie wordt klikwerk','Het bekende probleem van dit genre: inloggen, oogsten, weer aanzetten.','Korte ketens, batches van drie, en alles loopt door terwijl jij loopt.'],
  ['Midden','Veel code op lange regels','veld.js en basis.js zijn samen ruim 90 kB op enkele regels. Dat kost tokens bij elke wijziging.','Alleen wat we aanraken verhuist naar een leesbaar bestand. Geen grote herschrijving.'],
