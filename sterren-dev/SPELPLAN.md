@@ -10,6 +10,8 @@
 - Niets live (main) zonder zijn akkoord. Werk op `sterrensmid`.
 - Plan voor vier weken staat in het dashboard en wacht op zijn akkoord voordat de basis wordt verbouwd.
 
+**Richting sinds 20 dec 2026, avond (gaat boven "een rustig verkenningsspel" hieronder):** Sterrensmid is een hardcore space-survivalgame. Voorbereiden, omgevingsgevaar, verkennen, risico beheren en techniek horen bij elkaar. De omgeving is de belangrijkste vijand. Meedogenloos mag, oneerlijk niet: elk gevaar is vooraf te zien en onderweg op te lossen. Lus: voorbereiden, landen, verkennen, risico beheren, ontdekken, terugkeren, onderzoeken, verbeteren.
+
 Besluiten van Thijmen op 19 dec 2026. Dit plan gaat boven oudere ontwerpen in OVERDRACHT.md.
 
 ## Wat het moet worden

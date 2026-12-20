@@ -154,3 +154,16 @@ Besluiten van Thijmen: jagers waren veel te makkelijk; moeilijke werelden zijn h
 - Testmodus op GitHub: `?test` achter het adres zet hem aan op dat toestel, `?test=0` weer uit.
 - `app.webmanifest` en app-iconen: op het beginscherm opent hij zonder adresbalk.
 - Nog zwak: balans van grotkristal niet gemeten met een speler; op moeilijke werelden kost een greep nu de hele tocht.
+
+## Ronde 13 (20 dec 2026, avond): hardcore survival
+Richting van Thijmen: de omgeving is de vijand, voorbereiden moet ertoe doen. Staat op `sterrensmid`, **niet live**. De live-versie is `ef572a6`.
+- `overleven.js`: de kern. `PROFIEL` (risico per wereld), `GROND` (gevaarlijke ondergrond), `kan` (wat je pak aankan), `tik` (energie, lichaamswarmte, straling, pakschade, conditie), `nood` (een knop met het dringendste probleem), `schat` (dezelfde regels vooraf, voor het planscherm), `gevaren`. Je gaat dood aan zuurstof op of conditie op; de rest werkt daarop door. De oude pakbalk (`pakTijd`, `nodig`) is weg.
+- Pas je `tik` aan, pas dan ook `schat` aan. `overleeftest.py <app> tijden` vergelijkt ze per wereld.
+- `uitrusting.js`: voorraad (vakken), paksets, kennis en ontwikkelingen, pak heel houden, graf (rugzak op de plek van je dood), veldkist. Velden in `Smid.s`: vk, pakset, sets, kn, ut, heel, graf, lw, openG.
+- `Smid.PAK`: zeven losse pakonderdelen. `lvl(k)` valt terug op het oude `schild`, dus oude opslag houdt zijn niveau. Nieuwe grondstoffen zwavel (Io), zout (Europa) en stikstof (Pluto).
+- `plan.js`: planeetkeuze en inpakken, vervangt de oude lijst bij Op pad. Beelden in `plan/` komen uit het spel: `planbeeld.py <app> [werelden]`. Landschap veranderd? Opnieuw draaien.
+- Jagers: nest met sporen, `GEBIED` (op dichtbije en kale werelden blijven ze bij hun nest), rusten en schuilen bij storm (`ritme`), machines slopen een verlaten wagen. Nog steeds nergens tekst over ze.
+- `RAAR` in mineralen.js: zeldzaamheid 0 tot 4, een schaal voor labels, rugzak, boek en kennis.
+- Besluiten die hiermee vervallen: de rugzak is na je dood niet meer voorgoed weg; hij ligt er tot je hem haalt of daar nog eens doodgaat.
+- Teksten: `overtekst.js`, nl en en.
+- Nog zwak: niets gemeten met mensen of op een telefoon. De bot redt Titan met pak 3 zelden door de jager. Camouflage van jagers en een automatische rover zijn niet gemaakt.
