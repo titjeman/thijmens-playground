@@ -105,6 +105,7 @@ Elk wezen heeft: waar het van leeft, hoe het beweegt, hoe het op jou reageert, Ã
 ### Jagers (besluit Thijmen, 20 dec 2026)
 Op sommige plekken loopt een gevaarlijk wezen rond. **Je kunt nooit terugvechten.** Je ontkomt door slim weg te rennen, en dat moet echt werken.
 Voorstel van Claude voor de uitwerking, mag nog veranderen:
+- **Aangepast door Thijmen (20 dec): elke wereld heeft een eigen jager en je kunt hem niet uitzetten.** Op dode werelden is het een verdwaalde machine. De regel hieronder is vervallen.
 - Alleen op lange plekken met iets zeldzaams, en alleen waar wezens al mogen. Vooraf staat erbij dat er iets jaagt. Simpele werelden blijven rustig.
 - Je merkt hem op tijd: geluid, trilling, sporen. Nooit ineens achter je.
 - Ontkomen: zicht breken achter rotsen, door een nauwe spleet waar hij niet past, omlopen om een obstakel, iets omgooien dat hem ophoudt, stil blijven als hij op geluid jaagt, of de lander halen.

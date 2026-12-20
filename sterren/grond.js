@@ -178,15 +178,26 @@ function glad(g) { const p = g.attributes.position, n = g.attributes.normal, M =
 // verweerde ijstoren: gelaagd, ingevallen en met een afgebroken top
 function toren(z) { const R = 22, S = 17, p = [], ix = []; for (let j = 0; j <= R; j++) { const v = j / R, rk = (1 - v) ** .75 * (.8 + .34 * hs(j, z)) + .07, ox = .16 * (ru(v * 3 + z, 1) - .5) * v * 3, oz = .16 * (ru(v * 3, z + 4) - .5) * v * 3; for (let i = 0; i < S; i++) { const a = i / S * 2 * PI, f = rk * (.5 + .62 * ru(cos(a) * 2 + z * 3, sin(a) * 2 + v * 3) + .3 * ru(cos(a) * 5 + z, sin(a) * 5 + v * 9)) * (1 - .13 * hs(j, z + 8)) * (.92 + .16 * hs(i * 3 + j, z)); p.push(cos(a) * f + ox, v * (1 - .06 * hs(i, z)) , sin(a) * f + oz); } } for (let j = 0; j < R; j++) for (let i = 0; i < S; i++) { const a = j * S + i, b = j * S + (i + 1) % S; ix.push(a, a + S, b, b, a + S, b + S); } const c = p.length / 3; p.push(0, .98, 0); for (let i = 0; i < S; i++) ix.push(R * S + i, c, R * S + (i + 1) % S); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); const q = g.toNonIndexed(); q.computeVertexNormals(); return q; }
 
+// ---------------------------------------------------------------- grote werelden: de grond in tegels van 60 meter
+// Dichtbij één punt per meter, verder weg grover. Per beeld wordt hooguit één tegel gemaakt, dus het hapert niet.
+function tegels(S, H, mat, kleur, R) {
+  const D = 60, N = [60, 20, 8], L = [], k = new T.Color, m = Math.ceil(R / D), idx = {};
+  const index = n => idx[n] ??= (() => { const w = n + 3, a = []; for (let j = 0; j < n + 2; j++) for (let i = 0; i < n + 2; i++) { const q = j * w + i; a.push(q, q + w, q + 1, q + 1, q + w, q + w + 1); } return new T.BufferAttribute(new Uint16Array(a), 1); })();
+  // de buitenste rij punten hangt omlaag: zo zie je geen kier tussen fijne en grove tegels
+  const bouw = (t, lv) => { const n = N[lv], w = n + 3, s = D / n, ps = new Float32Array(w * w * 3), ns = new Float32Array(ps.length), cs = new Float32Array(ps.length), h = new Float32Array(w * w); for (let j = 0, i = 0; j < w; j++) for (let q = 0; q < w; q++, i++) h[i] = H(t.x + (q - 1) * s, t.z + (j - 1) * s);
+    for (let j = 0, i = 0; j < w; j++) for (let q = 0; q < w; q++, i++) { const a = max(1, min(w - 2, q)), b = max(1, min(w - 2, j)), o = b * w + a, x = t.x + (a - 1) * s, z = t.z + (b - 1) * s, y = h[o], rand = a !== q || b !== j; ps.set([x, y - (rand ? 1.2 + lv * 1.4 : 0), z], i * 3); const nx = (h[o - 1] - h[o + 1]) / (2 * s), nz = (h[o - w] - h[o + w]) / (2 * s), l = sqrt(nx * nx + nz * nz + 1); ns.set([nx / l, 1 / l, nz / l], i * 3); kleur(x, z, y, k); cs.set([k.r, k.g, k.b], i * 3); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(ps, 3)); g.setAttribute('normal', new T.BufferAttribute(ns, 3)); g.setAttribute('color', new T.BufferAttribute(cs, 3)); g.setIndex(index(n)); const q = new T.Mesh(g, mat); q.receiveShadow = lv < 2; S.add(q); t.m[lv] = q; };
+  for (let i = -m; i < m; i++) for (let j = -m; j < m; j++) if (hypot((i + .5) * D, (j + .5) * D) < R + D * .7) L.push({x: i * D, z: j * D, m: [], lv: -1});
+  const toon = (t, lv) => { if (!t.m[lv]) bouw(t, lv); t.m.forEach((q, i) => q && (q.visible = i === lv)); t.lv = lv; }; let eerste = true;
+  return (x, z) => { let best = null, bd = 1e9, b = 0; for (const t of L) { const d = max(Math.abs(t.x + D / 2 - x), Math.abs(t.z + D / 2 - z)) - D / 2, lv = d < (t.lv === 0 ? 44 : 34) ? 0 : d < (t.lv === 1 ? 135 : 120) ? 1 : 2; if (d > 170 && t.m[0]) { t.m[0].geometry.dispose(); S.remove(t.m[0]); t.m[0] = null; } if (lv === t.lv) continue; if (eerste || t.m[lv]) toon(t, lv); else if (d < bd) { bd = d; best = t; b = lv; } } if (best) toon(best, b); eerste = false; };
+}
+
 // ---------------------------------------------------------------- neerzetten
 // s: {S, H, p, sc, lijn, grond}. Geeft {blok, licht} terug: waar je tegenaan loopt.
-function maak(T_, {S, H, p, sc, lijn, grond}) {
+function maak(T_, {S, H, p, sc, lijn, grond, M = 1}) {
   T = T_; const w = kies(p, sc), z0 = sc.zaad || 0, kl = a => new T.Color().setRGB(...a.map(x => klem(x))), A = kl(sc.ga), B = kl(sc.gb), blok = [];
-  { // fijn raster bij de lander, grof aan de rand
-    const n = 270, R = 200, as = u => R * (.4 * u + .6 * u * u * u), ps = new Float32Array((n + 1) ** 2 * 3), cs = new Float32Array(ps.length), ix = new Uint32Array(n * n * 6), k = new T.Color, f3 = (x, z) => .55 * ru(x, z) + .28 * ru(x * 2.1 + 3, z * 2.1) + .17 * ru(x * 4.3, z * 4.3 + 7);
-    const Q = p.wereld || p.bron, lo = A.clone().multiplyScalar(1.3 * (w.hel || 1)), hi = B.clone().multiplyScalar(1.25 * (w.hel || 1));
-    for (let j = 0, i = 0; j <= n; j++) for (let q = 0; q <= n; q++, i++) {
-      const x = as(q / n * 2 - 1), z = as(j / n * 2 - 1), y = H(x, z); ps[i * 3] = x; ps[i * 3 + 1] = y; ps[i * 3 + 2] = z;
+  const f3 = (x, z) => .55 * ru(x, z) + .28 * ru(x * 2.1 + 3, z * 2.1) + .17 * ru(x * 4.3, z * 4.3 + 7), Q = p.wereld || p.bron, lo = A.clone().multiplyScalar(1.3 * (w.hel || 1)), hi = B.clone().multiplyScalar(1.25 * (w.hel || 1));
+  const kleur = (x, z, y, k) => {
       let m = klem((f3(x * .05 + 9 + z0, z * .05) - .3) * 2 + y * .03); k.copy(lo).lerp(hi, m);
       // grote kleurvlekken die bij de wereld horen
       if (Q === 'Io') { const r = f3(x * .02 + 4, z * .02); k.lerp(kl([.86, .84, .72]), stap(.66, .8, r) * .7); k.lerp(kl([.55, .2, .05]), stap(.42, .3, r) * .75); }
@@ -194,11 +205,18 @@ function maak(T_, {S, H, p, sc, lijn, grond}) {
       if (Q === 'Mercury') k.lerp(kl([.5, .5, .54]), stap(.6, .78, f3(x * .03, z * .03 + 5)) * .5);
       if (Q === 'Mars') k.lerp(kl([.17, .1, .08]), stap(.57, .72, f3(x * .018 + 2, z * .018)) * .6);
       if (lijn) { const a = abs(f3(x * .022 + z0, z * .022) - .5), b = abs(ru(x * .05 + 7, z * .02 + 3) - .5); k.lerp(lijn, max(exp(-a * 46) * .85, exp(-b * 60) * .5)); }
+  };
+  if (M === 1) { // fijn raster bij de lander, grof aan de rand
+    const n = 270, R = 200, as = u => R * (.4 * u + .6 * u * u * u), ps = new Float32Array((n + 1) ** 2 * 3), cs = new Float32Array(ps.length), ix = new Uint32Array(n * n * 6), k = new T.Color;
+    for (let j = 0, i = 0; j <= n; j++) for (let q = 0; q <= n; q++, i++) {
+      const x = as(q / n * 2 - 1), z = as(j / n * 2 - 1), y = H(x, z); ps[i * 3] = x; ps[i * 3 + 1] = y; ps[i * 3 + 2] = z;
+      kleur(x, z, y, k);
       cs[i * 3] = k.r; cs[i * 3 + 1] = k.g; cs[i * 3 + 2] = k.b;
     }
     for (let j = 0, i = 0; j < n; j++) for (let q = 0; q < n; q++) { const a = j * (n + 1) + q, b = a + n + 1; ix[i++] = a; ix[i++] = b; ix[i++] = a + 1; ix[i++] = a + 1; ix[i++] = b; ix[i++] = b + 1; }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(ps, 3)); g.setAttribute('color', new T.BufferAttribute(cs, 3)); g.setIndex(new T.BufferAttribute(ix, 1)); g.computeVertexNormals(); const m = new T.Mesh(g, grondMat(w)); m.receiveShadow = true; S.add(m);
   }
+  const vloer = M > 1 ? tegels(S, H, grondMat(w), kleur, 168 * M + 26) : null;
   const stofk = sc.ga.map((x, i) => x * .5 + sc.gb[i] * .6), kr = kl(w.kr || stofk), o = new T.Object3D, c = new T.Color, hel = (x, z) => hypot(H(x + .5, z) - H(x - .5, z), H(x, z + .5) - H(x, z - .5));
   const zet = (g, m, lijst) => { const q = new T.InstancedMesh(g, m, lijst.length); lijst.forEach(([x, z, r, diep, plat], i) => { o.position.set(x, H(x, z) + r * diep, z); o.rotation.set(plat ? (random() - .5) * .16 : (random() - .5) * .7, random() * 6.3, plat ? (random() - .5) * .16 : (random() - .5) * .7); o.scale.set(r * (.85 + random() * .35), r * (.8 + random() * .35), r * (.85 + random() * .35)); o.updateMatrix(); q.setMatrixAt(i, o.matrix); q.setColorAt(i, c.copy(kr).multiplyScalar(.72 + random() * .6)); }); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; S.add(q); return q; };
   // rotsvelden: hoopjes van groot naar klein, met kale stukken ertussen
@@ -211,10 +229,15 @@ function maak(T_, {S, H, p, sc, lijn, grond}) {
     const ijs = w.st[0][0] === 'scherf', g = uitVlakken(omhulsel(Array.from({length: 9}, (_, i) => new T.Vector3(hs(i, 71) - .5, hs(i, 72) - .5, hs(i, 73) - .5).normalize().multiplyScalar(.8 + .3 * hs(i, 74)))), 0, 1, 0), m = new T.MeshStandardMaterial({color: 0xffffff, roughness: ijs ? .4 : .95, flatShading: true}), l = [];
     for (let i = 0, hx = 0, hz = 0; i < 1700; i++) { if (i % 24 === 0) { const r = 6 + sqrt(random()) * 84, a = random() * 2 * PI; hx = cos(a) * r; hz = sin(a) * r; } const a = random() * 2 * PI, v = i % 24 < 17, d = v ? random() * 4.5 : 4 + sqrt(random()) * 82, x = (v ? hx : 0) + cos(a) * d, z = (v ? hz : 0) + sin(a) * d; if (hypot(x, z) > 4) l.push([x, z, .025 + random() ** 3.4 * .2, .25, false]); } zet(g, m, l);
   }
+  // groot land: rotsvelden verder weg, per vak van 90 meter, zodat alleen tekent wat dichtbij is
+  const vakken = []; if (M > 1) { const per = new Map, G = {}, MAT = {}, rand = 136 * M;
+    for (const [soort, n, r1, r2] of w.st) { const ijs = soort === 'scherf'; MAT[soort] = rotsMat(w, stofk, {ijs, vlak: soort !== 'rond', stof: ijs ? .35 : .8}); const aantal = round(min(n, 150) * (M * M - 1) * .62); let hx = 0, hz = 0, hr = 1; for (let i = 0; i < aantal; i++) { const eerst = i % 9 === 0; if (eerst) { const r = sqrt(.12 / M + random() * (1 - .12 / M)) * rand, a = random() * 2 * PI; hx = cos(a) * r; hz = sin(a) * r; hr = 4 + random() * 9; } const a = random() * 2 * PI, d = eerst ? 0 : hr * (.3 + random()), x = hx + cos(a) * d, z = hz + sin(a) * d, r = eerst ? r2 * (.8 + random() * .9) : r1 + (r2 - r1) * .7 * random() ** 2; if (hypot(x, z) < 104) continue; const v = soort + '|' + floor(x / 90) + '|' + floor(z / 90) + '|' + i % 2; if (!per.has(v)) per.set(v, []); per.get(v).push([x, z, r, soort === 'plaat' ? .06 : ijs ? .28 : .15 + random() * .15, soort === 'plaat']); if (r > .5) blok.push([x, z, r * .86]); } }
+    for (const [v, l] of per) { const [soort, a, b, i] = v.split('|'); G[soort + i] ??= VORM[soort](+i * 7 + 3 + soort.length); const q = zet(G[soort + i], MAT[soort], l); q.frustumCulled = true; q.computeBoundingSphere(); vakken.push([q, (+a + .5) * 90, (+b + .5) * 90]); } }
+  const volg = (x, z) => { for (const [q, a, b] of vakken) q.visible = hypot(a - x, b - z) < 185; vloer?.(x, z); }; volg(0, 0);
   // weerschijn van de planeet aan de hemel, en wat extra licht uit de ruimte
   if (w.weer && sc.bol) { const q = new T.DirectionalLight(w.weer[0], w.weer[1]); q.position.set(...sc.bol).multiplyScalar(50); S.add(q); }
-  const uit = {blok, vul: w.vul, rots: (k, opt) => rotsMat(w, stofk, opt), stofk};
-  blikvanger(p, {S, H, sc, blok, stofk}); return uit;
+  const uit = {blok, volg, vul: w.vul, rots: (k, opt) => rotsMat(w, stofk, opt), stofk};
+  blikvanger(p, {S, H, sc, blok, stofk}, M); return uit;
 }
 // losse steen in elke kleur, voor vondsten en herkenningspunten. Met fijne breuken, ook van dichtbij.
 const brokken = []; function steen_(T_, r, k, z) { T = T_; const n = ((z | 0) % 7 + 7) % 7; brokken[n] ??= (() => { const P = []; for (let i = 0; i < 17; i++) P.push(new T.Vector3(hs(i, n + 50) - .5, (hs(i, n + 51) - .5) * .85, hs(i, n + 52) - .5).normalize().multiplyScalar(.84 + .22 * hs(i, n + 53))); return uitVlakken(omhulsel(P), .13, n, r > .9 ? 2 : 1); })(); const c = new T.Color(k), licht = c.r + c.g + c.b > 1.7; const m = rotsMat({a: '', b: ''}, [c.r, c.g, c.b], {vlak: true, stof: .25, ijs: licht}); m.color.copy(c).multiplyScalar(1.25); const q = new T.Mesh(brokken[n].clone().scale(r, r, r), m); q.castShadow = q.receiveShadow = true; return q; }
@@ -234,6 +257,6 @@ const BLIK = {
   // Benben Saxum: een steen van tientallen meters, groter dan een huis, op een wereld van 500 meter
   puin(w, s) { const m = rotsMat(w, s.stofk, {vlak: true, stof: .3}); m.color.setRGB(.2, .19, .18); const l = []; for (const [x, z, r, i] of [[17, 42, 12, 4], [-19, 34, 5, 9], [40, 26, 4, 13], [-34, 8, 6, 17]]) { const P = []; for (let k = 0; k < 24; k++) P.push(new T.Vector3(hs(k, i) - .5, (hs(k, i + 1) - .5) * .85, hs(k, i + 2) - .5).normalize().multiplyScalar(.8 + .28 * hs(k, i + 3))); const q = new T.Mesh(uitVlakken(omhulsel(P), .16, i, 2), m); q.scale.setScalar(r); q.position.set(x, s.H(x, z) + r * .42, z); q.rotation.set(.3, i, .2); l.push(q); s.blok.push([x, z, r * .86]); } return l; },
 };
-function blikvanger(p, s) { const k = p.k === 'puin' ? 'puin' : p.wereld || p.bron, f = BLIK[k]; if (!f) return; for (const m of f(kies(p, s.sc), s)) { m.castShadow = k === 'puin'; m.receiveShadow = k === 'puin'; s.S.add(m); } }
+function blikvanger(p, s, M = 1) { const k = p.k === 'puin' ? 'puin' : p.wereld || p.bron, f = BLIK[k]; if (!f) return; for (const m of f(kies(p, s.sc), s)) { m.castShadow = k === 'puin'; m.receiveShadow = k === 'puin'; if (k !== 'puin' && M > 1) { m.position.multiplyScalar(M); m.scale.multiplyScalar(M); } s.S.add(m); } }
 return {blikvanger, steen: steen_, maak, vorm, kies, toren: (T_, z) => { T = T_; return toren(z); }, blokvorm: (T_, z) => { T = T_; const P = []; for (let i = 0; i < 19; i++) P.push(new T.Vector3(hs(i, z) - .5, (hs(i, z + 1) - .5) * .8, hs(i, z + 2) - .5).normalize().multiplyScalar(.82 + .26 * hs(i, z + 3))); return uitVlakken(omhulsel(P), .15, z, 2); }, SOORT, kaart};
 })();

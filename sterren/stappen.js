@@ -66,7 +66,7 @@ function tik(s, dt, o) {
   const x0 = s.x, z0 = s.z; s.x += s.wx * dt; s.z += s.wz * dt;
   duw(s, hindernissen(s)); if (s.rijdt) helling(s);
   if (s.tun) { const c = 2000 + bocht(s.z); s.x = max(c - 1.5, min(c + 1.5, s.x)); s.z = max(1.5, min(57, s.z)); }
-  else { const r = hypot(s.x, s.z); if (r > RAND) { s.x *= RAND / r; s.z *= RAND / r; } }
+  else { const r = hypot(s.x, s.z); const R = s.rand || RAND; if (r > R) { s.x *= R / r; s.z *= R / r; } }
   if (s.rijdt) s.vaart = min(s.vaart, hypot(s.wx, s.wz) + .01);
 
   const weg = hypot(s.x - x0, s.z - z0), sn = dt > 0 ? weg / dt : 0;

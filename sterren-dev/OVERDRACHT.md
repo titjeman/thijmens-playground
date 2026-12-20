@@ -123,3 +123,13 @@ Nog zwak: modellen zoals Venera 13 zijn grof, de horizonbergen zijn nog glad, en
 ## Testmodus (20 dec 2026, wens van Thijmen)
 `proef.js`: onbeperkt brandstof, grondstoffen, spullen en krediet. Knop "Testmodus aan/uit" linksboven op de basis. Staat in het artifact vanzelf aan, lokaal uit, en bestaat niet op github.io.
 Eigen opslag: `sterren.smid.proef` en `sterren.log.proef`; `Proef.key()` en `Proef.lees()` kiezen de sleutel. `vul()` in smid.js zet bij elke `bewaar()` alles vol. Komt er een ander webadres voor de echte app, controleer dan `mag` in proef.js. Test: `proeftest.py`.
+
+## Ronde 10 (20 dec 2026): twintig jagers, groot land, gevulde werelden
+- `jagers.js`: `LIJST` (naam, lijf, zin, gang, v, r), `WAAR` (welke wereld), `LIJF` (modellen met `tik`), `voelt` (zintuigen), `een` (gedrag). Zintuigen: trilling, zicht, beweging, warmte, lamp, radio, zon, kijk. Gangen: lopen, graaf, spring, zweef, rol. Na een jacht heeft een jager even geen zin meer (`j.moe`). `huid()` is het materiaal met vlekken, ribbels, rand en barsten.
+- Thijmen: er is geen keuze om zonder jager te spelen. Alleen de allereerste landing is rustig.
+- Landmaat: `MAAT` in veld.js (1, 1,7 of 2,4), `s.rand`, `s.M`. Grote werelden gebruiken `tegels` in grond.js: hooguit een tegel per beeld. Losse planetoiden blijven klein.
+- `vulling.js`: `W` per wereld, `LEVEN` zes soorten bos, `VORM` de vormen, `tapijt` (zet) voor alles om je voeten. Vakken van 80 meter, zichtbaar op afstand, minder ver als de telefoon het niet trekt (`s.kwal`).
+- Zeldzame stukken: `e.nest` in expeditie.js. Pakken maakt lawaai. Voorraadkisten met zuurstof: id `post`.
+- Nieuwe lampen halverwege een landing laten het beeld haperen. Maak ze vooraf op sterkte 0 (`voorbereid`, `e.bl`, `e.fl`).
+- Tests: `expeditietest.py <app> <aantal> <werelden> [dom]`, `jagerkijk.py [ids]` (portret plus landschap), `jagerfilm.py` (filmstrook). Altijd de beelden bekijken na een wijziging aan een lijf of vorm.
+- Nog zwak: kijk-jagers (Callisto, Spica) liet de bot 3 van 6 keer vastlopen; bossen halen 400.000 tot 600.000 driehoeken; nooit op een telefoon gemeten; gasreuzen en de tunnel hebben geen jager.

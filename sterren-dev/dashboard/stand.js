@@ -5,7 +5,7 @@ bijgewerkt: '20 december 2026',
 volgende: [
  {n: 'Iets te doen bij de blikvangers', w: 'De werelden zien er nu eigen uit, maar op Ceres, Ganymedes en Venus valt nog weinig te doen. Bijvoorbeeld een zoutkern boren of de koepel op Venus beklimmen voor uitzicht.', k: 'Klaar als de Criticus elke wereld minstens een 6 geeft.'},
  {n: 'Vijf minuten op jouw telefoon', w: 'De basis en het lopen zijn op een computer getest, met nagebootste tikken. Alleen jij kunt voelen of slepen en knijpen prettig gaat en of het vloeiend loopt.', k: 'Klaar als we weten wat er hapert.'},
- {n: 'De jager fijn afstellen', w: 'Een bot die goed oplet ontkomt altijd, een bot die alleen rent wordt 1 tot 4 keer gepakt. Een mens zit daartussen. Na jouw eerste drie tochten weten we of hij te zwak of te gemeen is.', k: 'Klaar als jij in drie tochten minstens één keer schrikt en minstens één keer ontkomt.'}],
+ {n: 'De jagers fijn afstellen', w: 'Twintig jagers zijn met een bot gemeten, niet met mensen. Bij de twee die alleen bewegen als je niet kijkt, op Callisto en bij Spica, liep de bot in 3 van de 6 tochten vast.', k: 'Klaar als jij op drie werelden minstens één keer schrikt en minstens één keer ontkomt.'}],
 // [naam, waarvoor, wat de speler eraan heeft, moeite 1-3, hangt af van, must|kan, status, week, bewijs]
 functies: [
  ['Sterren scannen met de camera','Sterrenkijken','Richt je telefoon, tik en lees wat het is',3,'','must','gebouwd',0,'625 sterren, 88 sterrenbeelden en 69 verre objecten geteld. Het hemelscherm is getest, de camera alleen door jou gebruikt'],
@@ -30,7 +30,9 @@ functies: [
  ['Basis aankleden met krediet','Eigen plek','Lichtslingers, boom, bank, maankei en basketbalveld',1,'Productie','must','getest',1,'Beelden bekeken'],
  ['Diepe kernen: peilen, boren, wegkomen','Verkennen','Een echt doel per landing. Dichtbij 1 kern, verder weg 2, gevaarlijk 3',3,'','must','getest',1,'expeditietest.py, bot in minuten: Maan 1,5 / Europa 4,9 / Pluto 6,6 / andere ster 8,3. Een mens doet er langer over'],
  ['Stralingsstorm en stofstorm tijdens het boren','Spanning','Schuilen achter een rots of bij de lander, of doorwerken en zuurstof verliezen',2,'Diepe kernen','must','getest',1,'Bot en beelden, Maan en Europa'],
- ['Jager in het donker','Spanning','Blind, hoort je stappen. Sluipen, steen gooien of wegduiken, nooit vechten. Uit te zetten',3,'Diepe kernen','must','getest',1,'Slimme bot 0 keer gepakt in 6 tochten, rennende bot elke tocht 1 tot 4 keer'],
+ ['Twintig eigen jagers','Spanning','Elke wereld een andere, met een eigen zintuig en zwakte. Niet uit te zetten, nooit vechten',3,'Diepe kernen','must','getest',1,'Bot: oplettend 0 tot 2 keer gepakt per tocht, roekeloos 1 tot 8 keer. Alle twintig bekeken'],
+ ['Groter land en zeldzame vondsten','Verkennen','Manen 1,7 keer en verre werelden 2,4 keer zo breed. Zeldzame stukken maken lawaai als je ze pakt',3,'','must','getest',1,'Bouwt op de testcomputer sneller dan het oude land. Nog niet op een telefoon'],
+ ['Gevulde werelden','Verkennen','IJsnaalden, zwavelschoorstenen, zoutbergen, wrakken en bossen die in het donker oplichten',3,'Groter land','must','getest',1,'Beelden van 20 werelden voor en na bekeken'],
  ['Eigen grond en rotsen per wereld','Verkennen','Ribbels op Mars, veelhoeken op Pluto, barsten op Europa',3,'','must','getest',1,'16 werelden voor en na bekeken. Gemiddeld 287.000 driehoeken, eerst 461.000. Nog niet op een telefoon'],
  ['Blikvanger per wereld','Verkennen','Ahuna Mons op Ceres, kliffen op Mercurius, ijsschollen op Europa',2,'Eigen grond','must','getest',1,'Acht werelden bekeken vanaf de landing. Nog geen nieuw cijfer van de Criticus'],
  ['Symbolen als 3D-voorwerpen','Uitstraling','Groente, platen, munt en grondstoffen herken je in één oogopslag',1,'','must','getest',1,'Bekeken op 20, 26 en 34 pixels'],
@@ -71,6 +73,7 @@ besluiten: [
  ['20 dec','Criticus: cijfers na naspelen','Verder willen 5, uiterlijk 6, duidelijkheid 7, reden om door te gaan 5, gemiddeld 5,8. Vorige keer 6, 6,5, 6 en 4. Het is het oordeel van een agent op stilstaande beelden, geen meting bij spelers.'],
  ['20 dec','Rondlopen op de basis: veranderen','Van boven is sneller: een tik per gebouw, tegen 50 meter lopen langs vier gebouwen met dezelfde knoppen. Wel voelt de basis op ooghoogte als een plek. Blijft een vrijwillig uitje. Het krijgt je eigen vondsten op sokkels, anders gaat het er eind week 4 uit.'],
  ['20 dec','Eerst landschap, dan lab','Een lab met monsters is nog een ding om op te rapen. De werelden lijken nu te veel op elkaar, dus eerst een blikvanger voor de zwakste.'],
+ ['20 dec','Een jager op elke wereld, geen keuze','Besluit van Thijmen. Op dode werelden zijn het verdwaalde machines, waar leven denkbaar is zijn het wezens. Er staat altijd bij dat ze verzonnen zijn. Alleen je allereerste landing is rustig.'],
  ['20 dec','Langere tochten met meerdere kernen','Niet langer wachten bij de boor, maar na elke kern kiezen: opstijgen of doorgaan voor een die meer waard is. Het donker en de jager horen alleen bij de gevaarlijkste plekken. De jager kun je uitzetten voor de halve opbrengst.'],
  ['20 dec','Rondlopen op de basis zit achter de koepel','Gebouwd en getest, maar geen hoofdknop. Van boven zie je in één blik wat klaar is, lopend zie je meestal maar één gebouw. Eerst meten of vijf spelers het uit zichzelf gebruiken, dan pas uitbreiden of schrappen.'],
  ['20 dec','Symbolen zijn 3D-voorwerpen','28 modellen in één stijl, vooraf gerenderd (sterren-dev/iconen). Kost de telefoon alleen kleine plaatjes.'],
