@@ -28,6 +28,8 @@ functies: [
  ['Label bij elk gegeven: gemeten, geschat, verzonnen','Wetenschap','Je weet altijd wat echt is',1,'','must','bezig',3,''],
  ['Prestatie op een gewone telefoon','Techniek','Vloeiend lopen',2,'Test op telefoon','must','gepland',4,''],
  ['Basis aankleden met krediet','Eigen plek','Lichtslingers, boom, bank, maankei en basketbalveld',1,'Productie','must','getest',1,'Beelden bekeken'],
+ ['Symbolen als 3D-voorwerpen','Uitstraling','Groente, platen, munt en grondstoffen herken je in één oogopslag',1,'','must','getest',1,'Bekeken op 20, 26 en 34 pixels'],
+ ['Rondlopen op je basis','Sfeer','Je versieringen van dichtbij bekijken',1,'Basis schermvullend','kan','getest',1,'Werkt. Of het leuk is, weten we nog niet'],
  ['Engels','Iedereen','Nieuwe teksten zijn al tweetalig, de rest volgt als ze vaststaan',2,'Teksten vast','must','bezig',4,''],
  ['Museum met draaibare vondsten','Trots','Je mooiste stukken op een sokkel',2,'Verzamelboek','kan','niet',4,''],
  ['Rover die zelf ophaalt','Automatisch','Stuur hem naar een wereld die je kent',2,'Productie','kan','niet',4,''],
@@ -60,6 +62,8 @@ ideeen: [
  ['Schip aankleden',3,3,2,'nee','Je ziet het schip maar enkele seconden.'],
  ['Wrakken en verlaten stations',3,4,3,'nee','Vraagt een verhaal, en dat wil je juist niet.']],
 besluiten: [
+ ['20 dec','Rondlopen op de basis zit achter de koepel','Gebouwd en getest, maar geen hoofdknop. Van boven zie je in één blik wat klaar is, lopend zie je meestal maar één gebouw. Eerst meten of vijf spelers het uit zichzelf gebruiken, dan pas uitbreiden of schrappen.'],
+ ['20 dec','Symbolen zijn 3D-voorwerpen','28 modellen in één stijl, vooraf gerenderd (sterren-dev/iconen). Kost de telefoon alleen kleine plaatjes.'],
  ['20 dec','Engels: nieuwe teksten nu, oude teksten in week 4','Bestaande teksten veranderen nog. Ze twee keer vertalen kost dubbel werk. De nieuwe basis staat al in twee talen in basistekst.js.'],
  ['20 dec','Krediet koopt versieringen','De bot hield na twee uur ruim 1.500 krediet over. Aankleden kost samen 1.530.'],
  ['20 dec','Elke basis begint met een werkende kas','Dan is je eerste handeling oogsten, niet lezen.'],

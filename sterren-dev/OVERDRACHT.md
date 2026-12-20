@@ -99,3 +99,5 @@ Akkoord van Thijmen op het plan. Week 1 en het grootste deel van week 2 staan op
 - Elke basis begint met een kas en een eerste oogst. Een landing met buit maakt alle productie af (`Productie.ronde`).
 - Tests: `basistest.py` (echte tikken), `prodtest.py` (bot twee uur), naast rooktest, nieuwtest, gastest, econ2, looptest.
 - Nog zwak: langste tijd zonder levering 22 minuten in de bot; Mars heeft nog geen productie; ijzer, zuurstof en titanium stapelen op.
+- Symbolen: `sterren/ic/*.webp`, gemaakt uit 3D-modellen in `sterren-dev/iconen/`. Nieuw symbool: model toevoegen in modellen.mjs, `three.module.min.js` ernaast zetten, `maak.py` draaien, naam toevoegen in sw.js. Nooit meer platte tekeningetjes (Thijmen vond die goedkoop).
+- Rondlopen op de basis (`stap`, `volg` in basis.js) zit bewust achter de koepel en niet op het hoofdscherm. Niet uitbreiden tot spelers het uit zichzelf gebruiken. Test: `loopbasis.py`.

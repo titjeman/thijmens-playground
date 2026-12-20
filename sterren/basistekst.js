@@ -3,6 +3,7 @@
 const BT = (() => {
 const N = {
   pad: ['Op pad', 'Explore'], boek: ['Boek', 'Logbook'], mars: ['Naar Mars', 'Go to Mars'], maan: ['Naar de maan', 'Go to the Moon'], krediet: ['krediet', 'credits'], brandstof: ['Brandstof', 'Fuel'],
+  rondlopen: ['Rondlopen', 'Walk around'], overzicht: ['Overzicht', 'Overview'], spring: ['Spring', 'Jump'],
   vondsten: ['Vondsten', 'Finds'], doelen: ['Doelen', 'Goals'], dicht: ['Sluiten', 'Close'],
   kas: ['Kas', 'Greenhouse'], smelter: ['Smelterij', 'Smelter'], bord: ['Bestelbord', 'Order board'], silo: ['Silo', 'Silo'], schip: ['Je schip en pak', 'Your ship and suit'], sonde: ['Sonde', 'Probe'], koepel: ['Je koepel', 'Your dome'],
   kasT: ['Water en licht worden eten. In 2022 groeiden er op aarde voor het eerst plantjes in echte maangrond.', 'Water and light become food. In 2022, plants grew in real lunar soil for the first time, back on Earth.'],

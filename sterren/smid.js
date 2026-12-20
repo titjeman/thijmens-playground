@@ -51,8 +51,8 @@ function tanken(n){tank();n=min(n??99,heb('ijs'),Math.ceil((ruimte()-s.tk)/PERWA
 const prijs=k=>geb('smelter')?Object.fromEntries(Object.entries(k).map(([a,n])=>[a,max(1,Math.ceil(n*.8))])):k,kan=k=>Object.entries(k).every(([a,n])=>heb(a)>=n),betaal=k=>{for(const a in k)s.m[a]=heb(a)-k[a]};
 function verbeter(k){const l=lvl(k);if(l>4)return false;const p=prijs(SCHIP[k].k[l]);if(!kan(p))return false;betaal(p);s.sch[k]=l+1;bewaar();telt('smeed');return true}
 function bouw(k){const p=prijs(BOUW[k].k);if(geb(k)||BOUW[k].op&&!marsOpen()||!kan(p))return false;betaal(p);s.geb[k]=Avond.dag();bewaar();telt('smeed');return true}
-const rij=b=>Object.entries(b).filter(e=>e[1]).map(([k,n])=>`<span class="stof" style="--k:${STOF[k].k}"><i></i>${n} ${STOF[k].n.toLowerCase()}</span>`).join('');
-const kost=(k,vast)=>Object.entries(vast?k:prijs(k)).map(([a,n])=>`<span class="stof ${heb(a)<n?'mis':''}" style="--k:${STOF[a].k}"><i></i>${min(heb(a),n)}/${n} ${STOF[a].n.toLowerCase()}</span>`).join('');
+const rij=b=>Object.entries(b).filter(e=>e[1]).map(([k,n])=>`<span class="stof" style="--k:${STOF[k].k};--i:url(ic/${k}.webp)"><i></i>${n} ${STOF[k].n.toLowerCase()}</span>`).join('');
+const kost=(k,vast)=>Object.entries(vast?k:prijs(k)).map(([a,n])=>`<span class="stof ${heb(a)<n?'mis':''}" style="--k:${STOF[a].k};--i:url(ic/${a}.webp)"><i></i>${min(heb(a),n)}/${n} ${STOF[a].n.toLowerCase()}</span>`).join('');
 // ---- sonde
 function stuur(k){if(s.sonde||SONDE[k].eis&&!geb(SONDE[k].eis))return false;s.sonde={k,t:Date.now()+8*36e5,v:3};bewaar();telt('sonde');return true}
 const sondeKlaar=()=>!!s.sonde&&(s.sonde.v<=0||Date.now()>=s.sonde.t);
