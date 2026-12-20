@@ -44,7 +44,9 @@ function helling(s) {
 
 // Een sprong is kort en strak: je raketrugzak helpt omhoog en drukt je ook weer naar beneden. Hoe lager de zwaartekracht, hoe hoger en langer.
 // Laat je de knop snel los, dan wordt het een klein sprongetje.
-function spring(s) { const los = s.g < .5, h = (los ? 5 : max(1.45, min(2.9, 1.1 + .42 * Metingen.sprong(s.g)))) * (s.kg > s.max ? .55 : 1), t = los ? 1.15 : .36 + .1 * (h - 1.45); s.op = false; s.hop = false; s.wil = 0; s.gs = 2 * h / (t * t); s.vy = s.gs * t; s.sp = true; s.knop = 0; }
+// Echte sprong: de afzet van thuis (45 cm hoog) onder de zwaartekracht van hier. Twee uitzonderingen, omdat het niet anders kan:
+// boven 6 meter remmen je stuurraketjes (op een planetoïde zou je anders wegvliegen), en in een grot stoot je je hoofd.
+function spring(s) { const h = min(s.tun ? 1.4 : 6, Metingen.sprong(s.g)) * (s.kg > s.max ? .55 : 1); s.op = false; s.hop = false; s.wil = 0; s.gs = s.g; s.vy = Math.sqrt(2 * s.g * h); s.sp = true; s.knop = 0; }
 // true als je nu mag springen; anders onthoudt het spel je tik even
 function wil(s) { if (s.op || s.hop) return true; s.wil = .3; return false; }
 
@@ -89,7 +91,7 @@ function tik(s, dt, o) {
     if (s.wil > 0 && !s.rijdt) { spring(s); klap = -1; }
   } else {
     if (s.sp && s.vy > 0 && s.knop === 1) { s.vy *= .5; s.knop = 2; } // knop losgelaten
-    s.vy -= (s.sp ? s.gs * (s.vy < 0 ? (s.g < .5 ? 1.2 : 1.7) : 1) : s.g) * dt; if (s.e?.t === 'vlieg') s.vy = max(s.vy, -1.1); s.y += s.vy * dt;
+    s.vy -= (s.sp ? s.gs : s.g) * dt; if (s.e?.t === 'vlieg') s.vy = max(s.vy, -1.1); s.y += s.vy * dt;
     if (s.y <= gr) { if (s.vy < -1.6) klap = -s.vy; s.y = gr; s.vy = 0; s.op = true; s.hop = s.sp = false; }
   }
   // het beeld veert minder dan je benen

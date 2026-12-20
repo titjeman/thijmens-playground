@@ -218,7 +218,7 @@ function maak(T_, {S, H, p, sc, lijn, grond, M = 1}) {
   }
   const vloer = M > 1 ? tegels(S, H, grondMat(w), kleur, 168 * M + 26) : null;
   const stofk = sc.ga.map((x, i) => x * .5 + sc.gb[i] * .6), kr = kl(w.kr || stofk), o = new T.Object3D, c = new T.Color, hel = (x, z) => hypot(H(x + .5, z) - H(x - .5, z), H(x, z + .5) - H(x, z - .5));
-  const zet = (g, m, lijst) => { const q = new T.InstancedMesh(g, m, lijst.length); lijst.forEach(([x, z, r, diep, plat], i) => { o.position.set(x, H(x, z) + r * diep, z); o.rotation.set(plat ? (random() - .5) * .16 : (random() - .5) * .7, random() * 6.3, plat ? (random() - .5) * .16 : (random() - .5) * .7); o.scale.set(r * (.85 + random() * .35), r * (.8 + random() * .35), r * (.85 + random() * .35)); o.updateMatrix(); q.setMatrixAt(i, o.matrix); q.setColorAt(i, c.copy(kr).multiplyScalar(.72 + random() * .6)); }); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; S.add(q); return q; };
+  const reg = [], zet = (g, m, lijst) => { const q = new T.InstancedMesh(g, m, lijst.length); lijst.forEach(([x, z, r, diep, plat], i) => { reg.push([q, i, x, z, r]); o.position.set(x, H(x, z) + r * diep, z); o.rotation.set(plat ? (random() - .5) * .16 : (random() - .5) * .7, random() * 6.3, plat ? (random() - .5) * .16 : (random() - .5) * .7); o.scale.set(r * (.85 + random() * .35), r * (.8 + random() * .35), r * (.85 + random() * .35)); o.updateMatrix(); q.setMatrixAt(i, o.matrix); q.setColorAt(i, c.copy(kr).multiplyScalar(.72 + random() * .6)); }); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; S.add(q); return q; };
   // rotsvelden: hoopjes van groot naar klein, met kale stukken ertussen
   for (const [soort, n, r1, r2] of w.st) {
     const ijs = soort === 'scherf', mat = rotsMat(w, stofk, {ijs, vlak: soort !== 'rond', stof: ijs ? .35 : .8}), L = [[], [], []]; let hx = 0, hz = 0, hr = 1;
@@ -236,7 +236,10 @@ function maak(T_, {S, H, p, sc, lijn, grond, M = 1}) {
   const volg = (x, z) => { for (const [q, a, b] of vakken) q.visible = hypot(a - x, b - z) < 185; vloer?.(x, z); }; volg(0, 0);
   // weerschijn van de planeet aan de hemel, en wat extra licht uit de ruimte
   if (w.weer && sc.bol) { const q = new T.DirectionalLight(w.weer[0], w.weer[1]); q.position.set(...sc.bol).multiplyScalar(50); S.add(q); }
-  const uit = {blok, volg, vul: w.vul, rots: (k, opt) => rotsMat(w, stofk, opt), stofk};
+  for (const q of blok) q.rots = 1;
+  // haal stenen weg die in iets staan dat later wordt neergezet, en hun botsing ook
+  const nul = new T.Matrix4().makeScale(0, 0, 0), vrij = (x, z, R) => { const raak = new Set; for (const e of reg) if (e[0] && hypot(e[2] - x, e[3] - z) < R + e[4]) { e[0].setMatrixAt(e[1], nul); raak.add(e[0]); e[0] = null; } for (const q of raak) q.instanceMatrix.needsUpdate = true; for (let i = blok.length - 1; i >= 0; i--) { const b = blok[i]; if (b.rots && hypot(b[0] - x, b[1] - z) < R + b[2] * .6) blok.splice(i, 1); } };
+  const uit = {vrij, blok, volg, vul: w.vul, rots: (k, opt) => rotsMat(w, stofk, opt), stofk};
   blikvanger(p, {S, H, sc, blok, stofk}, M); return uit;
 }
 // losse steen in elke kleur, voor vondsten en herkenningspunten. Met fijne breuken, ook van dichtbij.

@@ -23,7 +23,7 @@ for nr,D in enumerate(sys.argv[1:]):
      // schuin tegen een rots aan: hoeveel kom je vooruit in 4 tellen
      vlak();s.blok=[[40.6,6,2.2]];s.jy=1;st(240);r.langs=s.z;
      // tien keer springen tijdens rennen
-     let ok=0;for(let k=0;k<10;k++){vlak();s.jy=1;st(47+k*13);const voor=s.y;vspring.click();let m=0;for(let i=0;i<80;i++){st(1);m=Math.max(m,s.y)}if(m>1.15*(s.g*.0+1)*.45)ok++}r.spring=ok;
+     let ok=0;for(let k=0;k<10;k++){vlak();s.jy=1;st(47+k*13);const voor=s.y;vspring.click();let m=0;for(let i=0;i<900;i++){st(1);m=Math.max(m,s.y);if(s.op&&i>5)break}if(m>.85*Math.min(6,Metingen.sprong(s.g)))ok++}r.spring=ok;
      // onrust van het beeld tijdens rennen: hoeveel beweegt de camera heen en weer (afstand en hoogte)
      vlak();s.jy=1;st(120);let d=[],h=[];for(let i=0;i<360;i++){st(1);d.push(Math.hypot(s.cam.position.x-s.x,s.cam.position.z-s.z));h.push(s.cam.position.y)}r.camaf=Math.max(...d)-Math.min(...d);r.camh=Math.max(...h)-Math.min(...h);
      // rennen: langste tijd zonder grond

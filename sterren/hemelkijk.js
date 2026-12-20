@@ -24,7 +24,7 @@ function maak(s, T_, App) {
 }
 function aan(s) { if (!s?.st || s.tun || s.af || s.hk) return; s.hk = {p: .75, k: 0}; s.jx = s.jy = 0; if (s.rijdt) Veld.uitstap(); $('hk').hidden = false; $('veld').classList.add('kijkt'); s.st.lm.visible = true; s.ik.visible = false; if (s.st.dag) s.meldw(t_('hkDag'), 4600); else s.meldw(t_(s.p.hip ? 'hkVer' : 'hkZelfde'), 5200); Klank.ping(.8); nu = null; toon(null, s); }
 function uit(s) { if (!s?.hk) return false; s.hk = null; $('hk').hidden = true; $('veld').classList.remove('kijkt'); if (s.st) s.st.lm.visible = false; s.ik.visible = true; s.cam.fov = 50; s.cam.updateProjectionMatrix(); return true; }
-function kijk(s, dx, dy) { s.yaw += dx * .0042; s.hk.p = max(-.1, min(1.5, s.hk.p + dy * .0042)); }
+function kijk(s, dx, dy) { s.yaw -= dx * .0042; s.hk.p = max(-.1, min(1.5, s.hk.p - dy * .0042)); }
 function camera(s, dt) {
   const t = s.st; if (t) t.g.visible = !t.dag || !!s.hk || (s.ex?.donker || 0) > .5; if (!s.hk) return; const c = s.cam, p = s.hk.p, y = s.cy + 1.7; if (abs(c.fov - 62) > .1) { c.fov = 62; c.updateProjectionMatrix(); } c.position.set(s.x, y, s.z); c.lookAt(s.x + sin(s.yaw) * cos(p), y + sin(p), s.z + cos(s.yaw) * cos(p));
   s.hk.k += dt; if (s.hk.k < .09) return; s.hk.k = 0; const r = (Hemelkijk.r ??= new T.Vector3).set(sin(s.yaw) * cos(p), sin(p), cos(s.yaw) * cos(p)); let best = null, bs = .115; for (const q of t.l) { if (!q.o.naam || q.w.y < -.03 || q.m > 5.2 && !q.pl && !q.diep) continue; const h = acos(min(1, q.w.dot(r))) + max(-.04, (q.m - 1) * .006) + (q.diep ? .02 : 0); if (h < bs) { bs = h; best = q; } } if (best !== nu) { nu = best; toon(best, s); if (best) navigator.vibrate?.(8); }
