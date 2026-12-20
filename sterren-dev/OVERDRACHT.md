@@ -90,3 +90,12 @@ Lees ook `sterren-dev/CHATGPT_CLAUDE_HANDOFF.md`. Dat bestand bevat de laatste c
 Eerst lezen: `dashboard/stand.js` (stand, route, besluiten) en het antwoord van Claude in CHATGPT_CLAUDE_HANDOFF.md.
 `stappen.js` doet alle beweging; `veld.js` roept `Stappen.tik` aan. Open plekken (k>=8) hebben geen botsing en mogen een `g.bult` hebben: hoogte waar je op loopt.
 Alles over Noor en spoor.js hierboven is vervallen.
+
+## Ronde 7 (20 dec 2026, ochtend): de basis is het speelveld
+Akkoord van Thijmen op het plan. Week 1 en het grootste deel van week 2 staan op `sterrensmid`, niet op main.
+- `basis.js` is opnieuw geschreven en leesbaar: schermvullend, schuiven en knijpen (`C`, `kijk`), tekens boven gebouwen (`merken`), dok onderin (`dok`), paneel rechts (`paneel('pad'|'silo'|'verz'|'taak'|'schip'|'sonde')`).
+- `gebouwen.js` alle modellen (`Gebouwen.G`). `productie.js` recepten, niveaus, bestellingen, krediet, versieringen. Nieuwe velden in `sterren.smid`: pr, sp, kr, nv, be, lv, de, bh.
+- `basistekst.js` nieuwe teksten in nl en en. **Nieuwe tekst altijd hier, in twee talen.** Bestaande teksten vertalen we in week 4. Testen in het Engels: `localStorage['sterren.taal']='en'`.
+- Elke basis begint met een kas en een eerste oogst. Een landing met buit maakt alle productie af (`Productie.ronde`).
+- Tests: `basistest.py` (echte tikken), `prodtest.py` (bot twee uur), naast rooktest, nieuwtest, gastest, econ2, looptest.
+- Nog zwak: langste tijd zonder levering 22 minuten in de bot; Mars heeft nog geen productie; ijzer, zuurstof en titanium stapelen op.

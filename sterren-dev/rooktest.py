@@ -20,8 +20,8 @@ try:
   g.goto('http://localhost:8175/');W(1200);sh('00start');g.evaluate("document.getElementById('zonder').click()");W(700);sh('01hemel')
   assert g.evaluate("Smid.heb('ijzer')")==30,'oude opslag kwijt'
   g.evaluate("basisknop.click()");W(3500);sh('02pad')
-  for t in['taak','bouw','schip','sonde','verz']:
-   g.evaluate(f"document.querySelector('#btab [data-t={t}]').click()");W(500);sh('03'+t)
+  for t in['pad','silo','taak','schip','sonde','verz']:
+   g.evaluate(f"Basis.paneel('{t}')");W(500);sh('03'+t)
   for i,w in enumerate(WERELDEN):
    g.evaluate("Smid.s.tk=100;Smid.s.sch.motor=3")
    g.evaluate("""w=>{const A=__sterren.App,o=A.obj[w],p=w[0]=='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o});A.veld(p,{})}""",w)
