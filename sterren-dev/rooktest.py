@@ -38,7 +38,7 @@ try:
     if r: W(1500);sh(n+'_wezen')
    # wijds
    g.evaluate("Veld.v.x=18;Veld.v.z=14;Veld.v.yaw=2.2;Veld.v.pit=.12");W(1200);sh(n+'_wijd')
-   g.evaluate("(()=>{Veld.v.tas={};Veld.v.kg=0;Veld.v.x=0;Veld.v.z=6})()");g.evaluate("vterug.click()");W(200);g.evaluate("document.querySelector('#vkaart .vk button').click()");W(400)
+   g.evaluate("(()=>{Veld.v.tas={};Veld.v.kg=0;Veld.v.x=0;Veld.v.z=6})()");g.evaluate("vterug.click();document.querySelector('[data-d=stop]')?.click()");W(200);g.evaluate("document.querySelector('#vkaart .vk button').click()");W(400)
    if i==0: sh('2uit')
    g.evaluate("document.querySelector('[data-u=verder]').click()");W(700);assert g.evaluate("veld.hidden"),w+' sluit niet'
   g.evaluate("__sterren.App.terug()");W(800);sh("30terug");print('klassen',g.evaluate("document.body.className"))

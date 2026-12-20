@@ -9,6 +9,8 @@ sterren.js, afstanden en eigen bewegingen: HYG Database (David Nash), CC BY-SA 4
 sterren.js, posities en figuren: d3-celestial (Olaf Frohn), BSD-licentie, volledige tekst onderaan
 Waarden van planeten: NASA Planetary Fact Sheet, https://nssdc.gsfc.nasa.gov/planetary/factsheet/
 
+letter/: Instrument Sans en Sofia Sans Extra Condensed, SIL Open Font License 1.1, https://openfontlicense.org (via Fontsource)
+
 KAARTEN VAN PLANETEN EN MANEN (map tex, verkleind en van helderheid aangepast)
 Via het Celestia-project, https://github.com/CelestiaProject/CelestiaContent
 jupiter, saturn: Askaniy Anpilogov / NASA / JPL-Caltech / SwRI / MSSS / Björn Jónsson, CC BY 3.0

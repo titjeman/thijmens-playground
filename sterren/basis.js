@@ -92,7 +92,7 @@ function stand(dt) { if (ik) return volg(dt); const f = 1 - exp(-dt * 8); C.x +=
 function maat() { if (!ren || $('basis').hidden) return; const c = $('bcv'), w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 addEventListener('resize', maat);
 function lus(n) {
-  raf = requestAnimationFrame(lus); if (document.hidden || Plan.aan) { t0 = n; return; } const ruw = (n - t0) / 1000, dt = min(.05, ruw); t0 = n;
+  raf = requestAnimationFrame(lus); if (document.hidden || Plan.aan || Instel.open) { t0 = n; return; } const ruw = (n - t0) / 1000, dt = min(.05, ruw); t0 = n;
   // te traag? dan iets minder scherp tekenen
   lus.ft = (lus.ft || .016) * .97 + ruw * .03; if (n - (lus.kt || 0) > 2500) { lus.kt = n; if (lus.ft > .034 && (lus.kw ||= min(devicePixelRatio || 1, 2)) > .8) { lus.kw *= .8; ren.setPixelRatio(lus.kw); maat(); } }
   stand(dt); loop(dt, n);
@@ -166,7 +166,7 @@ function merken() {
 }
 const HOOG = {kas: 4.6, smelter: 6.4, bord: 4.6, sonde: 3.6, zon: 3.4, garage: 3.4, haven: 3.4, telescoop: 3.4, antenne: 3.4, museum: 3.4};
 function plaats() { const c = $('bcv'), w = c.clientWidth, h = c.clientHeight, v = plaats.v ??= new b.T.Vector3(); for (const k in M) { const [x, z] = plaatsen()[k] || [0, 0]; v.set(x, (M[k].s === 'bouw' ? 2.4 : HOOG[k] || 3.4), z).project(cam); M[k].e.style.visibility = v.z > 1 ? 'hidden' : ''; M[k].e.style.transform = `translate(${(v.x * .5 + .5) * w}px,${(-v.y * .5 + .5) * h}px) translate(-50%,-100%)`; } }
-function hud() { const t = round(Smid.tank()), k = Productie.heb('kr'); const s = `<button data-p="pad" aria-label="${t_('brandstof')} ${t}%">${ic('brandstof')}${t}%</button><button data-p="silo" id="bkr" aria-label="${k} ${t_('krediet')}">${ic('kr')}${Proef.aan ? '∞' : k}</button><button data-hemel="1">${t_('hemel')}</button>${Proef.mag ? `<button data-proef="1" aria-pressed="${Proef.aan}">${t_(Proef.aan ? 'proefAan' : 'proefUit')}</button>` : ''}`; if (hud.s !== s) { hud.s = s; $('bhud').innerHTML = s; } }
+function hud() { const t = round(Smid.tank()), k = Productie.heb('kr'); const s = `<button data-p="pad" aria-label="${t_('brandstof')} ${t}%">${ic('brandstof')}${t}%</button><button data-p="silo" id="bkr" aria-label="${k} ${t_('krediet')}">${ic('kr')}${Proef.aan ? '∞' : k}</button><button data-hemel="1">${t_('hemel')}</button><button data-instel="1" aria-label="${t_('inKop')}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="15" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>${Proef.mag ? `<button data-proef="1" aria-pressed="${Proef.aan}">${t_(Proef.aan ? 'proefAan' : 'proefUit')}</button>` : ''}`; if (hud.s !== s) { hud.s = s; $('bhud').innerHTML = s; } }
 // iets vliegt van het gebouw naar je voorraad
 function vlieg(van, k, n) { const a = van.getBoundingClientRect(), z = $('bkr').getBoundingClientRect(), o = $('bmerk').getBoundingClientRect(); for (let i = 0; i < min(5, n); i++) { const e = document.createElement('div'); e.className = 'vl'; e.innerHTML = ic(k); const [x, y] = plat(a, o), [x2, y2] = plat(z, o); e.style.transform = `translate(${x}px,${y}px)`; $('bmerk').append(e); e.animate([{transform: `translate(${x}px,${y}px) scale(1.5)`}, {transform: `translate(${(x + x2) / 2 + (i - 2) * 26}px,${min(y, y2) + 20 + i * 8}px) scale(1.7)`, offset: .45}, {transform: `translate(${x2}px,${y2}px) scale(.7)`}], {duration: 620 + i * 70, delay: i * 55, easing: 'ease-in-out', fill: 'both'}).onfinish = () => e.remove(); } }
 // schermpunten omrekenen als het beeld gekanteld is
@@ -249,16 +249,19 @@ $('bdoel').onclick = () => { wk = null; paneel('taak'); };
 function paneel(k) { zeker = 0; meld2 = ''; Plan.dicht(); if (k === 'pad') { paneel(''); kies(''); Plan.open(App, b, ACTIES); return; } tab = k === 'bouw' ? '' : k; $('bpan').hidden = !tab; $('basis').classList.toggle('metpan', !!tab); if (tab) { kies(''); teken(); $('binh').scrollTop = 0; const p = {schip: 'schip', silo: 'silo', sonde: 'sonde'}[tab]; const q = p && plek === 'maan' ? PLAATS[p] : [0, 2], s = cam ? (p ? .3 : .34) * min(C.dR, 41) : 0; if (p) C.dR = min(C.dR, 41); kijk(q[0] + cos(C.yaw) * s, q[1] - sin(C.yaw) * s); } }
 async function open(app, t) {
   App = app; $('basis').hidden = false; const nieuw = Productie.begin(); Productie.rechtzetten(); kies(''); buit = win = null; plek = 'maan'; paneel(t || ''); $('bpad').innerHTML = ic('raket') + t_('pad'); const naPlan = t === 'pad'; $('bboek').innerHTML = ic('boek') + t_('boek'); stap(false); werf(); hud();
+  const eerst = !sc, ik_ = eerst ? await Laden.open(t_('basisN'), 'plan/basis.webp') : 0;
   try {
-    b ??= await Reis.doos(); if ($('basis').hidden) return;
+    if (eerst) await Laden.stap(.1, 'ld_motor'); b ??= await Reis.doos(); Laden.volg(b.T); if ($('basis').hidden) return; if (eerst) await Laden.stap(.35, 'ld_basis');
     if (!ren) { ren = new b.T.WebGLRenderer({canvas: $('bcv'), antialias: true, powerPreference: 'high-performance'}); ren.setPixelRatio(min(devicePixelRatio || 1, 2)); ren.shadowMap.enabled = true; ren.shadowMap.type = b.T.PCFSoftShadowMap; ren.toneMapping = b.T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.2; maak(); }
-    sfeer(); opbouw(); maat(); Object.assign(C, {x: 0, z: 3, dx: 0, dz: 3, R: ver() * 1.25, dR: ver()}); draai(); merken(); if (tab === 'verz') teken(); if (naPlan && Plan.aan) Plan.open(App, b, ACTIES);
+    sfeer(); opbouw(); maat(); Object.assign(C, {x: 0, z: 3, dx: 0, dz: 3, R: ver() * 1.25, dR: ver()}); draai(); merken(); if (eerst) { cancelAnimationFrame(raf); await Laden.stap(.7, 'ld_licht'); await Laden.verf(ren, sc, cam); await Laden.plaatjes(); if ($('basis').hidden) return Laden.klaar(ik_); t0 = performance.now(); draai(); Laden.klaar(ik_); }
+    if (tab === 'verz') teken(); if (naPlan && Plan.aan) Plan.open(App, b, ACTIES);
     if (nieuw || Smid.s.les_) { Smid.s.les_ = 0; les = 1; zeg(t_('tik'), 9000); kijk(PLAATS.kas[0] - 3, PLAATS.kas[1]); }
-  } catch (e) { console.warn('basis', e); $('bcv').style.display = 'none'; }
+  } catch (e) { console.warn('basis', e); Laden.stop(); $('bcv').style.display = 'none'; }
 }
 const weg = f => { stap(false); paneel(''); kies(''); App.terug(f); };
 const draai = () => { cancelAnimationFrame(raf); t0 = performance.now(); raf = requestAnimationFrame(lus); };
-function dicht() { cancelAnimationFrame(raf); $('basis').hidden = true; }
+const herstel = () => { if (sc) { sfeer(); opbouw(); maat(); } };
+function dicht() { Laden.stop(); Instel.dicht(); cancelAnimationFrame(raf); $('basis').hidden = true; }
 function gebouwd(k) { if (!sc) return; opbouw(); const g = groep.children.find(q => q.naam === k); if (g) pop = {g, t: 0, s: g.scale.x}; const p = plaatsen()[k]; if (p) kijk(p[0], p[1]); navigator.vibrate?.([20, 50, 40]); }
 function werf() { $('bmars').textContent = t_(plek === 'maan' ? 'mars' : 'maan'); $('bmars').hidden = plek === 'maan' && !Smid.marsOpen() && !Object.keys(Smid.BOUW).some(k => Smid.BOUW[k].op && Smid.geb(k)); }
 function wissel(p) { const l = !!ik; stap(false); plek = p; kies(''); for (const k in M) { M[k].e.remove(); delete M[k]; } if (sc) { sfeer(); opbouw(); kijk(0, 3, ver()); } werf(); if (l) stap(true); }
@@ -286,10 +289,10 @@ $('binh').onclick = e => {
   if (q.tab) paneel(q.tab); if (q.h) { Klank.binnen(2); buit = Smid.haalSonde(); teken(); if (sc) { opbouw(); merken(); } }
 };
 $('bkop').onclick = e => { const k = e.target.closest('button')?.dataset.tab; if (k) { wk = null; paneel(k); } };
-$('bhud').onclick = e => { if (e.target.closest('[data-hemel]')) return weg(); if (e.target.closest('[data-proef]')) { Smid.wisselProef(); les = 0; Productie.begin(); Productie.rechtzetten(); paneel(''); wissel('maan'); if (sc) merken(); hud(); zeg(t_(Proef.aan ? 'proefJa' : 'proefNee'), 5200); Klank.binnen(1); return; } const k = e.target.closest('button')?.dataset.p; if (k) paneel(tab === k ? '' : k); };
+$('bhud').onclick = e => { if (e.target.closest('[data-instel]')) return Instel.toon(false); if (e.target.closest('[data-hemel]')) return weg(); if (e.target.closest('[data-proef]')) { Smid.wisselProef(); les = 0; Productie.begin(); Productie.rechtzetten(); paneel(''); wissel('maan'); if (sc) merken(); hud(); zeg(t_(Proef.aan ? 'proefJa' : 'proefNee'), 5200); Klank.binnen(1); return; } const k = e.target.closest('button')?.dataset.p; if (k) paneel(tab === k ? '' : k); };
 $('bpad').onclick = () => paneel('pad'); $('bboek').onclick = () => { wk = null; paneel(Eigen.open() || Uitrusting.open() ? 'lab' : Smid.takenOpen() ? 'taak' : 'verz'); }; $('bpdicht').onclick = () => paneel(''); $('bmars').onclick = () => wissel(plek === 'maan' ? 'mars' : 'maan'); $('bterug').onclick = () => weg();
 // terugknop van de telefoon: eerst dicht wat openstaat
-function terug() { if ($('basis').hidden) return false; if (Plan.dicht()) return true; const l = !tab && !gekozen && ik; if (l) { stap(false); return true; } if (tab) { paneel(''); return true; } if (gekozen) { kies(''); return true; } return false; }
+function terug() { if (Instel.dicht()) return true; if ($('basis').hidden) return false; if (Plan.dicht()) return true; const l = !tab && !gekozen && ik; if (l) { stap(false); return true; } if (tab) { paneel(''); return true; } if (gekozen) { kies(''); return true; } return false; }
 
 // ---- vingers
 { const c = $('bcv'), v = new Map(); let weg = 0, knijp = 0; c.style.touchAction = 'none';
@@ -299,5 +302,5 @@ function terug() { if ($('basis').hidden) return false; if (Plan.dicht()) return
     const dx = p[0] - o[0], dy = p[1] - o[1]; weg += abs(dx) + abs(dy); if (weg < 7) return; const m = maal(), y = dy * m / sin(C.el), x = dx * m; kijk(C.dx - cos(C.yaw) * x - sin(C.yaw) * y, C.dz + sin(C.yaw) * x - cos(C.yaw) * y); };
   const los = e => { if (s) return Basis_vinger.los(e); const p = v.get(e.pointerId); v.delete(e.pointerId); if (!p || e.type !== 'pointerup' || weg > 8 || !groep) return; const ra = new b.T.Raycaster(); ra.setFromCamera(new b.T.Vector2(p[0] / c.clientWidth * 2 - 1, 1 - p[1] / c.clientHeight * 2), cam); let k = ''; for (const h of ra.intersectObjects(groep.children, true)) { let o = h.object; while (o && o.naam === undefined) o = o.parent; if (o?.naam) { k = o.naam; break; } } if (k) kies(k); else { kies(''); paneel(''); } };
   c.onpointerup = c.onpointercancel = los; c.onwheel = e => { e.preventDefault(); kijk(C.dx, C.dz, C.dR * (1 + e.deltaY * .001)); }; }
-return {REDEN, GAS, volledig, open, dicht, terug, kies, paneel, kijk, get sc() { return sc; }, get tab() { return tab; }, get gekozen() { return gekozen; }, get s_() { return s; }, get ik() { return s && [s.x, s.z]; }, zet(x, z, k) { s.x = x; s.z = z; s.y = h0(x, z); const p = plaatsen()[k]; if (p) s.yaw = s.draai = atan2(p[0] - x, p[1] - z); }};
+return {herstel, REDEN, GAS, volledig, open, dicht, terug, kies, paneel, kijk, get sc() { return sc; }, get tab() { return tab; }, get gekozen() { return gekozen; }, get s_() { return s; }, get ik() { return s && [s.x, s.z]; }, zet(x, z, k) { s.x = x; s.z = z; s.y = h0(x, z); const p = plaatsen()[k]; if (p) s.yaw = s.draai = atan2(p[0] - x, p[1] - z); }};
 })();

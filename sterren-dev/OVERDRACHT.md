@@ -178,3 +178,15 @@ Verzoek: een reden om bij het nest te komen, elke locatie iets te bieden (ook ma
 - Tests: `bezigtest.py` speelt alles uit en controleert dat er geen tellers in beeld staan.
 - Niet gemeten: hoe lang het hele spel duurt, of de jagers zonder gooien nog eerlijk zijn, en alles op een echte telefoon.
 - Gemeten met een bot zonder gooien, pak 3: Europa klaar in 14,4 minuten en nooit gepakt. Io na 27 minuten gestopt door zuurstof, ook daar niet gepakt. Van elk één tocht, dus een indicatie.
+
+## Ronde 15 (20 dec 2026, avond): klaarmaken voor launch
+- `laden.js` (`Laden`): laadscherm voor landing, basis (eerste keer) en reis. Elke stap is echt werk: motor, wereld bouwen, shaders (`compileAsync` plus één beeld), plaatjes. Tip gaat over het ergste gevaar daar. De eerste landing toont een waarschuwing voor schrik en flitsen.
+- Opstartscherm in index.html telt geladen scripts en geeft een knop als er iets niet laadt. `N` is het aantal `<script src>`.
+- `instel.js` (`Instel`): pauze (knop rechtsboven, Escape, P, of een andere app openen) en instellingen: volume, kijksnelheid, trillen, rustig beeld, beeldkwaliteit. Automatisch onthoudt de scherpte die de telefoon aankon (`px`). Zuinig tekent zonder schaduw.
+- Beeld kwijt (webglcontextlost): herstelt vanzelf (`Veld.herstel`, `Basis.herstel`), na 5 s zonder herstel een uitleg met herstart. Meer dan 25 fouten in 3 s geeft hetzelfde scherm.
+- Opslag: elke minuut een reservekopie in `sterren.smid.kopie`, die geladen wordt als het gewone bestand kapot is. `navigator.storage.persist()` wordt gevraagd.
+- Letters staan in `letter/`, niets komt meer van Google. `deel.jpg` is het plaatje bij een gedeelde link.
+- Camera ging door de lander heen als je er vlak voor stond, opgelost. Pijlen schuiven onder het kaartje.
+- Testversie op de telefoon (privé artifact 23feadb1) is bijgewerkt. De testmodus staat daar vanzelf aan.
+- Test: `laadtest.py`. Dashboard opent nu met een gewone launchlijst.
+- Open: echte telefoons, echte spelers, volledig Engels, foutmeldingen die bij ons aankomen, licentie van enkele planeetkaarten (GPL en CC BY-SA) voor je geld vraagt of naar een app-winkel gaat.

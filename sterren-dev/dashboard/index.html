@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Space exploration dashboard</title>
-<meta name="claude:search" content="Space Exploration, Game Design & Development Dashboard: het centrale werkdocument van het sterrenspel Sterrensmid. Met een aanraakbare schets van de nieuwe maanbasis, de spellus, functies met status, een route van vier weken, regels voor wetenschap, risico's, besluiten en de volgende drie taken. Donkere ruimtestijl met maangrijs en oranje.">
+<meta name="claude:search" content="Sterrensmid: is het klaar voor launch? Wat Thijmen moet doen, wat Claude nog doet, wat later kan en wat af is. Daaronder de ontwerpdetails.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0c0d0f;--ink:#f2efe9;--zacht:#b9b4ab;--lijn:#3a3835;--maan:#8f8a82;--grond:#1c1b1a;--acc:#ff7a52;--mint:#93e3cb}
@@ -35,8 +35,11 @@ table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}th{text
 @media(max-width:760px){.drie,.meter,.tijd,.feit{grid-template-columns:minmax(0,1fr)}.lus{grid-template-columns:repeat(2,minmax(0,1fr))}.week,.lijst>div{grid-template-columns:minmax(0,1fr)}#uitleg{grid-template-columns:minmax(0,1fr)}
 table{font-size:15px}thead{display:none}tr{display:grid;padding-block:10px;border-bottom:1px solid var(--lijn)}td{display:flow-root;border:0;padding:3px 0 3px 8em}td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--zacht)}td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.drijf{animation:d 2.4s ease-in-out infinite}@keyframes d{50%{transform:translateY(-5px)}}}
+.ll{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:n}.ll li{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;max-width:70ch}.ll li::before{content:"";width:22px;height:22px;border:2px solid var(--acc);border-radius:50%;margin-top:2px}ol.ll li::before{counter-increment:n;content:counter(n);width:30px;height:30px;display:grid;place-items:center;background:var(--acc);color:#1a0a04;border:0;font-weight:600;margin-top:0}.ll b{font-size:19px;line-height:1.3;font-weight:600}.ll span{grid-column:2}.lk{margin:16px 0 0;padding:0;list-style:none;columns:2 320px;column-gap:40px}.lk li{break-inside:avoid;padding:5px 0 5px 28px;position:relative}.lk li::before{content:"";position:absolute;left:4px;top:11px;width:7px;height:12px;border:solid var(--mint);border-width:0 3px 3px 0;transform:rotate(40deg)}#lmeer{min-height:48px;padding:0 22px;border-radius:24px;border:1px solid var(--lijn);background:none;color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}
 </style></head><body>
-<header class="band"><h1>Space exploration: game design &amp; development dashboard</h1><p>Sterrensmid, bijgewerkt op <span id="dat"></span>. Alleen wat echt getest is, staat op getest.</p></header>
+<header class="band"><h1>Is Sterrensmid klaar voor launch?</h1><p id="lkop"></p><p class="klein">Bijgewerkt op <span id="dat"></span></p></header>
+<section id="launch"><div class="band"><h2>Dit moet jij doen</h2><ol class="ll" id="ljij"></ol></div><div class="band maan"><h2>Dit doe ik daarna</h2><ul class="ll" id="lclaude"></ul></div><div class="band"><h2>Pas nodig als je verder wilt</h2><ul class="ll" id="llater"></ul></div><div class="band maan"><h2>Dit is af</h2><ul class="lk" id="lklaar"></ul></div><div class="band"><button id="lmeer" aria-expanded="false" aria-controls="alles">Toon alle ontwerpdetails</button></div></section>
+<div id="alles" hidden>
 <nav role="tablist" id="nav"></nav>
 <main>
 <section id="t-nu">
@@ -91,11 +94,12 @@ table{font-size:15px}thead{display:none}tr{display:grid;padding-block:10px;borde
  <div class="band maan"><h2>Onderdelen en hun budget</h2><table><thead><tr><th>Onderdeel</th><th>Gemaakt met</th><th>Vorm</th><th>Budget</th><th>Plek</th><th>Status</th></tr></thead><tbody id="onderdelen"></tbody></table>
  <p class="klein">Budget in driehoeken is een richtlijn, geschat.</p></div>
  <div class="band"><h2>Dit dashboard bijhouden</h2><p>Alles wat verandert staat in één bestand, <b>stand.js</b>, in de map sterren-dev/dashboard. Na elke ronde past Claude dat bestand aan en zet het hier neer. Je kunt hier zelf niets invullen: zeg in de chat wat er anders moet.</p></div></section>
-</main>
+</main></div>
 <script src="stand.js"></script>
 <script>{
 const $=i=>document.getElementById(i),S=window.STAND,K={getest:['Getest','#93e3cb'],gebouwd:['Gebouwd','#5aa7d6'],bezig:['Bezig','#ffd06b'],gepland:['Gepland','#ff7a52'],niet:['Niet begonnen','#8f8a82'],uitgesteld:['Uitgesteld','#4c4945']};
 $('dat').textContent=S.bijgewerkt;
+{const L=S.launch,r=q=>`<li><b>${q[0]}</b><span>${q[1]}</span></li>`;$('lkop').textContent=L.kop;$('ljij').innerHTML=L.jij.map(r).join('');$('lclaude').innerHTML=L.claude.map(r).join('');$('llater').innerHTML=L.later.map(r).join('');$('lklaar').innerHTML=L.klaar.map(q=>`<li>${q}</li>`).join('');$('lmeer').onclick=()=>{const h=$('alles').hidden=!$('alles').hidden;$('lmeer').textContent=h?'Toon alle ontwerpdetails':'Verberg de ontwerpdetails';$('lmeer').setAttribute('aria-expanded',!h)}}
 const T=[['nu','Stand'],['lus','Spellus'],['route','Route'],['functies','Functies'],['visie','Visie'],['wet','Wetenschap'],['tech','Techniek'],['tools','Hulpmiddelen']];
 $('nav').innerHTML=T.map(([k,n])=>`<button role="tab" data-t="${k}" id="b-${k}" aria-controls="t-${k}">${n}</button>`).join('');
 const toon=(k,sc)=>{for(const[q]of T){$('t-'+q).hidden=q!==k;$('b-'+q).setAttribute('aria-selected',q===k)}if(sc)scrollTo({top:Math.min(scrollY,$('nav').offsetTop)})};

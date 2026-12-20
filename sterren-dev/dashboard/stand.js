@@ -2,6 +2,20 @@
 // status: niet | gepland | bezig | gebouwd | getest | uitgesteld.  "getest" alleen na een echte test, met bewijs in `bewijs`.
 window.STAND = {
 bijgewerkt: '20 december 2026',
+launch: {
+ kop: 'Het spel zelf is af genoeg om te laten zien. Eerst moet jij het een keer op je telefoon spelen.',
+ jij: [
+  ['Speel vijf landingen op je telefoon','Open de <a href="https://claude.ai/artifact/5SoJ3YnA6scxk6QyVwwBoR">testversie</a>, die kan alleen jij zien. Zet op de basis eerst de testmodus uit, anders heb je van alles oneindig. Ga naar Maan, Mars, Europa, Venus en Pluto. Zeg waar je vastliep, doodging of je verveelde. Niemand heeft deze versie nog op een echte telefoon gespeeld.'],
+  ['Laat drie tot vijf anderen spelen','Kijk mee en help niet. Vraag daarna: wat was leuk, waar liep je vast, en zou je morgen weer spelen?'],
+  ['Zeg of het live mag','Nu staat de oude versie nog online. Zonder jouw ja verandert daar niets.']],
+ claude: [
+  ['Bijstellen na jullie tests','Moeilijkheid, snelheid en wat onduidelijk bleek.'],
+  ['Alles in het Engels','De nieuwe teksten zijn al tweetalig. Er staan nog een paar honderd zinnen alleen in het Nederlands. Alleen nodig als je buiten Nederland wilt.'],
+  ['Melden van fouten','Nu ziet alleen de speler een foutmelding. Om ze zelf te zien, is een dienst nodig waar ze binnenkomen.']],
+ later: [
+  ['Geld vragen of in de App Store','Enkele planeetkaarten hebben een licentie die daar lastig bij past. Die moeten dan eerst vervangen worden. Gratis op een website is geen probleem zolang de bronnen vermeld blijven.'],
+  ['Een eigen webadres','Niet nodig, wel makkelijker te delen.']],
+ klaar: ['Laadschermen met echte voortgang','Pauze, ook als je even een andere app opent','Geluid, trillen, kijksnelheid en beeldkwaliteit instellen','Waarschuwing voor schrik en flitsen, met een rustige stand','Voortgang met reservekopie, en mee te nemen naar een andere telefoon','Uitleg in plaats van een bevroren scherm als er iets misgaat','Werkt zonder internet na de eerste keer','Plaatje en tekst als je de link deelt','Twintig werelden, zestien bezigheden, negentien vreemde vondsten, een slot en een zware stand']},
 volgende: [
  {n: 'Vijf landingen op jouw telefoon', w: 'De survivalversie is gemeten met een bot en bekeken op beeld. Of het spannend en eerlijk voelt en soepel loopt, weet alleen jij.', k: 'Klaar als je Maan, Mars, Europa, Venus en Pluto hebt gedaan en zegt waar je doodging en of je snapte waarom.'},
  {n: 'Balans bijstellen op wat jij meemaakt', w: 'Alle getallen staan in één bestand, overleven.js. De tijden per wereld staan hieronder bij het bewijs.', k: 'Klaar als een eerste dood leerzaam voelt en een derde landing op dezelfde plek merkbaar langer duurt.'},
@@ -94,6 +108,7 @@ ideeen: [
  ['Schip aankleden',3,3,2,'nee','Je ziet het schip maar enkele seconden.'],
  ['Wrakken en verlaten stations',3,4,3,'nee','Vraagt een verhaal, en dat wil je juist niet.']],
 besluiten: [
+ ['20 dec','De knop rechtsboven is nu pauze','Stoppen zit in het pauzescherm. Instellingen ook.'],
  ['20 dec','Niet meer in beeld wat er te doen is','Besluit van Thijmen. Geen tellers voor klussen, grotten of kernen. De uitleg komt pas als je erbij staat.'],
  ['20 dec','Gooien is weg','Besluit van Thijmen. Het was onduidelijk en het verdween vanzelf. Ontkomen doe je met afstand, stilte, licht uit en dekking.'],
  ['20 dec','Sterrensmid wordt een hardcore survivalgame','Besluit van Thijmen. Verkennen blijft, maar de omgeving is nu de belangrijkste vijand en voorbereiden moet ertoe doen.'],
@@ -127,5 +142,5 @@ risicos: [
  ['Hoog','Basis verbouwen zonder voortgang te verliezen','Gebouwen, schip en voorraad staan in één opslagsleutel, sterren.smid.','Nieuwe velden erbij, nooit hernoemen. De rooktest start met een oude opslag.'],
  ['Midden','Productie wordt klikwerk','Het bekende probleem van dit genre: inloggen, oogsten, weer aanzetten.','Korte ketens, batches van drie, en alles loopt door terwijl jij loopt.'],
  ['Midden','Veel code op lange regels','veld.js en basis.js zijn samen ruim 90 kB op enkele regels. Dat kost tokens bij elke wijziging.','Alleen wat we aanraken verhuist naar een leesbaar bestand. Geen grote herschrijving.'],
- ['Laag','Opslag zit alleen in de browser','Browsergegevens wissen wist ook het spel.','Week 4: voortgang als code kunnen kopiëren.']],
+ ['Laag','Opslag zit alleen in de browser','Browsergegevens wissen wist ook het spel. Er is nu een reservekopie op het toestel en een code om over te zetten.','Af en toe je code bewaren.']],
 };
