@@ -109,6 +109,7 @@ Voorstel van Claude voor de uitwerking, mag nog veranderen:
 - Je merkt hem op tijd: geluid, trilling, sporen. Nooit ineens achter je.
 - Ontkomen: zicht breken achter rotsen, door een nauwe spleet waar hij niet past, omlopen om een obstakel, iets omgooien dat hem ophoudt, stil blijven als hij op geluid jaagt, of de lander halen.
 - Hij is op open terrein iets sneller, maar draait traag. Elke soort heeft een eigen zintuig en dus een eigen zwakte.
+- **Gebouwd (20 dec): de trilloper**, bij andere sterren. Zie OVERDRACHT.md ronde 9. Volgende soorten krijgen een ander zintuig.
 - Gepakt: je wordt wakker bij de lander en je rugzak blijft liggen waar het gebeurde. Geen bloed. Basis, schip en verzameling blijven altijd veilig.
 
 ## Verhaal

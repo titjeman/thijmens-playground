@@ -111,3 +111,11 @@ Let op bij beelden uit `rooktest.py`: die test maakt alle vondsten zichtbaar, du
 `kei()` in veld.js gebruikt nu `Grond.steen`. Het licht komt van opzij via `ZIJLICHT` in veld.js. Vergelijken: `landschap.py <app> <uitmap>` geeft van elke wereld vaste beelden.
 Let op: een andere rots- of grondvariant met eigen shadercode heeft een eigen `customProgramCacheKey` nodig, anders deelt three.js de verkeerde shader.
 Nog zwak: modellen zoals Venera 13 zijn grof, de horizonbergen zijn nog glad, en snelheid op een telefoon is niet gemeten.
+
+## Ronde 9 (20 dec 2026): diepe kernen, stormen en de jager
+`expeditie.js` (leesbaar) doet alles: `begin` kiest de plek, `scan` geeft een afstand en een cirkel op het kaartje, `doe` bedient de boor, `tik` loopt elke tel. Haakjes in veld.js: zoek op `Expeditie.`.
+- `ZWAAR` = afstand, boortijd, vastlopers en krediet per zwaarte. `kr` heeft een bedrag per kern: 1 dichtbij, 2 verder weg, 3 bij Pluto en andere sterren. Voortgang in `Smid.s.kern` (per wereld) en `Smid.s.kernen`. Pas vanaf de tweede landing.
+- Storm: straling op kale werelden (dekking = `dekking()`), stof op Mars en Titan. Donker alleen bij zwaarte 2. Jager alleen bij gewone, rode en blauwe sterren, dus niet op Pluto. Uit te zetten op de landingskaart, dan halve opbrengst.
+- Jager "trilloper": toestanden ver, zoekt, jaagt, rust, weg. Hoort rennen op 30 m, rustig lopen op 13, sluipen op 5. Pakt je pas als hij je eerst gehoord heeft.
+- Meten: `expeditietest.py <app> <aantal>` (bot). Bekijken: `expeditiekijk.py`. Na een wijziging in ZWAAR of jager() altijd opnieuw meten.
+- Nog zwak: een mens is nooit gemeten, slechts een soort jager, Titan heeft geen jager, en sneller dan 30 beelden per seconde op een telefoon is niet bewezen.

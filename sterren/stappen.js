@@ -58,7 +58,7 @@ function tik(s, dt, o) {
     const stuur = (.5 + 1.5 * min(1, s.vaart / 5)) * dt; s.draai += max(-stuur, min(stuur, da));
     s.wx = sin(s.draai) * s.vaart; s.wz = cos(s.draai) * s.vaart;
   } else {
-    const t = tempo(j) * (1 + .07 * motor) * (vliegt ? 1.7 : 1) * (nat ? .45 : 1) * helling(s), licht = 1 - min(1, s.g / 9.81);
+    const t = tempo(j) * (1 + .07 * motor) * (vliegt ? 1.7 : 1) * (nat ? .45 : 1) * (s.zwaar ? .72 : 1) * helling(s), licht = 1 - min(1, s.g / 9.81);
     const tau = vliegt ? .35 : s.op || s.hop ? (j > .08 ? .12 : .09) * (1 + licht * .7) : j > .08 ? .7 : 9;
     s.wx = naar(s.wx, j > .08 ? sin(wens) * t : 0, dt, tau); s.wz = naar(s.wz, j > .08 ? cos(wens) * t : 0, dt, tau);
   }

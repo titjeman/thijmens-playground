@@ -5,7 +5,7 @@ bijgewerkt: '20 december 2026',
 volgende: [
  {n: 'Iets te doen bij de blikvangers', w: 'De werelden zien er nu eigen uit, maar op Ceres, Ganymedes en Venus valt nog weinig te doen. Bijvoorbeeld een zoutkern boren of de koepel op Venus beklimmen voor uitzicht.', k: 'Klaar als de Criticus elke wereld minstens een 6 geeft.'},
  {n: 'Vijf minuten op jouw telefoon', w: 'De basis en het lopen zijn op een computer getest, met nagebootste tikken. Alleen jij kunt voelen of slepen en knijpen prettig gaat en of het vloeiend loopt.', k: 'Klaar als we weten wat er hapert.'},
- {n: 'Stralingsstorm op werelden zonder lucht', w: 'Jij vond schuilen gaaf. Waarschuwing, kiezen tussen lander, tunnel of overhang, en een beloning voor wie op tijd zit.', k: 'Klaar als je hem drie keer achter elkaar anders oplost.'}],
+ {n: 'De jager fijn afstellen', w: 'Een bot die goed oplet ontkomt altijd, een bot die alleen rent wordt 1 tot 4 keer gepakt. Een mens zit daartussen. Na jouw eerste drie tochten weten we of hij te zwak of te gemeen is.', k: 'Klaar als jij in drie tochten minstens één keer schrikt en minstens één keer ontkomt.'}],
 // [naam, waarvoor, wat de speler eraan heeft, moeite 1-3, hangt af van, must|kan, status, week, bewijs]
 functies: [
  ['Sterren scannen met de camera','Sterrenkijken','Richt je telefoon, tik en lees wat het is',3,'','must','gebouwd',0,'625 sterren, 88 sterrenbeelden en 69 verre objecten geteld. Het hemelscherm is getest, de camera alleen door jou gebruikt'],
@@ -21,7 +21,6 @@ functies: [
  ['Kas en smelterij maken spullen','Productie','Vier recepten, drie niveaus, planten groeien zichtbaar mee',2,'Basis schermvullend','must','getest',1,'Bot: 30 tot 31 leveringen in 2 uur, zie besluiten'],
  ['Bestelbord','Productie','Elke sessie drie tot zes kleine doelen, te weigeren zonder straf',2,'Productie','must','getest',1,'Bot en echte tikken. Langste tijd zonder levering was 22 minuten, op 20 dec in drie nieuwe botruns 10 tot 17. Doel onder 10'],
  ['Productie loopt door tijdens een landing','Ritme','Thuiskomen is uitpakken: er ligt altijd iets klaar',1,'Productie','must','getest',1,'Bot met 20 landingen'],
- ['Stralingsstorm: schuilen','Spanning','Bekende dreiging, eigen keuze waar je heen rent',2,'','must','gepland',3,''],
  ['Eén eigen bezigheid per wereld','Verkennen','Elke wereld een reden om te gaan',3,'','must','bezig',3,''],
  ['Eigen grote vondst per wereld','Verkennen','Eerst lag op vier ijsmanen hetzelfde koolzuurijs, nu overal iets anders',1,'','must','getest',1,'groottest.py: 12 werelden, 12 verschillende vondsten, pas zichtbaar na scannen'],
  ['Monsters onderzoeken in het lab','Wetenschap','Meten geeft kennis en betere uitrusting',2,'Lab','must','gepland',3,''],
@@ -29,6 +28,9 @@ functies: [
  ['Label bij elk gegeven: gemeten, geschat, verzonnen','Wetenschap','Je weet altijd wat echt is',1,'','must','bezig',3,''],
  ['Prestatie op een gewone telefoon','Techniek','Vloeiend lopen',2,'Test op telefoon','must','gepland',4,''],
  ['Basis aankleden met krediet','Eigen plek','Lichtslingers, boom, bank, maankei en basketbalveld',1,'Productie','must','getest',1,'Beelden bekeken'],
+ ['Diepe kernen: peilen, boren, wegkomen','Verkennen','Een echt doel per landing. Dichtbij 1 kern, verder weg 2, gevaarlijk 3',3,'','must','getest',1,'expeditietest.py, bot in minuten: Maan 1,5 / Europa 4,9 / Pluto 6,6 / andere ster 8,3. Een mens doet er langer over'],
+ ['Stralingsstorm en stofstorm tijdens het boren','Spanning','Schuilen achter een rots of bij de lander, of doorwerken en zuurstof verliezen',2,'Diepe kernen','must','getest',1,'Bot en beelden, Maan en Europa'],
+ ['Jager in het donker','Spanning','Blind, hoort je stappen. Sluipen, steen gooien of wegduiken, nooit vechten. Uit te zetten',3,'Diepe kernen','must','getest',1,'Slimme bot 0 keer gepakt in 6 tochten, rennende bot elke tocht 1 tot 4 keer'],
  ['Eigen grond en rotsen per wereld','Verkennen','Ribbels op Mars, veelhoeken op Pluto, barsten op Europa',3,'','must','getest',1,'16 werelden voor en na bekeken. Gemiddeld 287.000 driehoeken, eerst 461.000. Nog niet op een telefoon'],
  ['Blikvanger per wereld','Verkennen','Ahuna Mons op Ceres, kliffen op Mercurius, ijsschollen op Europa',2,'Eigen grond','must','getest',1,'Acht werelden bekeken vanaf de landing. Nog geen nieuw cijfer van de Criticus'],
  ['Symbolen als 3D-voorwerpen','Uitstraling','Groente, platen, munt en grondstoffen herken je in één oogopslag',1,'','must','getest',1,'Bekeken op 20, 26 en 34 pixels'],
@@ -46,7 +48,7 @@ functies: [
 weken: [
  {t:'Week 1',d:'20 t/m 26 december',n:'De basis wordt een plek',doen:['Af: schermvullende basis met slepen en inzoomen','Af: tikken op een gebouw opent een klein dok onderin','Af: silo en bestelbord als dingen in het beeld','Af: zes tabs terug naar twee knoppen, Op pad en Boek','Nog: proberen op jouw telefoon'],test:'Oude opslag laadt, alle knoppen minstens 44 pixels, rooktest',af:'Nieuwe speler bouwt en vertrekt zonder het oude paneel',kan:'Gebouwen verplaatsen'},
  {t:'Week 2',d:'27 december t/m 2 januari',n:'Alles krijgt een bestemming',doen:['Al af: kas en smelterij met elk twee recepten','Al af: bestelbord met drie bestellingen en krediet','Al af: productie telt door tijdens landingen','Af: eigen landschap en blikvanger voor acht werelden','Nog: stralingsstorm op de maan en Europa','Nog: lab met monsters','Nog: wachttijd tussen leveringen korter maken'],test:'Bot speelt twee uur: nooit vast, voorraad loopt niet vol of leeg',af:'Elke grondstof heeft minstens twee nuttige bestemmingen',kan:'Rover die ophaalt'},
- {t:'Week 3',d:'3 t/m 9 januari',n:'Elke wereld zijn eigen reden',doen:['Stralingsstorm afmaken op alle werelden zonder lucht','Eigen bezigheid voor Pluto, Callisto, Ganymedes en Ceres','Monsters voor het lab, verzamelboek per wereld','Labels gemeten, geschat en verzonnen overal gelijk'],test:'Elke wereld bekeken op beeld, feiten met bron',af:'Criticus geeft elke wereld minstens een 7 voor “wil ik hierheen”',kan:'Triton en Charon'},
+ {t:'Week 3',d:'3 t/m 9 januari',n:'Elke wereld zijn eigen reden',doen:['Al af: stralingsstorm, diepe kernen en de eerste jager','Eigen bezigheid voor Pluto, Callisto, Ganymedes en Ceres','Monsters voor het lab, verzamelboek per wereld','Labels gemeten, geschat en verzonnen overal gelijk'],test:'Elke wereld bekeken op beeld, feiten met bron',af:'Criticus geeft elke wereld minstens een 7 voor “wil ik hierheen”',kan:'Triton en Charon'},
  {t:'Week 4',d:'10 t/m 16 januari',n:'Glad maken en live',doen:['Snelheid op een gewone telefoon','Eerste vijf minuten met echte mensen','Alles vertalen naar het Engels, met een taalkeuze','Balans van prijzen en tijden','Live zetten na jouw akkoord'],test:'Drie telefoons, vijf spelers, volledige rooktest',af:'Boven 30 beelden per seconde en geen fouten',kan:'Museum, exoplanetenlijst'}],
 // idee, plezier 1-5, moeite 1-5 (5 = veel werk), hergebruik 1-5, past in deze maand, oordeel
 ideeen: [
@@ -69,6 +71,7 @@ besluiten: [
  ['20 dec','Criticus: cijfers na naspelen','Verder willen 5, uiterlijk 6, duidelijkheid 7, reden om door te gaan 5, gemiddeld 5,8. Vorige keer 6, 6,5, 6 en 4. Het is het oordeel van een agent op stilstaande beelden, geen meting bij spelers.'],
  ['20 dec','Rondlopen op de basis: veranderen','Van boven is sneller: een tik per gebouw, tegen 50 meter lopen langs vier gebouwen met dezelfde knoppen. Wel voelt de basis op ooghoogte als een plek. Blijft een vrijwillig uitje. Het krijgt je eigen vondsten op sokkels, anders gaat het er eind week 4 uit.'],
  ['20 dec','Eerst landschap, dan lab','Een lab met monsters is nog een ding om op te rapen. De werelden lijken nu te veel op elkaar, dus eerst een blikvanger voor de zwakste.'],
+ ['20 dec','Langere tochten met meerdere kernen','Niet langer wachten bij de boor, maar na elke kern kiezen: opstijgen of doorgaan voor een die meer waard is. Het donker en de jager horen alleen bij de gevaarlijkste plekken. De jager kun je uitzetten voor de halve opbrengst.'],
  ['20 dec','Rondlopen op de basis zit achter de koepel','Gebouwd en getest, maar geen hoofdknop. Van boven zie je in één blik wat klaar is, lopend zie je meestal maar één gebouw. Eerst meten of vijf spelers het uit zichzelf gebruiken, dan pas uitbreiden of schrappen.'],
  ['20 dec','Symbolen zijn 3D-voorwerpen','28 modellen in één stijl, vooraf gerenderd (sterren-dev/iconen). Kost de telefoon alleen kleine plaatjes.'],
  ['20 dec','Engels: nieuwe teksten nu, oude teksten in week 4','Bestaande teksten veranderen nog. Ze twee keer vertalen kost dubbel werk. De nieuwe basis staat al in twee talen in basistekst.js.'],
