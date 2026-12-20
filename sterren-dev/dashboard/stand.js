@@ -76,7 +76,7 @@ ideeen: [
  ['Schip aankleden',3,3,2,'nee','Je ziet het schip maar enkele seconden.'],
  ['Wrakken en verlaten stations',3,4,3,'nee','Vraagt een verhaal, en dat wil je juist niet.']],
 besluiten: [
- ['20 dec','Nieuwe versie live op GitHub','Thijmen speelt op GitHub en zag daar nog de oude basis. De oude versie staat bewaard als tag live-oud-20dec.'],
+ ['20 dec','Nieuwe versie live op GitHub','Thijmen speelt op GitHub en zag daar nog de oude basis. De oude versie staat bewaard als commit 22d318a.'],
  ['20 dec','Dood is dood','Je hele rugzak blijft liggen en je begint op je basis. Wat je al naar de lander bracht, is veilig. Drie levens zijn vervallen.'],
  ['20 dec','Geen regel meer dat een planeet verzonnen is','Besluit van Thijmen. Op de kaart staan nu feiten over de ster. In de silo staat nog wel dat landschappen bij verre sterren zijn ingevuld.'],
  ['20 dec','Nergens informatie over de jagers','Besluit van Thijmen. Geen namen, tips, meldingen of boekpagina. Is iets onduidelijk, dan passen we zijn gedrag aan.'],
