@@ -1,0 +1,220 @@
+// Grond en rotsen per wereld: eigen materiaal, eigen landvormen, rotsen met breukvlakken.
+// Alles wordt op de telefoon zelf berekend, er zijn geen plaatjes nodig. veld.js roept Grond.vorm (hoogte) en Grond.maak aan.
+const Grond = (() => {
+const {sin, cos, PI, floor, abs, min, max, sqrt, hypot, exp, random, round} = Math; let T = null;
+const gl = q => q * q * (3 - 2 * q), klem = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, stap = (a, b, x) => gl(klem((x - a) / (b - a)));
+const hs = (x, z) => { const s = sin(x * 127.1 + z * 311.7) * 43758.5453; return s - floor(s); };
+const ru = (x, z) => { const i = floor(x), k = floor(z), u = gl(x - i), w = gl(z - k), a = hs(i, k), c = hs(i + 1, k), d = hs(i, k + 1), e = hs(i + 1, k + 1); return a + (c - a) * u + (d - a) * w + (a - c - d + e) * u * w; };
+
+// ---------------------------------------------------------------- texturen
+// Elke soort is een hoogtekaart van 512 x 512 die naadloos herhaalt. Daaruit komen de helling (rood, groen), de helderheid (blauw) en de hoogte (alfa).
+const N = 512, cache = new Map();
+// ruis die na f vakken precies aansluit
+function ruis(f, zaad) {
+  const g = new Float32Array(f * f); for (let i = 0; i < f * f; i++) g[i] = hs(i % f + zaad * 7.3, floor(i / f) + zaad * 3.1);
+  const o = new Float32Array(N * N); for (let y = 0; y < N; y++) { const v = y * f / N, j = v | 0, w = gl(v - j), a = j * f, b = ((j + 1) % f) * f; for (let x = 0; x < N; x++) { const u = x * f / N, i = u | 0, k = gl(u - i), i2 = (i + 1) % f, p = g[a + i] + (g[a + i2] - g[a + i]) * k, q = g[b + i] + (g[b + i2] - g[b + i]) * k; o[y * N + x] = p + (q - p) * w; } } return o;
+}
+function wolk(f, n, zaad, af = .5) { const o = new Float32Array(N * N); let a = 1, t = 0; for (let i = 0; i < n && f <= N; i++) { const r = ruis(f, zaad + i); for (let k = 0; k < o.length; k++) o[k] += r[k] * a; t += a; a *= af; f *= 2; } for (let k = 0; k < o.length; k++) o[k] /= t; return o; }
+// cellen: afstand tot de rand tussen twee cellen, en een vast getal per cel. Een beetje verbogen met ruis b.
+function cellen(f, zaad, b, sterk = 0) {
+  const px = new Float32Array(f * f), pz = new Float32Array(f * f); for (let i = 0; i < f * f; i++) { px[i] = hs(i + zaad, 1.7); pz[i] = hs(i + zaad, 9.2); }
+  const rand = new Float32Array(N * N), id = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const n = y * N + x, w = b ? (b[n] - .5) * sterk : 0, u = x * f / N + w, v = y * f / N + (b ? (b[(n * 7 + 991) % b.length] * 0 + b[((y + 131) % N) * N + x] - .5) * sterk : 0), i = floor(u), j = floor(v); let a = 9, c = 9, q = 0;
+    for (let dj = -1; dj < 2; dj++) for (let di = -1; di < 2; di++) { const k = ((j + dj + f * 2) % f) * f + (i + di + f * 2) % f, dx = i + di + px[k] - u, dz = j + dj + pz[k] - v, d = dx * dx + dz * dz; if (d < a) { c = a; a = d; q = k; } else if (d < c) c = d; }
+    rand[n] = sqrt(c) - sqrt(a); id[n] = hs(q, zaad); }
+  return {rand, id};
+}
+// rondjes (kraters, stenen) die over de rand doorlopen
+function rondjes(o, n, r1, r2, zaad, f) { for (let k = 0; k < n; k++) { const cx = hs(k, zaad) * N, cy = hs(k, zaad + 5) * N, r = r1 + (r2 - r1) * hs(k, zaad + 9) ** 3, R = r * 1.5 | 0; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = hypot(x, y) / r; if (d < 1.5) { const i = ((cy + y + N) % N | 0) * N + ((cx + x + N) % N | 0); o[i] = f(o[i], d, hs(k, zaad + 2), r); } } } }
+const kuil = (diep = 1) => (h, d, q, r) => h + diep * r * .004 * (d < 1 ? -1 + 1.45 * d * d : .45 * exp(-(d - 1) * 7));
+const steen = (hoog = 1) => (h, d, q, r) => d < 1 ? max(h, h * .4 + hoog * r * .011 * sqrt(1 - d * d) * (.6 + q * .6) + .25) : h;
+
+const SOORT = {
+  // stof vol inslagen, met losse steentjes
+  regoliet() { const h = wolk(6, 6, 3), f = wolk(64, 3, 8); for (let i = 0; i < h.length; i++) h[i] = h[i] * .6 + f[i] * .13; rondjes(h, 150, 5, 46, 4, kuil(1)); rondjes(h, 520, 1.6, 6, 7, kuil(1.6)); rondjes(h, 260, 1.2, 5, 12, steen(1.5)); return h; },
+  // puin zonder stof: alles is steen
+  puin() { const h = wolk(8, 5, 31); for (let i = 0; i < h.length; i++) h[i] *= .45; rondjes(h, 900, 2, 9, 33, steen(1.2)); rondjes(h, 260, 6, 30, 35, steen(.8)); rondjes(h, 1500, 1, 3, 37, steen(2)); return h; },
+  // gesteente: lagen en scherpe breuken
+  rots() { const w = wolk(4, 5, 41), f = wolk(32, 4, 47), c = cellen(7, 43, w, 1.6), d = cellen(19, 44, w, 1.4), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .3 * w[i] + .28 * c.id[i] + .13 * d.id[i] + .22 * f[i] - .35 * exp(-c.rand[i] * 26) - .16 * exp(-d.rand[i] * 18); return h; },
+  // windribbels: flauwe loefzijde, steile lijzijde, met korrels
+  zand() { const w = wolk(3, 4, 51), f = wolk(128, 2, 55), m = wolk(3, 2, 57), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = y / N * 26 + (w[i] - .5) * 9 + sin(x / N * 2 * PI) * .5, s = p - floor(p); h[i] = (s < .72 ? gl(s / .72) : 1 - gl((s - .72) / .28)) * (.05 + .5 * stap(.46, .64, m[i])) + f[i] * .16 + w[i] * .34; } rondjes(h, 90, 1.2, 5, 58, steen(1.6)); return h; },
+  // platte platen gestolde lava met donkere voegen
+  platen() { const w = wolk(5, 5, 61), f = wolk(48, 4, 65), c = cellen(6, 63, w, 1.1), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .5 + .22 * c.id[i] + .1 * f[i] + .06 * w[i] - .5 * exp(-c.rand[i] * 20); rondjes(h, 160, 1.2, 5, 66, steen(1.2)); return h; },
+  // zwavel: zachte korsten over elkaar, met putjes
+  zwavel() { const w = wolk(4, 5, 71), f = wolk(40, 4, 75), c = cellen(9, 73, w, 2.2), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) { const t = w[i] * 5, r = t - floor(t); h[i] = .18 * (floor(t) + stap(.55, 1, r)) * .5 + .2 * f[i] + .16 * c.id[i] - .16 * exp(-c.rand[i] * 12); } rondjes(h, 230, 2, 8, 77, kuil(2)); return h; },
+  // lavakorst: touwen en scherpe schollen
+  korst() { const w = wolk(4, 5, 81), c = cellen(8, 83, w, 1.5), f = wolk(32, 4, 87), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; h[i] = .32 * c.id[i] + .3 * (.5 + .5 * sin((w[i] * 15 + c.id[i] * 20) * 2 * PI * .5)) * stap(.1, .4, c.rand[i]) + .25 * f[i] - .5 * exp(-c.rand[i] * 14); } return h; },
+  // ijs: glad, met lange kruisende barsten en vage vlekken
+  ijs() { const w = wolk(4, 5, 91), f = wolk(24, 5, 95), a = cellen(3, 93, w, 1.2), c = cellen(8, 96, w, 1.3), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .62 + .16 * w[i] + .14 * f[i] + .05 * a.id[i] - .5 * exp(-a.rand[i] * 60) + .12 * exp(-(((a.rand[i] - .07) / .03) ** 2)) - .2 * exp(-c.rand[i] * 42) * stap(.45, .62, w[i]); return h; },
+  // gegroefd ijs: evenwijdige ruggen
+  groef() { const w = wolk(3, 4, 101), f = wolk(32, 4, 105), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = y / N * 11 + (w[i] - .5) * 2.2, s = abs(p - floor(p) - .5) * 2, q = y / N * 34 + (w[i] - .5) * 4; h[i] = .26 * s ** 1.4 * (.35 + w[i]) + .05 * (.5 + .5 * sin(q * 2 * PI)) + .34 * f[i] + .3 * w[i]; } rondjes(h, 90, 3, 18, 107, kuil(1.4)); return h; },
+  // poedersneeuw, aangeblazen in zachte tongen
+  sneeuw() { const w = wolk(4, 4, 111), f = wolk(90, 3, 115), r = wolk(12, 3, 117), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = (x + y * 2) / N * 5 + (w[i] - .5) * 6; h[i] = .42 * w[i] + .2 * gl(p - floor(p)) * r[i] + .14 * f[i] + .2 * r[i]; } return h; },
+  // stikstofijs: bolle veelhoeken met een geul ertussen
+  veelhoek() { const w = wolk(6, 4, 121), f = wolk(32, 4, 125), c = cellen(5, 123, w, .5), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .3 + .45 * stap(0, .5, c.rand[i]) + .1 * f[i] + .06 * w[i] - .25 * exp(-c.rand[i] * 30) + .1 * exp(-(((c.rand[i] - .1) / .04) ** 2)); rondjes(h, 160, 2, 7, 127, kuil(1.4)); return h; },
+};
+function kaart(n) {
+  if (cache.has(n)) return cache.get(n); const h = SOORT[n](); let lo = 9, hi = -9; for (const q of h) { if (q < lo) lo = q; if (q > hi) hi = q; } const s = 1 / (hi - lo), d = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, a = h[y * N + (x + 1) % N], b = h[y * N + (x + N - 1) % N], c = h[((y + 1) % N) * N + x], e = h[((y + N - 1) % N) * N + x], q = (h[i] - lo) * s, v = klem((a + b + c + e - 4 * h[i]) * s * -5, -.3, .3); d[i * 4] = klem((b - a) * s * 5 + .5) * 255; d[i * 4 + 1] = klem((e - c) * s * 5 + .5) * 255; d[i * 4 + 2] = klem(.36 + q * .52 + v) * 255; d[i * 4 + 3] = q * 255; }
+  const t = new T.DataTexture(d, N, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; cache.set(n, t); return t;
+}
+
+// ---------------------------------------------------------------- per wereld
+// a: de vlakte, b: wat eronder of ertussen ligt (kb = kleur daarvan). sa, sb: hoeveel meter een tegel beslaat. n: diepte van het reliëf.
+// waar: [helling van, tot, vlekken van, tot]. kd: kleur in de diepte van barsten. gl: kans op glinsterende kristallen.
+// st: rotsvormen [soort, aantal, kleinste, grootste]. kr: rotskleur. vul, weer: extra licht uit de hemel en van de planeet erboven.
+const WERELD_ = {
+  Moon: {a: 'regoliet', b: 'rots', sa: 7, sb: 9, n: .8, kb: [.46, .45, .43], waar: [.6, 1, .84, 1], st: [['blok', 90, .25, 1.5], ['rond', 34, .3, 1.1]], kr: [.46, .45, .43], vul: .5, weer: [0x9fc4ff, .5]},
+  Mercury: {a: 'regoliet', b: 'rots', sa: 5, sb: 11, n: .95, kb: [.52, .42, .33], waar: [.42, .8, .74, .92], st: [['blok', 130, .25, 2]], kr: [.42, .34, .27], vul: .55},
+  Venus: {a: 'platen', b: 'rots', sa: 9, sb: 7, n: 1.1, hel: .62, kb: [.17, .09, .045], waar: [.3, .6, .72, .9], st: [['plaat', 260, .5, 2.4], ['blok', 60, .2, .9]], kr: [.3, .165, .08]},
+  Mars: {a: 'zand', b: 'rots', sa: 8, sb: 10, n: .72, kb: [.34, .155, .085], waar: [.3, .55, .5, .66], st: [['blok', 260, .16, 1.5], ['plaat', 90, .4, 1.8]], kr: [.36, .17, .1]},
+  Io: {a: 'zwavel', b: 'korst', sa: 8, sb: 9, n: 1, kb: [.075, .045, .03], waar: [.42, .8, .62, .72], kd: [.5, .12, .02], st: [['blok', 90, .25, 1.5]], kr: [.2, .12, .06], vul: .5, weer: [0xffc890, .55]},
+  Europa: {a: 'ijs', b: 'sneeuw', sa: 13, sb: 6, n: .7, kb: [.66, .74, .82], waar: [.4, .75, .6, .85], kd: [.06, .25, .42], hel: .78, gl: .02, glad: .42, st: [['scherf', 120, .25, 1.7]], kr: [.72, .85, .94], vul: .5, weer: [0xffd9b0, .5]},
+  Ganymede: {a: 'groef', b: 'regoliet', sa: 17, sb: 7, n: .62, kb: [.13, .105, .085], waar: [.6, 1.1, .52, .64], hel: .95, gl: .008, glad: .75, st: [['scherf', 60, .25, 1.3], ['blok', 60, .25, 1.2]], kr: [.42, .39, .35], vul: .5, weer: [0xffd9b0, .4]},
+  Callisto: {a: 'regoliet', b: 'ijs', sa: 6, sb: 9, n: 1, kb: [.78, .84, .88], waar: [.78, 1.1, .74, .84], gl: .01, st: [['blok', 80, .25, 1.4], ['scherf', 40, .2, 1]], kr: [.2, .165, .135], vul: .95, weer: [0xffd9b0, .6]},
+  Titan: {a: 'zand', b: 'puin', sa: 10, sb: 9, n: .75, kb: [.15, .085, .04], waar: [.5, .9, .58, .7], st: [['rond', 420, .12, 1]], kr: [.42, .3, .18], vul: 1.1},
+  Pluto: {a: 'veelhoek', b: 'rots', sa: 24, sb: 9, n: .9, kb: [.3, .12, .06], waar: [.4, .7, .62, .75], hel: .8, gl: .01, glad: .6, st: [['scherf', 90, .3, 1.9], ['rond', 30, .2, .7]], kr: [.8, .82, .86], vul: .6},
+  enceladus: {a: 'sneeuw', b: 'ijs', sa: 9, sb: 12, n: .55, kb: [.42, .7, .88], waar: [.22, .5, .72, .9], kd: [.1, .42, .66], hel: .85, gl: .03, glad: .6, st: [['scherf', 130, .25, 1.8]], kr: [.82, .92, .98], vul: .5, weer: [0xffe6c0, .45]},
+  ceres: {a: 'regoliet', b: 'puin', sa: 8, sb: 6, n: 1, kb: [.24, .25, .27], waar: [.26, .55, .6, .8], st: [['blok', 150, .25, 2]], kr: [.2, .2, .21], vul: .95},
+  puin: {a: 'puin', b: 'rots', sa: 5, sb: 8, n: 1.15, kb: [.17, .16, .15], waar: [.9, 1.3, .84, 1], st: [['blok', 460, .2, 2.8], ['plaat', 60, .4, 1.6]], kr: [.17, .16, .15], vul: 1},
+};
+const STER = [ // planeten bij andere sterren: niemand kent hun grond, dus vijf verzonnen maar mogelijke soorten
+  {a: 'zand', b: 'rots', sa: 9, sb: 10, n: .9, waar: [.3, .55, .62, .8], st: [['blok', 110, .25, 1.8]]},
+  {a: 'platen', b: 'korst', sa: 10, sb: 9, n: 1, waar: [.3, .6, .66, .82], st: [['plaat', 120, .4, 2], ['blok', 50, .25, 1.4]]},
+  {a: 'regoliet', b: 'rots', sa: 7, sb: 10, n: 1, waar: [.28, .55, .68, .85], st: [['blok', 130, .25, 2]]},
+  {a: 'zwavel', b: 'rots', sa: 9, sb: 9, n: 1, waar: [.3, .6, .6, .8], st: [['rond', 90, .2, 1.2], ['blok', 60, .25, 1.6]]},
+  {a: 'korst', b: 'zand', sa: 10, sb: 8, n: .95, waar: [.4, .8, .5, .68], st: [['blok', 120, .25, 1.8]]},
+];
+function kies(p, sc) { const k = p.k === 'puin' ? WERELD_.puin : WERELD_[p.wereld || p.bron]; if (k) return k; if (p.k === 'ijs') return WERELD_.Europa; const q = STER[(p.hip || 2) % 5], m = sc.gb || [.4, .36, .32]; return {...q, kb: (sc.ga || m).map((x, i) => x * .55 + m[i] * .22), kr: m.map((x, i) => x * .6 + (sc.ga || m)[i] * .35), vul: 1.1}; }
+
+// ---------------------------------------------------------------- landvormen van 2 tot 20 meter. Komt bovenop de hoogte uit veld.js.
+// kuilen op een raster; r1 is de grootste straal als deel van het raster
+function kuilen(x, z, s, kans, r1, zaad) { const i = floor(x / s), k = floor(z / s); let y = 0; for (let a = -1; a < 2; a++) for (let c = -1; c < 2; c++) { const q = hs(i + a + zaad, k + c - zaad); if (q > kans) continue; const r = s * r1 * (.35 + .65 * hs(i + a, k + c + zaad)), d = hypot((i + a + .5 + (hs(i + a, k + c) - .5) * .6) * s - x, (k + c + .5 + (hs(k + c, i + a) - .5) * .6) * s - z) / r; if (d < 1.7) y += r * (d < 1 ? -.24 + .36 * d * d * d : .12 * exp(-(d - 1) * 4.5)); } return y; }
+// treden: vlakke platen met een steil randje
+const treden = (h, t, r) => { const q = h / t, i = floor(q); return (i + stap(1 - r, 1, q - i)) * t; };
+const LAND = {
+  Moon: (x, z) => kuilen(x, z, 8, .5, .42, 3) + kuilen(x, z, 3.4, .35, .36, 9),
+  Mercury: (x, z) => kuilen(x, z, 9, .62, .46, 5) + kuilen(x, z, 4, .5, .4, 11),
+  Venus: (x, z) => treden(ru(x * .07, z * .07) * 3.2 + ru(x * .21, z * .21) * .8, .42, .22) - 1.6,
+  Mars: (x, z) => { const m = stap(.42, .62, ru(x * .03 + 5, z * .03)), p = (x * .9 + z * .42) * .19 + 2.2 * ru(x * .05, z * .05), s = p - floor(p); return m * .62 * (s < .7 ? gl(s / .7) : 1 - gl((s - .7) / .3)) + (1 - m) * (treden(ru(x * .09, z * .09) * 2.4, .4, .25) - 1); },
+  Io: (x, z) => treden(ru(x * .06 + 3, z * .06) * 3 + ru(x * .24, z * .24) * .7, .5, .3) - 1.6 + .16 * ru(x * .9, z * .9),
+  // dubbele ruggen: twee richels met een geul ertussen, zoals op de foto's van Galileo
+  Europa: (x, z) => { let y = 0; for (const [a, b, c, h] of [[.8, .6, .045, 1.1], [-.45, .9, .06, .75], [.98, -.2, .07, .6]]) { const p = (x * a + z * b) * c + .9 * ru(x * .022 + c * 90, z * .022), q = abs(p - floor(p) - .5) / c, m = .35 + .65 * ru(x * .03 + c * 200, z * .03); y += h * m * (exp(-(((q - 1.5) / .85) ** 2)) - .5 * exp(-((q / .55) ** 2))); } return y; },
+  Ganymede: (x, z) => { const m = stap(.36, .5, ru(x * .017 + 8, z * .017)), r = ru(x * .013, z * .013 + 4) > .5, p = (r ? x * .3 + z * .95 : x * .9 - z * .42) * .21 + .8 * ru(x * .04, z * .04), s = abs(p - floor(p) - .5) * 2; return m * .85 * gl(s) + (1 - m) * kuilen(x, z, 7, .55, .42, 6); },
+  Callisto: (x, z) => kuilen(x, z, 11, .75, .48, 2) + kuilen(x, z, 5, .6, .42, 7) + .5 * gl(ru(x * .28, z * .28)),
+  Titan: (x, z) => { const p = (x * .25 + z * .97) * .062 + .8 * ru(x * .018, z * .018), s = p - floor(p); return 1.5 * (s < .66 ? gl(s / .66) : 1 - gl((s - .66) / .34)) * (.45 + .55 * ru(x * .02 + 4, z * .02)) - .4; },
+  Pluto: (x, z) => { const s = 11, i = floor(x / s), k = floor(z / s); let a = 9, b = 9; for (let dj = -1; dj < 2; dj++) for (let di = -1; di < 2; di++) { const d = hypot(i + di + hs(i + di, k + dj) - x / s, k + dj + hs(k + dj, i + di + 4) - z / s); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return .75 * stap(0, .42, b - a) - .5; },
+  enceladus: (x, z) => .8 * ru(x * .16, z * .16) + .3 * ru(x * .5, z * .42) - .55 - .9 * exp(-((abs(ru(x * .035 + 3, z * .02) - .5) * 34) ** 2)),
+  ceres: (x, z) => kuilen(x, z, 10, .6, .46, 8) + kuilen(x, z, 4, .5, .42, 13) + .35 * ru(x * .4, z * .4),
+  puin: (x, z) => .75 * ru(x * .3, z * .3) + .45 * ru(x * .8, z * .8) + kuilen(x, z, 13, .4, .42, 4) - .6,
+};
+const LANDSTER = [LAND.Mars, LAND.Venus, LAND.Moon, LAND.Io, LAND.Io];
+const vorm = p => p.k === 'puin' ? LAND.puin : LAND[p.wereld || p.bron] || (p.k === 'ijs' ? LAND.Europa : LANDSTER[(p.hip || 2) % 5]);
+
+// ---------------------------------------------------------------- materiaal
+const GLSL = `varying vec3 gP;varying vec3 gN;uniform sampler2D tA,tB;uniform vec3 kB,kD;uniform vec4 waar,maat_;uniform vec3 eig;
+float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float gR(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+1.),f.x),f.y);}`;
+const VERT = m => { m.vertexShader = 'varying vec3 gP;varying vec3 gN;\n' + m.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+ vec4 gq=vec4(transformed,1.);vec3 gn=objectNormal;
+ #ifdef USE_INSTANCING
+ gq=instanceMatrix*gq;gn=mat3(instanceMatrix)*gn;
+ #endif
+ gP=(modelMatrix*gq).xyz;gN=normalize(mat3(modelMatrix)*gn);`); };
+function grondMat(w) {
+  const m = new T.MeshStandardMaterial({vertexColors: true, roughness: 1}), glad = w.glad ?? .95;
+  const u = {tA: {value: kaart(w.a)}, tB: {value: kaart(w.b)}, kB: {value: new T.Color(...w.kb)}, kD: {value: new T.Color(...(w.kd || [0, 0, 0]))}, waar: {value: new T.Vector4(...w.waar)}, maat_: {value: new T.Vector4(1 / w.sa, 1 / w.sb, w.n, w.kd ? 1 : 0)}, eig: {value: new T.Vector3(glad, w.gl || 0, w.a === 'veelhoek' ? 1 : 0)}};
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, u); VERT(s);
+    s.fragmentShader = GLSL + '\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ vec2 gu=gP.xz*maat_.x;float gaf=length(vViewPosition),gna=smoothstep(16.,3.,gaf);
+ // twee maten door elkaar, gedraaid, zodat je de herhaling niet ziet; vlak voor je voeten komt er een derde bij
+ vec4 a1=texture2D(tA,gu),a2=texture2D(tA,mat2(.8,.6,-.6,.8)*gu*.31+.37),a3=texture2D(tA,mat2(.28,.96,-.96,.28)*gu*3.7);
+ float gm=gR(gP.xz*.045+3.)*.62+gR(gP.xz*.17)*.38;
+ float gmi=smoothstep(.3,.7,gR(gP.xz*.09+9.));vec4 gA=mix(a1,a2,eig.z>.5?.0:.25+.3*gmi);
+ vec2 gnx=(gA.xy-.5)*1.+(a3.xy-.5)*.5*gna;
+ vec4 b1=texture2D(tB,mat2(.94,-.34,.34,.94)*gP.xz*maat_.y);
+ float ghel=1.-normalize(gN).y;ghel=sqrt(max(0.,ghel*2.));
+ float gk=max(smoothstep(waar.x,waar.y,ghel+(b1.a-.5)*.22),smoothstep(waar.z,waar.w,gm+(b1.a-gA.a)*.16));
+ float ghA=gA.b*(1.+(a3.b-.55)*.7*gna);
+ vec3 gcA=diffuseColor.rgb*(.42+1.12*ghA),gcB=kB*(.36+1.2*b1.b);
+ gcA=mix(gcA,kD*(.5+ghA),maat_.w*smoothstep(.62,.3,gA.a)*.9);
+ diffuseColor.rgb=mix(gcA,gcB,gk);
+ gnx=mix(gnx,(b1.xy-.5)*1.25,gk);`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+ roughnessFactor=mix(mix(eig.x,1.,.35*gA.b),.92,gk*(1.-step(.001,eig.y)*.4));
+ float ggl=step(1.-eig.y,gH(floor(gP.xz*46.)))*gna;roughnessFactor=mix(roughnessFactor,.16,ggl);`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+ {float gv=maat_.z*2.1*mix(.55,1.,smoothstep(90.,10.,gaf));vec3 gw=normalize(normalize(gN)+vec3(gnx.x,0.,gnx.y)*gv+ggl*(vec3(gH(floor(gP.xz*46.)+3.),0.,gH(floor(gP.zx*46.)+7.))-.5)*.9);normal=normalize((viewMatrix*vec4(gw,0.)).xyz);}`);
+  }; return m;
+}
+// rots: de breuktextuur van de drie kanten, met stof van de grond op de bovenkant
+function rotsMat(w, stofk, o = {}) {
+  const ijzig = o.ijs, m = new T.MeshStandardMaterial({color: 0xffffff, roughness: ijzig ? .38 : .93, flatShading: !!o.vlak, envMapIntensity: ijzig ? 1.3 : 1}), u = {tB: {value: kaart(ijzig ? 'ijs' : w.a === 'korst' || w.b === 'korst' ? 'korst' : 'rots')}, kB: {value: new T.Color(...stofk)}, maat_: {value: new T.Vector4(.42, o.stof ?? .75, ijzig ? .5 : 1, 0)}};
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, u); VERT(s);
+    s.fragmentShader = 'varying vec3 gP;varying vec3 gN;uniform sampler2D tB;uniform vec3 kB;uniform vec4 maat_;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ vec3 gw=normalize(cross(dFdx(gP),dFdy(gP)));if(dot(gw,gN)<0.)gw=-gw;vec3 gz=abs(gw);vec2 gu=gz.y>gz.x&&gz.y>gz.z?gP.xz:gz.x>gz.z?gP.zy:gP.xy;
+ vec4 r1=texture2D(tB,gu*maat_.x),r2=texture2D(tB,gu*maat_.x*3.1+.4);diffuseColor.rgb*=(.34+.95*r1.b)*(.62+.66*r2.b);
+ float gs=smoothstep(.5,.85,gw.y+(r1.a-.5)*.5)*maat_.y;diffuseColor.rgb=mix(diffuseColor.rgb,kB*(.7+.55*r2.b),gs);`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+ {vec2 gx=((r1.xy-.5)+(r2.xy-.5)*.6)*maat_.z*1.5*(1.-gs*.6);vec3 gt=gz.y>gz.x&&gz.y>gz.z?vec3(gx.x,0.,gx.y):gz.x>gz.z?vec3(0.,gx.y,gx.x):vec3(gx.x,gx.y,0.);normal=normalize((viewMatrix*vec4(normalize(${o.vlak ? 'gw' : 'gN'}+gt),0.)).xyz);}`);
+  }; return m;
+}
+
+// ---------------------------------------------------------------- rotsvormen
+// Omhulsel van losse punten: dat geeft vanzelf vlakke breukvlakken met scherpe randen. Daarna één keer verfijnd en geschaafd.
+function omhulsel(P) { const F = [], n = P.length, a = new T.Vector3, b = new T.Vector3, c = new T.Vector3; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) { a.subVectors(P[j], P[i]); b.subVectors(P[k], P[i]); a.cross(b); let o = 0, l = 0; for (let q = 0; q < n && !(o && l); q++) if (q !== i && q !== j && q !== k) { const d = c.subVectors(P[q], P[i]).dot(a); if (d > 1e-7) o = 1; else if (d < -1e-7) l = 1; } if (!(o && l)) F.push(o ? [P[i], P[k], P[j]] : [P[i], P[j], P[k]]); } return F; }
+function uitVlakken(F, ruw, zaad, fijn = 1) {
+  for (let r = 0; r < fijn; r++) { const G = []; for (const [a, b, c] of F) { const m = (p, q) => { const v = p.clone().add(q).multiplyScalar(.5), k = 1 + ruw * (hs(round(v.x * 90) + zaad, round(v.y * 90) + round(v.z * 90) * 3) - .55); return v.multiplyScalar(k); }, d = m(a, b), e = m(b, c), f = m(c, a); G.push([a, d, f], [d, b, e], [f, e, c], [d, e, f]); } F = G; ruw *= .5; }
+  const p = []; for (const f of F) for (const v of f) p.push(v.x, v.y, v.z); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g;
+}
+const VORM = {
+  blok(z) { const P = []; for (let i = 0; i < 15; i++) { const v = new T.Vector3(hs(i, z) - .5, hs(i, z + 1) - .5, hs(i, z + 2) - .5).normalize(); v.x *= .8 + .4 * hs(z, 4); v.y *= .62 + .3 * hs(z, 5); P.push(v.multiplyScalar(.82 + .24 * hs(i, z + 3))); } return uitVlakken(omhulsel(P), .1, z); },
+  plaat(z) { const P = [], n = 7; for (const y of [-.16, .16]) for (let i = 0; i < n; i++) { const a = (i + .7 * hs(i, z)) / n * 2 * PI, r = (.75 + .4 * hs(i, z + 1)) * (y > 0 ? .94 : 1); P.push(new T.Vector3(cos(a) * r, y + .07 * (hs(i, z + (y > 0 ? 2 : 3)) - .5), sin(a) * r)); } return uitVlakken(omhulsel(P), .035, z); },
+  scherf(z) { const P = [], n = 6; for (let i = 0; i < n; i++) { const a = (i + .6 * hs(i, z)) / n * 2 * PI; P.push(new T.Vector3(cos(a) * (.5 + .3 * hs(i, z + 1)), -.5, sin(a) * (.5 + .3 * hs(i, z + 1)))); if (i % 2) P.push(new T.Vector3(cos(a + .4) * .42 + (hs(z, 1) - .5) * .3, .25 + .5 * hs(i, z + 4), sin(a + .4) * .42)); } P.push(new T.Vector3((hs(z, 2) - .5) * .5, .75 + .5 * hs(z, 3), (hs(z, 6) - .5) * .5)); return uitVlakken(omhulsel(P), .07, z); },
+  rond(z) { const g = new T.IcosahedronGeometry(1, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), q = p.getZ(i), f = .86 + .26 * ru(x * 1.2 + z * 5 + y, q * 1.2 + y * 1.1 + z); p.setXYZ(i, x * f * 1.1, y * f * .72, q * f); } g.deleteAttribute('uv'); g.computeVertexNormals(); return glad(g); },
+};
+// gladde overgang tussen de vlakken van een bol
+function glad(g) { const p = g.attributes.position, n = g.attributes.normal, M = new Map, k = i => `${round(p.getX(i) * 400)},${round(p.getY(i) * 400)},${round(p.getZ(i) * 400)}`; for (let i = 0; i < p.count; i++) { const e = M.get(k(i)) || [0, 0, 0]; e[0] += n.getX(i); e[1] += n.getY(i); e[2] += n.getZ(i); M.set(k(i), e); } for (let i = 0; i < p.count; i++) { const e = M.get(k(i)), l = hypot(...e) || 1; n.setXYZ(i, e[0] / l, e[1] / l, e[2] / l); } return g; }
+// verweerde ijstoren: gelaagd, ingevallen en met een afgebroken top
+function toren(z) { const R = 22, S = 17, p = [], ix = []; for (let j = 0; j <= R; j++) { const v = j / R, rk = (1 - v) ** .75 * (.8 + .34 * hs(j, z)) + .07, ox = .16 * (ru(v * 3 + z, 1) - .5) * v * 3, oz = .16 * (ru(v * 3, z + 4) - .5) * v * 3; for (let i = 0; i < S; i++) { const a = i / S * 2 * PI, f = rk * (.5 + .62 * ru(cos(a) * 2 + z * 3, sin(a) * 2 + v * 3) + .3 * ru(cos(a) * 5 + z, sin(a) * 5 + v * 9)) * (1 - .13 * hs(j, z + 8)) * (.92 + .16 * hs(i * 3 + j, z)); p.push(cos(a) * f + ox, v * (1 - .06 * hs(i, z)) , sin(a) * f + oz); } } for (let j = 0; j < R; j++) for (let i = 0; i < S; i++) { const a = j * S + i, b = j * S + (i + 1) % S; ix.push(a, a + S, b, b, a + S, b + S); } const c = p.length / 3; p.push(0, .98, 0); for (let i = 0; i < S; i++) ix.push(R * S + i, c, R * S + (i + 1) % S); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); const q = g.toNonIndexed(); q.computeVertexNormals(); return q; }
+
+// ---------------------------------------------------------------- neerzetten
+// s: {S, H, p, sc, lijn, grond}. Geeft {blok, licht} terug: waar je tegenaan loopt.
+function maak(T_, {S, H, p, sc, lijn, grond}) {
+  T = T_; const w = kies(p, sc), z0 = sc.zaad || 0, kl = a => new T.Color().setRGB(...a.map(x => klem(x))), A = kl(sc.ga), B = kl(sc.gb), blok = [];
+  { // fijn raster bij de lander, grof aan de rand
+    const n = 270, R = 200, as = u => R * (.4 * u + .6 * u * u * u), ps = new Float32Array((n + 1) ** 2 * 3), cs = new Float32Array(ps.length), ix = new Uint32Array(n * n * 6), k = new T.Color, f3 = (x, z) => .55 * ru(x, z) + .28 * ru(x * 2.1 + 3, z * 2.1) + .17 * ru(x * 4.3, z * 4.3 + 7);
+    const Q = p.wereld || p.bron, lo = A.clone().multiplyScalar(1.3 * (w.hel || 1)), hi = B.clone().multiplyScalar(1.25 * (w.hel || 1));
+    for (let j = 0, i = 0; j <= n; j++) for (let q = 0; q <= n; q++, i++) {
+      const x = as(q / n * 2 - 1), z = as(j / n * 2 - 1), y = H(x, z); ps[i * 3] = x; ps[i * 3 + 1] = y; ps[i * 3 + 2] = z;
+      let m = klem((f3(x * .05 + 9 + z0, z * .05) - .3) * 2 + y * .03); k.copy(lo).lerp(hi, m);
+      // grote kleurvlekken die bij de wereld horen
+      if (Q === 'Io') { const r = f3(x * .02 + 4, z * .02); k.lerp(kl([.86, .84, .72]), stap(.66, .8, r) * .7); k.lerp(kl([.55, .2, .05]), stap(.42, .3, r) * .75); }
+      if (Q === 'Pluto') k.lerp(kl([.34, .13, .06]), stap(.52, .68, f3(x * .016 + 7, z * .016)) * .85);
+      if (Q === 'Mercury') k.lerp(kl([.5, .5, .54]), stap(.6, .78, f3(x * .03, z * .03 + 5)) * .5);
+      if (Q === 'Mars') k.lerp(kl([.17, .1, .08]), stap(.57, .72, f3(x * .018 + 2, z * .018)) * .6);
+      if (lijn) { const a = abs(f3(x * .022 + z0, z * .022) - .5), b = abs(ru(x * .05 + 7, z * .02 + 3) - .5); k.lerp(lijn, max(exp(-a * 46) * .85, exp(-b * 60) * .5)); }
+      cs[i * 3] = k.r; cs[i * 3 + 1] = k.g; cs[i * 3 + 2] = k.b;
+    }
+    for (let j = 0, i = 0; j < n; j++) for (let q = 0; q < n; q++) { const a = j * (n + 1) + q, b = a + n + 1; ix[i++] = a; ix[i++] = b; ix[i++] = a + 1; ix[i++] = a + 1; ix[i++] = b; ix[i++] = b + 1; }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(ps, 3)); g.setAttribute('color', new T.BufferAttribute(cs, 3)); g.setIndex(new T.BufferAttribute(ix, 1)); g.computeVertexNormals(); const m = new T.Mesh(g, grondMat(w)); m.receiveShadow = true; S.add(m);
+  }
+  const stofk = sc.ga.map((x, i) => x * .5 + sc.gb[i] * .6), kr = kl(w.kr || stofk), o = new T.Object3D, c = new T.Color, hel = (x, z) => hypot(H(x + .5, z) - H(x - .5, z), H(x, z + .5) - H(x, z - .5));
+  const zet = (g, m, lijst) => { const q = new T.InstancedMesh(g, m, lijst.length); lijst.forEach(([x, z, r, diep, plat], i) => { o.position.set(x, H(x, z) + r * diep, z); o.rotation.set(plat ? (random() - .5) * .16 : (random() - .5) * .7, random() * 6.3, plat ? (random() - .5) * .16 : (random() - .5) * .7); o.scale.set(r * (.85 + random() * .35), r * (.8 + random() * .35), r * (.85 + random() * .35)); o.updateMatrix(); q.setMatrixAt(i, o.matrix); q.setColorAt(i, c.copy(kr).multiplyScalar(.72 + random() * .6)); }); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; S.add(q); return q; };
+  // rotsvelden: hoopjes van groot naar klein, met kale stukken ertussen
+  for (const [soort, n, r1, r2] of w.st) {
+    const ijs = soort === 'scherf', mat = rotsMat(w, stofk, {ijs, vlak: soort !== 'rond', stof: ijs ? .35 : .8}), L = [[], [], []]; let hx = 0, hz = 0, hr = 1;
+    for (let i = 0; i < n; i++) { if (i % 11 === 0) { for (let t = 0; t < 12; t++) { const r = 14 + sqrt(random()) * 108, a = random() * 2 * PI; hx = cos(a) * r; hz = sin(a) * r; if (hel(hx, hz) < .7) break; } hr = 3 + random() * 7; } const eerst = i % 11 === 0, los = random() < .22, a = random() * 2 * PI, d = eerst ? 0 : hr * (.3 + random()), x = los ? cos(a) * (12 + sqrt(random()) * 112) : hx + cos(a) * d, z = los ? sin(a) * (12 + sqrt(random()) * 112) : hz + sin(a) * d, r = eerst ? r2 * (.6 + random() * .4) : r1 + (r2 - r1) * .62 * random() ** (p.k === 'puin' ? 1.7 : 2.3); if (hypot(x, z) < 8 + r) continue; L[i % 3].push([x, z, r, soort === 'plaat' ? .06 : ijs ? .28 : .12 + random() * .2, soort === 'plaat']); if (r > .55 && soort !== 'plaat') blok.push([x, z, r * (ijs ? .7 : .85)]); }
+    L.forEach((l, i) => l.length && zet(VORM[soort](i * 7 + 3 + soort.length), mat, l));
+  }
+  { // losse keitjes en gruis waar je loopt: veel en klein
+    const ijs = w.st[0][0] === 'scherf', g = uitVlakken(omhulsel(Array.from({length: 9}, (_, i) => new T.Vector3(hs(i, 71) - .5, hs(i, 72) - .5, hs(i, 73) - .5).normalize().multiplyScalar(.8 + .3 * hs(i, 74)))), 0, 1, 0), m = new T.MeshStandardMaterial({color: 0xffffff, roughness: ijs ? .4 : .95, flatShading: true}), l = [];
+    for (let i = 0, hx = 0, hz = 0; i < 1700; i++) { if (i % 24 === 0) { const r = 6 + sqrt(random()) * 84, a = random() * 2 * PI; hx = cos(a) * r; hz = sin(a) * r; } const a = random() * 2 * PI, v = i % 24 < 17, d = v ? random() * 4.5 : 4 + sqrt(random()) * 82, x = (v ? hx : 0) + cos(a) * d, z = (v ? hz : 0) + sin(a) * d; if (hypot(x, z) > 4) l.push([x, z, .025 + random() ** 3.4 * .2, .25, false]); } zet(g, m, l);
+  }
+  // weerschijn van de planeet aan de hemel, en wat extra licht uit de ruimte
+  if (w.weer && sc.bol) { const q = new T.DirectionalLight(w.weer[0], w.weer[1]); q.position.set(...sc.bol).multiplyScalar(50); S.add(q); }
+  return {blok, vul: w.vul, rots: (k, opt) => rotsMat(w, stofk, opt), stofk};
+}
+// losse steen in elke kleur, voor vondsten en herkenningspunten. Met fijne breuken, ook van dichtbij.
+const brokken = []; function steen_(T_, r, k, z) { T = T_; const n = ((z | 0) % 7 + 7) % 7; brokken[n] ??= (() => { const P = []; for (let i = 0; i < 17; i++) P.push(new T.Vector3(hs(i, n + 50) - .5, (hs(i, n + 51) - .5) * .85, hs(i, n + 52) - .5).normalize().multiplyScalar(.84 + .22 * hs(i, n + 53))); return uitVlakken(omhulsel(P), .13, n, r > .9 ? 2 : 1); })(); const c = new T.Color(k), licht = c.r + c.g + c.b > 1.7; const m = rotsMat({a: '', b: ''}, [c.r, c.g, c.b], {vlak: true, stof: .25, ijs: licht}); m.color.copy(c).multiplyScalar(1.25); const q = new T.Mesh(brokken[n].clone().scale(r, r, r), m); q.castShadow = q.receiveShadow = true; return q; }
+return {steen: steen_, maak, vorm, kies, toren: (T_, z) => { T = T_; return toren(z); }, blokvorm: (T_, z) => { T = T_; const P = []; for (let i = 0; i < 19; i++) P.push(new T.Vector3(hs(i, z) - .5, (hs(i, z + 1) - .5) * .8, hs(i, z + 2) - .5).normalize().multiplyScalar(.82 + .26 * hs(i, z + 3))); return uitVlakken(omhulsel(P), .15, z, 2); }, SOORT, kaart};
+})();
