@@ -21,7 +21,7 @@ try:
   g.tap('#bdok [data-rec=groente]');g.wait_for_timeout(400);ok('groeit',g.evaluate("!!Productie.voortgang('kas')"));g.wait_for_timeout(3000);sh(g,'3les')
   g.tap('#bmerk [data-k=bord]');g.wait_for_timeout(1500);sh(g,'4bord');g.tap('#bdok [data-lev="0"]');g.wait_for_timeout(900);sh(g,'5geleverd');ok('krediet verdiend',g.evaluate("Productie.heb('kr')==20"))
   g.evaluate("__sterren.App.terug()");g.wait_for_timeout(300);ok('terugknop sluit eerst het dok',g.evaluate("!document.getElementById('basis').hidden&&bdok.hidden"))
-  g.tap('#bpad');g.wait_for_timeout(600);sh(g,'6pad');g.tap('#bpdicht');g.tap('#bboek');g.wait_for_timeout(500);sh(g,'7boek');g.tap('#bpdicht')
+  g.tap('#bpad');g.wait_for_timeout(600);sh(g,'6pad');ok('plan open',g.evaluate('Plan.aan'));g.tap('#bplan [data-dicht]');g.tap('#bboek');g.wait_for_timeout(500);sh(g,'7boek');g.tap('#bpdicht')
   # schuiven en knijpen
   x=g.evaluate("[Basis.sc&&1]");cd=g.context.new_cdp_session(g);cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':200,'y':500}]});[cd.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':200,'y':500-i*20}]}) for i in range(1,8)];cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});g.wait_for_timeout(1500);sh(g,'8geschoven');ok('schuiven opent niets',g.evaluate("bdok.hidden&&bpan.hidden"))
   g.tap("#bterug");g.wait_for_timeout(1500);ok('basis dicht',g.evaluate("document.getElementById('basis').hidden"));g.context.close()

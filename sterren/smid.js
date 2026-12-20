@@ -2,7 +2,7 @@
 // Wat je waar vindt, klopt met hoe de natuur het maakt. Het scheppen zelf is spel.
 const Smid=(()=>{
 const $=i=>document.getElementById(i),{min,max,random,floor,round,sin,cos,PI}=Math,KEY='sterren.smid';
-const STOF={ijzer:{n:'IJzer',k:'#b9c0c8'},ijs:{n:'Water',k:'#8fd3ff'},koolstof:{n:'Koolstof',k:'#8d8f99'},zuurstof:{n:'Zuurstof',k:'#7fa8ff'},silicium:{n:'Silicium',k:'#c79bff'},titaan:{n:'Titanium',k:'#7fe0c4'},goud:{n:'Goud',k:'#ffd04a'},licht:{n:'Sterrenlicht',k:'#fff3c4'},kristal:{n:'Grotkristal',k:'#ffb24a'}};
+const STOF={ijzer:{n:'IJzer',k:'#b9c0c8'},ijs:{n:'Water',k:'#8fd3ff'},koolstof:{n:'Koolstof',k:'#8d8f99'},zuurstof:{n:'Zuurstof',k:'#7fa8ff'},silicium:{n:'Silicium',k:'#c79bff'},titaan:{n:'Titanium',k:'#7fe0c4'},goud:{n:'Goud',k:'#ffd04a'},licht:{n:'Sterrenlicht',k:'#fff3c4'},kristal:{n:'Grotkristal',k:'#ffb24a'},zwavel:{n:'Zwavel',k:'#f2d21b'},zout:{n:'Zeezout',k:'#f0dfa8'},stikstof:{n:'Stikstofijs',k:'#d4e4ee'}};
 // hitte per seconde laden, verdeling van de buit, waarom
 const PLEK={
 rots:{n:'Rotswereld',h:.08,b:{ijzer:.84,silicium:.12,titaan:.04},w:'In de grond van rotswerelden zit veel ijzer. Op Mars is het verroest, en daarom is hij rood.'},
@@ -16,8 +16,15 @@ nevel:{n:'Nevel',h:.1,b:{zuurstof:.4,koolstof:.4,ijs:.2},w:'In zulke wolken zwev
 rest:{n:'Ontplofte ster',h:.22,b:{titaan:.5,silicium:.25,ijzer:.25},w:'Bij een supernova ontstaat onder meer titanium. Telescopen zagen het gloeien in de resten.'},
 wit:{n:'Ontplofte witte dwerg',h:.22,b:{ijzer:.6,titaan:.4},w:'Dit soort ontploffing maakt enorm veel ijzer. Een flink deel van het ijzer in je bloed is zo ontstaan.'},
 kilo:{n:'Botsende neutronensterren',h:.26,b:{goud:.5,titaan:.5},w:'Toen dit in 2017 gebeurde, ontstond naar schatting meerdere keren het gewicht van de aarde aan goud.'}};
-const SCHIP={schild:{n:'Ruimtepak',t:'Je zuurstof gaat langer mee, vooral bij hete sterren.',k:[{ijzer:6},{ijzer:10,koolstof:6},{koolstof:14,silicium:5,kristal:3},{silicium:18,titaan:7,kristal:5},{titaan:14,goud:5,licht:4,kristal:9}]},
-ruim:{n:'Rugzak',t:'Je kunt 5 kilo meer dragen.',k:[{ijzer:8},{ijzer:16,ijs:4},{koolstof:12,ijzer:12},{silicium:18,koolstof:18},{titaan:14,silicium:22}]},
+const SCHIP={
+zuurstof:{n:'Zuurstof',t:'',k:[{ijzer:4,ijs:3},{zuurstof:6,ijzer:6},{zuurstof:10,silicium:4,kristal:2},{zuurstof:16,titaan:4,kristal:3},{titaan:8,goud:2,kristal:4}]},
+warm:{n:'Verwarming',t:'',k:[{ijzer:5},{koolstof:7},{koolstof:10,zwavel:2,kristal:2},{koolstof:16,zwavel:4,kristal:3},{titaan:6,goud:2,licht:1,kristal:4}]},
+koel:{n:'Koeling',t:'',k:[{ijs:5,ijzer:3},{ijs:8,silicium:3},{silicium:8,ijs:10,kristal:2},{silicium:14,stikstof:3,kristal:3},{titaan:6,stikstof:5,goud:2,kristal:4}]},
+straling:{n:'Stralingsschild',t:'',k:[{ijzer:6},{ijzer:12,ijs:4},{titaan:4,ijzer:12,kristal:2},{titaan:8,koolstof:12,kristal:3},{titaan:12,goud:4,kristal:4}]},
+energie:{n:'Accu',t:'',k:[{ijzer:4,silicium:2},{silicium:6,koolstof:3},{silicium:8,zout:3,kristal:2},{silicium:14,zout:5},{goud:4,licht:2,zout:6}]},
+beweging:{n:'Beweging',t:'',k:[{ijs:4,koolstof:2},{zuurstof:6,ijzer:6},{zuurstof:8,titaan:3,kristal:1},{titaan:6,zuurstof:14},{titaan:10,licht:2}]},
+pantser:{n:'Pantser',t:'',k:[{ijzer:6},{ijzer:10,silicium:3},{titaan:4,silicium:6,kristal:2},{titaan:8,silicium:10},{titaan:12,goud:3}]},
+ruim:{n:'Rugzak',t:'Je draagt 10 kilo meer. Bij niveau 2 en 4 krijg je er een vak voor voorraad bij.',k:[{ijzer:8},{ijzer:16,ijs:4},{koolstof:12,ijzer:12},{silicium:18,koolstof:18},{titaan:14,silicium:22}]},
 boor:{n:'Scanner',t:'Je scan reikt verder en vindt meer.',k:[{ijzer:5,ijs:3},{ijzer:12,koolstof:4},{koolstof:12,silicium:5},{silicium:18,titaan:7},{titaan:12,goud:5}]},
 motor:{n:'Motor',t:'Elke vlucht kost 8 procent minder brandstof. Zo kom je verder op één tank.',k:[{ijs:8},{ijs:14,koolstof:6},{zuurstof:12,ijs:12},{zuurstof:26,titaan:8},{zuurstof:32,goud:6,licht:4}]}};
 const BOUW={zon:{n:'Zonnepanelen',t:'Je tank vult zichzelf drie keer zo snel bij.',k:{ijzer:12,ijs:4}},garage:{n:'Garage',t:'Bij elke landing staat er een wagen klaar, ruim twee keer zo snel als rennen. Het record op de maan is 18 km/u, uit 1972.',k:{ijzer:16,koolstof:4}},kas:{n:'Kas',t:'Levert na elke vlucht 2 water. Planten groeien echt in maangrond: dat lukte in 2022 op aarde.',k:{ijs:14,ijzer:8}},haven:{n:'Landingsplaats',t:'Je sonde brengt anderhalf keer zoveel mee.',k:{ijzer:20,ijs:8}},smelter:{n:'Smelterij',t:'Maakt platen en glas. Andere verbeteringen kosten een vijfde minder.',k:{ijzer:12,ijs:4}},telescoop:{n:'Telescoop',t:'Je scant elke landingsplek alvast vanuit de lucht: wat dichtbij ligt, zie je meteen.',k:{koolstof:12,silicium:10}},antenne:{n:'Antenne',t:'Je sonde kan naar sterren, en je weet een dag vooruit wanneer er alarm is.',k:{silicium:16,titaan:4}},museum:{n:'Museum',t:'Hier staat alles wat je onderweg ontdekte. Vol trots, zonder nut.',k:{titaan:12,goud:3}}};
@@ -32,6 +39,8 @@ const LJ=9.4607e12,ALARM=[{n:'De botsing van 2017',s:'kilo',d:1.3e8,kl:[.75,.8,1
 {n:'Supernova 1987A',s:'rest',d:1.68e5,kl:[1,.6,.45],hip:30438,t:'In 1987 ontplofte er een ster in een klein buurstelsel. Voor het eerst sinds 1604 kon je er een gewoon met je ogen zien.'},
 {n:'De ster van Kepler, 1604',s:'wit',d:1.7e4,kl:[1,.9,.7],hip:80763,t:'De laatste ontploffing in onze eigen Melkweg die mensen met het blote oog zagen. Johannes Kepler volgde hem een jaar lang.'}];
 // ---- opslag
+// pakonderdelen. Wie al een ruimtepak had (schild), houdt voor elk onderdeel dat niveau
+const PAK=['zuurstof','warm','koel','straling','energie','beweging','pantser'];
 let App=null,s={};const ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 function laadop(){s={};try{s=ob(JSON.parse(Proef.lees(KEY)||'{}'))}catch{}for(const k of['m','sch','geb','klaar'])s[k]=ob(s[k])}laadop();
 // testmodus: na elke wijziging is alles weer vol
@@ -39,7 +48,7 @@ function vul(){for(const k in STOF)s.m[k]=Proef.VEEL;s.sp=ob(s.sp);for(const k o
 const bewaar=()=>{if(Proef.aan)vul();try{localStorage.setItem(Proef.key(KEY),JSON.stringify(s))}catch{}};
 // wisselen tussen testmodus en normaal: elk zijn eigen opslag
 function wisselProef(){bewaar();Proef.zet(!Proef.aan);laadop();Avond.laadop();if(Proef.aan)bewaar();vers()}
-const heb=k=>+s.m[k]||0,lvl=k=>min(5,+s.sch[k]||0),geb=k=>!!s.geb[k],geef=(k,n)=>{s.m[k]=heb(k)+n};
+const heb=k=>+s.m[k]||0,lvl=k=>k==='schild'?PAK.reduce((a,q)=>a+lvl(q),0)/PAK.length|0:min(5,+(PAK.includes(k)?s.sch[k]??(k==='beweging'?max(s.sch.schild||0,s.sch.motor||0):s.sch.schild):s.sch[k])||0),geb=k=>!!s.geb[k],geef=(k,n)=>{s.m[k]=heb(k)+n};
 // elke avond nieuwe taken
 function vers(){const d=Avond.dag();if(s.dag===d)return;s.dag=d;s.op=0;s.klaar={};bewaar()}
 // ---- brandstof: waterstof en zuurstof, gemaakt van water. Zonnepanelen vullen langzaam bij, ook als de app dicht is.
@@ -54,7 +63,7 @@ const water=p=>{const t=vlucht(p)-tank();return t<=0?0:Math.ceil(t/PERWATER)},ha
 const zonTijd=p=>Math.ceil((vlucht(p)-tank()-heb('ijs')*PERWATER)/perUur()*60);
 function tanken(n){tank();n=min(n??99,heb('ijs'),Math.ceil((ruimte()-s.tk)/PERWATER));if(n<1)return 0;s.m.ijs=heb('ijs')-n;s.tk=min(ruimte(),s.tk+n*PERWATER);bewaar();return n}
 const prijs=k=>geb('smelter')?Object.fromEntries(Object.entries(k).map(([a,n])=>[a,max(1,Math.ceil(n*.8))])):k,kan=k=>Object.entries(k).every(([a,n])=>heb(a)>=n),betaal=k=>{for(const a in k)s.m[a]=heb(a)-k[a]};
-function verbeter(k){const l=lvl(k);if(l>4)return false;const p=prijs(SCHIP[k].k[l]);if(!kan(p))return false;betaal(p);s.sch[k]=l+1;bewaar();telt('smeed');return true}
+function verbeter(k){const l=lvl(k);if(!SCHIP[k]||l>4)return false;const p=prijs(SCHIP[k].k[l]);if(!kan(p))return false;betaal(p);s.sch[k]=l+1;bewaar();telt('smeed');return true}
 function bouw(k){const p=prijs(BOUW[k].k);if(geb(k)||BOUW[k].op&&!marsOpen()||!kan(p))return false;betaal(p);s.geb[k]=Avond.dag();bewaar();telt('smeed');return true}
 const rij=b=>Object.entries(b).filter(e=>e[1]).map(([k,n])=>`<span class="stof" style="--k:${STOF[k].k};--i:url(ic/${k}.webp)"><i></i>${n} ${STOF[k].n.toLowerCase()}</span>`).join('');
 const kost=(k,vast)=>Object.entries(vast?k:prijs(k)).map(([a,n])=>`<span class="stof ${heb(a)<n?'mis':''}" style="--k:${STOF[a].k};--i:url(ic/${a}.webp)"><i></i>${min(heb(a),n)}/${n} ${STOF[a].n.toLowerCase()}</span>`).join('');
@@ -63,7 +72,7 @@ function stuur(k){if(s.sonde||SONDE[k].eis&&!geb(SONDE[k].eis))return false;s.so
 const sondeKlaar=()=>!!s.sonde&&(s.sonde.v<=0||Date.now()>=s.sonde.t);
 function haalSonde(){if(!sondeKlaar())return null;const q=SONDE[s.sonde.k]||SONDE.gordel,u={};for(const[a,[x,y]]of Object.entries(q.b))u[a]=round((x+random()*(y-x))*(geb('haven')?1.5:1));for(const a in u)geef(a,u[a]);s.sonde=null;bewaar();return{n:q.n,t:q.t,u}}
 // ---- taken: elke avond drie, met beloning. De eerste avond leren ze je het spel.
-const DOE={buit:{n:'Maak je eerste landing',t:'Verken de maan en breng iets mee naar de lander.',ga:'p:Moon'},puin:{n:'Breng iets mee van een planetoïde',t:'Je komt ze tegen op weg naar Jupiter en verder.',ga:'p:Jupiter'},ijs:{n:'Haal water op een ijswereld',t:'Europa is bijna helemaal van ijs.',ga:'m:Europa'},rood:{n:'Zoek koolstof bij een reuzenster',t:'Aldebaran is het rode oog van de Stier.',ga:'s:21421'},blauw:{n:'Durf een blauwe reus aan',t:'Spica is ruim drie keer zo heet als de zon. Je zuurstof gaat er snel op.',ga:'s:65474'},sonde:{n:'Stuur je sonde weg',t:'Dat doe je bij Sonde.',tab:'sonde'},smeed:{n:'Verbeter of bouw iets',t:'Een beter ruimtepak kost 6 ijzer.',tab:'schip'},nieuw:{n:'Ontdek twee nieuwe dingen onderweg',t:'Wat je nog niet kent, staat in je logboek met een vraagteken.',x:2},spring:{n:'Maak een sprong op een andere wereld',t:'Op de maan kom je zes keer zo hoog.',ga:'p:Moon'},keus:{n:'Kies een weg bij een splitsing',t:'Elke lange reis heeft er een.'}};
+const DOE={buit:{n:'Maak je eerste landing',t:'Verken de maan en breng iets mee naar de lander.',ga:'p:Moon'},puin:{n:'Breng iets mee van een planetoïde',t:'Je komt ze tegen op weg naar Jupiter en verder.',ga:'p:Jupiter'},ijs:{n:'Haal water op een ijswereld',t:'Europa is bijna helemaal van ijs.',ga:'m:Europa'},rood:{n:'Zoek koolstof bij een reuzenster',t:'Aldebaran is het rode oog van de Stier.',ga:'s:21421'},blauw:{n:'Durf een blauwe reus aan',t:'Spica is ruim drie keer zo heet als de zon. Je zuurstof gaat er snel op.',ga:'s:65474'},sonde:{n:'Stuur je sonde weg',t:'Dat doe je bij Sonde.',tab:'sonde'},smeed:{n:'Verbeter of bouw iets',t:'Betere verwarming kost 5 ijzer.',tab:'schip'},nieuw:{n:'Ontdek twee nieuwe dingen onderweg',t:'Wat je nog niet kent, staat in je logboek met een vraagteken.',x:2},spring:{n:'Maak een sprong op een andere wereld',t:'Op de maan kom je zes keer zo hoog.',ga:'p:Moon'},keus:{n:'Kies een weg bij een splitsing',t:'Elke lange reis heeft er een.'}};
 const LEVER=[['De kok op de basis wil soep koken.',{ijs:8},{koolstof:5}],['De monteur heeft schroeven nodig.',{ijzer:10},{silicium:3}],['Het lab maakt filters voor schone lucht.',{koolstof:8},{zuurstof:5}],['De kas heeft dorst.',{ijs:10},{zuurstof:4}],['Het lab bouwt een zonnecel.',{silicium:5},{titaan:1}],['De dokter wil een voorraad zuurstof.',{zuurstof:8},{titaan:2}],['Er moet een deur vervangen worden.',{ijzer:14},{koolstof:7}]];
 const KRIJG={buit:{ijzer:6},puin:{ijzer:6},ijs:{ijs:6},rood:{koolstof:5},blauw:{silicium:5},sonde:{ijs:4},smeed:{koolstof:3},nieuw:{zuurstof:4},spring:{ijzer:5},keus:{koolstof:4}};
 function taken(){vers();const d=Avond.dag();if(s.taak?.dag===d&&Array.isArray(s.taak.l)&&!s.taak.l.every(t=>t.af))return s.taak.l;const rn=(s.taak?.dag===d&&s.taak.r||0)+1;let l;if(!s.begonnen){s.begonnen=d;l=['buit','smeed','sonde'].map(k=>({k,n:0}))}else{const r=Onderweg.zaad('taak'+d+(rn>1?'r'+rn:'')),kan=Object.keys(DOE).filter(k=>k!=='buit'&&(k!=='blauw'||lvl('schild')>0)&&(k!=='nieuw'||Avond.over()>1)&&(k!=='smeed'||r()<.3)),u=[];while(u.length<3)u.push(kan.splice(floor(r()*kan.length),1)[0]);l=[...u.map(k=>({k,n:0}))]}s.taak={dag:d,l,r:rn};bewaar();return l}
@@ -85,7 +94,7 @@ function plek(q){if(!q||q.start||q.keus)return null;const k=q.o?.alarm||(q.ster?
 const dubbel=p=>!!(p.o?.v&&!p.o.alarm&&Avond.moment(p.o).k.alt>10);
 const knop=q=>{const p=plek(q);if(!p)return'';const w=water(p);return haalt(p)?`<button class="buit" data-k="land">Landen<small>${w?`kost ${w} water`:`${vlucht(p)}% brandstof`}${dubbel(p)?', dubbel':''}</small></button>`:`<button class="buit" data-k="land">Tank te leeg<small>${round(tank())}% van ${vlucht(p)}%</small></button>`};
 // ---- vertrekken kost brandstof; is die op, dan splitst je basis water. De maan haal je altijd.
-function start(p){if(!haalt(p))return false;const w=min(water(p),heb('ijs'));s.m.ijs=heb('ijs')-w;s.tk=max(0,s.tk+w*PERWATER-vlucht(p));s.vl=(s.vl||0)+1;bewaar();return true}
+function start(p){if(!haalt(p))return false;Uitrusting.pakIn(p);const w=min(water(p),heb('ijs'));s.m.ijs=heb('ijs')-w;s.tk=max(0,s.tk+w*PERWATER-vlucht(p));s.vl=(s.vl||0)+1;bewaar();return true}
 // ---- landen: de buit komt pas binnen als je lander thuis is
 function thuis(p,u){const x2=dubbel(p),r={};for(const k in u)if(u[k])r[k]=u[k]*(x2?2:1);for(const k in r)geef(k,r[k]);const buit=Object.keys(r).length>0,vol=p.k==='ijs'&&u.ijs?min(ruimte()-tank(),u.ijs*8):0;tank();s.tk=min(ruimte(),s.tk+vol);const e={};if(buit){Productie.ronde();if(s.sonde)s.sonde.v=(s.sonde.v??3)-1;if(geb('kas'))e.ijs=2;if(geb('moxie'))e.zuurstof=2;if(geb('ijsboor'))e.ijs=(e.ijs||0)+3;if(geb('mkas'))e.koolstof=2;if(['ster','rood','blauw'].includes(p.k))e.licht=1}for(const k in e)geef(k,e[k]);if(Object.keys(r).length){telt('buit');telt(p.k)}bewaar();return{u:r,x2,vol,e}}
 // verzameling: welk mineraal je al eens oppakte
@@ -96,4 +105,4 @@ function bekend(){const l=VAST.map(i=>App.obj[i]).filter(Boolean),g=ob(Avond.log
 function licht(){vers();geef('licht',1);bewaar();App.meld('Zelf gevonden: 1 sterrenlicht voor je maanbasis.')}
 const kort=()=>takenOpen()?'een taak is klaar':sondeKlaar()?'je sonde is terug':alarm()?'sterrenalarm vanavond':`tank ${round(tank()/ruimte()*100)}%`;
 function begin(a){App=a;if(Proef.aan)bewaar();vers();if(s.open){const u=ob(s.open);s.open=null;for(const k in u)if(STOF[k]&&u[k]>0)geef(k,u[k]);bewaar()}}
-return{wisselProef,bewaar,DOE,LEVER,loon,taken,taakKlaar,telt,innen,takenOpen,marsOpen,tank,ruimte,vlucht,water,haalt,ring,tanken,zonTijd,PERWATER,ken,vond,STOF,PLEK,SCHIP,BOUW,SONDE,ALARM,begin,heb,lvl,geb,verbeter,bouw,kost,prijs,kan,rij,stuur,sondeKlaar,haalSonde,alarm,alarmDoel,plek,knop,start,thuis,bekend,knal,licht,kort,sterSoort,get s(){return s},geef}})();
+return{PAK,wisselProef,bewaar,DOE,LEVER,loon,taken,taakKlaar,telt,innen,takenOpen,marsOpen,tank,ruimte,vlucht,water,haalt,ring,tanken,zonTijd,PERWATER,ken,vond,STOF,PLEK,SCHIP,BOUW,SONDE,ALARM,begin,heb,lvl,geb,verbeter,bouw,kost,prijs,kan,rij,stuur,sondeKlaar,haalSonde,alarm,alarmDoel,plek,knop,start,thuis,bekend,knal,licht,kort,sterSoort,get s(){return s},geef}})();

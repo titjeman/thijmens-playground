@@ -24,13 +24,13 @@ const L = {
   anhydriet:   {n: 'Anhydriet', s: 'zuurstof', v: 'blokken', k: [0xc9b79a, 0x9a8260], r: .4, t: 'Gips zonder water. Onderzoekers denken dat het hier ontstaat als zwavelgas uit de lucht reageert met het gesteente.'},
   ventitaan:   {n: 'Titaniet', s: 'titaan', v: 'octa', k: [0x7a5a18, 0x3f2d0e], r: .25, t: 'De Venera-landers maten titanium in het gesteente. In welk mineraal het precies zit, weten we nog niet.'},
   // io
-  zwavel:      {n: 'Zwavel', s: null, v: 'naald', k: [0xf2d21b, 0xb87a10], r: .3, g: .08, t: 'Felgeel, uit de vulkanen. Afhankelijk van hoe heet het was, wordt zwavel geel, oranje, rood of bijna zwart. Daarom ziet Io eruit als een pizza.'},
+  zwavel:      {n: 'Zwavel', s: 'zwavel', v: 'naald', k: [0xf2d21b, 0xb87a10], r: .3, g: .08, t: 'Felgeel, uit de vulkanen. Afhankelijk van hoe heet het was, wordt zwavel geel, oranje, rood of bijna zwart. Daarom ziet Io eruit als een pizza.'},
   so2rijp:     {n: 'Zwaveldioxiderijp', s: 'zuurstof', v: 'rijp', k: [0xf4f2ea, 0xd8d4b0], r: .4, t: 'Wit als sneeuw, maar gemaakt van vulkaangas dat bevroor zodra het de ruimte raakte. De witte vlekken op Io zijn hiervan.'},
   lavaglas:    {n: 'Vers lavaglas', s: 'silicium', v: 'scherf', k: [0x0d0c10, 0x33203a], r: .06, t: 'Lava die zo snel afkoelde dat er geen kristallen konden groeien. De lava van Io is heter dan bijna alles wat op aarde uit een vulkaan komt.'},
   iobasalt:    {n: 'Iolava', s: 'ijzer', v: 'bel', k: [0x1d1a19, 0x55402a], t: 'Gestolde lava vol belletjes. Io vernieuwt zijn oppervlak zo snel dat er geen enkele inslagkrater te vinden is.'},
   // europa en ijsmanen
   oceaanijs:   {n: 'Oceaanijs', s: 'ijs', v: 'kristal', k: [0xa9dcf2, 0x3f8fb8], r: .05, g: .05, t: 'Helder ijs dat ooit zeewater was. Onder de korst van Europa zit waarschijnlijk meer water dan in alle oceanen van de aarde.'},
-  zeezout:     {n: 'Zeezout van Europa', s: null, v: 'kubus', k: [0xf0dfa8, 0xd0a850], r: .18, t: 'Gewoon keukenzout, geel geworden door de straling van Jupiter. De Hubble-telescoop herkende het in 2019.'},
+  zeezout:     {n: 'Zeezout van Europa', s: 'zout', v: 'kubus', k: [0xf0dfa8, 0xd0a850], r: .18, t: 'Gewoon keukenzout, geel geworden door de straling van Jupiter. De Hubble-telescoop herkende het in 2019.'},
   peroxide:    {n: 'Peroxide-ijs', s: 'zuurstof', v: 'rijp', k: [0xdcecff, 0x8fb4e8], r: .2, t: 'Straling maakt uit gewoon ijs waterstofperoxide. Hetzelfde spul waarmee je een wondje schoonmaakt. Zakt het in de oceaan, dan zou leven er energie uit kunnen halen.'},
   co2ijs:      {n: 'Koolzuurijs', s: 'koolstof', v: 'vuilijs', k: [0xe6ecec, 0x9aa4a6], r: .3, t: 'Bevroren CO₂. De Webb-telescoop zag in 2023 dat het op Europa uit de oceaan eronder komt. Koolstof is een bouwsteen van leven.'},
   zuurstofijs: {n: 'Bevroren zuurstof', s: 'zuurstof', v: 'kristal', k: [0xc4d6ff, 0x5f7fd8], r: .08, t: 'Zuurstof opgesloten in ijs. Telescopen zagen het in 1995 op Ganymedes. Straling slaat het los uit water.'},
@@ -39,7 +39,7 @@ const L = {
   // titan, pluto
   tholine:     {n: 'Tholine', s: 'koolstof', v: 'teer', k: [0x7a3410, 0x2f1206], r: .22, t: 'Kleverig oranjebruin spul dat uit de lucht valt. Zonlicht maakt het van methaan en stikstof. Zoiets kan ook op de jonge aarde zijn gebeurd.'},
   ijskiezel:   {n: 'IJskiezels', s: 'ijs', v: 'kiezels', k: [0xc9a878, 0x8a6a48], r: .35, t: 'Ronde kiezels, maar van ijs zo hard als steen. De sonde Huygens landde er in 2005 tussen. Ze zijn rondgerold door rivieren van vloeibaar methaan.'},
-  stikstofijs: {n: 'Stikstofijs', s: null, v: 'blokken', k: [0xd8dcdc, 0xa4b0b8], r: .14, t: 'Het gas waar wij voor driekwart in ademen, hier bevroren tot een gletsjer. Het is zacht en stroomt langzaam, als tandpasta.'},
+  stikstofijs: {n: 'Stikstofijs', s: 'stikstof', v: 'blokken', k: [0xd8dcdc, 0xa4b0b8], r: .14, t: 'Het gas waar wij voor driekwart in ademen, hier bevroren tot een gletsjer. Het is zacht en stroomt langzaam, als tandpasta.'},
   methaanijs:  {n: 'Methaanijs', s: 'koolstof', v: 'naald', k: [0xe4c8b4, 0xa87860], r: .22, t: 'Bevroren aardgas. Op Pluto staan er messcherpe richels van, zo hoog als een flatgebouw en hoger.'},
   // planetoiden en kometen
   kamaciet:    {n: 'IJzernikkel', s: 'ijzer', v: 'metaal', k: [0xb4b8bb, 0x3a3430], m: 1, r: .22, t: 'Puur metaal uit het hart van een mislukte planeet. Lang voordat mensen ijzer konden smelten, maakten ze er al messen en kralen van.'},
@@ -75,7 +75,7 @@ const W = {
   komeet:   {kometenijs: .7, donkerstof: .3},
   psyche:   {kamaciet: .46, pallasiet: .24, magnetiet: .18, goudader: .12},
   puin:     {kamaciet: .44, pallasiet: .18, natteklei: .22, meteorijzer: .13, goudader: .03},
-  ster:     {diamant: .18, grafiet: .3, kwarts: .22, magnetiet: .3},
+  ster:     {diamant: .06, grafiet: .34, kwarts: .28, magnetiet: .32},
   rood:     {sic: .5, grafiet: .28, korund: .22},
   blauw:    {korund: .4, amethist: .42, rutiel: .18},
   rest:     {rutiel: .45, amethist: .25, magnetiet: .3},
@@ -93,6 +93,10 @@ const trek = l => { let r = Math.random(); for (const k in l) if ((r -= l[k]) <=
 // de grote vondst: op elke wereld iets wat bij die wereld hoort, niet vier keer hetzelfde koolzuurijs
 const GROOT = {Mercury: 'grafiet', Europa: 'co2ijs', Ganymede: 'zuurstofijs', Callisto: 'donkerstof', Titan: 'tholine', Pluto: 'methaanijs', enceladus: 'silica', ceres: 'soda'};
 const zeldzaam = p => { const g = GROOT[p.wereld] || GROOT[p.bron]; if (g) return g; const l = lijst(p), m = Object.keys(l).filter(i => L[i].s); return m.sort((a, b) => l[a] - l[b])[0]; };
+// zeldzaamheid: 0 gewoon, 1 ongewoon, 2 zeldzaam, 3 episch, 4 legendarisch. Dezelfde schaal in labels, rugzak, boek en kennis
+const RAAR = {oranjeglas: 1, maanijs: 1, gips: 1, olivijn: 1, meteorijzer: 1, anhydriet: 1, so2rijp: 1, co2ijs: 1, peroxide: 1, soda: 1, magnetiet: 1, methaanijs: 1, kwarts: 1,
+  ilmeniet: 2, opaal: 2, zwavel: 2, lavaglas: 2, zeezout: 2, silica: 2, zuurstofijs: 2, stikstofijs: 2, pallasiet: 2, sic: 2, marsilmeniet: 3, ventitaan: 3, korund: 3, amethist: 3, rutiel: 3, grotkristal: 3, goudader: 4, diamant: 4};
+const raar = id => RAAR[id] || 0, RKL = ['#c4d0cc', '#7fd98a', '#6fb6ff', '#c98aff', '#ffb52e'], AANTAL = [1, .9, .75, .55, .4];
 const KG = {kristal: .5, ijzer: 1.4, goud: 1.4, titaan: 1.1};
 const kg = id => KG[L[id]?.s] || .9;
 const stoffen = p => { const u = {}; for (const i in lijst(p)) if (L[i].s) u[L[i].s] = (u[L[i].s] || 0) + lijst(p)[i]; return u; };
@@ -184,5 +188,5 @@ function plaatje(b, id, n = 200) { if (plaatjes[id]) return plaatjes[id]; try { 
 // hemel als spiegelbeeld, zodat metaal en ijs echt glanzen
 function omgeving(T, ren, boven, grond, zd, zk) { const S = new T.Scene(), g = new T.SphereGeometry(10, 32, 24), p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const h = p.getY(i) / 10; const k = h > 0 ? boven.map((x, j) => x * (.55 + .45 * h) + .02) : grond.map(x => x * (.5 + .5 * -h)); c.push(...k); } g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); S.add(new T.Mesh(g, new T.MeshBasicMaterial({vertexColors: true, side: T.BackSide}))); const z = new T.Mesh(new T.SphereGeometry(1.1, 16, 12), new T.MeshBasicMaterial({color: new T.Color(...zk.map(x => x * 9))})); z.position.set(...zd).normalize().multiplyScalar(8); S.add(z); const pm = new T.PMREMGenerator(ren), r = pm.fromScene(S, .03); pm.dispose(); return r.texture; }
 const meetellen = Object.keys(L);
-return {L, W, lijst, voor, trek, zeldzaam, kg, stoffen, naarStof, maak, plaatje, omgeving, alle: meetellen};
+return {L, W, raar, RKL, AANTAL, lijst, voor, trek, zeldzaam, kg, stoffen, naarStof, maak, plaatje, omgeving, alle: meetellen};
 })();

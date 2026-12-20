@@ -60,14 +60,14 @@ function tik(s, dt, o) {
 
   const wens = s.yaw - atan2(jx, jy);
   if (s.rijdt) {
-    const da = j > .08 ? hoek(wens - s.draai) : 0, doel = j > .08 ? (s.accu > 0 ? 14 : 2.6) * j * max(.25, cos(da)) : 0;
+    const da = j > .08 ? hoek(wens - s.draai) : 0, doel = j > .08 ? (s.accu > 0 ? 14 : 2.6) * (s.rem ?? 1) * j * max(.25, cos(da)) : 0;
     s.vaart = naar(s.vaart || 0, doel, dt, j > .08 ? .8 : .45);
     const stuur = (.5 + 1.5 * min(1, s.vaart / 5)) * dt; s.draai += max(-stuur, min(stuur, da));
     s.wx = sin(s.draai) * s.vaart; s.wz = cos(s.draai) * s.vaart;
   } else {
     // volle duim vooruit: na een tel ga je sprinten, tot je adem op is
-    s.lucht_ ??= 1; s.vol = j > .95 && jy > .2 ? (s.vol || 0) + dt : 0; const sprint = s.vol > .3 && !s.moe && !s.zwaar && !nat; s.sprint = naar(s.sprint || 0, sprint ? 1 : 0, dt, .18); s.lucht_ = max(0, min(1, s.lucht_ + dt * (sprint ? -1 / VOL : j < .5 ? .22 : .1))); if (s.lucht_ <= 0) s.moe = true; if (s.lucht_ > .35) s.moe = false;
-    const t = (tempo(j) + 2.5 * s.sprint) * (s.stijf ?? 1) * (s.ballonrem ?? 1) * (1 + .07 * motor) * (vliegt ? 1.7 : 1) * (nat ? .45 : 1) * (s.zwaar ? .72 : 1) * helling(s), licht = 1 - min(1, s.g / 9.81);
+    s.lucht_ ??= 1; s.vol = j > .95 && jy > .2 ? (s.vol || 0) + dt : 0; const sprint = s.vol > .3 && !s.moe && !s.zwaar && !nat && !s.krachtrem; s.sprint = naar(s.sprint || 0, sprint ? 1 : 0, dt, .18); s.lucht_ = max(0, min(1, s.lucht_ + dt * (sprint ? -1 / VOL : j < .5 ? .22 : .1))); if (s.lucht_ <= 0) s.moe = true; if (s.lucht_ > .35) s.moe = false;
+    const t = (tempo(j) + 2.5 * s.sprint) * (s.stijf ?? 1) * (s.rem ?? 1) * (s.ballonrem ?? 1) * (1 + .07 * motor) * (vliegt ? 1.7 : 1) * (nat ? .45 : 1) * (s.zwaar ? .72 : 1) * helling(s), licht = 1 - min(1, s.g / 9.81);
     const tau = vliegt ? .35 : s.op ? (j > .08 ? .1 : .07) * (1 + licht * .25) : j > .08 ? .28 : .9;
     s.wx = naar(s.wx, j > .08 ? sin(wens) * t : 0, dt, tau); s.wz = naar(s.wz, j > .08 ? cos(wens) * t : 0, dt, tau);
   }

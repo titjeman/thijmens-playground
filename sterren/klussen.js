@@ -36,14 +36,14 @@ function begin(s, e, T_) {
     return dk; };
 }
 const naam = q => t_('k_' + q.id), knop = (q, s) => { const K = s.ex.K; return t_(q.id === 'station' ? s.ex.accu ? 'kb_accuIn' : K.aan ? 'kb_rust' : 'kb_station' : 'kb_' + q.id); };
-function loon(s, kr, r, t) { Smid.s.kr = (+Smid.s.kr || 0) + kr; for (const k in r || {}) Smid.geef(k, r[k]); Smid.bewaar(); Klank.klaar(); navigator.vibrate?.([30, 40, 80]); s.meldw(t_(t, {n: kr}), 5200); }
+function loon(s, kr, r, t) { s.ov.kennis += 2; Smid.s.kr = (+Smid.s.kr || 0) + kr; for (const k in r || {}) Smid.geef(k, r[k]); Smid.bewaar(); Klank.klaar(); navigator.vibrate?.([30, 40, 80]); s.meldw(t_(t, {n: kr}), 5200); }
 function doe(s, q) {
   const e = s.ex, K = e.K, z = e.z; switch (q.id) {
     case 'accu': if (s.zwaar) return s.meldw(t_('handenVol'), 3000); q.weg = true; if (q.straal) q.straal.visible = false; s.S.remove(q.g); e.accu = q; s.zwaar = 1; q.g.position.set(0, 1.6, -.44); q.g.rotation.set(0, 0, PI / 2); s.ik.add(q.g); K.st.zicht = true; Klank.bouw(); s.meldw(t_('accuOp'), 4200); lawaai(s, 40); break;
     case 'station': if (e.accu) { const g = e.accu.g, [x, l] = K.st.g.vak[K.accu]; s.ik.remove(g); g.position.set(x, 1.5, 0); g.rotation.set(0, 0, 0); K.st.g.gen.add(g); l.material.color.set(0x6fe8a0); e.accu = null; s.zwaar = 0; K.accu++; Klank.bouw(); if (K.accu === K.A.accu) aan(s); else s.meldw(t_('accuNog', {n: K.A.accu - K.accu}), 4200); } else if (K.aan) { s.o2 = 1; Klank.adem(); s.meldw(t_('postVol'), 2600); } else s.meldw(t_('stationUit', {n: K.A.accu - K.accu}), 5200); break;
     case 'paal': { q.weg = true; if (q.straal) q.straal.visible = false; s.S.remove(q.g); const g = paal(); g.position.set(q.x, s.H(q.x, q.z), q.z); s.S.add(g); (K.pg ??= []).push(g); K.palen++; let k = 0; for (const o of s.dk) if (!o.zicht && !o.weg && hypot(o.x - q.x, o.z - q.z) < 120) { o.zicht = true; Veld.baken(o); k++; } Klank.dreun(1); Klank.ping(1.4); lawaai(s, 70); if (K.palen === K.A.paal) loon(s, 60 * z, {silicium: 4}, 'palenKlaar'); else s.meldw(t_('paalOk', {k, n: K.A.paal - K.palen}), 4600); break; }
     case 'grot': if (s.zwaar) return s.meldw(t_('handenVol'), 3000); Grot.zetT(T); Grot.erin(s, K); break;
-    case 'gk': q.weg = true; s.S.remove(q.g); K.kris++; s.bij = null; Veld.pak({grotkristal: 1}); Klank.ping(1.2); lawaai(s, 26); if (K.kris === K.A.kristal) loon(s, 70 * z, {}, 'grotKlaar'); else s.meldw(t_('gkOk', {n: K.A.kristal - K.kris}), 2600); break;
+    case 'gk': q.weg = true; s.S.remove(q.g); K.kris++; s.bij = null; Veld.pak({grotkristal: 1}); Overleven.schok(s, .5); Klank.ping(1.2); lawaai(s, 26); if (K.kris === K.A.kristal) loon(s, 70 * z, {}, 'grotKlaar'); else s.meldw(t_('gkOk', {n: K.A.kristal - K.kris}), 2600); break;
     case 'bron': q.weg = true; q.g.remove(q.g.pt); s.o2 = 1; s.reserve = 0; Klank.adem(); s.meldw(t_('bronOk'), 3600); break;
     case 'schub': q.weg = true; s.S.remove(q.g); K.schub = 1; (s.mons ??= {}).schub = 1; loon(s, 150, {goud: 3}, 'schubOp'); Jagers.woest(s, e); break;
   } s.buk = 1; s.bij = null; klaar(s);

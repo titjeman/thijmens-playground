@@ -54,5 +54,5 @@ const anders = i => { bestellingen()[i] = nieuw(3); Smid.bewaar(); };
 function lever(i) { const o = bestellingen()[i]; if (!o || !kan(o.v)) return null; betaal(o.v); geef('kr', o.kr); if (o.x) for (const k in o.x) geef(k, o.x[k]); S().lv = (+S().lv || 0) + 1; S().be[i] = nieuw(3); Smid.bewaar(); return o; }
 const teLeveren = () => bestellingen().filter(o => kan(o.v)).length;
 function ruil() { if (heb('kr') < 15) return false; geef('kr', -15); geef('ijs', 5); Smid.bewaar(); return true; }
-return {RECEPT, WAARDE, BETER, begin, rechtzetten, zetAan, klaar, oogst, voortgang, ronde, beter, niveau, plekken, duur, rij, heb, kan, bestellingen, anders, lever, teLeveren, ruil, isSpul, MOOI, heeft, koop};
+return {RECEPT, WAARDE, BETER, begin, rechtzetten, zetAan, klaar, oogst, voortgang, ronde, beter, niveau, plekken, duur, rij, heb, kan, bestellingen, anders, lever, teLeveren, ruil, isSpul, betaal, geef, MOOI, heeft, koop};
 })();
