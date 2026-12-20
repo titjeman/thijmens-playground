@@ -62,6 +62,35 @@ Doel: 2 uur achter elkaar spelen zonder muur. Meten met `econ.py` (bot die plant
 | Planeet bij een ster | Vlammen van de ster overleven, leven vinden | Zwarte planten, twee zonnen | Verzonnen wezens | deels |
 | Zwart gat (op afstand) | (open) tijd loopt er langzamer: kom terug en thuis is er meer tijd verstreken | Vervormd licht | Meetwaarden | open |
 
+### Oordeel van de Criticus, zondag 20 dec 2026
+Nagespeeld met de testbots op 16 plekken en beoordeeld door een aparte agent op stilstaande beelden. Geen meting bij spelers;
+tempo, geluid en gevoel zijn niet beoordeeld. Cijfers: wil ik hierheen / leer ik iets.
+| Wereld | Cijfers | Reden |
+|---|---|---|
+| Io | 8/7 | Lava, vulkaan en Jupiter: de beste wereld en de lat voor de rest |
+| Titan | 7/6 | Vliegen met vleugels |
+| Ster 21421 | 7/4 | Rotsboog en kever, duidelijk fantasie |
+| Maan | 6/7 | Valproef en basalt |
+| Callisto | 6/5 | IJstorens geven een eigen silhouet |
+| Pluto | 6/5 | Blauwe nevellagen, roodbruin ijs |
+| Ster 65474 | 6/4 | Mooie planten, kale grond |
+| Mars | 5/5 | Tafelbergen, verder leeg |
+| Europa | 5/5 | Mooi ijs, geen blikvanger |
+| Enceladus | 5/5 | De pluim is van ver maar een vlekje |
+| Mercurius | 4/6 | Schaduw zoeken is goed, het beeld is een maan |
+| Bennu | 4/4 | Je voelt niet hoe klein hij is |
+| Ster 91262 | 4/4 | Valere herhaling |
+| Venus | 3/4 | Titan zonder vleugels |
+| Ceres | 3/4 | Grijs en maanachtig |
+| Ganymedes | 3/3 | Niets eigens zichtbaar |
+
+**Wat niet bij Thijmens idee past**
+1. Te veel werelden zijn dezelfde golvende grond met losse stenen in een andere kleur. Elke wereld krijgt één groot, echt landschap dat je vanaf de landing ziet. Zwakste eerst.
+2. Meer soorten om op te rapen lost dat niet op. Het lab komt daarom na de blikvangers.
+3. Rondlopen op de basis is nu een omweg naar dezelfde knoppen. Houden als uitje met je eigen vondsten op sokkels, anders schrappen aan het eind van week 4.
+
+**Eruit:** binnenkant van gebouwen en bewoners met een verzoek. Een verzoek is al het bestelbord, en een bewoner met een naam trekt terug naar een verhaal.
+
 ## Spullen
 - **8 grondstoffen** voor bouwen (ijzer, water, koolstof, zuurstof, silicium, titanium, goud, sterrenlicht).
 - **Mineralen**: elke wereld heeft eigen echte mineralen die een grondstof leveren. Elk mineraal heeft een eigen model,
@@ -76,7 +105,7 @@ Elk wezen heeft: waar het van leeft, hoe het beweegt, hoe het op jou reageert, �
 Vervallen (besluit 20 dec). Geen nieuw verhaal maken.
 
 ## Basis en gebouwen
-Elk gebouw krijgt 3 niveaus die je ziet, een binnenkant waar je in kunt, en één bewoner met een naam en een verzoek.
+Elk gebouw krijgt 3 niveaus die je ziet. Geen binnenkant en geen bewoners met een verzoek (Criticus, 20 dec).
 
 ## Wat "af" betekent (kwaliteitslat)
 Een onderdeel is pas klaar als het op een schermafbeelding van 844 x 390 pixels:
@@ -88,6 +117,6 @@ Een onderdeel is pas klaar als het op een schermafbeelding van 844 x 390 pixels:
 1. **Fundament** (19 dec): horizontaal, rugzak, brandstof, snel reizen, echte mineralen, metingen, stem, zoeken.
 2. **Elke wereld zijn eigen reden** (jan): alle rijen hierboven op "speelbaar", met eigen gezicht.
 3. **Leven**: zes wezens, elk met gedrag.
-4. **Basis van binnen**: gebouwen met niveaus, bewoners, verzoeken.
+4. **Basis als plek**: gebouwen met zichtbare niveaus, je eigen vondsten op sokkels.
 5. **Twee uur**: bot speelt 2 uur zonder muur of herhaling; tien nieuwe dingen per uur.
 6. **Klaar voor anderen**: Engels, uitleg in het spel zelf, testen met vijf mensen, eventueel app-winkel.
