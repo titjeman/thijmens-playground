@@ -58,6 +58,7 @@ function opbouw() {
   for (const a of LAMP) { const x = sin(a) * 7.9, z = cos(a) * 7.9; zet('lamp', x, z).rotation.y = a + PI / 2; }
   if (plek === 'maan') for (const [k, [x, z, a]] of Object.entries(SIER)) if (Productie.heeft(k)) zet(k, x, z, 'koepel').rotation.y = a;
   if (plek === 'maan' && Productie.heeft('slinger')) slingers();
+  for (const g of [...groep.children]) if (g.isGroup) { for (const p of g.planten?.children || []) Gebouwen.verdicht(p); Gebouwen.verdicht(g); }
   leven(zet); sc.add(groep);
 }
 // hoe meer er staat, hoe meer mensen er rondlopen. Ze volgen het plein en de paden.

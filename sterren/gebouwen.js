@@ -83,5 +83,19 @@ pop(g){const T=b.T,w=mat(0xf1f2f0);g.add(mesh(new T.CapsuleGeometry(.2,.34,6,14)
 kar(g){const T=b.T;g.add(mesh(new T.BoxGeometry(1.5,.25,.95),mat(0xe9ebec),0,.55),mesh(new T.BoxGeometry(.5,.5,.7),mat(0xff7561),.35,.9),mesh(new T.BoxGeometry(.75,.06,.9),mat(0x24408a),-.35,.95));for(const x of[-.55,0,.55])for(const z of[-.55,.55]){const w=mesh(new T.CylinderGeometry(.24,.24,.16,16),mat(0x2b2f33),x,.26,z);w.rotation.x=PI/2;g.add(w)}},
 sonde(g){const q=b.sat();q.scale.setScalar(.28);q.position.y=1.2;g.add(q)}
 };
-return {G, gebruik(x) { b = x; }, mat, mesh, licht, schijn};
+// Alle stilstaande, dichte onderdelen van een gebouw worden samen een paar vormen. Scheelt een telefoon honderden losse opdrachten.
+// Wat beweegt of doorschijnt, blijft los.
+function verdicht(g) {
+  const T = b.T, los = [g.planten, g.draai, g.bal, g.mond].filter(Boolean), bak = new Map(), weg = []; g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), m4 = new T.Matrix4, n3 = new T.Matrix3, v = new T.Vector3;
+  const loop = o => {
+    if (los.includes(o)) return; for (const k of o.children) loop(k); const m = o.material;
+    if (!o.isMesh || o.isInstancedMesh || !o.visible || !m || Array.isArray(m) || m.transparent || m.map || m.vertexColors || m.side !== 0 || o.children.length) return;
+    const basis = !m.isMeshStandardMaterial; if (!basis && m.emissive.getHex()) return;
+    const key = basis ? 'licht' : `${m.flatShading}|${m.roughness > .75 ? 1 : m.roughness > .5 ? .62 : .38}|${m.metalness > .35 ? .55 : m.metalness > .1 ? .2 : 0}`; if (!bak.has(key)) bak.set(key, {p: [], n: [], c: []}); const d = bak.get(key);
+    const q = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, P = q.attributes.position, N = q.attributes.normal; m4.multiplyMatrices(inv, o.matrixWorld); n3.getNormalMatrix(m4);
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m4); d.p.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(n3).normalize(); d.n.push(v.x, v.y, v.z); d.c.push(m.color.r, m.color.g, m.color.b); } weg.push(o);
+  }; loop(g); for (const o of weg) { o.parent.remove(o); o.geometry.dispose(); }
+  for (const [key, d] of bak) { const q = new T.BufferGeometry(), [fl, ro, me] = key.split('|'); q.setAttribute('position', new T.Float32BufferAttribute(d.p, 3)); q.setAttribute('normal', new T.Float32BufferAttribute(d.n, 3)); q.setAttribute('color', new T.Float32BufferAttribute(d.c, 3)); g.add(key === 'licht' ? (x => (x.castShadow = false, x))(mesh(q, new T.MeshBasicMaterial({vertexColors: true}))) : mesh(q, new T.MeshStandardMaterial({vertexColors: true, flatShading: fl === 'true', roughness: +ro, metalness: +me}))); }
+}
+return {verdicht, G, gebruik(x) { b = x; }, mat, mesh, licht, schijn};
 })();

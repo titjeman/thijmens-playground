@@ -69,7 +69,7 @@ besluiten: [
  ['19 dec','Geen enkele wereld op slot','Techniek maakt reizen goedkoper, nooit mogelijk.'],
  ['19 dec','Brandstof in plaats van een avondlimiet','Water wordt waterstof en zuurstof. De maan haal je altijd.']],
 risicos: [
- ['Hoog','Snelheid op telefoons','Een landing tekent 407.000 tot 512.000 driehoeken en 135 tot 413 tekenopdrachten (gemeten). De vernieuwde basis is nog niet opnieuw gemeten.','Minder gruis en keien op afstand, kleinere schaduw. Het spel verlaagt de scherpte nu al vanzelf.'],
+ ['Hoog','Snelheid op telefoons','Een landing tekent 407.000 tot 512.000 driehoeken en 135 tot 413 tekenopdrachten (gemeten). De volle basis: 121.000 en 229, na samenvoegen (eerst 547).','Minder gruis en keien op afstand, kleinere schaduw. Het spel verlaagt de scherpte nu al vanzelf.'],
  ['Hoog','Basis verbouwen zonder voortgang te verliezen','Gebouwen, schip en voorraad staan in één opslagsleutel, sterren.smid.','Nieuwe velden erbij, nooit hernoemen. De rooktest start met een oude opslag.'],
  ['Midden','Productie wordt klikwerk','Het bekende probleem van dit genre: inloggen, oogsten, weer aanzetten.','Korte ketens, batches van drie, en alles loopt door terwijl jij loopt.'],
  ['Midden','Veel code op lange regels','veld.js en basis.js zijn samen ruim 90 kB op enkele regels. Dat kost tokens bij elke wijziging.','Alleen wat we aanraken verhuist naar een leesbaar bestand. Geen grote herschrijving.'],
