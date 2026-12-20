@@ -199,3 +199,11 @@ Kritiek van Thijmen: waarvoor is groente, het lab is onduidelijk en lelijk, half
 - Lab: één lijst uitvindingen (kennis + monsteronderzoek), wat je nu kunt maken staat bovenaan, bij de rest staat wat er mist en waar je het haalt (`WAAR`). Gereedschap staat nu bij Vondsten.
 - Bot (prodtest, 2 uur, gemeten): 23 tot 35 bestellingen, 1.200 tot 1.850 krediet.
 
+## Ronde 17 (20 dec 2026, avond): bouwtijd, koepel als hoofdgebouw, pakwerkbank, legeringen
+- `werf.js` (`Werf`): één bouwrobot (`Smid.s.bw`) en één werkbank voor het pak (`Smid.s.pw`). Tijden in `TB`/`TP` (2 min tot 4 uur, koepel dubbel, pak 1 min tot 3 uur). Testmodus 60x sneller.
+- Niveaus 1 t/m 5 voor koepel, kas, smelterij en zonnepanelen (`Werf.VER`). Geen gebouw boven de koepel, het pak hooguit één erboven. Bestaande spelers krijgen een koepelniveau dat past bij hun pak.
+- Een gebouw dat verbeterd wordt, werkt niet: recepten dicht, wat liep schuift de bouwtijd op. Het pak in de werkplaats: je landt met het oude niveau.
+- Smelterij maakt nu ook staal (niveau 2), legering (3) en chips (4). Pakniveau 2 tot 5 vraagt platen, staal en glas, legering, chips (`BEWERKT` in smid.js). Nieuwe iconen uit `iconen/modellen.mjs`.
+- Pakscherm toont op hoeveel werelden je pak het aankan, en per onderdeel welke werelden erbij komen (`Werf.haalbaar`, `Werf.erbij`).
+- Test: `werftest.py`.
+
