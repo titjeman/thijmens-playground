@@ -2,7 +2,6 @@
  "name": "Sterrenscanner",
  "short_name": "Sterren",
  "lang": "nl",
- "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
  "display_override": [
