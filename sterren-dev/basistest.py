@@ -11,7 +11,7 @@ try:
   def nieuw(op,w=390,h=844):
    c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2 if h>800 else 1,has_touch=True,is_mobile=True,locale='nl-NL',timezone_id='Europe/Amsterdam',service_workers='block');g=c.new_page();g.on('pageerror',lambda e:(F.append(1),print('FOUT',str(e)[:500])));g.on('console',lambda m:print('W',m.text[:300]) if 'basis' in m.text else 0)
    if op:g.add_init_script("if(!localStorage.getItem('sterren.smid'))localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(op)))
-   g.goto('http://localhost:8184/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");g.evaluate("__sterren.App.basis()");g.wait_for_function("!!Basis.sc",timeout=60000);g.wait_for_timeout(5000);return g
+   g.goto('http://localhost:8184/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");g.evaluate("__sterren.App.basis()");g.wait_for_function("!!Basis.sc",timeout=60000);g.wait_for_timeout(5000);g.evaluate("Smid.s.welkom=1;bwelkom.hidden=true");return g
   def sh(g,n):
    g.screenshot(path=f'{U}/{n}.png')
    if g.evaluate("document.body.classList.contains('kantel')"):Image.open(f'{U}/{n}.png').rotate(90,expand=True).save(f'{U}/{n}.png')

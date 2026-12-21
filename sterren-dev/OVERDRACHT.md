@@ -239,3 +239,9 @@ Gemeten met vaste toevalsgetallen (tri.py, driehoeken per beeld inclusief schadu
 - `mineralen.js` W: sterplaneten en Psyche krijgen gewone mineralen erbij, zeldzame kansen omlaag. Goudader episch (was legendarisch). Controle: `node sterren-dev/zeldzaam.js` (0 fouten).
 - Besluit B20: verhaallijn mag, zo min mogelijk gesproken stemmen.
 - Let op: `veldtest.py` faalt al vóór deze stap (klikt op een knop die niet meer bestaat). Is verouderd; repareren of schrappen.
+
+## Stap 1.2 en begin in je basis (21 dec 2026)
+- `smid.js`: nieuwe stof `vluchtig` (Vluchtig ijs). `zout` en `stikstof` blijven in STOF zodat oude verwijzingen niet breken, maar `oud()` zet ze bij het laden om (zout → silicium, stikstof → vluchtig). Pakkosten koel/energie aangepast.
+- `mineralen.js`: zeezout `s: ''` (verzamelobject), stikstofijs en methaanijs `s: 'vluchtig'`, methaanijs op Titan. `ic/vluchtig.webp` (kopie van stikstof).
+- `app.js`: #metbasis gaat altijd naar `App.basis()`. `basis.js welkom()`: kaartje #bwelkom bij `vl == 0` en geen `Smid.s.welkom`. Tests die een verse save in de basis openen moeten `Smid.s.welkom=1` zetten (zie basistest).
+- Tests: `oudtest.py` (nieuw), `nieuwtest.py` aangepast. sw `sterren-42`, `?v=41`.

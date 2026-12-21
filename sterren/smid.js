@@ -2,7 +2,7 @@
 // Wat je waar vindt, klopt met hoe de natuur het maakt. Het scheppen zelf is spel.
 const Smid=(()=>{
 const $=i=>document.getElementById(i),{min,max,random,floor,round,sin,cos,PI}=Math,KEY='sterren.smid';
-const STOF={ijzer:{n:'IJzer',k:'#b9c0c8'},ijs:{n:'Water',k:'#8fd3ff'},koolstof:{n:'Koolstof',k:'#8d8f99'},zuurstof:{n:'Zuurstof',k:'#7fa8ff'},silicium:{n:'Silicium',k:'#c79bff'},titaan:{n:'Titanium',k:'#7fe0c4'},goud:{n:'Goud',k:'#ffd04a'},licht:{n:'Sterrenlicht',k:'#fff3c4'},kristal:{n:'Grotkristal',k:'#ffb24a'},zwavel:{n:'Zwavel',k:'#f2d21b'},zout:{n:'Zeezout',k:'#f0dfa8'},stikstof:{n:'Stikstofijs',k:'#d4e4ee'}};
+const STOF={ijzer:{n:'IJzer',k:'#b9c0c8'},ijs:{n:'Water',k:'#8fd3ff'},koolstof:{n:'Koolstof',k:'#8d8f99'},zuurstof:{n:'Zuurstof',k:'#7fa8ff'},silicium:{n:'Silicium',k:'#c79bff'},titaan:{n:'Titanium',k:'#7fe0c4'},goud:{n:'Goud',k:'#ffd04a'},licht:{n:'Sterrenlicht',k:'#fff3c4'},kristal:{n:'Grotkristal',k:'#ffb24a'},zwavel:{n:'Zwavel',k:'#f2d21b'},vluchtig:{n:'Vluchtig ijs',k:'#d4e4ee'},zout:{n:'Zeezout',k:'#f0dfa8'},stikstof:{n:'Stikstofijs',k:'#d4e4ee'}};
 // hitte per seconde laden, verdeling van de buit, waarom
 const PLEK={
 rots:{n:'Rotswereld',h:.08,b:{ijzer:.84,silicium:.12,titaan:.04},w:'In de grond van rotswerelden zit veel ijzer. Op Mars is het verroest, en daarom is hij rood.'},
@@ -19,9 +19,9 @@ kilo:{n:'Botsende neutronensterren',h:.26,b:{goud:.5,titaan:.5},w:'Toen dit in 2
 const SCHIP={
 zuurstof:{n:'Zuurstof',t:'',k:[{ijzer:4,ijs:3},{zuurstof:6,ijzer:6},{zuurstof:10,silicium:4,kristal:2},{zuurstof:16,titaan:4,kristal:3},{titaan:8,goud:2,kristal:4}]},
 warm:{n:'Verwarming',t:'',k:[{ijzer:5},{koolstof:7},{koolstof:10,zwavel:2,kristal:2},{koolstof:16,zwavel:4,kristal:3},{titaan:6,goud:2,licht:1,kristal:4}]},
-koel:{n:'Koeling',t:'',k:[{ijs:5,ijzer:3},{ijs:8,silicium:3},{silicium:8,ijs:10,kristal:2},{silicium:14,stikstof:3,kristal:3},{titaan:6,stikstof:5,goud:2,kristal:4}]},
+koel:{n:'Koeling',t:'',k:[{ijs:5,ijzer:3},{ijs:8,silicium:3},{silicium:8,ijs:10,kristal:2},{silicium:14,vluchtig:3,kristal:3},{titaan:6,vluchtig:5,goud:2,kristal:4}]},
 straling:{n:'Stralingsschild',t:'',k:[{ijzer:6},{ijzer:12,ijs:4},{titaan:4,ijzer:12,kristal:2},{titaan:8,koolstof:12,kristal:3},{titaan:12,goud:4,kristal:4}]},
-energie:{n:'Accu',t:'',k:[{ijzer:4,silicium:2},{silicium:6,koolstof:3},{silicium:8,zout:3,kristal:2},{silicium:14,zout:5},{goud:4,licht:2,zout:6}]},
+energie:{n:'Accu',t:'',k:[{ijzer:4,silicium:2},{silicium:6,koolstof:3},{silicium:10,ijzer:3,kristal:2},{silicium:16,ijzer:5},{goud:4,licht:2,silicium:8}]},
 beweging:{n:'Beweging',t:'',k:[{ijs:4,koolstof:2},{zuurstof:6,ijzer:6},{zuurstof:8,titaan:3,kristal:1},{titaan:6,zuurstof:14},{titaan:10,licht:2}]},
 pantser:{n:'Pantser',t:'',k:[{ijzer:6},{ijzer:10,silicium:3},{titaan:4,silicium:6,kristal:2},{titaan:8,silicium:10},{titaan:12,goud:3}]},
 ruim:{n:'Rugzak',t:'Je draagt 10 kilo meer. Bij niveau 2 en 4 krijg je er een vak voor voorraad bij.',k:[{ijzer:8},{ijzer:16,ijs:4},{koolstof:12,ijzer:12},{silicium:18,koolstof:18},{titaan:14,silicium:22}]},
@@ -44,7 +44,9 @@ const LJ=9.4607e12,ALARM=[{n:'De botsing van 2017',s:'kilo',d:1.3e8,kl:[.75,.8,1
 // pakonderdelen. Wie al een ruimtepak had (schild), houdt voor elk onderdeel dat niveau
 const PAK=['zuurstof','warm','koel','straling','energie','beweging','pantser'];
 let App=null,s={};const ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
-let kop=0;function laadop(){s={};try{s=ob(JSON.parse(Proef.lees(KEY)||'{}'))}catch{try{s=ob(JSON.parse(localStorage.getItem(Proef.key(KEY)+'.kopie')||'{}'))}catch{}}for(const k of['m','sch','geb','klaar'])s[k]=ob(s[k])}laadop();
+let kop=0;function laadop(){s={};try{s=ob(JSON.parse(Proef.lees(KEY)||'{}'))}catch{try{s=ob(JSON.parse(localStorage.getItem(Proef.key(KEY)+'.kopie')||'{}'))}catch{}}for(const k of['m','sch','geb','klaar'])s[k]=ob(s[k]);oud()}
+// stap 1.2 (21 dec 2026): zeezout is geen grondstof meer, stikstofijs heet nu vluchtig ijs. Niets gaat verloren
+function oud(){const m=s.m;if(m.stikstof){m.vluchtig=(+m.vluchtig||0)+(+m.stikstof||0)}delete m.stikstof;if(m.zout){m.silicium=(+m.silicium||0)+(+m.zout||0)}delete m.zout}laadop();
 // testmodus: na elke wijziging is alles weer vol
 function vul(){for(const k in STOF)s.m[k]=Proef.VEEL;s.sp=ob(s.sp);for(const k of['plaat','glas','staal','legering','chip'])s.sp[k]=Proef.VEEL;s.kr=Proef.VEEL;s.tk=ruimte();s.tkt=Date.now();s.vl=max(2,+s.vl||0)}
 const bewaar=()=>{if(window.OPSLAG_DICHT)return;if(Proef.aan)vul();try{localStorage.setItem(Proef.key(KEY),JSON.stringify(s));if(s.vl>0&&Date.now()-kop>6e4){kop=Date.now();localStorage.setItem(Proef.key(KEY)+'.kopie',JSON.stringify(s));navigator.storage?.persist?.().catch(()=>0)}}catch{if(!kop){kop=1;App?.meld?.(BT.t('opslagVol'))}}};

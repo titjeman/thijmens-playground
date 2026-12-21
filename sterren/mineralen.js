@@ -30,7 +30,7 @@ const L = {
   iobasalt:    {n: 'Iolava', s: 'ijzer', v: 'bel', k: [0x1d1a19, 0x55402a], t: 'Gestolde lava vol belletjes. Io vernieuwt zijn oppervlak zo snel dat er geen enkele inslagkrater te vinden is.'},
   // europa en ijsmanen
   oceaanijs:   {n: 'Oceaanijs', s: 'ijs', v: 'kristal', k: [0xa9dcf2, 0x3f8fb8], r: .05, g: .05, t: 'Helder ijs dat ooit zeewater was. Onder de korst van Europa zit waarschijnlijk meer water dan in alle oceanen van de aarde.'},
-  zeezout:     {n: 'Zeezout van Europa', s: 'zout', v: 'kubus', k: [0xf0dfa8, 0xd0a850], r: .18, t: 'Gewoon keukenzout, geel geworden door de straling van Jupiter. De Hubble-telescoop herkende het in 2019.'},
+  zeezout:     {n: 'Zeezout van Europa', s: '', v: 'kubus', k: [0xf0dfa8, 0xd0a850], r: .18, t: 'Gewoon keukenzout, geel geworden door de straling van Jupiter. De Hubble-telescoop herkende het in 2019.'},
   peroxide:    {n: 'Peroxide-ijs', s: 'zuurstof', v: 'rijp', k: [0xdcecff, 0x8fb4e8], r: .2, t: 'Straling maakt uit gewoon ijs waterstofperoxide. Hetzelfde spul waarmee je een wondje schoonmaakt. Zakt het in de oceaan, dan zou leven er energie uit kunnen halen.'},
   co2ijs:      {n: 'Koolzuurijs', s: 'koolstof', v: 'vuilijs', k: [0xe6ecec, 0x9aa4a6], r: .3, t: 'Bevroren CO₂. De Webb-telescoop zag in 2023 dat het op Europa uit de oceaan eronder komt. Koolstof is een bouwsteen van leven.'},
   zuurstofijs: {n: 'Bevroren zuurstof', s: 'zuurstof', v: 'kristal', k: [0xc4d6ff, 0x5f7fd8], r: .08, t: 'Zuurstof opgesloten in ijs. Telescopen zagen het in 1995 op Ganymedes. Straling slaat het los uit water.'},
@@ -39,8 +39,8 @@ const L = {
   // titan, pluto
   tholine:     {n: 'Tholine', s: 'koolstof', v: 'teer', k: [0x7a3410, 0x2f1206], r: .22, t: 'Kleverig oranjebruin spul dat uit de lucht valt. Zonlicht maakt het van methaan en stikstof. Zoiets kan ook op de jonge aarde zijn gebeurd.'},
   ijskiezel:   {n: 'IJskiezels', s: 'ijs', v: 'kiezels', k: [0xc9a878, 0x8a6a48], r: .35, t: 'Ronde kiezels, maar van ijs zo hard als steen. De sonde Huygens landde er in 2005 tussen. Ze zijn rondgerold door rivieren van vloeibaar methaan.'},
-  stikstofijs: {n: 'Stikstofijs', s: 'stikstof', v: 'blokken', k: [0xd8dcdc, 0xa4b0b8], r: .14, t: 'Het gas waar wij voor driekwart in ademen, hier bevroren tot een gletsjer. Het is zacht en stroomt langzaam, als tandpasta.'},
-  methaanijs:  {n: 'Methaanijs', s: 'koolstof', v: 'naald', k: [0xe4c8b4, 0xa87860], r: .22, t: 'Bevroren aardgas. Op Pluto staan er messcherpe richels van, zo hoog als een flatgebouw en hoger.'},
+  stikstofijs: {n: 'Stikstofijs', s: 'vluchtig', v: 'blokken', k: [0xd8dcdc, 0xa4b0b8], r: .14, t: 'Het gas waar wij voor driekwart in ademen, hier bevroren tot een gletsjer. Het is zacht en stroomt langzaam, als tandpasta.'},
+  methaanijs:  {n: 'Methaanijs', s: 'vluchtig', v: 'naald', k: [0xe4c8b4, 0xa87860], r: .22, t: 'Bevroren aardgas. Op Pluto staan er messcherpe richels van, zo hoog als een flatgebouw en hoger.'},
   // planetoiden en kometen
   kamaciet:    {n: 'IJzernikkel', s: 'ijzer', v: 'metaal', k: [0xb4b8bb, 0x3a3430], m: 1, r: .22, t: 'Puur metaal uit het hart van een mislukte planeet. Lang voordat mensen ijzer konden smelten, maakten ze er al messen en kralen van.'},
   pallasiet:   {n: 'Pallasiet', s: 'silicium', v: 'pallas', k: [0xb0b4b8, 0x9ab02a], m: .95, r: .22, t: 'Groene olivijn in een raster van metaal. Waarschijnlijk van de grens tussen de kern en de mantel van een uit elkaar geslagen wereldje.'},
@@ -68,7 +68,7 @@ const W = {
   Europa:   {oceaanijs: .5, peroxide: .2, zeezout: .14, co2ijs: .16},
   Ganymede: {oceaanijs: .5, zuurstofijs: .28, co2ijs: .22},
   Callisto: {vuil: 0, oceaanijs: .42, donkerstof: .34, co2ijs: .24},
-  Titan:    {ijskiezel: .5, tholine: .5},
+  Titan:    {ijskiezel: .45, tholine: .4, methaanijs: .15},
   Pluto:    {oceaanijs: .34, methaanijs: .3, tholine: .18, stikstofijs: .18},
   enceladus:{oceaanijs: .55, silica: .3, co2ijs: .15},
   ceres:    {natteklei: .4, soda: .35, kometenijs: .25},
