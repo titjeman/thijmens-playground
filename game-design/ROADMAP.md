@@ -21,7 +21,8 @@ Doel: grondstoffen en jagers klaar maken voor wat erna komt, zonder dat het spel
 | Stap | Wat | Hangt af van | Klaar als | Status |
 |---|---|---|---|---|
 | 1.1 | **Zeldzaamheid klopt met de kans.** Script dat per mineraal de kans per wereld tegen het label zet. Daarna de kansen of labels aanpassen | — | `node sterren-dev/zeldzaam.js` geeft 0 fouten (zeldzaam ≤ 30%, episch ≤ 15%, legendarisch ≤ 8%, elke wereld telt op tot 100%). Bestaande tests groen | ☑ 21 dec |
-| 1.2 | **Grondstoffen samenvoegen** (zout weg, vluchtig ijs, zwavel krijgt een rol), met een migratie voor oude saves | V2 | Een oude save met zout en stikstof laadt zonder verlies. Elke kostenpost is te betalen. `basistest`, `werftest` en `prodtest` zijn groen | ☐ |
+| 1.2 | **Grondstoffen samenvoegen** (zout weg, vluchtig ijs), met een migratie voor oude saves. Zwavel krijgt zijn rol als flare-brandstof pas in 2.1 | V2 | `oudtest.py`: een oude save met zout en stikstof laadt zonder verlies. `basistest`, `werftest`, `nieuwtest`, `rooktest` groen | ☑ 21 dec |
+| 1.2b | **Begin in je basis** (B23): welkomkaartje bij de eerste keer | — | `nieuwtest.py`: eerst de basis met welkom, 'Naar buiten' landt op de maan | ☑ 21 dec |
 | 1.3 | **Rugzak per grondstof gegroepeerd**, mineralen eronder | 1.2 | Op 844×390 past een volle rugzak zonder scrollen. Bekeken op een screenshot | ☐ |
 | 1.4 | **Prikkelsysteem** (MONSTERS §6 stap 1). Zintuigen lezen uit `s.prik`. Gedrag blijft gelijk | — | Een nieuwe `prikkeltest.py` laat met dezelfde seed voor en na de verbouwing dezelfde jachtmomenten zien (±1 s) op Maan, Mars en Ganymedes | ☐ |
 | 1.5 | **Logboek van herhaling:** een bot telt per landing welke handelingen hij deed | — | Een tabel in EXPEDITIONS §2 met gemeten aantallen | ☐ |

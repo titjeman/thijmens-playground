@@ -36,10 +36,14 @@ Besluiten van Thijmen hebben voorrang. Voorstellen van Claude staan bij "Open vr
 | B20 | **Een verhaallijn mag** (vervangt B6). Hij leunt **zo min mogelijk op gesproken stemmen**: geen ingesproken personages, geen voorlezen dat nodig is om het te snappen. Het verhaal komt via beelden, geluid (ruis, het signaal zelf), korte tekst en plekken | Thijmen: "Verhaallijn kan maar de stemmen werken niet." Telefoonstemmen (speechSynthesis) klinken slecht of ontbreken | Een verteller met stem, zoals het oude verhaal van Noor: geschrapt |
 | B21 | Stap 1.1: zeldzaamheid opgelost door vooral de **kans omlaag** te doen. Goudader gaat van legendarisch naar episch (anders wordt goud voor chips te schaars) | Een episch mineraal moet ook episch voelen. Goud is 17 keer nodig | Alleen labels aanpassen: dan wordt alles op sterren "gewoon" |
 
+| B22 | **Grondstoffen samengevoegd (stap 1.2).** Zeezout is alleen nog een verzamelmineraal. Stikstofijs en methaanijs leveren samen *vluchtig ijs* (Pluto, nu ook Titan). Koolzuurijs blijft koolstof leveren | Thijmen: "Ja prima". Koolzuurijs is op vier ijsmanen de koolstofbron. Weghalen zou koolstof daar te schaars maken | Alle drie de ijssoorten samen: te grote ingreep in de koolstofvoorraad |
+| B23 | **"Speel Sterrensmid" gaat altijd naar je basis**, ook de eerste keer. Dan zegt een kaartje: dit is je maanbasis, je eerste tocht is de deur uit. "Naar buiten" start de maanlanding | Thijmen vond het niet kloppen dat je eerst op de maan stond zonder je basis te zien | Een eerste tocht zonder basis (oud): geschrapt |
+
 ## Open vragen voor Thijmen
 **V1. Het signaal:** *beantwoord, zie B20.*
+**V2. Grondstoffen:** *beantwoord, zie B21 en B22.*
 
-**V2. Grondstoffen samenvoegen.** Zeezout wordt een verzamelmineraal. Stikstofijs, methaanijs en CO₂-ijs worden samen "vluchtig ijs" (brandstof). Zwavel krijgt een rol als brandstof voor flares (MATERIALS §3).
+**V2 (beantwoord). Grondstoffen samenvoegen.** Zeezout wordt een verzamelmineraal. Stikstofijs, methaanijs en CO₂-ijs worden samen "vluchtig ijs" (brandstof). Zwavel krijgt een rol als brandstof voor flares (MATERIALS §3).
 Daarnaast: zeldzaamheid oplossen door het label aan te passen, of door de kans omlaag te doen (MATERIALS §4)? Advies: de kans omlaag. Dan voelt een episch mineraal ook episch.
 *Nodig: voor stap 1.2.*
 

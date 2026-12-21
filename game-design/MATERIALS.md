@@ -106,6 +106,13 @@ Kansen per wereld na de aanpassing (alleen sterplaneten en Psyche zijn veranderd
 | Psyche | ijzernikkel 48, pallasiet 24, magnetiet 18, goudader 10 |
 Goudader is nu episch in plaats van legendarisch (B21). Controle: `node sterren-dev/zeldzaam.js`. **Nog niet gespeeld.**
 
+### Uitgevoerd op 21 dec (stap 1.2, technisch getest)
+- Zeezout levert geen grondstof meer: bij het oprapen staat "Alleen voor je verzameling". De accu vraagt nu silicium en ijzer in plaats van zout.
+- Stikstofijs en methaanijs leveren **vluchtig ijs**. Methaanijs ligt nu ook op Titan (15%). De koeling van je pak vraagt vluchtig ijs in plaats van stikstof.
+- **Afwijking van het voorstel:** koolzuurijs blijft koolstof leveren (B22).
+- Oude saves: zout wordt silicium, stikstof wordt vluchtig ijs (`Smid.oud()`, test `oudtest.py`).
+- Nog open: zwavel als brandstof voor flares (stap 2.1), vluchtig ijs als scheepsbrandstof (fase 5).
+
 ## 5. Opslag en rugzak
 - Nu: rugzak 30 tot 80 kilo, gewicht per grondstof (`KG`), veldkist en drone. Dat werkt en is **technisch getest**.
 - Verbetering: groeperen per grondstof (zie hierboven), "wat heb ik hiervoor nodig" bovenaan, en een knop "laat gewoon spul liggen" bij een volle rugzak.

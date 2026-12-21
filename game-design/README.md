@@ -74,5 +74,5 @@ Technische overdracht (bestanden, testscripts, valkuilen): `sterren-dev/OVERDRAC
 ## Eerstvolgende stappen
 Zie `ROADMAP.md`. Kort:
 1. ~~Stap 1.1: zeldzaamheid klopt met de kans~~ technisch getest op 21 dec (`node sterren-dev/zeldzaam.js`).
-2. Stap 1.2: Thijmen beslist over het samenvoegen van zout, stikstof en zwavel (DECISIONS.md, open vraag V2).
-3. Stap 1.3: zintuigen van jagers ombouwen naar één prikkelsysteem, zonder dat het gedrag verandert (MONSTERS.md §6).
+2. ~~Stap 1.2: grondstoffen samenvoegen~~ en beginnen in je basis: technisch getest op 21 dec.
+3. **Stap 1.3: rugzak per grondstof gegroepeerd.** Daarna 1.4: zintuigen van jagers naar één prikkelsysteem, zonder dat het gedrag verandert (MONSTERS.md §6).
