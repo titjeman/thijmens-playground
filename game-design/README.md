@@ -33,10 +33,11 @@ Op de lange termijn trekt een onverklaard verschijnsel je steeds verder het heel
 1. **Diepte boven omvang.** Liever drie systemen die elkaar versterken dan tien naast elkaar.
 2. **Leren door kijken.** Het spel legt wezens en gevaren niet uit. Wat je ontdekt, schrijf je zelf op (zie MONSTERS.md, veldboek).
 3. **Elke grondstof en elke landing heeft een reden.** Geen tweede naam voor iets wat al bestaat.
-4. **De echte wetenschap is het decor.** Werelden, mineralen en afstanden kloppen. Wat verzonnen is, heet ook zo.
-5. **Eerlijk.** Je verliest door eigen keuzes, niet door iets wat je niet kon zien of horen.
-6. **Niets voor geld en niets op slot.** Geen betalen om te versnellen, geen werelden die dicht zitten.
-7. **Kort en speelbaar op een telefoon.** Een landing duurt 5 tot 20 minuten, en alles moet met de duim kunnen.
+4. **Verhaal zonder stem.** Een verhaallijn mag, maar moet zonder gesproken stemmen te volgen zijn (B20).
+5. **De echte wetenschap is het decor.** Werelden, mineralen en afstanden kloppen. Wat verzonnen is, heet ook zo.
+6. **Eerlijk.** Je verliest door eigen keuzes, niet door iets wat je niet kon zien of horen.
+7. **Niets voor geld en niets op slot.** Geen betalen om te versnellen, geen werelden die dicht zitten.
+8. **Kort en speelbaar op een telefoon.** Een landing duurt 5 tot 20 minuten, en alles moet met de duim kunnen.
 
 ## De documenten
 | Bestand | Inhoud |
@@ -52,7 +53,7 @@ Op de lange termijn trekt een onverklaard verschijnsel je steeds verder het heel
 Technische overdracht (bestanden, testscripts, valkuilen): `sterren-dev/OVERDRACHT.md`. Oudere plannen staan in `sterren-dev/SPELPLAN.md`. Bij tegenspraak gaat deze map vóór SPELPLAN.
 
 ## Huidige fase
-**Fase 0, analyse en ontwerp: afgerond op 20 dec 2026.** De volgende fase is **fase 1, het fundament**.
+**Fase 1, het fundament** (sinds 21 dec 2026). Fase 0 is afgerond op 20 dec.
 
 ## Wat er al is (stand 20 dec 2026, ronde 20)
 | Onderdeel | Status | Waar |
@@ -72,6 +73,6 @@ Technische overdracht (bestanden, testscripts, valkuilen): `sterren-dev/OVERDRAC
 
 ## Eerstvolgende stappen
 Zie `ROADMAP.md`. Kort:
-1. **Stap 1.1: zeldzaamheid laten kloppen met de echte vindkans** (MATERIALS.md §4). Klein, meetbaar en zichtbaar.
+1. ~~Stap 1.1: zeldzaamheid klopt met de kans~~ technisch getest op 21 dec (`node sterren-dev/zeldzaam.js`).
 2. Stap 1.2: Thijmen beslist over het samenvoegen van zout, stikstof en zwavel (DECISIONS.md, open vraag V2).
 3. Stap 1.3: zintuigen van jagers ombouwen naar één prikkelsysteem, zonder dat het gedrag verandert (MONSTERS.md §6).

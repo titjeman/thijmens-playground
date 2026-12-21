@@ -78,6 +78,6 @@ Regels die dit bij elkaar houden:
 - **Er is nog vrijwel niets gespeeld.** Alles is met bots getest. We weten niet of het leuk is.
 
 ## 7. Spanning met eerdere besluiten
-Deze visie wijkt op twee punten af van besluiten van 19 en 20 december. Thijmen kiest; zie DECISIONS.md, open vragen V1 en V3.
-- **Signaal en verhaallijn.** Eerder: "geen verhaallijn en geen signalen om naartoe te lopen". Nu: een mysterieus signaal als langetermijndoel. Voorstel: een mysterie zonder verteller, dat je alleen via scanner, atlas en plekken ontdekt.
+Deze visie week op twee punten af van eerdere besluiten. Zie DECISIONS.md.
+- **Signaal en verhaallijn: beslist (B20).** Een verhaallijn mag, met zo min mogelijk gesproken stemmen.
 - **Info over wezens.** Eerder: "het spel vertelt niets over jagers". Nu: xenobiologie. Voorstel: het spel vertelt nog steeds niets vooraf. Wat jij zelf waarneemt, komt in je veldboek, en het lab bevestigt het pas als je een monster terugbrengt.

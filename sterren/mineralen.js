@@ -73,15 +73,15 @@ const W = {
   enceladus:{oceaanijs: .55, silica: .3, co2ijs: .15},
   ceres:    {natteklei: .4, soda: .35, kometenijs: .25},
   komeet:   {kometenijs: .7, donkerstof: .3},
-  psyche:   {kamaciet: .46, pallasiet: .24, magnetiet: .18, goudader: .12},
+  psyche:   {kamaciet: .48, pallasiet: .24, magnetiet: .18, goudader: .10},
   puin:     {kamaciet: .44, pallasiet: .18, natteklei: .22, meteorijzer: .13, goudader: .03},
   ster:     {diamant: .06, grafiet: .34, kwarts: .28, magnetiet: .32},
-  rood:     {sic: .5, grafiet: .28, korund: .22},
-  blauw:    {korund: .4, amethist: .42, rutiel: .18},
-  rest:     {rutiel: .45, amethist: .25, magnetiet: .3},
-  wit:      {magnetiet: .6, rutiel: .4},
-  kilo:     {goudader: .5, rutiel: .5},
-  nevel:    {kwarts: .4, sic: .4, oceaanijs: .2},
+  rood:     {sic: .28, grafiet: .40, olivijn: .20, korund: .12},
+  blauw:    {kwarts: .32, olivijn: .30, korund: .14, amethist: .14, rutiel: .10},
+  rest:     {magnetiet: .40, meteorijzer: .34, rutiel: .14, amethist: .12},
+  wit:      {magnetiet: .45, grafiet: .42, rutiel: .13},
+  kilo:     {kamaciet: .44, meteorijzer: .28, goudader: .15, rutiel: .13},
+  nevel:    {kwarts: .45, oceaanijs: .27, sic: .28},
 };
 delete W.Callisto.vuil;
 const KOMEET = ['staart', 'halley', 'arrokoth', 'oort', 'chariklo', 'eris'];
@@ -95,7 +95,7 @@ const GROOT = {Mercury: 'grafiet', Europa: 'co2ijs', Ganymede: 'zuurstofijs', Ca
 const zeldzaam = p => { const g = GROOT[p.wereld] || GROOT[p.bron]; if (g) return g; const l = lijst(p), m = Object.keys(l).filter(i => L[i].s); return m.sort((a, b) => l[a] - l[b])[0]; };
 // zeldzaamheid: 0 gewoon, 1 ongewoon, 2 zeldzaam, 3 episch, 4 legendarisch. Dezelfde schaal in labels, rugzak, boek en kennis
 const RAAR = {oranjeglas: 1, maanijs: 1, gips: 1, olivijn: 1, meteorijzer: 1, anhydriet: 1, so2rijp: 1, co2ijs: 1, peroxide: 1, soda: 1, magnetiet: 1, methaanijs: 1, kwarts: 1,
-  ilmeniet: 2, opaal: 2, zwavel: 2, lavaglas: 2, zeezout: 2, silica: 2, zuurstofijs: 2, stikstofijs: 2, pallasiet: 2, sic: 2, marsilmeniet: 3, ventitaan: 3, korund: 3, amethist: 3, rutiel: 3, grotkristal: 3, goudader: 4, diamant: 4};
+  ilmeniet: 2, opaal: 2, zwavel: 2, lavaglas: 2, zeezout: 2, silica: 2, zuurstofijs: 2, stikstofijs: 2, pallasiet: 2, sic: 2, marsilmeniet: 3, ventitaan: 3, korund: 3, amethist: 3, rutiel: 3, grotkristal: 3, goudader: 3, diamant: 4};
 const raar = id => RAAR[id] || 0, RKL = ['#c4d0cc', '#7fd98a', '#6fb6ff', '#c98aff', '#ffb52e'], AANTAL = [1, .9, .75, .55, .4];
 const KG = {kristal: .5, ijzer: 1.4, goud: 1.4, titaan: 1.1};
 const kg = id => KG[L[id]?.s] || .9;

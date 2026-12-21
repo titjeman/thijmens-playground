@@ -11,7 +11,7 @@ Besluiten van Thijmen hebben voorrang. Voorstellen van Claude staan bij "Open vr
 | B3 | Nooit: quiz, schieten, betalen om door te gaan, wachten tot morgen, werelden ontgrendelen | Geen trucs | SPELPLAN, 19 dec |
 | B4 | Hardcore survival: de omgeving is de vijand. Meedogenloos mag, oneerlijk niet | Spanning door voorbereiding | SPELPLAN, 20 dec |
 | B5 | Elke wereld heeft een eigen jager, je kunt hem niet uitzetten. Op dode werelden een machine | Elke landing heeft spanning | SPELPLAN, 20 dec |
-| B6 | Geen verhaallijn en geen signalen of opnames om naartoe te lopen. Het verhaal van Noor is verwijderd | Het voelde als een opdracht van buiten | SPELPLAN, 20 dec. **Ter discussie, zie V1** |
+| B6 | Geen verhaallijn en geen signalen of opnames om naartoe te lopen. Het verhaal van Noor is verwijderd | Het voelde als een opdracht van buiten | SPELPLAN, 20 dec. **Vervangen door B20** |
 | B7 | Het spel vertelt niets over jagers: geen naam, melding of uitleg. Werkt het niet, dan maken we het gedrag duidelijker, nooit de tekst | Leren door kijken | Ronde 11. **Ter discussie, zie V3** |
 | B8 | Geen tellers of takenlijst tijdens een landing. Je ontdekt het zelf | Rustiger beeld, meer verkennen | Ronde 14 |
 | B9 | Gooien is verwijderd. Ontkomen met afstand, stilte, licht uit en dekking | Gooien was onduidelijk | Ronde 14 |
@@ -30,10 +30,14 @@ Besluiten van Thijmen hebben voorrang. Voorstellen van Claude staan bij "Open vr
 | B18 | Wapens om wezens te doden komen er niet. Afleiden, verjagen en vangen wel | Past bij B4 en bij leren door kijken | Een verdovingsgeweer: verworpen |
 | B19 | Eerst het fundament (fase 1), dan pas grote systemen | Op wankele basis bouwen geeft herbouw | Alles tegelijk |
 
+## 21 dec 2026
+| # | Besluit | Waarom | Alternatief |
+|---|---|---|---|
+| B20 | **Een verhaallijn mag** (vervangt B6). Hij leunt **zo min mogelijk op gesproken stemmen**: geen ingesproken personages, geen voorlezen dat nodig is om het te snappen. Het verhaal komt via beelden, geluid (ruis, het signaal zelf), korte tekst en plekken | Thijmen: "Verhaallijn kan maar de stemmen werken niet." Telefoonstemmen (speechSynthesis) klinken slecht of ontbreken | Een verteller met stem, zoals het oude verhaal van Noor: geschrapt |
+| B21 | Stap 1.1: zeldzaamheid opgelost door vooral de **kans omlaag** te doen. Goudader gaat van legendarisch naar episch (anders wordt goud voor chips te schaars) | Een episch mineraal moet ook episch voelen. Goud is 17 keer nodig | Alleen labels aanpassen: dan wordt alles op sterren "gewoon" |
+
 ## Open vragen voor Thijmen
-**V1. Het signaal tegenover B6.** De nieuwe visie wil een mysterieus signaal als langetermijndoel. B6 zei: geen verhaallijn en geen signalen.
-Voorstel: een mysterie zonder verteller. Geen personage, geen tekst die vertelt wat je moet doen, alleen meetwaarden, plekken en vondsten (LONG_TERM §2). Pas op zijn vroegst in fase 4.
-*Nodig: ja of nee voordat fase 4 begint.*
+**V1. Het signaal:** *beantwoord, zie B20.*
 
 **V2. Grondstoffen samenvoegen.** Zeezout wordt een verzamelmineraal. Stikstofijs, methaanijs en CO₂-ijs worden samen "vluchtig ijs" (brandstof). Zwavel krijgt een rol als brandstof voor flares (MATERIALS §3).
 Daarnaast: zeldzaamheid oplossen door het label aan te passen, of door de kans omlaag te doen (MATERIALS §4)? Advies: de kans omlaag. Dan voelt een episch mineraal ook episch.

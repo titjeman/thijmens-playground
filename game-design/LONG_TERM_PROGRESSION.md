@@ -19,10 +19,10 @@ Alles hier is **ontworpen**, tenzij anders vermeld. Eerst een overzicht van wat 
 **Het gat:** na het pak en de basis is er geen reden om verder te spelen. Het einde in `doelen.js` is een lijst mijlpalen, geen vraag die je wilt beantwoorden.
 
 ## 2. Het signaal
-**Let op:** dit staat haaks op besluit B6 ("geen verhaallijn, geen signalen"). Thijmen beslist (V1). Hieronder de vorm die het minst botst.
+**Besluit B20 (21 dec):** een verhaallijn mag, maar met zo min mogelijk gesproken stemmen. Alles hieronder werkt zonder stem: het signaal zelf is geluid (ruis, tikken, een toon), de rest is beeld en korte tekst.
 
 ### Vorm: een mysterie zonder verteller
-- Er is geen personage, geen dialoog en geen opdracht van iemand. Er zijn alleen meetwaarden, plekken en dingen die je vindt.
+- Geen ingesproken personages. Tekst blijft kort: een opname-etiket, een meetwaarde, een inscriptie die je pas later kunt lezen. Een verhaalstuk mag er zijn, maar moet zonder geluid volledig te begrijpen zijn.
 - De antenne op je basis vangt **een herhalend patroon**. Eerst is het ruis. Elke aanwijzing maakt het iets scherper, en dat hoor en zie je op de antenne.
 - Het patroon wijst naar **echte sterren** aan je echte hemel. Je ziet ze met de camera in de Sterrenscanner. Dat koppelt het spel aan wat de app al uniek maakt.
 

@@ -7,7 +7,7 @@ Status: ☐ open · ◐ bezig · ☑ technisch getest · ★ gespeeld
 - ☑ Bestaande systemen geïnventariseerd (zie elk document §1)
 - ☑ Ontwerpmap `game-design/` met acht documenten
 - ☑ Afhankelijkheden: LONG_TERM §8
-- ☐ Thijmen leest README en DECISIONS en beantwoordt V1 tot en met V3
+- ◐ Thijmen beantwoordt V1 tot en met V3 (V1 beantwoord op 21 dec: B20)
 
 ## Speeltest-poort (vóór fase 2)
 Er is nog vrijwel niets gespeeld. Voordat we aan wezens bouwen: **Thijmen speelt vijf landingen** (Maan, Mars, Europa, Ganymedes, één ster) en noteert per landing:
@@ -20,7 +20,7 @@ Dat bepaalt welke drie wezens in fase 2 eerst gaan. Kost hem ongeveer een uur.
 Doel: grondstoffen en jagers klaar maken voor wat erna komt, zonder dat het spel zich anders speelt (behalve 1.1 en 1.2).
 | Stap | Wat | Hangt af van | Klaar als | Status |
 |---|---|---|---|---|
-| 1.1 | **Zeldzaamheid klopt met de kans.** Script dat per mineraal de kans per wereld tegen het label zet. Daarna de kansen of labels aanpassen | — | Het script laat zien: geen episch of legendarisch mineraal boven 15% op een wereld. De bestaande tests blijven groen | ☐ |
+| 1.1 | **Zeldzaamheid klopt met de kans.** Script dat per mineraal de kans per wereld tegen het label zet. Daarna de kansen of labels aanpassen | — | `node sterren-dev/zeldzaam.js` geeft 0 fouten (zeldzaam ≤ 30%, episch ≤ 15%, legendarisch ≤ 8%, elke wereld telt op tot 100%). Bestaande tests groen | ☑ 21 dec |
 | 1.2 | **Grondstoffen samenvoegen** (zout weg, vluchtig ijs, zwavel krijgt een rol), met een migratie voor oude saves | V2 | Een oude save met zout en stikstof laadt zonder verlies. Elke kostenpost is te betalen. `basistest`, `werftest` en `prodtest` zijn groen | ☐ |
 | 1.3 | **Rugzak per grondstof gegroepeerd**, mineralen eronder | 1.2 | Op 844×390 past een volle rugzak zonder scrollen. Bekeken op een screenshot | ☐ |
 | 1.4 | **Prikkelsysteem** (MONSTERS §6 stap 1). Zintuigen lezen uit `s.prik`. Gedrag blijft gelijk | — | Een nieuwe `prikkeltest.py` laat met dezelfde seed voor en na de verbouwing dezelfde jachtmomenten zien (±1 s) op Maan, Mars en Ganymedes | ☐ |
@@ -51,7 +51,7 @@ Doel: grondstoffen en jagers klaar maken voor wat erna komt, zonder dat het spel
 |---|---|---|
 | 4.1 | Lab: monsters onderzoeken (gezien → begrepen → onderzocht) | 2.4 |
 | 4.2 | Sterrenatlas met plekken binnen werelden | 3.2 |
-| 4.3 | Signaal laag 1 en 2 (ruis, patroon) via de antenne | V1, 4.2 |
+| 4.3 | Signaal laag 1 en 2 (ruis, patroon) via de antenne, zonder stem (B20) | 4.2 |
 | 4.4 | Eerste ruïne-expeditie | 4.3 |
 
 ## Fase 5: lange termijn

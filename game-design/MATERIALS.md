@@ -93,6 +93,19 @@ Dit is de kans per wereld uit de code, niet gemeten in gespeelde landingen.
 - Of in plaats daarvan: de kans omlaag waar het label hoog moet blijven (rutiel, goud). Dat is beter voor de spelervaring. Thijmen kiest (V2).
 Test: een script telt per wereld de kans per label. Klaar als geen enkel mineraal met label episch of legendarisch boven 15% uitkomt.
 
+### Uitgevoerd op 21 dec (stap 1.1, technisch getest)
+Kansen per wereld na de aanpassing (alleen sterplaneten en Psyche zijn veranderd):
+| Wereld | Nu |
+|---|---|
+| Rode dwerg | grafiet 40, siliciumcarbide 28, olivijn 20, korund 12 |
+| Blauwe ster | kwarts 32, olivijn 30, korund 14, amethist 14, rutiel 10 |
+| Rest | magnetiet 40, meteorietijzer 34, rutiel 14, amethist 12 |
+| Witte dwerg | magnetiet 45, grafiet 42, rutiel 13 |
+| Kilonova | ijzernikkel 44, meteorietijzer 28, goudader 15, rutiel 13 |
+| Nevel | kwarts 45, siliciumcarbide 28, oceaanijs 27 |
+| Psyche | ijzernikkel 48, pallasiet 24, magnetiet 18, goudader 10 |
+Goudader is nu episch in plaats van legendarisch (B21). Controle: `node sterren-dev/zeldzaam.js`. **Nog niet gespeeld.**
+
 ## 5. Opslag en rugzak
 - Nu: rugzak 30 tot 80 kilo, gewicht per grondstof (`KG`), veldkist en drone. Dat werkt en is **technisch getest**.
 - Verbetering: groeperen per grondstof (zie hierboven), "wat heb ik hiervoor nodig" bovenaan, en een knop "laat gewoon spul liggen" bij een volle rugzak.

@@ -234,3 +234,8 @@ Gemeten met vaste toevalsgetallen (tri.py, driehoeken per beeld inclusief schadu
 - Nieuwe map `game-design/` (README, GAME_VISION, MONSTERS, MATERIALS, EXPEDITIONS, LONG_TERM_PROGRESSION, ROADMAP, DECISIONS). Die is voortaan leidend voor het ontwerp; deze overdracht blijft voor techniek.
 - `sterren-dev/tri.py` (driehoeken meten) staat nu in de repo.
 - Eerstvolgende stap: roadmap 1.1, zeldzaamheid tegenover kans.
+
+## Stap 1.1 (21 dec 2026): zeldzaamheid tegenover kans
+- `mineralen.js` W: sterplaneten en Psyche krijgen gewone mineralen erbij, zeldzame kansen omlaag. Goudader episch (was legendarisch). Controle: `node sterren-dev/zeldzaam.js` (0 fouten).
+- Besluit B20: verhaallijn mag, zo min mogelijk gesproken stemmen.
+- Let op: `veldtest.py` faalt al vóór deze stap (klikt op een knop die niet meer bestaat). Is verouderd; repareren of schrappen.
