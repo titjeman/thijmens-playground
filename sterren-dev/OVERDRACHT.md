@@ -245,3 +245,11 @@ Gemeten met vaste toevalsgetallen (tri.py, driehoeken per beeld inclusief schadu
 - `mineralen.js`: zeezout `s: ''` (verzamelobject), stikstofijs en methaanijs `s: 'vluchtig'`, methaanijs op Titan. `ic/vluchtig.webp` (kopie van stikstof).
 - `app.js`: #metbasis gaat altijd naar `App.basis()`. `basis.js welkom()`: kaartje #bwelkom bij `vl == 0` en geen `Smid.s.welkom`. Tests die een verse save in de basis openen moeten `Smid.s.welkom=1` zetten (zie basistest).
 - Tests: `oudtest.py` (nieuw), `nieuwtest.py` aangepast. sw `sterren-42`, `?v=41`.
+
+## Informatiepagina's (21 dec 2026)
+- Alle 2.557 sterren hebben nu een pagina (was 625). Sterren zonder naam of letter heten `HIP <nummer>` (`s.cat`), zijn aan te tikken tot magnitude 6,6 (iets lager gewogen dan benoemde sterren), en te vinden door "hip 123" te zoeken. Ze krijgen geen naam aan de hemel.
+- Het soort (bijv. "Oranje superreus") komt nu uit `Diepte.ster()`, dus uit dezelfde waarden als de uitleg eronder. Eerst stond Canopus als "Witte ster" terwijl de pagina 57× de zon zei.
+- `STERDIEP` (werelden.js): 33 heldere sterren erbij met echte waarden; Polaris bijgewerkt naar 37,5 R☉, 5,4 M☉. Nagekeken op het web: Polaris, Canopus, Achernar, Hadar, Enif. De rest uit literatuurwaarden, afgerond.
+- Vier sterrenbeelden kregen een langere intro (Ram, Waterman, Steenbok, Cepheus).
+- Test: `infotest.py` opent alle 2.730 pagina's.
+- Open: 10 benoemde sterren zonder afstand (ρ Leonis e.a., slechte parallax); 56 van 88 sterrenbeelden zonder "zo herken je hem"; ~1.900 sterren zonder echte gemeten waarden (alleen schatting uit kleur en helderheid).
