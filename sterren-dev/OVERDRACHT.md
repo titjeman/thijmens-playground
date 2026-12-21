@@ -253,3 +253,8 @@ Gemeten met vaste toevalsgetallen (tri.py, driehoeken per beeld inclusief schadu
 - Vier sterrenbeelden kregen een langere intro (Ram, Waterman, Steenbok, Cepheus).
 - Test: `infotest.py` opent alle 2.730 pagina's.
 - Open: 10 benoemde sterren zonder afstand (ρ Leonis e.a., slechte parallax); 56 van 88 sterrenbeelden zonder "zo herken je hem"; ~1.900 sterren zonder echte gemeten waarden (alleen schatting uit kleur en helderheid).
+
+## Rare tekst (21 dec 2026, melding van een vriend)
+- 326 sterren zonder sterrenbeeld in de data gaven "in het sterrenbeeld ." Nu ingevuld met de officiële IAU-grenzen (d3-celestial `constellations.bounds.json`, punt-in-veelhoek; klopt voor 2.213 van 2.231 sterren waarvan het beeld al bekend was). app.js laat de bijzin weg als er toch geen beeld is.
+- Boek: onbekende mineralen toonden "Bij undefined" (grotkristal ligt alleen in grotten). Nu "In grotten" of "Nog onbekend".
+- `teksttest.py` doorloopt beginscherm, basis (alle gebouwen en tabs), boek, bouwen en landingen en meldt ontbrekende tekstsleutels en rare tekst. `infotest.py` controleert nu ook "sterrenbeeld ." en {x}.

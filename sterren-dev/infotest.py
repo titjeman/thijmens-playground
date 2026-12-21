@@ -15,7 +15,7 @@ try:
   ok('elke ster heeft een pagina',len(S)==r['n'],(len(S),r['n']))
   ok('elke pagina heeft een naam, soort en uitleg',all(x['naam'] and x['type'] and len(x['kort'])>30 for x in L))
   ok('sterren met afstand tonen hem',all('Afstand' in x['feit'] for x in S if x['lj']))
-  fout_t=[(x['naam'],m) for x in L for m in re.findall(r'.{0,20}(?:undefined|NaN|null|\[object).{0,20}',x['type']+x['kort']+x['feit']+x['diep'])]
+  fout_t=[(x['naam'],m) for x in L for m in re.findall(r'.{0,20}(?:undefined|NaN|null|\[object|sterrenbeeld \.|\{\w+\}).{0,20}',x['type']+x['kort']+x['feit']+x['diep'])]
   ok('nergens undefined of NaN',not fout_t,fout_t[:5])
   zr=[(x['naam'],x['type']) for x in S if 'superreus' in x['type'] and not re.search(r'super|zware ster',x['diep'])]
   ok('soort en uitleg spreken elkaar niet tegen',not zr,zr[:5])
