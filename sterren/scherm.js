@@ -14,8 +14,8 @@ function draai(plat) {
   clearTimeout(dt); dt = setTimeout(weg, plat ? 3000 : 2200);
 }
 const weg = () => { const e = document.getElementById('draai'); clearTimeout(dt); if (e) e.hidden = true; };
-// even wachten: bij het openen van de basis wisselt de stand twee keer in hetzelfde moment
-let kt = 0; const kijk = () => { clearTimeout(kt); kt = setTimeout(() => { const nu = kantel(); if (nu === vorig) return; vorig = nu; if (nu) draai(true); else if (op && innerHeight > innerWidth) draai(false); else weg(); }, 40); };
+// even wachten: bij het openen van de basis wisselt de stand twee keer in hetzelfde moment, en op Android draait het scherm vaak zelf al
+let kt = 0; const kijk = () => { clearTimeout(kt); kt = setTimeout(() => { const nu = kantel(); if (nu === vorig) return; vorig = nu; if (nu) draai(true); else if (op && innerHeight > innerWidth) draai(false); else weg(); }, spel && !op ? 350 : 40); };
 function zet() { kijk(); const b = document.body.classList, s = document.documentElement.style; b.toggle('kantel', kantel()); b.toggle('liggend', spel && W() > H() && H() < 620); s.setProperty('--sw', W() + 'px'); s.setProperty('--sh', H() + 'px'); }
 addEventListener('resize', zet, true); vinger.addEventListener?.('change', zet);
 // op Android kan het scherm echt draaien; lukt dat niet, dan doet de kanteling hierboven het werk
