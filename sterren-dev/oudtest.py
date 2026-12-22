@@ -14,7 +14,7 @@ try:
   ok('zout wordt silicium, stikstof wordt vluchtig ijs',r['m'].get('silicium')==5 and r['m'].get('vluchtig')==2 and 'zout' not in r['m'] and 'stikstof' not in r['m'],r['m'])
   ok('pak vraagt geen zout of stikstof meer','zout' not in r['k'] and 'stikstof' not in r['k'] and 'vluchtig' in r['k'],r['k'])
   g.evaluate("document.getElementById('metbasis').click()");g.wait_for_function("!basis.hidden",timeout=90000);g.wait_for_timeout(1500)
-  ok('wie al gevlogen heeft, krijgt geen welkom',g.evaluate("bwelkom.hidden"))
+  ok('wie al gevlogen heeft, krijgt geen uitleg van de eerste keer',g.evaluate("bvinger.hidden&&Smid.s.les2===9"));ok('en een passend niveau',g.evaluate("Niveau.nu()>1&&!Niveau.volgende()"))
   ok('geen fouten',not fout,fout[:3]);b.close()
 finally:srv.kill()
 print('KLAAR, fouten:',len(F));sys.exit(1 if F else 0)

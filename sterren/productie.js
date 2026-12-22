@@ -19,7 +19,7 @@ const S = () => Smid.s, ob = k => (S()[k] && typeof S()[k] === 'object' && !Arra
 const uitVan = r => RECEPT[r]?.s || r, isSpul = k => SPUL.includes(k), heb = k => k === 'kr' ? +S().kr || 0 : isSpul(k) ? +ob('sp')[k] || 0 : Smid.heb(k);
 
 // ---- de silo: één grens voor alles samen. Er bederft niets. Wat niet past, wacht ernaast tot er plek is
-const CAP = [0, 150, 240, 360, 520, 750], cap = () => Proef.aan ? 1e6 : CAP[max(1, min(5, niveau('silo')))];
+const CAP = [0, 150, 240, 360, 520, 750], cap = () => Proef.aan ? 1e6 : CAP[max(1, min(5, niveau('silo')))] + (+S().sx || 0); // sx: extra ruimte voor wie bij de omzetting al meer had dan de grootste silo
 const telt = k => k !== 'licht' && k !== 'kr', inhoud = () => { let n = 0; for (const k in S().m) if (telt(k)) n += +S().m[k] || 0; for (const k of SPUL) n += +ob('sp')[k] || 0; return round(n); };
 const plek = () => max(0, cap() - inhoud()), wachtend = () => Object.values(ob('wacht')).reduce((a, n) => a + (+n || 0), 0);
 const erin = (k, n) => { if (isSpul(k)) ob('sp')[k] = (+ob('sp')[k] || 0) + n; else S().m[k] = (+S().m[k] || 0) + n; };
@@ -45,7 +45,7 @@ function oud() { // oude opslag: de kas was een rij, en chips kwamen uit de smel
 }
 function begin() { // elke basis begint met een kas waar drie bedden klaar zijn
   Niveau.begin(); S().geb ??= {}; const nieuw = !S().bh; if (S().bas !== 2) { // omzetting naar de nieuwe basis (dec 2026)
-    oud(); Mooi.oud(); S().bas = 2; if (!nieuw) { if ((+S().nv?.smelter || 1) >= 4 || heb('chip')) { S().geb.lab ??= Avond.dag(); } S().les2 = 9; let i = 1; while (i < 5 && CAP[i] < inhoud()) i++; (S().nv ??= {}).silo = max(+S().nv.silo || 1, i); } }
+    if (!nieuw) { let i = 1; while (i < 5 && CAP[i] < inhoud() + 30) i++; (S().nv ??= {}).silo = max(+S().nv.silo || 1, i); S().sx = max(0, inhoud() + 100 - CAP[S().nv.silo]) || undefined; } oud(); Mooi.oud(); S().bas = 2; if (!nieuw) { if ((+S().nv?.smelter || 1) >= 4 || heb('chip')) { S().geb.lab ??= Avond.dag(); } S().les2 = 9; } }
   if (nieuw) { S().bh = 1; if (!S().geb.kas) S().geb.kas = Avond.dag(); const m = Smid.heb('ijs'); if (m < 6) Smid.geef('ijs', 6 - m); const n = Date.now(); S().bed = beds().map(() => ({r: 'lucht', b: n - 1, e: n - 1})); S().put = n - 30 * MIN * SEC; }
   Smid.bewaar(); return nieuw;
 }

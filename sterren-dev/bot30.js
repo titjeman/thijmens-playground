@@ -1,22 +1,10 @@
 // Bot: 30 dagen Sterrensmid, drie sessies van 20 minuten per dag, met een eigen klok en zonder beeld.
 // node sterren-dev/bot30.js [app] [uitvoer.json] [zaad]
 // Hij oogst, plant, maakt, levert, bouwt, landt (nagespeeld met dezelfde buitkansen als het echte spel) en koopt versieringen.
-const fs = require('fs'), vm = require('vm'), path = require('path');
+const fs = require('fs'), path = require('path');
 const APP = process.argv[2] || path.join(__dirname, '..', 'sterren'), UIT = process.argv[3] || '', ZAAD = +(process.argv[4] || 1), DAGEN = +(process.argv[5] || 30);
-// ---- een nagemaakte browser: genoeg om de rekenregels te laden, zonder scherm
-const niets = new Proxy(function () {}, {get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : k === Symbol.iterator ? function* () {} : k === 'hidden' ? true : niets, set: () => true, apply: () => niets, construct: () => niets});
-const opslag = {}, ls = {getItem: k => opslag[k] ?? null, setItem: (k, v) => { opslag[k] = String(v); }, removeItem: k => { delete opslag[k]; }};
-let a = ZAAD * 7919; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-let klok = Date.UTC(2027, 0, 4, 7, 0); class D extends Date { constructor(...x) { x.length ? super(...x) : super(klok); } static now() { return klok; } }
-const M = Object.create(Math); for (const k of Object.getOwnPropertyNames(Math)) M[k] = Math[k]; M.random = rnd;
-const g = {document: niets, localStorage: ls, navigator: {}, location: {hostname: 'x.github.io', search: '', protocol: 'https:'}, matchMedia: () => niets, addEventListener() {}, dispatchEvent() {}, CustomEvent: class {}, URLSearchParams, performance: {now: () => klok}, requestAnimationFrame() {}, setTimeout() {}, clearTimeout() {}, setInterval() {}, speechSynthesis: niets, Image: niets, fetch: () => new Promise(() => {}), console, Date: D, Math: M, history: niets, structuredClone};
-g.Klank = niets; g.window = g.self = g; vm.createContext(g);
-const laad = f => vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), g, {filename: f});
-for (const f of ['proef.js', 'basistekst.js', 'basiswoord.js', 'bezigtekst.js', 'overtekst.js', 'onderweg.js', 'avond.js', 'mineralen.js', 'smid.js', 'niveau.js', 'mooi.js', 'productie.js', 'klanten.js', 'werf.js', 'uitrusting.js', 'nest.js']) laad(f);
-// de werelden die de bot kent: naam, soort plek, zwaarte. De rest van de app is hier niet nodig
-vm.runInContext(`const Bezig = {GER: [], heeft: () => false}, Expeditie = {zwaarte: p => p.z}, Overleven = {gevaren: () => []}, Eigen = {}; Smid.begin({obj: {}, meld() {}});
- globalThis.B = {Smid, Niveau, Mooi, Productie, Klanten, Werf, Mineralen, Uitrusting};`, g);
-const {Smid, Niveau, Mooi, Productie: P, Klanten, Werf, Mineralen} = g.B, S = Smid.s;
+const R = require('./regels.js')(APP, ZAAD), rnd = R.rnd;
+const {Smid, Niveau, Mooi, Productie: P, Klanten, Werf, Mineralen} = R, S = Smid.s;
 const PLEK = [['Maan', 'rots', 'Moon', 0], ['Mars', 'rots', 'Mars', 0], ['Mercurius', 'rots', 'Mercury', 0], ['Venus', 'rots', 'Venus', 0], ['Io', 'rots', 'Io', 1], ['Europa', 'ijs', 'Europa', 1], ['Titan', 'ijs', 'Titan', 1], ['Callisto', 'ijs', 'Callisto', 1], ['Pluto', 'ijs', 'Pluto', 2]].map(([naam, k, w, z]) => { const p = {naam, k, wereld: w, z, ...Smid.PLEK[k], id: w}; p.b = p.b_ = Mineralen.stoffen({k, wereld: w}); return p; });
 PLEK.push(...[['Bennu', 'puin', 'bennu', 0], ['Psyche', 'puin', 'psyche', 1], ['Aldebaran', 'rood', '', 2], ['Spica', 'blauw', '', 2]].map(([naam, k, bron, z]) => { const p = {naam, k, bron, z, ...Smid.PLEK[k], id: naam}; p.b = p.b_ = Mineralen.stoffen({k, bron}); return p; }));
 
@@ -82,8 +70,8 @@ P.begin(); vorigKr = P.heb('kr'); boek(); const dagen = [], stil = []; let zonde
 for (dag = 1; dag <= DAGEN; dag++) { if (process.env.KIJK) console.log(dag, JSON.stringify(S.m), JSON.stringify(S.sp), wens().slice(0,3).map(([k])=>k+Werf.waarom(k)).join(' '), JSON.stringify(P.WERK.map(w=>Smid.geb(w)?P.rij(w).map(q=>q.r):0)));
   const begin = Date.UTC(2027, 0, 3 + dag, 6, 30); const vorig = nieuw.length;
   for (sessie = 1; sessie <= 3; sessie++) {
-    klok = Math.max(klok, begin + [0, 5.5, 13][sessie - 1] * 36e5 + rnd() * 18e5); const v = nieuw.length; let t = 0; if (dag === 1 && sessie === 1) t = .5;
-    const wil = dag === 1 ? [3, 11.5] : [5]; while (t < 20) { basis(t > 18.5); if (wil.length && t >= wil[0]) { wil.shift(); const s = 6.5; klok += s * 6e4; t += s; speel += s; land(); } else { klok += 3e4; t += .5; speel += .5; } }
+    R.klok = Math.max(R.klok, begin + [0, 5.5, 13][sessie - 1] * 36e5 + rnd() * 18e5); const v = nieuw.length; let t = 0; if (dag === 1 && sessie === 1) t = .5;
+    const wil = dag === 1 ? [3, 11.5] : [5]; while (t < 20) { basis(t > 18.5); if (wil.length && t >= wil[0]) { wil.shift(); const s = 6.5; R.klok += s * 6e4; t += s; speel += s; land(); } else { R.klok += 3e4; t += .5; speel += .5; } }
     if (nieuw.length > v) zonder = 0; else { zonder++; stil.push([dag, sessie, zonder]); } }
   const l = nieuw.slice(vorig); dagen.push({dag, niveau: Niveau.nu(), krediet: P.heb('kr'), verdiend: Math.round(verdiend), uitgegeven: Math.round(uitgegeven), nieuw: l.length, dingen: l.map(q => q.soort + ' ' + q.k), silo: P.inhoud() + '/' + P.cap(), koepel: Werf.kop()});
 }

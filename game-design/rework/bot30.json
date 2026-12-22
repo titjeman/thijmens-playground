@@ -1,0 +1,857 @@
+{
+ "zaad": 2,
+ "dagen": [
+  {
+   "dag": 1,
+   "niveau": 6,
+   "krediet": 139,
+   "verdiend": 648,
+   "uitgegeven": 509,
+   "nieuw": 61,
+   "dingen": [
+    "product zuurstof",
+    "niveau 2",
+    "bemanning Mars",
+    "bemanning Europa",
+    "wereld Maan",
+    "mineraal ilmeniet",
+    "mineraal oranjeglas",
+    "mineraal anorthosiet",
+    "mineraal maanbasalt",
+    "product sla",
+    "versiering pad_tegel",
+    "niveau 3",
+    "niveau 4",
+    "bemanning Titan",
+    "vriend Mars1",
+    "versiering vlag",
+    "pak motor1",
+    "versiering hek",
+    "versiering lantaarn",
+    "versiering wegwijzer",
+    "versiering plantenbak",
+    "vriend Europa1",
+    "versiering slinger",
+    "versiering struik",
+    "product koolstof",
+    "bezoek Mars",
+    "niveau 5",
+    "gebouw smelter1",
+    "versiering cactus",
+    "ster zuurstof1",
+    "product plaat",
+    "wereld Mercurius",
+    "mineraal grafiet",
+    "mineraal meteorijzer",
+    "mineraal enstatiet",
+    "product aardappel",
+    "product glas",
+    "versiering bollamp",
+    "pak koel1",
+    "wereld Bennu",
+    "mineraal goudader",
+    "mineraal kamaciet",
+    "mineraal pallasiet",
+    "vracht raket",
+    "versiering pad_licht",
+    "niveau 6",
+    "bemanning Ceres",
+    "ster sla1",
+    "versiering kabouter",
+    "pak zuurstof1",
+    "gebouw keuken1",
+    "versiering bloemen",
+    "wereld Europa",
+    "versiering bank",
+    "vriend Titan1",
+    "pak warm1",
+    "wereld Venus",
+    "mineraal ventitaan",
+    "mineraal venusbasalt",
+    "mineraal anhydriet",
+    "ster sla2"
+   ],
+   "silo": "107/150",
+   "koepel": 1
+  },
+  {
+   "dag": 2,
+   "niveau": 8,
+   "krediet": 170,
+   "verdiend": 1025,
+   "uitgegeven": 855,
+   "nieuw": 38,
+   "dingen": [
+    "product soep",
+    "bezoek Europa",
+    "pak straling1",
+    "versiering kei",
+    "gebouw zon1",
+    "niveau 7",
+    "ster plaat1",
+    "wereld Io",
+    "mineraal zwavel",
+    "mineraal so2rijp",
+    "mineraal iobasalt",
+    "mineraal lavaglas",
+    "mineraal grotkristal",
+    "terrein oost",
+    "pak pantser1",
+    "versiering pop",
+    "ster aardappel1",
+    "ster glas1",
+    "gebouw werkplaats1",
+    "wereld Aldebaran",
+    "mineraal korund",
+    "mineraal sic",
+    "mineraal olivijn",
+    "niveau 8",
+    "product brood",
+    "product lamp",
+    "pak boor1",
+    "versiering ballonnen",
+    "vriend Mars2",
+    "vriend Europa2",
+    "versiering parasol",
+    "wereld Titan",
+    "mineraal tholine",
+    "mineraal methaanijs",
+    "mineraal ijskiezel",
+    "versiering warmtelamp",
+    "ster plaat2",
+    "ster zuurstof2"
+   ],
+   "silo": "106/150",
+   "koepel": 1
+  },
+  {
+   "dag": 3,
+   "niveau": 9,
+   "krediet": 125,
+   "verdiend": 1204,
+   "uitgegeven": 1079,
+   "nieuw": 26,
+   "dingen": [
+    "versiering picknick",
+    "gebouw haven1",
+    "ster soep1",
+    "ster koolstof1",
+    "mineraal co2ijs",
+    "mineraal oceaanijs",
+    "mineraal peroxide",
+    "mineraal zeezout",
+    "versiering doel",
+    "versiering pad_metaal",
+    "niveau 9",
+    "ster lamp1",
+    "product katoen",
+    "pak zuurstof2",
+    "ster aardappel2",
+    "ster glas2",
+    "ster sla3",
+    "wereld Spica",
+    "product staal",
+    "product kabel",
+    "versiering boom",
+    "gebouw telescoop1",
+    "vriend Ceres1",
+    "wereld Pluto",
+    "mineraal stikstofijs",
+    "versiering schommel"
+   ],
+   "silo": "117/150",
+   "koepel": 1
+  },
+  {
+   "dag": 4,
+   "niveau": 10,
+   "krediet": 271,
+   "verdiend": 1872,
+   "uitgegeven": 1601,
+   "nieuw": 18,
+   "dingen": [
+    "ster katoen1",
+    "ster soep2",
+    "versiering glijbaan",
+    "mineraal natteklei",
+    "niveau 10",
+    "bemanning Io",
+    "gebouw koepel2",
+    "wereld Callisto",
+    "mineraal donkerstof",
+    "versiering hangmat",
+    "gebouw kas2",
+    "gebouw zon2",
+    "ster brood1",
+    "ster koolstof2",
+    "wereld Mars",
+    "mineraal marsilmeniet",
+    "mineraal hematiet",
+    "mineraal gips"
+   ],
+   "silo": "111/150",
+   "koepel": 2
+  },
+  {
+   "dag": 5,
+   "niveau": 11,
+   "krediet": 377,
+   "verdiend": 2261,
+   "uitgegeven": 1884,
+   "nieuw": 16,
+   "dingen": [
+    "bezoek Io",
+    "versiering afdruk",
+    "gebouw silo2",
+    "gebouw smelter2",
+    "ster plaat3",
+    "ster lamp2",
+    "product maaltijd",
+    "pak warm2",
+    "gebouw werkplaats2",
+    "niveau 11",
+    "vriend Io1",
+    "product filter",
+    "pak koel2",
+    "gebouw keuken2",
+    "ster zuurstof3",
+    "mineraal opaal"
+   ],
+   "silo": "192/240",
+   "koepel": 2
+  },
+  {
+   "dag": 6,
+   "niveau": 12,
+   "krediet": 277,
+   "verdiend": 2626,
+   "uitgegeven": 2349,
+   "nieuw": 23,
+   "dingen": [
+    "bezoek Titan",
+    "pak straling2",
+    "versiering klok",
+    "gebouw garage1",
+    "ster katoen2",
+    "ster kabel1",
+    "wereld Psyche",
+    "mineraal magnetiet",
+    "pak energie2",
+    "ster koolstof3",
+    "mineraal maanijs",
+    "versiering lichtboog",
+    "bezoek Ganymedes",
+    "pak beweging2",
+    "gebouw lab1",
+    "niveau 12",
+    "bemanning Ganymedes",
+    "ster aardappel3",
+    "ster glas3",
+    "mineraal rutiel",
+    "mineraal kwarts",
+    "product monster",
+    "versiering palm"
+   ],
+   "silo": "195/240",
+   "koepel": 2
+  },
+  {
+   "dag": 7,
+   "niveau": 13,
+   "krediet": 351,
+   "verdiend": 3435,
+   "uitgegeven": 3084,
+   "nieuw": 14,
+   "dingen": [
+    "terrein west",
+    "vriend Titan2",
+    "product lens",
+    "ster filter1",
+    "versiering modelraket",
+    "ster sla4",
+    "pak ruim2",
+    "mineraal amethist",
+    "ster brood2",
+    "pak pantser2",
+    "versiering trampoline",
+    "vriend Io2",
+    "niveau 13",
+    "ster soep3"
+   ],
+   "silo": "194/240",
+   "koepel": 2
+  },
+  {
+   "dag": 8,
+   "niveau": 13,
+   "krediet": 881,
+   "verdiend": 4892,
+   "uitgegeven": 4011,
+   "nieuw": 13,
+   "dingen": [
+    "pak boor2",
+    "ster staal1",
+    "vriend Europa3",
+    "versiering veld",
+    "product zonnecel",
+    "pak motor2",
+    "gebouw antenne1",
+    "ster maaltijd1",
+    "ster monster1",
+    "gebouw lab2",
+    "vriend Ganymedes1",
+    "ster koolstof4",
+    "ster plaat4"
+   ],
+   "silo": "192/240",
+   "koepel": 2
+  },
+  {
+   "dag": 9,
+   "niveau": 14,
+   "krediet": 531,
+   "verdiend": 5885,
+   "uitgegeven": 5354,
+   "nieuw": 8,
+   "dingen": [
+    "versiering vijver",
+    "niveau 14",
+    "ster filter2",
+    "product aardbei",
+    "ster katoen3",
+    "ster glas4",
+    "versiering standbeeld",
+    "ster lens1"
+   ],
+   "silo": "190/240",
+   "koepel": 2
+  },
+  {
+   "dag": 10,
+   "niveau": 15,
+   "krediet": 663,
+   "verdiend": 7244,
+   "uitgegeven": 6581,
+   "nieuw": 10,
+   "dingen": [
+    "ster monster2",
+    "gebouw museum1",
+    "vriend Ceres2",
+    "ster kabel2",
+    "bezoek Ceres",
+    "versiering bonsai",
+    "niveau 15",
+    "ster aardappel4",
+    "versiering totem",
+    "ster zuurstof4"
+   ],
+   "silo": "201/240",
+   "koepel": 2
+  },
+  {
+   "dag": 11,
+   "niveau": 15,
+   "krediet": 945,
+   "verdiend": 8373,
+   "uitgegeven": 7428,
+   "nieuw": 6,
+   "dingen": [
+    "product legering",
+    "vriend Mars3",
+    "ster sla5",
+    "ster staal2",
+    "pak zuurstof3",
+    "gebouw koepel3"
+   ],
+   "silo": "188/240",
+   "koepel": 3
+  },
+  {
+   "dag": 12,
+   "niveau": 16,
+   "krediet": 650,
+   "verdiend": 9187,
+   "uitgegeven": 8537,
+   "nieuw": 7,
+   "dingen": [
+    "gebouw smelter3",
+    "gebouw lab3",
+    "ster aardbei1",
+    "gebouw keuken3",
+    "versiering schaak",
+    "niveau 16",
+    "ster lamp3"
+   ],
+   "silo": "205/240",
+   "koepel": 3
+  },
+  {
+   "dag": 13,
+   "niveau": 16,
+   "krediet": 564,
+   "verdiend": 10333,
+   "uitgegeven": 9769,
+   "nieuw": 7,
+   "dingen": [
+    "gebouw silo3",
+    "vriend Ganymedes2",
+    "ster brood3",
+    "ster lens2",
+    "ster monster3",
+    "product taart",
+    "terrein noordoost"
+   ],
+   "silo": "297/360",
+   "koepel": 3
+  },
+  {
+   "dag": 14,
+   "niveau": 17,
+   "krediet": 1454,
+   "verdiend": 11394,
+   "uitgegeven": 9940,
+   "nieuw": 10,
+   "dingen": [
+    "ster koolstof5",
+    "ster glas5",
+    "bemanning Pluto",
+    "gebouw kas3",
+    "gebouw werkplaats3",
+    "niveau 17",
+    "gebouw zon3",
+    "ster aardbei2",
+    "product chip",
+    "ster maaltijd2"
+   ],
+   "silo": "268/360",
+   "koepel": 3
+  },
+  {
+   "dag": 15,
+   "niveau": 17,
+   "krediet": 994,
+   "verdiend": 12417,
+   "uitgegeven": 11423,
+   "nieuw": 6,
+   "dingen": [
+    "versiering discobol",
+    "pak warm3",
+    "ster soep4",
+    "pak koel3",
+    "ster katoen4",
+    "ster staal3"
+   ],
+   "silo": "301/360",
+   "koepel": 3
+  },
+  {
+   "dag": 16,
+   "niveau": 18,
+   "krediet": 897,
+   "verdiend": 12887,
+   "uitgegeven": 11990,
+   "nieuw": 9,
+   "dingen": [
+    "gebouw koepel4",
+    "ster legering1",
+    "ster chip1",
+    "versiering bloemboog",
+    "niveau 18",
+    "ster taart1",
+    "vriend Pluto1",
+    "ster kabel3",
+    "gebouw kas4"
+   ],
+   "silo": "308/360",
+   "koepel": 4
+  },
+  {
+   "dag": 17,
+   "niveau": 18,
+   "krediet": 598,
+   "verdiend": 14472,
+   "uitgegeven": 13874,
+   "nieuw": 6,
+   "dingen": [
+    "gebouw smelter4",
+    "product gegevens",
+    "ster filter3",
+    "versiering globe",
+    "ster aardbei3",
+    "ster zonnecel1"
+   ],
+   "silo": "298/360",
+   "koepel": 4
+  },
+  {
+   "dag": 18,
+   "niveau": 19,
+   "krediet": 730,
+   "verdiend": 15657,
+   "uitgegeven": 14927,
+   "nieuw": 6,
+   "dingen": [
+    "gebouw keuken4",
+    "niveau 19",
+    "ster aardappel5",
+    "pak straling3",
+    "versiering poort",
+    "ster plaat5"
+   ],
+   "silo": "315/360",
+   "koepel": 4
+  },
+  {
+   "dag": 19,
+   "niveau": 19,
+   "krediet": 2653,
+   "verdiend": 17670,
+   "uitgegeven": 15017,
+   "nieuw": 3,
+   "dingen": [
+    "pak energie3",
+    "gebouw silo4",
+    "ster gegevens1"
+   ],
+   "silo": "392/520",
+   "koepel": 4
+  },
+  {
+   "dag": 20,
+   "niveau": 20,
+   "krediet": 3389,
+   "verdiend": 19512,
+   "uitgegeven": 16123,
+   "nieuw": 8,
+   "dingen": [
+    "versiering aquarium",
+    "niveau 20",
+    "ster brood4",
+    "bezoek Pluto",
+    "pak beweging3",
+    "gebouw werkplaats4",
+    "vriend Ceres3",
+    "vriend Titan3"
+   ],
+   "silo": "460/520",
+   "koepel": 4
+  },
+  {
+   "dag": 21,
+   "niveau": 20,
+   "krediet": 2488,
+   "verdiend": 20588,
+   "uitgegeven": 18100,
+   "nieuw": 3,
+   "dingen": [
+    "product sterkaart",
+    "gebouw lab4",
+    "ster zonnecel2"
+   ],
+   "silo": "442/520",
+   "koepel": 4
+  },
+  {
+   "dag": 22,
+   "niveau": 21,
+   "krediet": 2687,
+   "verdiend": 21984,
+   "uitgegeven": 19297,
+   "nieuw": 10,
+   "dingen": [
+    "pak pantser3",
+    "versiering lavalamp",
+    "gebouw zon4",
+    "niveau 21",
+    "ster taart2",
+    "pak ruim3",
+    "ster legering2",
+    "vriend Pluto2",
+    "pak boor3",
+    "ster monster4"
+   ],
+   "silo": "442/520",
+   "koepel": 4
+  },
+  {
+   "dag": 23,
+   "niveau": 21,
+   "krediet": 3020,
+   "verdiend": 22590,
+   "uitgegeven": 19570,
+   "nieuw": 4,
+   "dingen": [
+    "pak motor3",
+    "ster lens3",
+    "ster soep5",
+    "ster staal4"
+   ],
+   "silo": "473/520",
+   "koepel": 4
+  },
+  {
+   "dag": 24,
+   "niveau": 22,
+   "krediet": 2030,
+   "verdiend": 23413,
+   "uitgegeven": 21383,
+   "nieuw": 2,
+   "dingen": [
+    "niveau 22",
+    "gebouw koepel5"
+   ],
+   "silo": "464/520",
+   "koepel": 5
+  },
+  {
+   "dag": 25,
+   "niveau": 22,
+   "krediet": 1630,
+   "verdiend": 24928,
+   "uitgegeven": 23298,
+   "nieuw": 5,
+   "dingen": [
+    "versiering fontein",
+    "ster aardbei4",
+    "ster lamp4",
+    "vriend Io3",
+    "ster chip2"
+   ],
+   "silo": "434/520",
+   "koepel": 5
+  },
+  {
+   "dag": 26,
+   "niveau": 23,
+   "krediet": 1956,
+   "verdiend": 26543,
+   "uitgegeven": 24587,
+   "nieuw": 4,
+   "dingen": [
+    "gebouw kas5",
+    "niveau 23",
+    "ster katoen5",
+    "gebouw keuken5"
+   ],
+   "silo": "471/520",
+   "koepel": 5
+  },
+  {
+   "dag": 27,
+   "niveau": 23,
+   "krediet": 1312,
+   "verdiend": 27397,
+   "uitgegeven": 26085,
+   "nieuw": 4,
+   "dingen": [
+    "versiering zonnestelsel",
+    "ster zonnecel3",
+    "ster filter4",
+    "ster zuurstof5"
+   ],
+   "silo": "472/520",
+   "koepel": 5
+  },
+  {
+   "dag": 28,
+   "niveau": 24,
+   "krediet": 806,
+   "verdiend": 28960,
+   "uitgegeven": 28154,
+   "nieuw": 8,
+   "dingen": [
+    "pak zuurstof4",
+    "niveau 24",
+    "ster legering3",
+    "ster kabel4",
+    "ster maaltijd3",
+    "pak warm4",
+    "versiering vuurtoren",
+    "ster brood5"
+   ],
+   "silo": "458/520",
+   "koepel": 5
+  },
+  {
+   "dag": 29,
+   "niveau": 24,
+   "krediet": 3473,
+   "verdiend": 31790,
+   "uitgegeven": 28317,
+   "nieuw": 1,
+   "dingen": [
+    "ster gegevens2"
+   ],
+   "silo": "438/520",
+   "koepel": 5
+  },
+  {
+   "dag": 30,
+   "niveau": 25,
+   "krediet": 590,
+   "verdiend": 33173,
+   "uitgegeven": 32583,
+   "nieuw": 3,
+   "dingen": [
+    "versiering uitkijk",
+    "niveau 25",
+    "pak koel4"
+   ],
+   "silo": "487/520",
+   "koepel": 5
+  }
+ ],
+ "niveaus": {
+  "2": {
+   "dag": 1,
+   "sessie": 1,
+   "min": 0
+  },
+  "3": {
+   "dag": 1,
+   "sessie": 1,
+   "min": 9
+  },
+  "4": {
+   "dag": 1,
+   "sessie": 1,
+   "min": 9
+  },
+  "5": {
+   "dag": 1,
+   "sessie": 2,
+   "min": 20
+  },
+  "6": {
+   "dag": 1,
+   "sessie": 2,
+   "min": 38
+  },
+  "7": {
+   "dag": 2,
+   "sessie": 1,
+   "min": 60
+  },
+  "8": {
+   "dag": 2,
+   "sessie": 2,
+   "min": 91
+  },
+  "9": {
+   "dag": 3,
+   "sessie": 1,
+   "min": 132
+  },
+  "10": {
+   "dag": 4,
+   "sessie": 1,
+   "min": 191
+  },
+  "11": {
+   "dag": 5,
+   "sessie": 2,
+   "min": 260
+  },
+  "12": {
+   "dag": 6,
+   "sessie": 3,
+   "min": 340
+  },
+  "13": {
+   "dag": 7,
+   "sessie": 3,
+   "min": 400
+  },
+  "14": {
+   "dag": 9,
+   "sessie": 1,
+   "min": 480
+  },
+  "15": {
+   "dag": 10,
+   "sessie": 3,
+   "min": 591
+  },
+  "16": {
+   "dag": 12,
+   "sessie": 3,
+   "min": 700
+  },
+  "17": {
+   "dag": 14,
+   "sessie": 2,
+   "min": 800
+  },
+  "18": {
+   "dag": 16,
+   "sessie": 2,
+   "min": 920
+  },
+  "19": {
+   "dag": 18,
+   "sessie": 1,
+   "min": 1031
+  },
+  "20": {
+   "dag": 20,
+   "sessie": 1,
+   "min": 1140
+  },
+  "21": {
+   "dag": 22,
+   "sessie": 1,
+   "min": 1260
+  },
+  "22": {
+   "dag": 24,
+   "sessie": 1,
+   "min": 1380
+  },
+  "23": {
+   "dag": 26,
+   "sessie": 1,
+   "min": 1500
+  },
+  "24": {
+   "dag": 28,
+   "sessie": 1,
+   "min": 1620
+  },
+  "25": {
+   "dag": 30,
+   "sessie": 1,
+   "min": 1740
+  }
+ },
+ "langste_stil": 2,
+ "sessies_zonder": 10,
+ "teller": {
+  "landingen": 93,
+  "geleverd": 256,
+  "vracht": 182,
+  "vrachtVol": 7,
+  "bezoek": 60,
+  "oogst": 6195
+ },
+ "versieringen": 124,
+ "soorten": 48,
+ "gebouwen": {
+  "koepel": 5,
+  "kas": 5,
+  "silo": 4,
+  "smelter": 4,
+  "keuken": 5,
+  "werkplaats": 4,
+  "lab": 4,
+  "zon": 4
+ },
+ "pak": "4443333",
+ "ervaring": {
+  "oogst": 13187,
+  "lever": 12706,
+  "vondst": 590,
+  "land": 2653,
+  "bouw": 7875,
+  "bezoek": 1011
+ }
+}
