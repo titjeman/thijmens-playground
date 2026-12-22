@@ -101,7 +101,7 @@ function schaduw(ms = Date.now()) { const e = maanV(ms), m = abs(ms - e.peak.dat
 // zonnelengte van de piek, uitstraalpunt (rechte klimming en declinatie) en aantal per uur. Bron: jaarlijkse kalender van de International Meteor Organization
 const ZWERM = {Quadrantiden: [283.5, 230, 49, 'qua'], Lyriden: [32.7, 272, 33, 'lyr'], 'Perseïden': [140.4, 48, 58, 'per'], Orioniden: [208.4, 95, 16, 'ori'], Leoniden: [235.6, 152, 22, 'leo'], Geminiden: [262.5, 112, 33, 'gem'], Ursiden: [271, 217, 76, 'urs']};
 const hoogst = (n, lat) => ZWERM[n] ? 90 - abs(lat - ZWERM[n][2]) : 90;
-const jaar = {}; function piek(n) { const k = n + floor(Date.now() / DAG); return jaar[k] ??= (() => { const q = A.SearchSunLongitude(ZWERM[n][0], A.MakeTime(new Date(Date.now() - 4 * DAG)), 367); return q ? +q.date : 0; })(); }
+const jaar = {}; function piek(n) { const k = n + floor(Date.now() / DAG); return jaar[k] ??= (() => { const q = A.SearchSunLongitude(ZWERM[n][0], A.MakeTime(new Date(Date.now() - 6 * DAG)), 14); return q ? +q.date : 0; })(); }
 // waarvan is er vanavond iets te merken op je basis? s: soort, n: naam, k: sleutel, d: avond, t: moment
 function gebeurtenis() {
   return onthoud('g', () => { const d = dag(), nu = Date.now(), e = maanV(nu); if (dag(+e.peak.date) === d) return {s: 'maanv', k: e.kind === 'total' ? 'totaal' : 'deel', t: +e.peak.date, boven: stand(App.obj['p:Moon'], +e.peak.date).alt > 0, kleur: 'ijzer'};
@@ -113,7 +113,9 @@ function gebeurtenis() {
 const telt = q => q.soort === 'zwerm' || /verduistering/i.test(q.n) || /Extra grote/.test(q.n), straks = () => { try { const d = dag(); return Kalender.maak().find(q => telt(q) && dag(+q.d) > d) || null; } catch { return null; } };
 // vijf glinsters op je terrein. Elke avond van de gebeurtenis opnieuw
 const STOF = {zwerm: {ijzer: 2, koolstof: 2, silicium: 1}, super: {silicium: 2, titaan: 1}, maanv: {ijzer: 3, titaan: 1}, zonv: {zuurstof: 3, silicium: 2}}, NST = 5;
-function stof() { const g = App && gebeurtenis(); if (!g) return null; const h = S(), d = dag(); if (h.st?.d !== d || h.st.k !== g.k || !Array.isArray(h.st.af)) h.st = {d, k: g.k, af: []}; const l = []; const r = Onderweg.zaad('stof' + d + g.k); for (let i = 0; l.length < NST && i < 400; i++) { const x = round((r() * 22 - 11) * 2) / 2, z = round((r() * 26 - 9) * 2) / 2; if (!l.some(q => Math.hypot(q.x - x, q.z - z) < 4) && Mooi.past('pad_tegel', x, z)) l.push({x, z}); } return {g, l: l.map((q, i) => ({...q, i, af: h.st.af.includes(i)}))}; }
+// niet vlak achter een gebouw, want daar zie je hem niet
+const achter = (x, z) => Object.values(BasisWereld.PLAATS).some(q => abs(q[0] - x) < q[2] + .7 && z < q[1] + q[2] + .5 && z > q[1] - q[2] - q[3] * 1.3);
+function stof() { const g = App && gebeurtenis(); if (!g) return null; const h = S(), d = dag(); if (h.st?.d !== d || h.st.k !== g.k || !Array.isArray(h.st.af)) h.st = {d, k: g.k, af: []}; const l = []; const r = Onderweg.zaad('stof' + d + g.k); for (let i = 0; l.length < NST && i < 400; i++) { const x = round((r() * 22 - 11) * 2) / 2, z = round((r() * 26 - 9) * 2) / 2; if (!l.some(q => Math.hypot(q.x - x, q.z - z) < 4) && Mooi.past('pad_tegel', x, z) && !achter(x, z)) l.push({x, z}); } return {g, l: l.map((q, i) => ({...q, i, af: h.st.af.includes(i)}))}; }
 function raap(i) {
   const q = stof(), h = S(); if (!q || !q.l[i] || q.l[i].af) return null; const M = STOF[q.g.s], k = Object.keys(M)[i % Object.keys(M).length], u = {[k]: M[k]}; Smid.geef(k, M[k]); h.st.af.push(i); let vol = false, nieuw = '';
   if (h.st.af.length >= q.l.length) { vol = true; Smid.geef('licht', 1); u.licht = 1; const c = {zwerm: 'h_meteoor', maanv: 'h_bloedmaan', super: 'h_volle', zonv: 'h_corona'}[q.g.s]; if (ontgrendel(c)) nieuw = c; } Smid.bewaar(); return {u, vol, nieuw, over: q.l.length - h.st.af.length};

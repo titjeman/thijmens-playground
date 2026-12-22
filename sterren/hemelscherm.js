@@ -20,11 +20,11 @@ function zieBlok(o) {
   if (o.b === 'Earth' || o.soort === 'sat' && o.nr !== 25544) return ''; if (o.b === 'Sun') return ''; const h = H.S(), al = h.av?.d === Avond.dag() && h.av.l.includes(o.id), e = H.echt(o); if (al) return `<p class="hal">✓ ${t_('heAl')}</p>`;
   return e.ja ? `<p>${t_(e.buis ? 'heVraagB' : 'heVraag', {n: esc(naam(o))})}</p><button class="leeg breed" data-hm="zie:${esc(o.id)}">${t_(e.buis ? 'heZieB' : 'heZie')}</button>` : e.nee === 'zwak' ? '' : `<p class="hz">${reden(o, e.nee)}</p>`;
 }
-const bijbehorend = o => o.soort === 'planeet' ? Smid.bekend().filter(p => H.ding(p) === (o.maan ? null : o)) : [];
+const bijbehorend = o => o.soort === 'planeet' && !o.maan ? Smid.bekend().filter(p => H.ding(p) === o) : [];
 function info(o) { // wordt aangeroepen als de uitleg van een ding net is opgebouwd
   if (!App || !o) return; const T = $('tekst'), ty = T?.querySelector('.ty'); if (!ty) return; const b = H.binnenRaak(o); if (b) uit = b; const u = uit && uit.o === o ? uit : null; uit = null; const spel = inSpel(), eigen = document.createElement('div'); eigen.className = 'hkaart'; eigen.onclick = klik;
   const p = !spel && H.landing(o), l = spel ? [] : bijbehorend(o).filter(q => q.o !== o), q = H.boven(p ? H.ding(p) || o : o), dub = q?.kan && (p || l.length), bk = H.beeldVan(o), bl = bk && voor('b:' + bk), er = bk && H.heeft('st_' + bk);
-  if (u) { const e = document.createElement('div'); e.className = 'hbuit' + (u.nee ? ' nee' : ''); e.id = 'hbuit'; e.onclick = klik; e.innerHTML = buit(u); ty.after(e); }
+  if (u) { const e = document.createElement('div'); e.className = 'hbuit' + (u.nee ? ' nee' : ''); e.id = 'hbuit'; e.onclick = klik; e.innerHTML = buit(u); ty.after(e); if (!u.nee && !u.al) setTimeout(() => e.scrollIntoView({block: 'center', behavior: 'smooth'}), 900); }
   // vanavond extra: één smalle strook bovenaan, zodat je na het scannen meteen ziet waarom het loont. Alleen voor wie het spel speelt
   if (dub && l.length && Smid.s.vl > 0) { const e = document.createElement('div'); e.className = 'hstrook'; e.onclick = klik; e.innerHTML = `<p>${ic('ster')}<span>${t_('heStrip', {s: staat(q)})}</span></p>${chips(l)}`; (T.querySelector('.hbuit') || ty).after(e); }
   eigen.innerHTML = `<h3>${t_('heSpel')}</h3>${zieBlok(o)}${dub ? `<p class="hdub">${ic('ster')}<span><b>${t_('heDubbel')}.</b> ${staat(q)}.</span></p>` : p ? `<p>${t_('heGewoon')}</p>` : ''}${l.length && !(dub && Smid.s.vl > 0) ? chips(l) : ''}${bk ? `<p>${t_(er ? 'heBeeldJa' : o.soort === 'beeld' ? 'heBeeldNog' : 'heSterNog', {n: esc(naam(bl))})}</p>` : ''}${rijStempel(o, 1)}<div class="hkn">${p ? `<button class="vol" data-hm="plan:${esc(p.naam)}">${t_(p.hip ? 'heLandS' : 'heLand', {n: esc(pNaam(p))})}</button>` : ''}${spel ? '' : `<button class="leeg" data-hm="boek:">${t_('bp_boek')}</button>`}${inBasis() && !spel && o.b !== 'Earth' ? `<button class="leeg" data-hm="kijk:${esc(o.id)}">${t_('heKijk')}</button>` : ''}</div>`;
@@ -58,7 +58,7 @@ function terug() { if (inBasis()) return; App.sluit(); App.basis(terugNaar?.tab 
 // een plek in het spel openen, vanuit de kijker of vanaf de basis. Je komt in het planscherm uit, met die plek gekozen
 let wil = ''; function plan(n) { wil = n; if (inBasis()) { const f = () => { Basis.paneel('pad'); naPlan(); }; if (document.body.classList.contains('over')) { App.sluit(); setTimeout(f, 260); } else f(); return; } App.basis('pad'); }
 const naPlan = () => { if (wil && Plan.aan) { const n = wil; if (Basis.sc) wil = ''; Plan.kies(n); } };
-function binnen(z) { const q = H.boven(z), top = q?.top || {alt: 40, az: 180, t: Date.now()}; if (App.mode() !== 'ar') App.zetTijd((max(top.t, Date.now()) - Date.now()) / UUR); App.doelWeg(); App.draaiNaar(top.az + 70, 35); App.meld(`${t_('heBinnenH', {n: naam(z)})} ${t_('heWind', {w: wind(top.az)})}`); }
+function binnen(z) { const nu = H.stand(z), q = H.boven(z), top = nu.alt > 20 && H.zonH() < -8 ? {...nu, t: Date.now()} : q?.top || {alt: 40, az: 180, t: Date.now()}; if (App.mode() !== 'ar') App.zetTijd((max(top.t, Date.now()) - Date.now()) / UUR); App.doelWeg(); App.draaiNaar(top.az + 70, 35); App.meld(`${t_('heBinnenH', {n: naam(z)})} ${t_('heWind', {w: wind(top.az)})}`); }
 const chip = () => terugNaar && !inBasis() ? `<button data-t="basis" class="tourk hterug"><b>${t_('heTerug')}</b><span>${t_('heTerug2')}</span></button>` : '';
 // de basis is klaar met openen
 function basisOpen() {
@@ -109,7 +109,7 @@ $('info').addEventListener('scroll', () => { const e = $('info'); if (!App || !e
 // ---- kleine haken voor andere schermen
 // planscherm: ster bij wat vanavond dubbel is, de reden erbij en een knop naar het echte verhaal
 function planBij(e, l, k) {
-  if (!App) return; e.querySelectorAll('[data-i]').forEach(b => { const p = l[+b.dataset.i]; if (p && !p.gas && !p.route && H.dubbel(p)) { const s = document.createElement('i'); s.className = 'hster'; s.title = t_('heDubbel'); s.innerHTML = ic('ster'); b.append(s); } });
+  if (!App) return; e.querySelectorAll('[data-i]').forEach(b => { const p = l[+b.dataset.i]; if (p && !p.gas && !p.route && H.dubbel(p)) { const s = document.createElement('span'); s.className = 'hster'; s.title = t_('heDubbel'); s.innerHTML = ic('ster'); b.append(s); } });
   const p = l[k], in_ = e.querySelector('.pinf'); if (!p || !in_ || p.alarm) return; const d = document.createElement('div'); d.className = 'hplan'; d.onclick = klik; const o = p.gas ? voor('p:' + p.gas) : p.route || H.ding(p), q = o && H.boven(o), dub = !p.gas && !p.route && H.dubbel(p), pl = p.gas || p.route ? `<button data-hm="info:${o.id}">${t_('heEcht', {n: esc(naam(o))})}</button>` : echtKnop(p, '');
   const zelf = o && (o.b === p.wereld || p.hip); d.innerHTML = (dub ? `<p>${ic('ster')}<span>${zelf ? t_('hePlan', {s: staat(q)}) : t_('hePlanM', {o: Naam(o), s: staat(q).replace(/^./, c => c.toLowerCase())})}</span></p>` : '') + pl; const s = in_.querySelector('.smal,.pt'), t = in_.querySelector('.ptab'); s && s.classList.contains('smal') ? s.after(d) : t ? t.after(d) : in_.prepend(d);
 }

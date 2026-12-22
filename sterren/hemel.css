@@ -38,3 +38,8 @@
 .hster{display:inline-grid;margin-left:auto;background:none!important;width:22px!important;height:22px!important;border-radius:0!important;box-shadow:none!important;flex:none}.hster .ic{width:22px;height:22px}
 .hplan{margin:6px 0 10px;display:grid;gap:8px}.hplan p{display:flex;gap:8px;align-items:center;margin:0;padding:8px 12px;border-radius:14px;background:#ffd27a;color:#3a2600;font-weight:600;font-size:15px;line-height:1.3}.hplan .ic{width:26px;height:26px;flex:none}.hplan button{min-height:44px;border-radius:22px;padding:0 16px;font-size:15px;font-weight:600;justify-self:start}
 @media(orientation:landscape) and (max-height:560px){.hoog{width:130px;height:130px;margin-bottom:6px}.hbordk svg{width:130px;height:98px}}
+/* .over in de kijker is ook een klasse op body: knoppen hier houden hun eigen vorm */
+body .hkaart .hkn button,body .hbuit .hkn button,body .hkaart .breed{display:block;width:auto;text-align:center;border:0}body .hkaart .breed{width:100%}body .hchips button{display:flex;width:auto;border:0}body .hvak button{display:flex;border:0}
+#bdok .hkl{flex:none;margin:0 0 8px}.hmp .hgeb h3{padding-right:0}
+.hgeb.super>i{background:url(tex/mini-moon.webp) center/contain no-repeat;opacity:.9}.hgeb.maanv>i{background:url(tex/mini-moon.webp) center/contain no-repeat;filter:sepia(1) saturate(5) hue-rotate(-28deg) brightness(.72);opacity:.95}article.hgeb.super>i,article.hgeb.maanv>i{width:84px;height:84px;right:12px;top:12px}article.hgeb.super h3,article.hgeb.maanv h3{padding-right:96px}article.hgeb.super>i+h3+p,article.hgeb.maanv>i+h3+p{padding-right:84px}
+.nacht .hboog i{left:72%;bottom:28px;width:24px;height:24px;background:radial-gradient(circle at 35% 40%,#cfe8ff,#3f7fd0 55%,#17356e);box-shadow:0 0 12px 2px #5a9ae080}
