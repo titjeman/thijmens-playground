@@ -46,3 +46,6 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 Stemmen (map stem/): gemaakt met Piper (MIT). Noor: stem "nathalie" (dataset CC0). Verteller: stem "rdh" (r-dh/dutch-vl-tts, CC0).
 Mineralen, decor, wezens, reiziger en het beeld van het zwarte gat: eigen werk, in code gemaakt, geen gebruikte modellen of foto's.
+
+Steden en hun coördinaten: GeoNames (geonames.org), CC BY 4.0. Selectie en Nederlandse namen: eigen werk (steden.js).
+Magnetische afwijking: World Magnetic Model 2025, NOAA en British Geological Survey, publiek domein.
