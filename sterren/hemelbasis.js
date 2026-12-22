@@ -57,7 +57,7 @@ function licht(nu = Date.now()) {
   W.nacht(dag ? 0 : z.dag ? sch : 1);
 }
 // ---- glinsters op je terrein bij een sterrenregen, verduistering of volle maan dichtbij. Eén tekenopdracht
-const STK = {zwerm: 0xffa01e, super: 0xffe27a, maanv: 0xff5a28, zonv: 0xffc83c};
+const STK = {zwerm: 0xffa01e, super: 0xffc21e, maanv: 0xff5a28, zonv: 0xffc83c};
 function stof() {
   if (!W) return; const q = Hemel.stof(), l = q ? q.l.filter(x => !x.af) : [], k = l.map(x => x.i).join() + (q?.g.k || ''); if (k === stipK) return; stipK = k; if (stip) { W.sc.remove(stip); stip.geometry.dispose(); stip = null; } if (!l.length) return;
   const g = new T.BufferGeometry(), p = []; for (const x of l) p.push(x.x, .55, x.z); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); stip = new T.Points(g, new T.PointsMaterial({map: ster(), size: 6, color: STK[q.g.s], transparent: true, depthWrite: false, depthTest: false})); stip.l = l; stip.frustumCulled = false; stip.renderOrder = 4; stip.zwerm = q.g.s === 'zwerm'; W.sc.add(stip);
