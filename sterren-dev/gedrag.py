@@ -5,7 +5,7 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
   c=b.new_context(viewport={'width':390,'height':780},has_touch=True,is_mobile=True,timezone_id='Europe/Amsterdam',locale='nl-NL')
-  g=c.new_page();g.on('pageerror',lambda e:print('ERR',e));g.goto('http://localhost:8131/');g.wait_for_timeout(600);g.tap('#zonder');g.wait_for_timeout(500)
+  g=c.new_page();g.on('pageerror',lambda e:print('ERR',e));g.add_init_script("localStorage.setItem('sterren.gevraagd','1')");g.goto('http://localhost:8131/');g.wait_for_timeout(600);g.tap('#zonder');g.wait_for_timeout(500)
   op="[...document.querySelectorAll('.vel.open')].map(e=>e.id).join()";W=lambda t=600:g.wait_for_timeout(t)
   print('tips direct:',g.inner_text('#tipkop'),'|',g.inner_text('#tips').replace('\n',' ')[:80])
   g.tap('#zoek');W();g.go_back();W();print('lijst terug ->',g.evaluate(op)or'dicht',g.url)

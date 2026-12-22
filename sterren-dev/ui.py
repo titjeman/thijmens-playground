@@ -9,7 +9,7 @@ try:
   c=b.new_context(viewport={'width':390,'height':780},device_scale_factor=1.5,has_touch=True,is_mobile=True,timezone_id='Europe/Amsterdam',locale='nl-NL')
   g=c.new_page();g.on('pageerror',lambda e:print('ERR',e))
   def sh(n): g.screenshot(path=P+'u_'+n+'.png');S.append(n)
-  g.goto('http://localhost:8129/');g.wait_for_timeout(900);g.tap('#zonder');g.wait_for_timeout(700);sh('vrij')
+  g.add_init_script("localStorage.setItem('sterren.gevraagd','1')");g.goto('http://localhost:8129/');g.wait_for_timeout(900);g.tap('#zonder');g.wait_for_timeout(700);sh('vrij')
   g.evaluate("oTijd.value=11.5;oTijd.oninput({target:oTijd})");g.wait_for_timeout(900);sh('dag');print(g.inner_text('#tipkop'))
   g.evaluate("oTijd.value=0;oTijd.oninput({target:oTijd})")
   for q in ['titan','steelpan','zwart gat','aarde','pluto']:

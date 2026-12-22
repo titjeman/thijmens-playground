@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest]
+        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -27,7 +27,7 @@ jobs:
       - name: Kopie van de app en gereedschap
         run: |
           cp -r sterren /tmp/app
-          if [ "${{ matrix.test }}" != versietest ]; then pip install --quiet --break-system-packages playwright pillow; google-chrome --version; fi
+          if [ "${{ matrix.test }}" != versietest ]; then pip install --quiet --break-system-packages playwright pillow ephem; google-chrome --version; fi
       - name: Test
         run: |
           case "${{ matrix.test }}" in
