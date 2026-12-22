@@ -32,6 +32,8 @@ try:
    g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");g.evaluate("async()=>{const b=await Reis.doos();window.Reis_T=()=>b.T;Foto.beeld=()=>0}")
    for w in W:
     try:
+     # vaste willekeur: hetzelfde landschap bij zoeken en bij maken
+     g.evaluate("()=>{let a=7;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}")
      g.evaluate("""w=>{Smid.s.tk=100;Smid.s.vl=9;Smid.s.kernen=9;Tocht.kies('ontdek');const A=__sterren.App,o=A.obj[w];A.veld(w[0]=='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{zaad:7})}""",w);g.wait_for_function("!veld.hidden&&laad.hidden&&vwacht.hidden&&!!Veld.v")
      g.evaluate("()=>{document.querySelector('#vkaart .vk button')?.click();Veld.v.komt=0;Veld.v.ov.weer=1e9}");g.wait_for_timeout(1200);n=naam(w)
      if DOE=='zoek':
@@ -39,9 +41,16 @@ try:
       for i,q in enumerate(l):g.evaluate(ZET,q);o.paste(Image.open(io.BytesIO(g.screenshot())).convert('RGB'),(i%4*464,i//4*240));t.text((i%4*464+6,i//4*240+4),f'{i} {q}',fill=(255,255,0))
       o.save(f'{U}/{n}.jpg',quality=80)
      else:
-      g.evaluate(ZET,KEUS[n]);im=Image.open(io.BytesIO(g.screenshot())).convert('RGB');im.save(f'{U}/{n}.webp',quality=KW,method=6)
+      g.evaluate(ZET,KEUS[n]);im=Image.open(io.BytesIO(g.screenshot())).convert('RGB').resize((1080,559),Image.LANCZOS);im.save(f'{U}/{n}.webp',quality=KW,method=6)
      print(n,flush=True)
     except Exception as e:print('MIS',w,str(e)[:200],flush=True)
     g.evaluate("()=>{const s=Veld.v;if(s)s.foto=null;if(window.fotost)fotost.disabled=true;if(Veld.ren?.belicht)Veld.ren.toneMappingExposure=Veld.ren.belicht;Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(700)
+  # de basis zoals je hem na een tijd spelen terugziet: laag bij de grond, met je lander die net thuis is
+  if DOE=='basis' or DOE=='maak' and len(sys.argv)<4:
+   g=b.new_page(viewport={'width':B,'height':H});g.set_default_timeout(150000);g.on('pageerror',lambda e:print('FOUT',str(e)[:300],flush=True))
+   g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("()=>{const s=Smid.s;s.geb={};s.nv={};s.les2=9;s.welkom=1;s.leer=9;s.vl=20;s.bas=2;s.erv=0;s.nvl=16;for(const k in Smid.BOUW)if(!Smid.BOUW[k].op){s.geb[k]=1;s.nv[k]=3}document.getElementById('zonder').click();__sterren.App.basis()}");g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc&&laad.hidden");g.wait_for_timeout(2500)
+   for i,q in enumerate(json.loads(os.environ.get('STAND','[[-2,13,25,1.5,1,-3,36]]'))):
+    g.evaluate("([x,y,z,a,b,c,f])=>{window.requestAnimationFrame=()=>0;document.querySelectorAll('#basis>*:not(#bcv),body>:not(#basis):not(script):not(style)').forEach(e=>e.style.setProperty('display','none','important'));const k=Basis.cam;k.clearViewOffset();k.aspect=innerWidth/innerHeight;k.fov=f;k.position.set(x,y,z);k.lookAt(a,b,c);k.updateProjectionMatrix();Basis.ren.setSize(innerWidth,innerHeight,false);Basis.ren.shadowMap.needsUpdate=true;Basis.ren.render(Basis.sc,k)}",q)
+    Image.open(io.BytesIO(g.screenshot())).convert('RGB').save(f'{U}/basis{i or ""}.webp',quality=KW,method=6);print('basis',i,flush=True)
   b.close()
 finally:srv.kill()

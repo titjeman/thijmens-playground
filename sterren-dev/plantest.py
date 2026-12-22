@@ -51,11 +51,14 @@ try:
    g.evaluate("(()=>{const a=Smid.alarm;let d=0;while(!a(d)&&d<900)d++;const q=a(d);Smid.alarm=()=>q;Plan.teken()})()");g.locator('#bplan .pl [data-i]').first.tap();kijk(g,'9alarm',900);g.locator('#bplan .pga').tap();g.wait_for_timeout(1500);ok('alarm vertrekt',g.evaluate("!reis.hidden"));c.close()
    c,g=nieuw(dict(OUD,graf={'Mars':{'tas':{'hematiet':3}}}),'en');g.locator('#bpad').tap();kijk(g,'10engels',800)
    if KORT:c.close();continue
+   # beide aanwijzingen los bekijken, met de beweging halverwege stilgezet
+   if R:
+    for q,n in(('true','11draai'),('false','11draaiterug')):g.evaluate("q=>{Scherm.draai(q);const e=document.getElementById('draai');for(const a of e.getAnimations({subtree:true})){a.pause();a.currentTime=1150}}",q=='true');g.wait_for_timeout(150);g.screenshot(path=f'{U}/{mt}-{n}.png');g.evaluate("document.getElementById('draai').hidden=true")
    # vertrekken en thuiskomen
    g.locator('#bplan [data-ga]').tap();t0=time.time()
    if R:
-    g.wait_for_selector('#draai:not([hidden])');g.wait_for_timeout(900);g.screenshot(path=f'{U}/{mt}-11draai.png');ok('draai-aanwijzing houdt niets tegen',g.evaluate("getComputedStyle(draai).pointerEvents==='none'&&draai.className==='plat'"))
-   g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");ok('geland op Mars',g.evaluate("Veld.v.p.wereld")=='Mars',f'{time.time()-t0:.0f} s');ok('geen aanwijzing als hij plat ligt' if not R else 'aanwijzing gaat weg',(R and (g.wait_for_timeout(2600) or g.evaluate("draai.hidden"))) or (not R and g.evaluate("!document.getElementById('draai')||draai.hidden")))
+    g.wait_for_selector('#draai:not([hidden])');ok('draai-aanwijzing houdt niets tegen',g.evaluate("getComputedStyle(document.getElementById('draai')).pointerEvents==='none'&&document.getElementById('draai').className==='plat'"))
+   g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");ok('geland op Mars',g.evaluate("Veld.v.p.wereld")=='Mars',f'{time.time()-t0:.0f} s');ok('geen aanwijzing als hij plat ligt' if not R else 'aanwijzing gaat weg',(R and (g.wait_for_timeout(2600) or g.evaluate("document.getElementById('draai').hidden"))) or (not R and g.evaluate("!document.getElementById('draai')||document.getElementById('draai').hidden")))
    def einde(js,n,wacht=3600):
     g.evaluate("document.querySelector('#vkaart:not([hidden]) .vk button')?.click()");g.evaluate(js);g.wait_for_function("!vuit.hidden");g.wait_for_timeout(wacht);sh(g,n);r=g.evaluate(VUIT);ok('indeling '+n,not r,'; '.join(r))
    def weer(w='Mars'):
@@ -65,7 +68,7 @@ try:
     g.evaluate("document.querySelector('#vkaart:not([hidden]) .vk button')?.click()");g.evaluate("()=>{const s=Veld.v;s.komt=0;"+js+TH+"}");g.wait_for_timeout(700);g.locator('#vdoe').tap();g.wait_for_timeout(500);g.evaluate("[...document.querySelectorAll('#vkaart .vk button')].find(b=>/Opstijgen|off|Launch|Lift/i.test(b.textContent)).click()");g.wait_for_function("!vuit.hidden");g.wait_for_timeout(500);sh(g,n+'a');g.wait_for_timeout(3600);sh(g,n);r=g.evaluate(VUIT);ok('indeling '+n,not r,'; '.join(r))
    opstijgen("s.duurt=512;s.ruim={ijzer:6,ijs:14,koolstof:9,silicium:22,zuurstof:4,titaan:3,goud:2,zwavel:5};for(const i of['hematiet','opaal','grafiet'])Smid.vond?.(i,1);","12thuisvol");v=g.evaluate("[...vuit.querySelectorAll('.ud b')].map(e=>e.textContent===e.dataset.n+(e.textContent.includes('×')?'×':''))");ok('de teller komt goed uit',len(v)>7 and all(v),str(len(v)));ok('ervaring staat erbij',g.evaluate("!!vuit.querySelector('.uerv')"))
    g.locator('#vuit [data-u=basis]').tap();g.wait_for_function("!basis.hidden&&veld.hidden");g.wait_for_timeout(700)
-   if R:ok('weer rechtop',g.evaluate("draai.className==='recht'&&!document.body.classList.contains('kantel')"));g.screenshot(path=f'{U}/{mt}-13rechtop.png')
+   if R:ok('weer rechtop',g.evaluate("document.getElementById('draai').className==='recht'&&!document.body.classList.contains('kantel')"));g.screenshot(path=f'{U}/{mt}-13rechtop.png')
    n=0
    for i in range(24):
     n=max(n,g.evaluate("bvl.childElementCount"));
