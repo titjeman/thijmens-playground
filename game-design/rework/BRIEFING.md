@@ -29,3 +29,8 @@ Doel: basis (alles gebouwd) hooguit 200k/260, elke landing hooguit 350k/420. Her
 
 ## Eindverslag (kort, hooguit 40 regels)
 Wat af is, wat niet, wat je zelf koos en waarom, gemeten cijfers, welke bestanden van anderen je raakte, waar schermbeelden staan. Eerlijk: wat werkt nog niet goed? Schrijf ook `game-design/rework/<jouwnaam>.md` met de technische notities voor de volgende bouwer.
+
+## Stand na ronde 1 (22 december, 23:00)
+Kijker, basis, tocht en beeld zijn samengevoegd. Lees ook `kijker.md`, `basis.md`, `tocht.md` en `beeld.md` in deze map. De landingen zitten nu op hooguit 330k/284. De basis staat rechtop, landingen liggen plat.
+Schermcontrole: `beurt python3 sterren-dev/schermtest.py sterren /tmp/<naam>/scherm 375x667,844x390` moet nul meldingen geven op wat je maakt.
+Wees zuinig: lees gericht, houd uitvoer klein, geen onnodige herhaling van zware tests.
