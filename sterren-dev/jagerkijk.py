@@ -1,7 +1,8 @@
 # Plaatjes van alle jagers, elk op zijn eigen wereld of naast elkaar. python3 jagerkijk.py [id,id]
 import subprocess,time,shutil,sys
 from playwright.sync_api import sync_playwright
-K='/tmp/jk';shutil.rmtree(K,ignore_errors=True);shutil.copytree('/home/claude/app',K);f=K+'/veld.js';t=open(f).read()
+import os
+UIT=os.environ.get('UIT','/tmp');K=UIT+'/jk';shutil.rmtree(K,ignore_errors=True);shutil.copytree(''+__import__('os').environ.get('APP','/home/claude/app')+'',K);f=K+'/veld.js';t=open(f).read()
 t=t.replace('ren.render(s.S,s.cam)','0').replace('function lus(n){if(!v)return;raf=requestAnimationFrame(lus);','window.__ren=()=>ren;window.__T=()=>T;window.__stap=n=>lus(n);function lus(n){if(!v)return;');open(f,'w').write(t)
 WEL={'maaiwagen':'p:Moon','snuffel':'p:Mars','zonnerad':'p:Mercury','drukkrab':'p:Venus','klemspin':'b:bennu','zwavelgloeier':'m:Io','ijsduiker':'m:Europa','lichtkwal':'m:Ganymede','wachter':'m:Callisto','nevelrog':'m:Titan','pluimslang':'b:enceladus','pekelworm':'b:ceres','scherfzwerm':'b:psyche','vorstganger':'p:Pluto','trilloper':'s:91262','roodmantel':'s:21421','roedel':'s:27989','spiegelman':'s:65474','stormrog':'s:24436','sprinkhaak':'s:32349'}
 wil=sys.argv[1].split(',') if len(sys.argv)>1 else list(WEL)
@@ -16,10 +17,10 @@ try:
     const tel=()=>{};j.x=24;j.z=18;j.h=.6;j.g.zet(s,j);for(const o of e.J){o.x=24+o.i*2.6;o.z=18-o.i*1.4;o.h=.6;o.g.zet(s,o)}const doel=()=>{for(const o of e.J){o.st='ver';o.tx=j.x+30+o.i*3;o.tz=j.z+42;o.pt=99;o.boven=1;o.v=2.5}};
     for(let i=0;i<70;i++){doel();__stap(n+=1000/60)}for(const o of e.J){o.op_=1;o.st='jaagt';}
     const c=s.cam,y=s.H(j.x,j.z);for(const o of e.J)o.g.tik(s,o,.016,n,12);const hoog={zweef:3.2}[e.soort.gang]||1.4;s.S.traverse(o=>{if(o===s.ik)o.visible=false});const a=j.h+.65,R=6.6;c.fov=46;c.position.set(j.x+Math.sin(a)*R,y+hoog+.9,j.z+Math.cos(a)*R);c.position.y=Math.max(c.position.y,s.H(c.position.x,c.position.z)+1.2,s.H((c.position.x+j.x)/2,(c.position.z+j.z)/2)+1.4);c.lookAt(j.x,y+hoog,j.z);c.updateProjectionMatrix();s.zon.target.position.set(j.x,y,j.z);s.zon.position.copy(s.zon.target.position).addScaledVector(s.zd,42);document.getElementById('vhud').style.visibility='hidden';s.land.volg(j.x,j.z);const r=__ren();r.render(s.S,c);return{dc:r.info.render.calls,tri:r.info.render.triangles}}""")
-   g.screenshot(path=f'/tmp/jk_{i}.png')
+   g.screenshot(path=f'{UIT}/jk_{i}.png')
    r2=g.evaluate("""()=>{const s=Veld.v,c=s.cam;c.fov=60;s.x=36;s.z=-36;const y=s.H(30,-30);c.position.set(30,y+3,-30);c.lookAt(90,y+4,-90);s.vulling.tik(.01,n_=(window.n_||1e6)+999);c.updateProjectionMatrix();s.land.volg(30,-30);const r=__ren();r.render(s.S,c);return{dc:r.info.render.calls,tri:r.info.render.triangles}}""")
    if not TRI:TRI=1;print(g.evaluate("""()=>Object.fromEntries(Object.entries(Vulling.VORM).map(([k,f])=>[k,f([1,2,3,4],1).attributes.position.count/3]))"""))
-   g.screenshot(path=f'/tmp/jw_{i}.png');print(i,r,r2,flush=True)
+   g.screenshot(path=f'{UIT}/jw_{i}.png');print(i,r,r2,flush=True)
    g.evaluate("(()=>{document.getElementById('vhud').style.visibility='';const s=Veld.v;s.kg=0;s.x=0;s.z=6;__sterren.App.terug()})()");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.wait_for_timeout(250);g.evaluate("document.querySelector('[data-u=verder]')?.click()");g.wait_for_timeout(400)
   b.close()
 finally:srv.kill()
