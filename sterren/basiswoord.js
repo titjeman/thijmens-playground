@@ -16,6 +16,7 @@ Object.assign(BT.N, {
   g_schip: ['Je schip en pak', 'Your ship and suit'], g_sonde: ['Sonde', 'Probe'], g_vracht: ['Vrachtraket', 'Cargo rocket'], g_gast: ['Bezoek', 'Visitor'],
   // wat je maakt
   sla: ['sla', 'lettuce'], aardappel: ['aardappels', 'potatoes'], katoen: ['katoen', 'cotton'], aardbei: ['aardbeien', 'strawberries'], soep: ['soep', 'soup'], brood: ['aardappelbrood', 'potato bread'], taart: ['aardbeientaart', 'strawberry cake'], maaltijd: ['ruimtemaaltijd', 'space meal'], plaat: ['platen', 'plates'], glas: ['glas', 'glass'],
+  staal: ['staal', 'steel'], legering: ['legering', 'alloy'], chip: ['chips', 'chips'],
   lamp: ['lamp', 'lamp'], kabel: ['kabel', 'cable'], filter: ['luchtfilter', 'air filter'], zonnecel: ['zonnecel', 'solar cell'], monster: ['monster', 'sample'], lens: ['lens', 'lens'], gegevens: ['meetgegevens', 'data'], sterkaart: ['sterrenkaart', 'star map'],
   // bediening
   bdBouw: ['Bouwen', 'Build'], bdSier: ['Versieren', 'Decorate'], bdBoek: ['Boek', 'Logbook'], bdPad: ['Op pad', 'Explore'], bdHemel: ['Naar de hemel', 'To the sky'], bdKlaar: ['Klaar', 'Done'], bdNivA: ['Niveau {n}, nog {m} ervaring tot het volgende', 'Level {n}, {m} experience to the next one'],

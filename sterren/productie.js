@@ -44,9 +44,9 @@ function oud() { // oude opslag: de kas was een rij, en chips kwamen uit de smel
   for (const w in pr) if (Array.isArray(pr[w])) for (const q of [...pr[w]]) if (!RECEPT[q.r] || RECEPT[q.r].w !== w) { pr[w].splice(pr[w].indexOf(q), 1); if (RECEPT[q.r]) geef(uitVan(q.r), RECEPT[q.r].uit); }
 }
 function begin() { // elke basis begint met een kas waar drie bedden klaar zijn
-  Niveau.begin(); S().geb ??= {}; const nieuw = !S().bh; if (S().bas !== 2) { // omzetting naar de nieuwe basis (dec 2026)
+  Niveau.begin(); S().geb ??= {}; const eerst = !S().bh, nieuw = eerst && !(+S().vl > 0); if (S().bas !== 2) { // omzetting naar de nieuwe basis (dec 2026)
     if (!nieuw) { let i = 1; while (i < 5 && CAP[i] < inhoud() + 30) i++; (S().nv ??= {}).silo = max(+S().nv.silo || 1, i); S().sx = max(0, inhoud() + 100 - CAP[S().nv.silo]) || undefined; } oud(); Mooi.oud(); S().bas = 2; if (!nieuw) { if ((+S().nv?.smelter || 1) >= 4 || heb('chip')) { S().geb.lab ??= Avond.dag(); } S().les2 = 9; } }
-  if (nieuw) { S().bh = 1; if (!S().geb.kas) S().geb.kas = Avond.dag(); const m = Smid.heb('ijs'); if (m < 6) Smid.geef('ijs', 6 - m); const n = Date.now(); S().bed = beds().map(() => ({r: 'lucht', b: n - 1, e: n - 1})); S().put = n - 30 * MIN * SEC; }
+  if (eerst) { S().bh = 1; if (!S().geb.kas) S().geb.kas = Avond.dag(); const m = Smid.heb('ijs'); if (m < 6) Smid.geef('ijs', 6 - m); const n = Date.now(); S().bed = beds().map((q, i) => q || (i < bedden() ? {r: 'lucht', b: n - 1, e: n - 1} : null)); S().put = n - 30 * MIN * SEC; }
   Smid.bewaar(); return nieuw;
 }
 // klok teruggezet? dan duurt iets nooit langer dan zijn eigen tijd
