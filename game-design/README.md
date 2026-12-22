@@ -47,6 +47,7 @@ Op de lange termijn trekt een onverklaard verschijnsel je steeds verder het heel
 | [MATERIALS.md](MATERIALS.md) | Inventaris van alle grondstoffen, wat dubbel is, voorstel van 17 naar 15 |
 | [EXPEDITIONS.md](EXPEDITIONS.md) | Expeditietypes in plaats van één vaste checklist |
 | [LONG_TERM_PROGRESSION.md](LONG_TERM_PROGRESSION.md) | Het signaal, xenobiologie, sterrenatlas, schip, eindspel |
+| [OPDRACHT_APPSTORE.md](OPDRACHT_APPSTORE.md) | **Lees dit eerst.** Klantcontrole en tien blokken naar de App Store |
 | [ROADMAP.md](ROADMAP.md) | Fases, volgorde, afhankelijkheden en wanneer iets af is |
 | [DECISIONS.md](DECISIONS.md) | Logboek van besluiten, ook wat is uitgesteld of geschrapt |
 
@@ -72,7 +73,9 @@ Technische overdracht (bestanden, testscripts, valkuilen): `sterren-dev/OVERDRAC
 | Echte sterrenhemel met camera (de Sterrenscanner zelf) | gebouwd | `sterren.js`, `hemelkijk.js` |
 
 ## Eerstvolgende stappen
-Zie `ROADMAP.md`. Kort:
+**Sinds 22 dec 2026 gaat `OPDRACHT_APPSTORE.md` voor op de volgorde hieronder.** Daar staan tien blokken naar de App Store. Pak het eerste blok dat niet af is.
+
+Oude volgorde, zie `ROADMAP.md`:
 1. ~~Stap 1.1: zeldzaamheid klopt met de kans~~ technisch getest op 21 dec (`node sterren-dev/zeldzaam.js`).
 2. ~~Stap 1.2: grondstoffen samenvoegen~~ en beginnen in je basis: technisch getest op 21 dec.
 3. **Stap 1.3: rugzak per grondstof gegroepeerd.** Daarna 1.4: zintuigen van jagers naar één prikkelsysteem, zonder dat het gedrag verandert (MONSTERS.md §6).

@@ -258,3 +258,12 @@ Gemeten met vaste toevalsgetallen (tri.py, driehoeken per beeld inclusief schadu
 - 326 sterren zonder sterrenbeeld in de data gaven "in het sterrenbeeld ." Nu ingevuld met de officiële IAU-grenzen (d3-celestial `constellations.bounds.json`, punt-in-veelhoek; klopt voor 2.213 van 2.231 sterren waarvan het beeld al bekend was). app.js laat de bijzin weg als er toch geen beeld is.
 - Boek: onbekende mineralen toonden "Bij undefined" (grotkristal ligt alleen in grotten). Nu "In grotten" of "Nog onbekend".
 - `teksttest.py` doorloopt beginscherm, basis (alle gebouwen en tabs), boek, bouwen en landingen en meldt ontbrekende tekstsleutels en rare tekst. `infotest.py` controleert nu ook "sterrenbeeld ." en {x}.
+
+## Klantcontrole en reparaties (22 dec 2026)
+- **Crash bij de eerste landing opgelost.** Was je allereerste landing een wereld met zwaarte 1 of 2 (15 van de 20), dan mislukte hij altijd: `klussen.js` leent `Jagers.huid`, maar zonder jager (eerste vlucht) had `jagers.js` three.js nog niet. Nu altijd `Jagers.zetT(T)` in `expeditie.js`. Test: `eerstelandingtest.py` (alle 20 werelden met een lege opslag, plus brandstof terug).
+- Mislukt het opbouwen van een landing, dan krijg je je brandstof en water terug (`Smid.terugboeken`).
+- De testmodusknop zou in een echte app voor iedereen zichtbaar zijn, want Capacitor draait op `localhost`. `proef.js` kijkt nu ook naar het protocol.
+- Rood licht wordt onthouden. Beginscherm past op een telefoon die plat ligt. Planscherm en koepelpaneel overlappen niet meer op een kleine telefoon.
+- Staat een verbetering dicht, dan zie je op de telefoon nu waarom (`.rd` in `#bdok .bt`).
+- Cache: `sterren-45`, `?v=44`.
+- De volledige lijst van wat er nog moet gebeuren staat in `game-design/OPDRACHT_APPSTORE.md`.

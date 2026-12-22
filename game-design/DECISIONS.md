@@ -53,6 +53,9 @@ Daarnaast: zeldzaamheid oplossen door het label aan te passen, of door de kans o
 **V4. De maan als achtertuin.** Je loopt vanuit de luchtsluis de maan op, zonder lander. De basis zelf blijft veilig (B12).
 *Nodig: voor fase 3. Niet dringend.*
 
+**V5 / B24 (voorstel van Claude, 22 dec 2026). Twee standen.** *Verkennen* wordt standaard: geen jagers, zachtere gevaren. *Overleven* is het huidige spel. De basis wordt het hart, tochten het avontuur. Reden: Thijmen wil een Hay Day-achtig deel dat mensen terughaalt, en een nieuwe speler is nu op de mooie werelden binnen drie minuten dood (gemeten met een bot). Wijkt af van B4 en B5 als eerste indruk.
+*Nodig: voor blok 3 van OPDRACHT_APPSTORE.md.*
+
 ## Uitgesteld
 - Meer jagersoorten: pas na fase 2.
 - Online fouten melden, Engelse vertaling van oude teksten, App Store: zie het dashboard (launchlijst).
