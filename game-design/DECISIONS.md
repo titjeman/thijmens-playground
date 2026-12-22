@@ -58,6 +58,11 @@ Daarnaast: zeldzaamheid oplossen door het label aan te passen, of door de kans o
 |---|---|---|---|
 | B24 | **De jagers blijven standaard aan.** De basis is het veilige kamp, de planeten zijn eng. Wel wordt de jacht eerlijker: opbouw, minstens 8 seconden, en een tweede kans (OPDRACHT_APPSTORE.md, blok 7) | Thijmen: zonder horror is er te weinig reden om naar de planeten te gaan. Meting: de jacht eindigt nu vaak binnen 1 tot 6 seconden | Een rustige stand zonder jagers als standaard: voorstel van Claude, verworpen |
 
+| # | Besluit | Waarom | Alternatief |
+|---|---|---|---|
+| B25 | Lessen uit succesvolle Roblox-spellen: altijd een aankondiging (DOORS), kamp en gevaarlijk gebied met een record (99 Nights in the Forest), langer blijven loont en wordt gevaarlijker | Thijmen vroeg dit op 22 dec. Eigen uitwerking, geen beelden of namen overgenomen | Alles zelf bedenken |
+| B26 (voorstel) | Samen spelen niet in 1.0. Daarna eerst elkaars basis bezoeken, pas later samen op tocht | Zie OPDRACHT_APPSTORE.md §8 | Meteen met z'n tweeën: te groot voor de eerste versie |
+
 ## Uitgesteld
 - Meer jagersoorten: pas na fase 2.
 - Online fouten melden, Engelse vertaling van oude teksten, App Store: zie het dashboard (launchlijst).

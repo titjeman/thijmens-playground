@@ -1,8 +1,9 @@
-# Bot zonder kennis: loopt rechtuit van vondst naar vondst en reageert niet op de jager. python3 nieuweling.py [app] [werelden] [vluchten vooraf]
+# Bot zonder kennis: loopt rechtuit van vondst naar vondst en reageert niet op de jager. python3 nieuweling.py [app] [werelden] [vluchten vooraf] [kijkt]
 # vluchten vooraf: 0 = allereerste landing (zonder jager), 2 = met jager. Meet hoe lang hij leeft en hoeveel seconden tussen jacht en greep zitten.
 import subprocess,time,sys,shutil,json,re
 from playwright.sync_api import sync_playwright
 D=sys.argv[1] if len(sys.argv)>1 else '/home/claude/app';WL=(sys.argv[2] if len(sys.argv)>2 else 'p:Moon,p:Mars,m:Europa,m:Titan').split(',');VL=int(sys.argv[3]) if len(sys.argv)>3 else 2
+KIJKT='kijkt' in sys.argv # met 'kijkt' gaat hij terug naar de lander als zijn pak waarschuwt voor kou of hitte
 K='/tmp/nieuweling';shutil.rmtree(K,ignore_errors=True);shutil.copytree(D,K);f=K+'/veld.js';t=open(f).read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
 open(f,'w').write(t.replace('ren.render(s.S,s.cam)','0').replace(a,'window.__stap=n=>lus(n);function lus(n){if(!v)return;'))
 srv=subprocess.Popen(['python3','-m','http.server','8194','-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
@@ -12,12 +13,12 @@ while(t<max&&!s.af){const vk=document.getElementById('vkaart');if(!vk.hidden)vk.
 const j=e?.j;if(j){const d=Math.hypot(j.x-s.x,j.z-s.z);u.min=Math.min(u.min,d);if(j.st==='jaagt'&&u.jacht0==null)u.jacht0=Math.round(t);if(j.st==='jaagt'){if(!u.nu)u.nu=t}else u.nu=0}
 const m=document.getElementById('vmeld');if(!m.hidden&&m.innerText!==vorig){vorig=m.innerText;u.meld.push([Math.round(t),vorig])}
 if(t-sc>14&&s.scan<=0){sc=t;document.getElementById('vscan').click()}
-let q=s.o2<.25||s.kg>s.max*.95?{x:0,z:3.5,L:1}:s.dk.filter(q=>q.m&&!q.weg&&q.s==='stof').map(q=>({x:q.x,z:q.z,d:Math.hypot(q.x-s.x,q.z-s.z)})).sort((a,b)=>a.d-b.d)[0]||{x:0,z:3.5,L:1};
+let q=s.o2<.25||KIJKT&&(s.ov.ti<12||s.ov.ti>30)||s.kg>s.max*.95?{x:0,z:3.5,L:1}:s.dk.filter(q=>q.m&&!q.weg&&q.s==='stof').map(q=>({x:q.x,z:q.z,d:Math.hypot(q.x-s.x,q.z-s.z)})).sort((a,b)=>a.d-b.d)[0]||{x:0,z:3.5,L:1};
 const d=Math.hypot(q.x-s.x,q.z-s.z);if(t-vast>1){vast=t;b=Math.hypot(s.x-lx,s.z-lz)<.4?(Math.random()<.5?-1:1)*1.2:0;lx=s.x;lz=s.z}
 s.houd=true;s.yaw=Math.atan2(q.x-s.x,q.z-s.z)+b;s.jx=0;s.jy=1;
 if(d<2.4||q.L&&Math.hypot(s.x,s.z)<6){const k=document.getElementById('vdoe');if(!k.hidden&&t-l>.8){l=t;if(q.L){u.thuis=1;break}k.click();u.raap++}}
 st(4)}
-return{jacht_tot_eind:s.af&&u.nu?+(t-u.nu).toFixed(1):null,t:Math.round(t),dood:!!s.af,reden:s.reden||'',thuis:!!u.thuis,gepakt:e?.pak||0,eersteJacht:u.jacht0,dichtst:Math.round(u.min),raap:u.raap,kg:Math.round(s.kg),o2:+s.o2.toFixed(2),meld:u.meld.slice(0,7)}}"""
+return{jacht_tot_eind:s.af&&u.nu?+(t-u.nu).toFixed(1):null,t:Math.round(t),dood:!!s.af,reden:s.reden||'',thuis:!!u.thuis,gepakt:e?.pak||0,ontkomen:e?.ontk||0,jachten:e?.gejaagd||0,lok:e?.lok||0,eersteJacht:u.jacht0,dichtst:Math.round(u.min),raap:u.raap,kg:Math.round(s.kg),o2:+s.o2.toFixed(2),meld:u.meld.slice(0,7)}}"""
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
@@ -25,6 +26,6 @@ try:
    c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.goto('http://localhost:8194/');g.wait_for_selector('#start:not([hidden])')
    g.evaluate(f"Smid.s.welkom=1;Smid.s.vl={VL}");g.tap('#metbasis');g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc",timeout=90000)
    g.evaluate(f"()=>{{const A=__sterren.App,o=A.obj['{w}'];A.veld(Smid.plek(o.soort==='ster'?{{n:o.naam,ster:o,o}}:{{n:o.naam,w:o.b,o}}),{{}})}}");g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden",timeout=120000)
-   r=g.evaluate(BOT,[600]);r.pop('meld',0);print(w,json.dumps(r,ensure_ascii=False),flush=True);c.close()
+   r=g.evaluate(BOT.replace('KIJKT','true' if KIJKT else 'false'),[600]);r.pop('meld',0);print(w,json.dumps(r,ensure_ascii=False),flush=True);c.close()
   b.close()
 finally: srv.kill()

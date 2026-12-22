@@ -97,6 +97,7 @@ Niet: betalen om te wachten, straf als je een dag mist, een teller die je kwijtr
 ### ☐ Blok 1. Vangnet
 **Waarom:** K10. Zonder dit breekt elke nieuwe ronde weer iets.
 - Maak een GitHub Action die bij elke push de vijf tests uit regel 5 draait op een kopie van `sterren/`. Tests gebruiken nu vaste paden zoals `/home/claude/app` (49 bestanden); laat de vijf vaste tests een map als argument aannemen.
+- `tochttest.py` struikelt sinds ronde 20 soms op landingen zonder post of palen (`q[0]` bestaat dan niet). Repareer de test.
 - Laat GitHub Pages pas publiceren als de tests groen zijn.
 - Ruim `sterren-dev/` op: oude `patch*.py`, `test2.py`, `ronde3.py` en dergelijke naar een map `oud/`. Repareer `veldtest.py` of haal hem weg.
 - Vang fouten bij spelers op: bewaar de laatste 20 fouten met versienummer op het toestel, en maak in Instellingen een knop "Fout melden" die een mail klaarzet. Er gaat niets vanzelf weg.
@@ -191,8 +192,18 @@ Groente en maaltijden zijn op 20 december geschrapt omdat ze nergens voor diende
 
 **Klaar als:** je vanuit "scan Jupiter" in drie tikken op Europa kunt landen en ziet waarom vanavond extra loont.
 
-### ☐ Blok 7. Spanning en een reden om te gaan
+### ◐ Blok 7. Spanning en een reden om te gaan
 Doe dit blok **vóór blok 5**. Een mooie basis heeft geen zin als de tochten saai of oneerlijk zijn.
+
+**Al gebouwd op 22 december 2026 (technisch getest, nog niet gespeeld):**
+- Aankondiging: licht hapert, geluid, daarna 8 seconden waarin de jager nadert en dreigt maar niet kan grijpen (`WACHT` in `jagers.js`).
+- Eerste greep: je komt los bij de lander, je spullen blijven liggen. Tweede greep is het einde. Schubpantser geeft één kans extra. In de zware stand is de eerste greep meteen het einde.
+- Langer blijven: na 75, 145, 220 en 300 tellen breekt er een steeds grotere ader open, en de jager merkt je steeds eerder op (`langer` in `expeditie.js`).
+- Eindscherm: hoe vaak je ontkwam, tot op hoeveel meter, en hoeveel tochten je op rij levend thuiskwam, met record.
+- Kou en hitte werken op je lichaam 60% langzamer, behalve op Venus en Pluto.
+- Gemeten met `nieuweling.py ... 2 kijkt`: 13 van 13 keer levend thuis op Maan, Mars, Europa, Titan en Ganymedes, 9 keer ontkomen aan een jacht en 2 keer één keer gegrepen. Deze bot gaat terug bij kou, maar reageert niet op de jager.
+
+**Nog te doen:** stap 2 hieronder (hem eerst even zien), c, d en e, en bijstellen na echt spelen. Kans is dat het nu te makkelijk is: dan `WACHT` naar 6.
 
 **a. Van plotselinge dood naar achtervolging (K8b).** Elke jacht krijgt vier stappen:
 1. *Er klopt iets niet.* Geluid valt weg, je lamp flikkert, stof beweegt, sporen op de grond. 10 tot 30 seconden.
@@ -286,10 +297,28 @@ Test per jager dat er altijd minstens één manier is om te ontkomen die je met 
 | Voor blok 9 | Beslissen welk adres en telefoonnummer in de winkel mogen. Met een eenmanszaak ben je waarschijnlijk handelaar volgens de Europese regels, en dan toont Apple adres, telefoon en e-mail openbaar. Een postbusadres mag |
 | Voor blok 10 | Vijf testers voor iPhone, en twaalf als Android erbij komt |
 
-## 8. Niet doen vóór de eerste versie
+## 8. Samen spelen (multiplayer)
+**Besluit (voorstel): niet in versie 1.0, wel in stappen erna.** Geld is niet het probleem, werk en risico wel.
+
+**Kosten.** Reken met Cloudflare Durable Objects, prijzen opgezocht op 22 december 2026: gratis 100.000 verzoeken en 13.000 GB-seconden per dag, 20 berichten tellen als 1 verzoek. Twee spelers die elk 10 berichten per seconde sturen, kosten ongeveer 3.600 verzoeken per uur. Dat is ongeveer 27 speeluren met z'n tweeën per dag gratis (berekend, niet getest). Daarna het betaalde plan vanaf $ 5 per maand.
+
+**Werk (geschat).**
+| Stap | Wat | Omvang | Wanneer |
+|---|---|---|---|
+| 1 | Elkaars basis bezoeken met een code, een cadeau achterlaten, records van vrienden zien | 2 blokken | Eerste update |
+| 2 | Rugzakken van echte andere spelers vinden op een wereld, en die terugsturen | 1 tot 2 blokken | Eerste update |
+| 3 | Met z'n tweeën op tocht, via een uitnodigingslink | 8 tot 12 blokken | Alleen als stap 1 en 2 veel gebruikt worden |
+
+**Waarom stap 3 zo groot is:** landschap, klussen en jager gebruiken nu op elk toestel een ander toeval. Alles moet eerst op vaste getallen draaien, één toestel of server moet de jager besturen, en wegvallende verbinding, vals spelen, oude versies en twee keer zo veel testen komen erbij.
+
+**Regels:** geen chat met onbekenden, alleen vrienden via code of link, en vaste gebaren in plaats van tekst. Dat houdt de keuring en de leeftijdsgrens eenvoudig. Het spel blijft altijd alleen en zonder internet te spelen.
+
+**Nu al rekening mee houden, kost bijna niets:** gebruik bij nieuwe onderdelen op een landing één toevalsbron met een vast begingetal (`s.toeval`) in plaats van `Math.random`.
+
+## 9. Niet doen vóór de eerste versie
 Nieuwe jagersoorten, het signaal en de verhaallijn, meer werelden, samen spelen, accounts, ranglijsten, een eigen server, reclame. De spullen in `ROADMAP.md` fase 1.4 tot en met 5 schuiven door naar na de lancering, behalve 1.3.
 
-## 9. Eindcontrole als klant
+## 10. Eindcontrole als klant
 Loop dit na op een echte telefoon met een lege installatie. Elk punt is ja of nee.
 1. Ik snap binnen 10 seconden wat de app doet.
 2. Ik zie de juiste hemel voor mijn plek, ook zonder camera.

@@ -267,3 +267,10 @@ Gemeten met vaste toevalsgetallen (tri.py, driehoeken per beeld inclusief schadu
 - Staat een verbetering dicht, dan zie je op de telefoon nu waarom (`.rd` in `#bdok .bt`).
 - Cache: `sterren-45`, `?v=44`.
 - De volledige lijst van wat er nog moet gebeuren staat in `game-design/OPDRACHT_APPSTORE.md`.
+
+## Jacht eerlijker en langer blijven loont (22 dec 2026, middag)
+- `jagers.js`: `WACHT` (8), `rest()`, `meldt()`. Een nieuwe jacht begint pas weer met een aankondiging als hij 10 tellen niet jaagde. Uit zijn nest stelen geeft 5 tellen.
+- `expeditie.js`: `langer()` en `gepakt()` met een tweede kans. `overleven.js`: `TRAAG`, dun ijs kost 7 graden in plaats van 12.
+- `Smid.s.rij` en `rijR`: levend thuis op rij en record, alleen op landingen met een jager.
+- Eindscherm meldde "Alle meetpalen gezet" als er geen palen waren: opgelost.
+- Cache `sterren-46`, `?v=45`. Test: `nieuweling.py`.
