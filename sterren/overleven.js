@@ -17,7 +17,7 @@ const PROFIEL = {
   Mercury:   {str: .0012, weer: ['zon', 210], grond: 'mul', n: 3, zon: 2, set: 'hitte'},
   Venus:     {str: 0, tast: .0021, grond: 'gloed', n: 6, zon: 0, set: 'hitte'},
   Mars:      {str: .0003, weer: ['stof', 115], avond: 115, grond: 'mul', n: 7, zon: .5, dosis: '0,0007', set: 'licht'},
-  Io:        {str: .0062, tast: .0004, grond: 'zwavel', n: 9, zon: 0, dosis: '36', set: 'lood'},
+  Io:        {str: .0046, tast: .0004, grond: 'zwavel', n: 9, zon: 0, dosis: '36', set: 'lood'},
   Europa:    {str: .0036, grond: 'ijs', n: 9, zon: 0, dosis: '5,4', set: 'lood'},
   Ganymede:  {str: .0012, weer: ['zon', 230], grond: 'ijs', n: 6, zon: 0, dosis: '0,08', set: 'vorst'},
   Callisto:  {str: .0002, grond: 'ijs', n: 7, zon: 0, dosis: '0,0001', set: 'vorst'},
@@ -45,7 +45,7 @@ const kan = {
 const kou = (t, rho = 0) => min(1.4, max(0, -40 - t) / 190 * (rho > 2 ? 1.05 : 1)), hitte = (t, rho = 0) => min(1.5, max(0, t - 45) / 400 * (rho > 20 ? 1.15 : 1));
 const rust = .0008, stook_ = () => .0045 * (Nest.meester('hart') ? .5 : 1), tast_ = P => (P.tast || 0) * (Bezig.heeft('hoos') ? .67 : 1), vlam = () => kan.straal() * (Bezig.heeft('vlamvang') ? .5 : 1); // energie per tel: gewoon verbruik, en voor volle verwarming of koeling
 // kou en hitte winnen het niet meer van de spanning: overal ruim half zo snel, behalve op de twee plekken die daar juist om draaien
-const TRAAG = P => P === PROFIEL.Venus || P === PROFIEL.Pluto ? 1 : P === PROFIEL.Titan || P === PROFIEL.enceladus ? .27 : .4;
+const TRAAG = P => P === PROFIEL.Venus || P === PROFIEL.Pluto ? 1 : P === PROFIEL.Titan || P === PROFIEL.enceladus ? .19 : .27;
 const KOUD = 10, WARM = 32, TEKOUD = 6, TEWARM = 36;
 
 // ---------------------------------------------------------------- begin van een landing

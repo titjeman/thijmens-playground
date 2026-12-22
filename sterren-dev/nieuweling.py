@@ -11,7 +11,7 @@ open(f,'w').write(t.replace('ren.render(s.S,s.cam)','0').replace(a,'window.__sta
 srv=subprocess.Popen(['python3','-m','http.server',str(8100+__import__('os').getpid()%80),'-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
 BOT=r"""([max])=>{const s=Veld.v,e=s.ex;let n=s.t,t=0;s.komt=0;const u={jacht0:null,min:99,kg0:null,raap:0,meld:[]};let lx=0,lz=0,vast=0,b=0,l=0,sc=0,vorig='';
 const st=k=>{for(let i=0;i<k&&!s.af;i++){__stap(n+=1000/60);t+=1/60}};
-while(t<max&&!s.af){const vk=document.getElementById('vkaart');if(!vk.hidden)vk.querySelector('.vk button')?.click();
+while(t<max&&!s.af){window.Foto?.uit?.(s);try{Foto.uit(s)}catch{}const vk=document.getElementById('vkaart');if(!vk.hidden)vk.querySelector('.vk button')?.click();
 if(s.schrik&&!u.gr_){u.gr_=1;u.greep=Math.min(u.greep??99,t-(u.nu||t))}if(!s.schrik)u.gr_=0;if(e&&e.fz>=2&&u.gezien==null&&e.gez>.6)u.gezien=Math.round(t);const j=e?.j;if(j&&!s.schrik&&!(e.fz<3)){const d=Math.hypot(j.x-s.x,j.z-s.z);u.min=Math.min(u.min,d);if(j.st==='jaagt'&&u.jacht0==null)u.jacht0=Math.round(t);if(e.J.some(j=>j.st==='jaagt')){if(!u.nu)u.nu=t}else u.nu=0}
 const m=document.getElementById('vmeld');if(!m.hidden&&m.innerText!==vorig){vorig=m.innerText;u.meld.push([Math.round(t),vorig])}
 if(t-sc>14&&s.scan<=0){sc=t;document.getElementById('vscan').click()}
@@ -23,7 +23,7 @@ st(4)}
 return{soort:s.tocht,greep:u.greep==null?null:+u.greep.toFixed(1),gezien:u.gezien??null,klaar:!!s.opd?.klaar,jacht_tot_eind:s.af&&u.nu?+(t-u.nu).toFixed(1):null,t:Math.round(t),dood:!!s.af,reden:s.reden||'',thuis:!!u.thuis,gepakt:e?.pak||0,ontkomen:e?.ontk||0,jachten:e?.gejaagd||0,lok:e?.lok||0,eersteJacht:u.jacht0,dichtst:Math.round(u.min),raap:u.raap,kg:Math.round(s.kg),o2:+s.o2.toFixed(2),meld:u.meld.slice(0,7)}}"""
 try:
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader'])
   UIT={}
   for w in WL:
    R=[]

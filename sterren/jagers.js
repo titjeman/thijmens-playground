@@ -226,7 +226,7 @@ function een(s, e, j, q, dt, n, sn, klap) {
   else if (j.st === 'zoekt' && hypot(j.tx - j.x, j.tz - j.z) < 2.2) { const a = random() * 6.3, r = 5 + random() * 8; j.tx = j.x + cos(a) * r; j.tz = j.z + sin(a) * r; if (random() < .6) (q.m ? Klank.piep : Klank.klik)?.(min(1, 14 / d) * .6); }
   // een roedel valt van drie kanten aan
   let X = j.tx, Z = j.tz; if (q.aantal && j.st === 'jaagt' && d > 7) { const a = atan2(j.x - s.x, j.z - s.z) + (j.i - 1) * .55; X = j.tx + sin(a) * (d * .45) * (j.i === 1 ? 0 : 1); Z = j.tz + cos(a) * (d * .45) * (j.i === 1 ? 0 : 1); }
-  if (G) { if (n - (j.wt || 0) > 260) { j.wt = n; j.wp = G.weg(j.x, j.z, X, Z); } if (j.wp) { if (hypot(j.wp[0] - j.x, j.wp[1] - j.z) < 1.2) j.wt = 0; [X, Z] = j.wp; } } const h0 = j.h, da = hoek(atan2(X - j.x, Z - j.z) - j.h), snel = j.st === 'jaagt' ? (q.v * [.95, 1.04, 1.1][e.z] + .12 * voort(s, e) + (j.woest > 0 ? 1 : 0)) * (s.rijdt ? 1.45 : 1) * (G ? .86 : 1) : j.st === 'zoekt' ? q.v * .45 : j.st === 'rust' ? 0 : q.v * .52;
+  if (G) { if (n - (j.wt || 0) > 260) { j.wt = n; j.wp = G.weg(j.x, j.z, X, Z); } if (j.wp) { if (hypot(j.wp[0] - j.x, j.wp[1] - j.z) < 1.2) j.wt = 0; [X, Z] = j.wp; } } const h0 = j.h, da = hoek(atan2(X - j.x, Z - j.z) - j.h), snel = j.st === 'jaagt' ? (q.v * [.95, 1.04, 1.1][e.z] + .12 * voort(s, e) + (j.woest > 0 ? 1 : 0) + drift(e, j)) * (s.rijdt ? 1.45 : 1) * (G ? .86 : 1) : j.st === 'zoekt' ? q.v * .45 : j.st === 'rust' ? 0 : q.v * .52;
   const wt = rest(e, j), gang_ = wt > 0 ? min(snel, max(0, d - 4.5) / max(.6, wt) + .3) : snel; // hij is er pas als de aankondiging voorbij is
   if (q.gang === 'spring' && !(wt > .8) && sprong(s, e, j, q, dt, d, da)) { /* in de lucht of zet af */ }
   else if (j.stil) j.v = 0;
@@ -252,6 +252,8 @@ function ritme(s, e, j, q, dt, d) {
 }
 // Zoals in de beste griezelspellen kondigt hij zich altijd aan (B25): het licht hapert, je hoort hem, en dan heb je WACHT tellen voordat hij je kan grijpen.
 // In die tijd sluipt hij naar je toe en blijft hij op afstand staan dreigen. Wie wegrent, zich verstopt of doet wat bij hem werkt, komt weg.
+// alleen hard wegrennen is niet genoeg: hoe langer hij je volgt, hoe harder hij gaat. Je moet hem kwijtraken
+const drift = (e, j) => min([1.5, 1.8, 2][e.z], max(0, e.k - (j.j0 ?? e.k) - WACHT) * .2);
 const WACHT = 8, rest = (e, j) => j.st === 'jaagt' ? max(0, (j.j0 ?? -99) + WACHT - e.k) : 0;
 function meldt(s, e, j, eerder = 0) { if (e.k - (j.jw ?? -99) < 10) return; j.j0 = e.k - eerder; if (j.i) return; s.flik = max(s.flik || 0, 1.6); Klank.kraak(.6); Klank.ver(); const c = document.getElementById('veld').classList; c.remove('hapert'); void document.getElementById('veld').offsetWidth; c.add('hapert'); setTimeout(() => c.remove('hapert'), 1700); }
 function jaag(s, e, j, q, d) { meldt(s, e, j); j.jw = e.k; j.st = 'jaagt'; j.al = 1.6; e.gejaagd = (e.gejaagd || 0) + 1; Klank.opzij(sin(atan2(j.x - s.x, j.z - s.z) - s.yaw) * -.8, () => roep(q, min(1, 22 / d))); navigator.vibrate?.([120, 40, 220]); }
