@@ -2,7 +2,7 @@
 import subprocess,time,sys,os,json
 from playwright.sync_api import sync_playwright
 from PIL import Image
-D=sys.argv[1] if len(sys.argv)>1 else '/home/claude/app';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/bt';os.makedirs(U,exist_ok=True)
+D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren');U=sys.argv[2] if len(sys.argv)>2 else '/tmp/bt';os.makedirs(U,exist_ok=True)
 VOL={'m':{'ijzer':60,'ijs':50,'koolstof':30,'silicium':30,'zuurstof':20,'titaan':12,'goud':4},'sch':{'schild':2,'motor':2,'ruim':1},'geb':{k:1 for k in'zon kas garage haven smelter telescoop antenne museum mkoepel moxie'.split()},'klaar':{},'begonnen':20400,'vl':9,'kr':140,'bh':1,'sp':{'groente':9,'maaltijd':3,'plaat':8,'glas':6}}
 srv=subprocess.Popen(['python3','-m','http.server','8184','-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);F=[]
 try:

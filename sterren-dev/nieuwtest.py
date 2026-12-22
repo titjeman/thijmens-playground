@@ -2,7 +2,7 @@
 import subprocess,time,sys,os
 from playwright.sync_api import sync_playwright
 from PIL import Image
-D=sys.argv[1] if len(sys.argv)>1 else '/home/claude/app';U=sys.argv[2] if len(sys.argv)>2 else '/home/claude/shots/nieuw';os.makedirs(U,exist_ok=True)
+D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren');U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/nieuw';os.makedirs(U,exist_ok=True)
 srv=subprocess.Popen(['python3','-m','http.server','8178','-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);F=[]
 try:
  with sync_playwright() as p:

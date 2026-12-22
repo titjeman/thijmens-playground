@@ -1,0 +1,67 @@
+# Vangnet voor de Sterrenscanner.
+# Elke push wordt getest. Alleen als alles groen is, zet deze robot `sterrensmid` door naar `main`, en `main` is wat live staat.
+# Dus: push naar `sterrensmid`, nooit zelf naar `main`. Op andere branches wordt wel getest, maar gaat er niets live.
+name: Sterrenscanner
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sterren-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: ${{ matrix.test }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Kopie van de app en gereedschap
+        run: |
+          cp -r sterren /tmp/app
+          if [ "${{ matrix.test }}" != versietest ]; then pip install --quiet --break-system-packages playwright pillow; google-chrome --version; fi
+      - name: Test
+        run: |
+          case "${{ matrix.test }}" in
+            versietest) python3 -u sterren-dev/versietest.py /tmp/app origin/main ;;
+            eerstelandingtest|oudtest) python3 -u sterren-dev/${{ matrix.test }}.py /tmp/app ;;
+            *) python3 -u sterren-dev/${{ matrix.test }}.py /tmp/app /tmp/beeld ;;
+          esac
+      - name: Schermbeelden bewaren als het misging
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: beeld-${{ matrix.test }}
+          path: /tmp/beeld
+          if-no-files-found: ignore
+          retention-days: 7
+  live:
+    name: Live zetten
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Alles groen, naar main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/sterrensmid ]; then echo "Alles groen. Branch $GITHUB_REF_NAME gaat niet live, alleen sterrensmid."; exit 0; fi
+          if [ "$(git rev-parse origin/main)" = "$GITHUB_SHA" ]; then echo "Staat al op main."; exit 0; fi
+          # zonder --force: staat er op main iets wat hier ontbreekt, dan stopt het en moet main eerst in sterrensmid
+          git push origin "$GITHUB_SHA:refs/heads/main"
+          # een push door deze robot start de publicatie niet altijd vanzelf
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

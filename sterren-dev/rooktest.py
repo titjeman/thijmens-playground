@@ -2,7 +2,7 @@
 # python3 rooktest.py [map van de app] [uitvoermap]
 import subprocess,time,sys,os,json
 from playwright.sync_api import sync_playwright
-D=sys.argv[1] if len(sys.argv)>1 else '/home/claude/app';U=sys.argv[2] if len(sys.argv)>2 else '/home/claude/shots/rook';os.makedirs(U,exist_ok=True)
+D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren');U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/rook';os.makedirs(U,exist_ok=True)
 WERELDEN=sys.argv[3].split(',') if len(sys.argv)>3 else ['p:Moon','p:Mars','m:Io','m:Europa','m:Titan','p:Venus','p:Mercury','m:Callisto','m:Ganymede','p:Pluto','s:21421','s:65474','s:91262','x:bennu','x:enceladus','x:ceres']
 OUD={'m':{'ijzer':30,'ijs':20,'koolstof':12},'sch':{'schild':1},'geb':{'zon':1,'garage':1},'klaar':{},'spoor':2,'begonnen':20400,'dag':20400,'op':2}
 srv=subprocess.Popen(['python3','-m','http.server','8175','-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);F=[]

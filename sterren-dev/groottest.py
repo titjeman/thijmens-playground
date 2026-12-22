@@ -1,7 +1,7 @@
 # Heeft elke wereld een eigen grote vondst, en ligt die er ook echt? python3 groottest.py [app] [uitmap]
 import subprocess,time,sys,os
 from playwright.sync_api import sync_playwright
-D=sys.argv[1] if len(sys.argv)>1 else '/home/claude/app';U=sys.argv[2] if len(sys.argv)>2 else '/home/claude/shots/groot';os.makedirs(U,exist_ok=True)
+D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren');U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/groot';os.makedirs(U,exist_ok=True)
 W=['p:Moon','p:Mercury','p:Venus','p:Mars','m:Io','m:Europa','m:Ganymede','m:Callisto','m:Titan','p:Pluto','x:enceladus','x:ceres'];F=[]
 srv=subprocess.Popen(['python3','-m','http.server','8179','-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
 PLEK="w=>{const o=__sterren.App.obj[w];return w[0]=='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek({n:o.naam,w:o.b,o})}"

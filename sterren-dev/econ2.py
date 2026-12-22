@@ -1,7 +1,7 @@
 # Hoe lang kun je achter elkaar spelen? Een bot kiest, vliegt, tankt en bouwt. python3 econ2.py [app] [minuten per vlucht]
 import subprocess,time,sys,json
 from playwright.sync_api import sync_playwright
-D=sys.argv[1] if len(sys.argv)>1 else '/home/claude/app';M=float(sys.argv[2]) if len(sys.argv)>2 else 5.5
+D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren');M=float(sys.argv[2]) if len(sys.argv)>2 else 5.5
 srv=subprocess.Popen(['python3','-m','http.server','8176','-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
 JS='''M=>{const nodig=()=>{const l=[];for(const[k,q]of Object.entries(Smid.SCHIP)){const v=Smid.lvl(k);if(v<(window.DOEL||5))l.push(['s',k,Smid.prijs(q.k[v])])}for(const[k,q]of Object.entries(Smid.BOUW))if(!Smid.geb(k)&&(!q.op||Smid.marsOpen()))l.push(['b',k,Smid.prijs(q.k)]);return l.sort((a,b)=>Object.entries(a[2]).reduce((s,[m,n])=>s+Math.max(0,n-Smid.heb(m))*(m=='titaan'||m=='goud'||m=='licht'?4:1),0)-Object.entries(b[2]).reduce((s,[m,n])=>s+Math.max(0,n-Smid.heb(m))*(m=='titaan'||m=='goud'||m=='licht'?4:1),0))};
 const log=[];let t=0,vast=0,nieuw=[];const wie={};while(t<260&&nodig().length){const w=Smid.bekend(),doel=nodig()[0],mist=Object.entries(doel[2]).filter(([m,n])=>Smid.heb(m)<n).map(e=>e[0]);let k=w.filter(p=>Smid.haalt(p)).map(p=>({p,v:mist.reduce((s,m)=>s+(p.b_[m]||0),0)*(p.x2?1.6:1)+Math.random()*.25-(wie[p.id]||0)*.05+(Object.keys(Mineralen.lijst(p)).some(i=>!Smid.ken(i))?.35:0)-Smid.water(p)*.02})).sort((a,b)=>b.v-a.v)[0];if(!k){vast++;t+=5;continue}const p=k.p;wie[p.id]=(wie[p.id]||0)+1;if(!Smid.start(p)){vast++;break}

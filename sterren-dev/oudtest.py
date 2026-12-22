@@ -1,7 +1,7 @@
 # Stap 1.2: oude save met zeezout en stikstofijs laadt zonder verlies. python3 oudtest.py <app>
 import subprocess,time,sys,os
 from playwright.sync_api import sync_playwright
-D=sys.argv[1];P=str(8700+os.getpid()%90);srv=subprocess.Popen(['python3','-m','http.server',P,'-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);F=[]
+D=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','sterren');P=str(8700+os.getpid()%90);srv=subprocess.Popen(['python3','-m','http.server',P,'-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);F=[]
 def ok(n,v,x=''):
  print('ok  ' if v else 'MIS ',n,x,flush=True)
  if not v:F.append(n)

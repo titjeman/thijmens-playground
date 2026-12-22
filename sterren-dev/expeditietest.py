@@ -2,7 +2,7 @@
 # python3 expeditietest.py [app] [aantal]   slim = sluipt en gooit stenen, dom = rent altijd
 import subprocess,time,sys,shutil,json
 from playwright.sync_api import sync_playwright
-D=sys.argv[1] if len(sys.argv)>1 else '/home/claude/app';A=int(sys.argv[2]) if len(sys.argv)>2 else 3
+D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren');A=int(sys.argv[2]) if len(sys.argv)>2 else 3
 K='/tmp/expt';shutil.rmtree(K,ignore_errors=True);shutil.copytree(D,K);f=K+'/veld.js';t=open(f).read()
 t=t.replace('ren.render(s.S,s.cam)','0').replace('function lus(n){if(!v)return;raf=requestAnimationFrame(lus);','window.__stap=n=>lus(n);function lus(n){if(!v)return;');open(f,'w').write(t)
 BOT="""async([w,slim])=>{const s=Veld.v,e=s.ex;let n=s.t,t=0;s.komt=0;const st=(k=1)=>{for(let i=0;i<k&&!s.af;i++){__stap(n+=1000/60);t+=1/60}};

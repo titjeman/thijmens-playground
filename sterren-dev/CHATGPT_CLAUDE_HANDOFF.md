@@ -4,7 +4,7 @@
 
 ## Context en werkwijze
 - Repository: `titjeman/thijmens-playground`.
-- Werkbranch: `sterrensmid`. Laat `main` ongemoeid totdat Thijmen expliciet akkoord geeft.
+- Werkbranch: `sterrensmid`. Push nooit zelf naar `main`: de GitHub Action zet een groene `sterrensmid` door naar `main` (live).
 - Project: `sterren/` (Sterrenscanner / Sterrensmid), niet `site/` (het AI-dorp).
 - Thijmen gebruikt een gratis ChatGPT-plan en deze chat heeft al veel context. Houd antwoorden en opdrachten compact; werk in kleine, controleerbare stappen.
 - Houd de game filmisch-realistisch, horizontaal, mobielvriendelijk en wetenschappelijk zorgvuldig. Geen quiz, schieten, paywalls, wachttijden of vasthouden om te verzamelen.

@@ -41,8 +41,8 @@ Niet: betalen om te wachten, straf als je een dag mist, een teller die je kwijtr
 3. Speel wat je maakt zelf op 390×844 én 375×667, met echte tikken, en bekijk de schermbeelden. Code die bestaat is geen bewijs.
 4. Oude opslag blijft altijd werken. Verandert er iets aan de opslag, dan komt er een omzetting plus een test met een oude save.
 5. Draai vóór elke push: `eerstelandingtest.py`, `nieuwtest.py`, `rooktest.py`, `basistest.py`, `oudtest.py`. Nul fouten, anders niet pushen.
-6. Verhoog bij elke wijziging `?v=` in `index.html` en de cachenaam in `sw.js`.
-7. Push naar `main` en `sterrensmid`. Main staat meteen live.
+6. Verhoog bij elke wijziging `?v=` in `index.html` en de cachenaam in `sw.js`, allebei naar hetzelfde nummer. `versietest.py` controleert dit.
+7. Push **alleen naar `sterrensmid`**, nooit zelf naar `main`. De GitHub Action `Sterrenscanner` draait de tests en zet de versie pas op `main` (live) als alles groen is. Controleer na de push of de Action groen is en of `main` is bijgewerkt.
 8. Markeer getallen als *gemeten* of *geschat*. Zeg eerlijk wat je niet kon testen. Een echte telefoon kun jij niet testen.
 9. Feiten over de sterrenhemel krijgen een bron. Weet je het niet, dan staat er "onbekend".
 10. Kopieer geen beelden, namen of figuren uit Hay Day of andere spellen.

@@ -3,7 +3,7 @@
 # Controleert ook dat je brandstof terugkomt als het opbouwen van een landing mislukt.
 import subprocess,time,sys
 from playwright.sync_api import sync_playwright
-D=sys.argv[1] if len(sys.argv)>1 else '/home/claude/app';F=[]
+D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren');F=[]
 srv=subprocess.Popen(['python3','-m','http.server','8193','-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
 KLAAR="laad.hidden&&(!!Veld.v&&vwacht.hidden||/lukte/.test(melding.innerText))"
 try:
