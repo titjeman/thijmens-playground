@@ -172,9 +172,9 @@ const EERST = {verzamel: [26, 22, 18], ontdek: [38, 32, 26], expeditie: [48, 40,
 function tekens(s, e, q) { // wat er in stap 1 op de grond gebeurt: verse sporen die vanzelf verschijnen, een schaduw die over je heen glijdt, of grond die golft
   const o = e.tk = {soort: q.gang === 'zweef' ? 'schaduw' : q.gang === 'graaf' ? 'golf' : 'spoor', i: 0}, m = new T.MeshBasicMaterial({color: 0, transparent: true, opacity: 0, depthWrite: false, side: 2, polygonOffset: true, polygonOffsetFactor: -4});
   if (o.soort === 'schaduw') { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, '#000'); g.addColorStop(.55, '#000c'); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); m.map = new T.CanvasTexture(c); o.g = new T.Mesh(new T.PlaneGeometry(9, 5).rotateX(-PI / 2), m); }
-  else { const v = q.lijf === 'wiel' || q.lijf === 'wagen' ? new T.PlaneGeometry(.24, .8) : o.soort === 'golf' ? new T.RingGeometry(.35, .75, 14) : new T.CircleGeometry(.27, 3); o.g = new T.InstancedMesh(v.rotateX(-PI / 2), m, 16); o.g.count = 0; m.opacity = .5; }
+  else { const v = q.lijf === 'wiel' || q.lijf === 'wagen' ? new T.PlaneGeometry(.34, 1.1) : o.soort === 'golf' ? new T.RingGeometry(.5, 1.05, 16) : new T.CircleGeometry(.42, 3); o.g = new T.InstancedMesh(v.rotateX(-PI / 2), m, 16); o.g.count = 0; m.opacity = .62; }
   o.g.frustumCulled = false; o.g.visible = false; s.S.add(o.g);
-  const n = 34, a = new Float32Array(n * 3).fill(-99), B = new T.BufferGeometry; B.setAttribute('position', new T.BufferAttribute(a, 3)); o.st = new T.Points(B, new T.PointsMaterial({size: .55, map: s.b.gloedT(), color: s.grond || 0x888078, transparent: true, opacity: 0, depthWrite: false})); o.st.frustumCulled = false; o.a = a; s.S.add(o.st);
+  const n = 34, a = new Float32Array(n * 3).fill(-99), B = new T.BufferGeometry; B.setAttribute('position', new T.BufferAttribute(a, 3)); o.st = new T.Points(B, new T.PointsMaterial({size: 1.1, map: s.b.gloedT(), color: s.grond || 0x888078, transparent: true, opacity: 0, depthWrite: false})); o.st.frustumCulled = false; o.a = a; s.S.add(o.st);
 }
 function opbouw(s, e, q, dt, n) {
   const j = e.J[0], L = hypot(s.x, s.z), bij = L < 9 || Klussen.veilig(s) || !!s.tun; e.fz ??= 0; if (e.fz >= 3) return;
