@@ -45,7 +45,7 @@ function merkLijst() {
 // nooit een knop vervangen terwijl er een vinger op ligt, anders gaat de tik verloren
 let druk = 0; $('basis').addEventListener('pointerdown', () => { druk = 1; }, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { setTimeout(() => { druk = 0; }, 60); }, true);
 function merken() {
-  const af = Werf.check(); if (af) { if (af.startsWith('pak:')) zeg(t_('wfPakAf', {n: t_('sch_' + af.slice(4))}), 'helm', 4200); else gebouwd(af); Klank.klaar(); tril([20, 50, 40]); if (tab) teken(); }
+  const af = Werf.gereed(); if (af) { if (af.startsWith('pak:')) zeg(t_('wfPakAf', {n: t_('sch_' + af.slice(4))}), 'helm', 4200); else gebouwd(af); Klank.klaar(); tril([20, 50, 40]); if (tab) teken(); }
   Productie.schuif(); if (!merken.g || Date.now() - merken.g > 9000) { merken.g = Date.now(); const g = Smid.s.gast; if ((Smid.s.les2 | 0) > 4 && !g && Klanten.gast() && sc) { W.komt(); zeg(t_('gaKomt', {w: t_('n_' + Klanten.WIE[Smid.s.gast.w].p)}), 'p_' + Klanten.WIE[Smid.s.gast.w].p); } Klanten.vracht(); }
   const wil = merkLijst(); for (const k in M) if (!wil[k]) { M[k].e.remove(); delete M[k]; }
   for (const k in wil) { const [s, h, l] = wil[k]; if (!M[k]) { const e = document.createElement('button'); e.dataset.k = k; $('bmerk').append(e); M[k] = {e}; } const m = M[k]; if (m.h !== s + h) { m.h = s + h; m.s = s; m.i = h; m.e.className = s; m.e.innerHTML = h; m.e.setAttribute('aria-label', l); } }

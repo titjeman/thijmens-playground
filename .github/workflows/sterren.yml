@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest]
+        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest, beeldtest, regels]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -32,6 +32,7 @@ jobs:
         run: |
           case "${{ matrix.test }}" in
             versietest) python3 -u sterren-dev/versietest.py /tmp/app origin/main ;;
+            regels) node sterren-dev/regeltest.js /tmp/app ;;
             eerstelandingtest|oudtest) python3 -u sterren-dev/${{ matrix.test }}.py /tmp/app ;;
             *) python3 -u sterren-dev/${{ matrix.test }}.py /tmp/app /tmp/beeld ;;
           esac

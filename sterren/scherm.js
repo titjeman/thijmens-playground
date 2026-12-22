@@ -12,7 +12,9 @@ addEventListener('resize', zet, true); vinger.addEventListener?.('change', zet);
 async function aan() { spel = true; op = false; zet(); if (!vinger.matches) return; try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI: 'hide'}); await slot(); } catch {} }
 const slot = async () => { try { if (op) screen.orientation.unlock(); else if (spel) await screen.orientation.lock('landscape'); } catch {} };
 // aan: de basis is open. uit: een landing mag weer kantelen
-function recht(a) { if (op === !!a) return; op = !!a; zet(); slot(); dispatchEvent(new Event('resize')); }
+// Wie in Instellingen voor een platte basis koos, hoeft nooit te draaien
+const plat = () => { try { return !!JSON.parse(localStorage.getItem('sterren.instel') || '{}').plat; } catch { return false; } };
+function recht(a) { a = !!a && !plat(); if (op === a) return; op = a; zet(); slot(); dispatchEvent(new Event('resize')); }
 function uit() { if (!spel) return; spel = false; op = false; zet(); try { screen.orientation.unlock(); } catch {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} dispatchEvent(new Event('resize')); }
 return {aan, uit, recht, W, H, xy, kantel, get spel() { return spel; }, get op() { return op; }};
 })();
