@@ -34,14 +34,14 @@ function postmodel() { const g = new T.Group(), zt = (a, m, x, y, z) => { const 
 // ---------------------------------------------------------------- begin van een landing
 function begin(s, T_, b_) {
   T = T_; b = b_; wis(); const p = s.p, z = zwaarte(p), Z = p.wereld === 'Venus' ? {...ZWAAR[0], van: 34, tot: 46, tijd: 26, fles: 2, post: 2} : ZWAAR[z]; // op Venus gaat je koeling snel op s.ex = null; if ((Smid.s.vl || 0) < 1 && !Smid.s.kern) return null;
-  const e = s.ex = {z, Z, x: 0, y: 0, nr: 0, fase: 0, peil: [], diep: 0, vast: Eigen.heeft('stilleboor') ? [] : [...Z.vast], fles: Z.fles, jager: (Smid.s.vl || 0) > 1, eng: 1, nest: [], donker: 0, storm: null, stormen: z === 0 ? [] : [.22, .6], k: 0};
+  const e = s.ex = {z, Z, x: 0, y: 0, nr: 0, fase: 0, peil: [], diep: 0, vast: Eigen.heeft('stilleboor') ? [] : [...Z.vast], fles: Z.fles, jager: (Smid.s.vl || 0) > 1 && s.tocht !== 'eerste', eng: 1, nest: [], donker: 0, storm: null, stormen: z === 0 ? [] : [.22, .6], k: 0};
   if (!(LUCHTLOOS.includes(p.wereld || p.bron) || p.k === 'puin' || STOF.includes(p.wereld))) e.stormen = [];
   if (z === 0 && (Smid.s.kernen || 0) < 1) e.stormen = []; e.stof0 = e.stormen.length > 0; // de allereerste kern is om het te leren
-  plaats(s);
+  if (s.tocht !== 'expeditie') e.fase = 9; plaats(s);
   // zeldzame grondstoffen: ver weg, zwaar, en het loshakken hoort de jager
   const l = Mineralen.lijst(p), kl = Object.keys(l).sort((a, b) => l[a] - l[b]).slice(0, 3); for (let i = 0; i < Z.nest; i++) { const [x, y] = s.plek(s.rand * (.5 + .06 * i), s.rand * (.72 + .04 * i)); e.nest.push(s.erts(i % 3 ? kl[i % kl.length] : Mineralen.zeldzaam(p), Z.nkg + (i % 2), x, y, {nest: 1, ader: 1, groot: 1.45})); }
   for (let i = 0; i < Z.post; i++) { const a = i / Z.post * 2 * PI + random() * .7, d = s.rand * (i % 2 ? .72 : .42), x = cos(a) * d, y = sin(a) * d, g = postmodel(); if (s.decor.meer && hypot(s.decor.meer[0] - x, s.decor.meer[1] - y) < s.decor.meer[2] + 4) continue; g.position.set(x, s.H(x, y), y); g.rotation.y = random() * 6; s.S.add(g); s.dk.push({s: 'exp', id: 'post', x, z: y, g, ver: 1.6}); }
-  Jagers.zetT(T); if (e.jager) Jagers.begin(s, e, T); if (z) { e.fles_ = 0; Klussen.begin(s, e, T); } if (z === 2 || e.soort?.donker) voorbereid(s, e); e.bl = new T.PointLight(0xffb45a, 0, 20, 1.6); s.S.add(e.bl); return e;
+  Jagers.zetT(T); if (e.jager) Jagers.begin(s, e, T); if (z && s.tocht === 'expeditie') { e.fles_ = 0; Klussen.begin(s, e, T); } if (z === 2 || e.soort?.donker) voorbereid(s, e); if (s.tocht === 'eerste') Jagers.schimMaak(s, T); e.bl = new T.PointLight(0xffb45a, 0, 20, 1.6); s.S.add(e.bl); return e;
 }
 // een nieuwe plek voor de kern, ver van de vorige
 function plaats(s) {
@@ -53,7 +53,7 @@ function plaats(s) {
 }
 const waarschuw = s => { const q = Overleven.schat(s.p); return q.t < 600 ? `<p class="uitz pakm">${t_('pakZwak', {o: t_('o_' + q.wie), n: Overleven.tijd(q.t)})}</p>` : ''; };
 const tekst = s => { const e = s.ex; return e && !(+Smid.s.kernen > 0) ? `<br><i class="nw">${t_('exIntro')}</i>` : ''; };
-function wis() { for (const i of ['vkaartje', 'vtaak', 'vlamp', 'vstorm']) $(i).hidden = true; $('vrand').style.opacity = 0; $('vst').hidden = $('vnood').hidden = true; $('vkou').style.opacity = 0; $('vlawaai').style.opacity = 0; Klank.sfeer(0); }
+function wis() { for (const i of ['vkaartje', 'vtaak', 'vlamp', 'vstorm']) $(i).hidden = true; $('vrand').style.opacity = 0; $('vst').hidden = $('vnood').hidden = true; $('vkou').style.opacity = 0; $('vlawaai').style.opacity = 0; Klank.sfeer(0); Klank.hol(0); Geluid.demp?.(1); }
 
 // ---------------------------------------------------------------- zoeken: elke scan geeft een afstand, en dus een cirkel op je kaartje
 function scan(s) {
@@ -63,10 +63,10 @@ function scan(s) {
   const f = 1 + (random() - .5) * [.04, .07, .1][e.z]; e.peil.push({x: s.x, z: s.z, d: d * f}); if (e.peil.length > 4) e.peil.shift(); s.meldw(t_('peilD', {n: round(d * f)}), 4600); Klank.dreun(.5); return true;
 }
 function vind(s) { const e = s.ex; e.fase = 1; const g = new T.Group(), r = new T.Mesh(new T.RingGeometry(1.5, 1.75, 48).rotateX(-PI / 2), new T.MeshBasicMaterial({color: 0xc9a6ff, transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, side: 2})); r.position.y = .14; g.add(r); g.position.set(e.x, s.H(e.x, e.y), e.y); s.S.add(g); e.q = {s: 'exp', id: 'plek', x: e.x, z: e.y, g, zicht: true, ver: 1.6}; s.dk.push(e.q); s.meldw(t_('gevonden'), 4200); Klank.klaar(); navigator.vibrate?.([20, 40, 60]); }
-const knop = q => { const e = q.e; return q.ov ? Uitrusting.knop(q) : q.ei ? Eigen.knop(q) : q.kl ? Klussen.knop(q, Veld.v) : q.id === 'post' ? t_('postPak') : q.id === 'plek' ? t_('boorNeer') : q.id === 'kern' || e?.fase === 3 ? t_('kernPak') : e?.vastNu ? t_('boorLos') : t_(e?.aan ? 'boorUit' : 'boorAan'); };
-const naamQ = q => q.ov ? Uitrusting.naam(q) : q.ei ? Eigen.naam(q) : q.kl ? Klussen.naam(q) : t_(q.id === 'post' ? 'post' : q.id === 'plek' ? 'plek' : q.id === 'kern' ? 'kern' : q.e?.vastNu ? 'boorVast' : 'boor');
+const knop = q => { const e = q.e; return q.tc ? Tocht.knop(q) : q.ov ? Uitrusting.knop(q) : q.ei ? Eigen.knop(q) : q.kl ? Klussen.knop(q, Veld.v) : q.id === 'post' ? t_('postPak') : q.id === 'plek' ? t_('boorNeer') : q.id === 'kern' || e?.fase === 3 ? t_('kernPak') : e?.vastNu ? t_('boorLos') : t_(e?.aan ? 'boorUit' : 'boorAan'); };
+const naamQ = q => q.tc ? Tocht.naam(q) : q.ov ? Uitrusting.naam(q) : q.ei ? Eigen.naam(q) : q.kl ? Klussen.naam(q) : t_(q.id === 'post' ? 'post' : q.id === 'plek' ? 'plek' : q.id === 'kern' ? 'kern' : q.e?.vastNu ? 'boorVast' : 'boor');
 function doe(s, q) {
-  const e = s.ex; if (q.ov) return Uitrusting.doe(s, q); if (q.ei) return Eigen.doe(s, q); if (q.kl) return Klussen.doe(s, q); if (s.zwaar && (q.id === 'kern' || e.fase === 3 && q.id === 'boor')) return s.meldw(t_('handenVol'), 3000); if (q.id === 'post') { q.weg = true; s.o2 = 1; s.flessen++; Klank.adem(); s.meldw(t_('postOp')); }
+  const e = s.ex; if (q.tc) return Tocht.doe(s, q); if (q.ov) return Uitrusting.doe(s, q); if (q.ei) return Eigen.doe(s, q); if (q.kl) return Klussen.doe(s, q); if (s.zwaar && (q.id === 'kern' || e.fase === 3 && q.id === 'boor')) return s.meldw(t_('handenVol'), 3000); if (q.id === 'post') { q.weg = true; s.o2 = 1; s.flessen++; Klank.adem(); s.meldw(t_('postOp')); }
   else if (q.id === 'plek') { e.fase = 2; e.aan = true; s.S.remove(q.g); const g = e.g = boormodel(); g.li = e.bl; g.position.set(e.x, s.H(e.x, e.y), e.y); e.bl.position.copy(g.position); e.bl.position.y += 3.2; s.S.add(g); Object.assign(q, {id: 'boor', g, e, ver: 2.4}); s.blok.push([e.x, e.y, 1.1]); Klank.bouw(); if (e.z === 2) s.meldw(t_('donker'), 5000); }
   else if (q.id === 'kern' || e.fase === 3) { pakKern(s, q); }
   else if (e.vastNu) { e.vastNu = false; e.aan = true; s.buk = 1; Klank.bouw(); navigator.vibrate?.(40); }
@@ -85,7 +85,7 @@ function binnen(s) {
 
 // ---------------------------------------------------------------- elke tel
 function tik(s, dt, n, dicht, sn, klap) {
-  const e = s.ex; if (!e) return; if (n - (e.ht || 0) > 160) { e.ht = n; scherm(s); } if (dicht || s.af) return; Eigen.tik(s, dt, n); if (e.vertrek > 0) vertrek(s, e, dt); if (e.K) Klussen.regie(s, e, dt, n, sn); Klussen.tik(s, e, dt); if (s.tun) { if (s.tun.grot && e.jager) { e.k += dt; Jagers.tik(s, e, dt, n, sn, klap); grotlamp(s, e, n); } return; }
+  const e = s.ex; if (!e) return; if (n - (e.ht || 0) > 160) { e.ht = n; scherm(s); } if (dicht || s.af) return; Jagers.schimTik(s, dt, n); Eigen.tik(s, dt, n); if (e.vertrek > 0) vertrek(s, e, dt); if (e.K) Klussen.regie(s, e, dt, n, sn); Klussen.tik(s, e, dt); if (s.tun) { if (s.tun.grot && e.jager) { e.k += dt; Jagers.tik(s, e, dt, n, sn, klap); grotlamp(s, e, n); } return; }
   e.k += dt; langer(s, e); for (const q of e.nest) if (q.weg && !q.ng) { q.ng = 1; if (e.jager && !Bezig.heeft('toon')) { Klank.dreun(.8); Jagers.hoor(e, s.x, s.z, 85); for (const j of e.J) if (e.soort.zin === 'kijk' && j.st === 'rust') j.t = 0; } } const bijB = e.g ? hypot(e.x - s.x, e.y - s.z) : 99, bijL = hypot(s.x, s.z) < 7;
   if (e.g) {
     const g = e.g; if (e.fase === 2 && e.aan) {
@@ -145,9 +145,9 @@ function vertrek(s, e, dt) { const v = e.vertrek; e.vertrek = v - dt; s.la.trave
 // Hoe langer je blijft, hoe beter wat er vrijkomt, en hoe scherper hij oplet. De speler kiest zelf wanneer het genoeg is
 const LANG = [75, 145, 220, 300];
 function langer(s, e) {
-  const i = e.lok || 0; if (!e.jager || i >= LANG.length || e.k < LANG[i] || s.tun || s.af || s.schrik || e.vertrek > 0) return; e.lok = i + 1;
+  const i = e.lok || 0; if (!e.jager || i >= LANG.length || e.k < LANG[i] * (s.tocht === 'verzamel' ? .6 : 1) || s.tun || s.af || s.schrik || e.vertrek > 0) return; e.lok = i + 1;
   let best = null, bs = 1e9; for (let u = 0; u < 24; u++) { const a = random() * 2 * PI, d = 26 + i * 5 + random() * 12, x = s.x + cos(a) * d, z = s.z + sin(a) * d, l = hypot(x, z); if (l > s.rand - 10 || l < 16) continue; let f = abs(s.H(x + 1, z) - s.H(x - 1, z)) * 4 + (s.decor.meer && hypot(s.decor.meer[0] - x, s.decor.meer[1] - z) < s.decor.meer[2] + 3 ? 99 : 0); for (const b of s.blok) if (hypot(b[0] - x, b[1] - z) < b[2] + 2) f += 20; for (const b of s.dk) if (!b.weg && hypot(b.x - x, b.z - z) < 4) f += 9; if (f < bs) { bs = f; best = [x, z]; } }
-  if (!best || bs > 60) return; const q = s.erts(Mineralen.zeldzaam(s.p), 5 + i * 2, ...best, {ader: 1, groot: 1.35, lok: 1}); q.zicht = true; Veld.baken(q); Klank.kraak(.7); Klank.dreun(.5); s.beef = max(s.beef || 0, .25); navigator.vibrate?.([60, 40, 60]); s.meldw(t_('langer', {m: round(hypot(q.x - s.x, q.z - s.z))}), 4600);
+  if (!best || bs > 60) return; const q = s.erts(Mineralen.zeldzaam(s.p), 5 + i * 2, ...best, {ader: 1, groot: 1.35, lok: 1}); q.zicht = true; Veld.baken(q); Klank.kraak(.7); Klank.dreun(.5); s.beef = max(s.beef || 0, .25); navigator.vibrate?.([60, 40, 60]); s.S.environmentIntensity *= .9; if (s.zon) s.zon.intensity *= .93;
 }
 function gepakt(s, e) {
   if (s.rijdt) Veld.uitstap?.(); navigator.vibrate?.([400, 80, 200]); const w = $('vvlam'); w.style.background = '#000'; w.style.opacity = 1; const weer = (e.pak || 0) < (Doelen.zwaar() ? 0 : 1) + (Eigen.heeft('reserve') ? 1 : 0), laatste = (e.pak || 0) + 1 >= (Doelen.zwaar() ? 0 : 1) + (Eigen.heeft('reserve') ? 1 : 0); e.pak = (e.pak || 0) + 1; const X = s.x, Z = s.z;
@@ -157,13 +157,13 @@ function gepakt(s, e) {
 }
 
 // ---------------------------------------------------------------- schermdelen: de opdracht en het kaartje met cirkels
-function regel(s) { const e = s.ex, D = e.Z.diep, n = round(e.diep * D); return e.fase === 0 ? t_(e.peil.length > 1 ? 'peil2' : e.peil.length ? 'peil1' : 'peil0') : e.fase === 1 ? t_('gevonden') : e.fase === 2 ? e.vastNu ? t_('taakVast') : t_(e.aan ? 'taakBoor' : 'taakStil', {n, m: D}) : e.fase === 3 ? t_('taakKern') : e.fase === 3.5 ? t_('taakLigt') : e.fase === 4 ? t_('taakDraag') : t_('taakAf'); }
+function regel(s) { const e = s.ex, D = e.Z.diep, n = round(e.diep * D); return e.fase === 0 ? t_(e.peil.length > 1 ? 'peil2' : e.peil.length ? 'peil1' : 'peil0') : e.fase === 1 ? t_('gevonden') : e.fase === 2 ? e.vastNu ? t_('taakVast') : t_(e.aan ? 'taakBoor' : 'taakStil', {n, m: D}) : e.fase === 3 ? t_('taakKern') : e.fase === 3.5 ? t_('taakLigt') : e.fase === 4 ? t_('taakDraag') : e.fase === 9 ? Tocht.regel(s) : t_('taakAf'); }
 // hoeveel lawaai je maakt, en hoeveel adem je nog hebt: de rand om je duim
 function geluidje(s) { const l = $('vlawaai'), v = hypot(s.wx || 0, s.wz || 0), k = v < .4 ? 0 : v < 2.7 ? 1 : v < 4.7 ? 2 : s.sprint > .5 ? 4 : 3; l.style.opacity = 1; l.className = 'g' + k; l.style.setProperty('--a', round((s.lucht_ ?? 1) * 100) + '%'); }
 // alleen als je ergens mee bezig bent: hoe ver je bent (0 tot 1). Wat er verder te doen is, staat nergens: dat ontdek je
 function bezig(s) { const W = s.W; if (!W || W.klaar) return 0; return W.w === 'licht' ? W.binnen ? W.lad % 1 || .01 : 0 : W.w === 'magneet' ? W.sterk > .25 ? W.sterk : 0 : Bezig.SOORT[W.w] ? W.f || 0 : 0; }
 function scherm(s) {
-  const e = s.ex, v = $('vtaak'), k = $('vkaartje'), bz = !s.tun && bezig(s), r = s.ov?.haal > 0 ? t_('haalT', {n: Math.ceil(s.ov.haal)}) : e.vertrek > 0 ? t_('vertrekT_', {n: Math.ceil(e.vertrek)}) : e.accu ? t_('accuT') : bz ? t_('ue_' + s.W.w) : regel(s); v.hidden = !!s.tun; geluidje(s); k.hidden = !!s.tun || e.fase > 0 || !e.peil.length; if (e.accu) { v.hidden = false; } { const nu = performance.now(), balk = bz || (e.fase === 2 && !(s.ov?.haal > 0) ? e.diep : 0) , blijft = bz || e.fase > 1 && e.fase < 5 || e.accu || s.ov?.haal > 0 || e.vertrek > 0; if (v.r !== r) { v.r = r; v.sinds = nu; v.innerHTML = r + '<i><u></u></i>'; } v.querySelector('i').hidden = !(bz || e.fase === 2); v.querySelector('u').style.width = balk * 100 + '%'; if (!blijft && nu - v.sinds > 8000) v.hidden = true; } v.className = e.vastNu ? 'mis' : e.fase === 5 ? 'af' : ''; if (k.hidden) return;
+  const e = s.ex, v = $('vtaak'), k = $('vkaartje'), bz = !s.tun && (bezig(s) || Tocht.bezig(s)), r = s.ov?.haal > 0 ? t_('haalT', {n: Math.ceil(s.ov.haal)}) : e.vertrek > 0 ? t_('vertrekT_', {n: Math.ceil(e.vertrek)}) : e.accu ? t_(e.accu.id === 'baken' ? 'tdZetK' : e.accu.doos ? 'tdTerug' : 'accuT') : bz && s.W && !s.W.klaar && bezig(s) ? t_('ue_' + s.W.w) : regel(s); v.hidden = !!s.tun; geluidje(s); k.hidden = !!s.tun || e.fase > 0 || !e.peil.length; if (e.accu) { v.hidden = false; } { const nu = performance.now(), balk = bz || (e.fase === 2 && !(s.ov?.haal > 0) ? e.diep : 0) , blijft = bz || e.fase > 1 && e.fase < 5 || e.accu || s.ov?.haal > 0 || e.vertrek > 0 || s.opd?.maat && !s.opd.klaar; if (v.r !== r) { v.r = r; v.sinds = nu; v.innerHTML = r + '<i><u></u></i>'; } v.querySelector('i').hidden = !(bz || e.fase === 2); v.querySelector('u').style.width = balk * 100 + '%'; if (!blijft && nu - v.sinds > 8000) v.hidden = true; } v.className = e.vastNu ? 'mis' : e.fase === 5 ? 'af' : ''; if (k.hidden) return;
   const N = 176, x = k.getContext('2d'), sc = N / 2 / (s.rand - 6); if (k.width !== N) k.width = k.height = N; x.clearRect(0, 0, N, N); x.save(); x.beginPath(); x.arc(N / 2, N / 2, N / 2 - 1, 0, 7); x.clip(); x.fillStyle = '#07161ae0'; x.fillRect(0, 0, N, N); x.translate(N / 2, N / 2); x.rotate(s.yaw); x.scale(-1, -1); // vooruit is boven
   x.lineWidth = 5; x.strokeStyle = '#c9a6ffcc'; for (const q of e.peil) { x.beginPath(); x.arc(q.x * sc, q.z * sc, q.d * sc, 0, 7); x.stroke(); } if (Eigen.heeft('kompas')) { x.strokeStyle = '#8fe8d0'; for (const q of e.peil) { const a = atan2(e.x - q.x, e.y - q.z); x.beginPath(); x.moveTo(q.x * sc, q.z * sc); x.lineTo((q.x + sin(a) * q.d) * sc, (q.z + cos(a) * q.d) * sc); x.stroke(); } } x.fillStyle = '#fff6e688'; for (const q of e.peil) { x.beginPath(); x.arc(q.x * sc, q.z * sc, 4, 0, 7); x.fill(); }
   x.fillStyle = '#ff7a52'; x.fillRect(-6, -6, 12, 12); x.save(); x.translate(s.x * sc, s.z * sc); x.rotate(-s.draai); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, 13); x.lineTo(8, -8); x.lineTo(-8, -8); x.fill(); x.restore(); x.restore();
