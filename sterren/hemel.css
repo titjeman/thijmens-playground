@@ -44,3 +44,6 @@ body .hkaart .hkn button,body .hbuit .hkn button,body .hkaart .breed{display:blo
 .hgeb.super>i{background:url(tex/mini-moon.webp) center/contain no-repeat;opacity:.9}.hgeb.maanv>i{background:url(tex/mini-moon.webp) center/contain no-repeat;filter:sepia(1) saturate(5) hue-rotate(-28deg) brightness(.72);opacity:.95}article.hgeb.super>i,article.hgeb.maanv>i{width:84px;height:84px;right:12px;top:12px}article.hgeb.super h3,article.hgeb.maanv h3{padding-right:96px}article.hgeb.super>i+h3+p,article.hgeb.maanv>i+h3+p{padding-right:84px}
 .nacht .hboog i{left:72%;bottom:28px;width:24px;height:24px;background:radial-gradient(circle at 35% 40%,#cfe8ff,#3f7fd0 55%,#17356e);box-shadow:0 0 12px 2px #5a9ae080}
 #bplan.recht .hster{position:absolute;right:8px;top:-2px;margin:0;width:28px!important;height:28px!important}#bplan.recht .hster .ic{width:28px;height:28px;filter:drop-shadow(0 1px 3px #000c)}#bplan .hplan button{background:#ffffff1f;color:#fff}
+
+#bplan.recht .pl [aria-selected=true] .hster .ic{outline:0;transform:none}
+#bplan.plat .pl button{position:relative}#bplan.plat .hster{position:absolute;left:24px;top:0;margin:0;width:20px!important;height:20px!important}#bplan.plat .hster .ic{width:20px!important;height:20px!important;filter:drop-shadow(0 1px 2px #000c)}
