@@ -73,7 +73,7 @@ function klaar(s) { const e = s.ex, K = e.K; if (!K || K.klaar) return; if ((K.a
 // gepakt of neergezet: de accu blijft liggen waar je was
 function laatvallen(s, x, z) { const e = s.ex, q = e.accu; if (!q) return; if (q.doos) { e.accu = null; s.zwaar = 0; s.ik.remove(q.g); q.weg = false; q.zicht = true; q.x = x; q.z = z; q.ver = 1.4; q.g.position.set(x, s.H(x, z) + .2, z); s.S.add(q.g); if (!s.dk.includes(q)) s.dk.push(q); Veld.baken(q); return; } e.accu = null; s.zwaar = 0; s.ik.remove(q.g); q.weg = false; q.zicht = true; q.x = x; q.z = z; q.g.position.set(x, s.H(x, z) + .3, z); q.g.rotation.set(0, 0, 1.2); s.S.add(q.g); if (q.straal) { q.straal.visible = true; q.straal.position.set(x, s.H(x, z) + 8, z); } }
 // de zwarte doos afgeven bij je lander
-function lander(s) { const e = s.ex; if (!e?.accu?.doos) return false; s.ik.remove(e.accu.g); e.accu = null; s.zwaar = 0; e.K.doosIn = 1; loon(s, 90 * e.z, {titaan: 3}, 'doosIn'); Productie.geef('chip', 1); Smid.bewaar(); klaar(s); return true; }
+function lander(s) { const e = s.ex; if (!e?.accu?.doos) return false; if (e.accu.tc) return Tocht.binnen(s); s.ik.remove(e.accu.g); e.accu = null; s.zwaar = 0; e.K.doosIn = 1; loon(s, 90 * e.z, {titaan: 3}, 'doosIn'); Productie.geef('chip', 1); Smid.bewaar(); klaar(s); return true; }
 const veilig = s => { const K = s.ex?.K; return !!K?.aan && !!K.st && !s.tun && hypot(s.x - K.st.x, s.z - K.st.z) < 15; };
 
 // ---------------------------------------------------------------- de regie: kleine dingen die niet kloppen. Vaker naarmate je langer blijft

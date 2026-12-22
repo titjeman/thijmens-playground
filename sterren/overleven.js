@@ -17,8 +17,8 @@ const PROFIEL = {
   Mercury:   {str: .0012, weer: ['zon', 210], grond: 'mul', n: 3, zon: 2, set: 'hitte'},
   Venus:     {str: 0, tast: .0021, grond: 'gloed', n: 6, zon: 0, set: 'hitte'},
   Mars:      {str: .0003, weer: ['stof', 115], avond: 115, grond: 'mul', n: 7, zon: .5, dosis: '0,0007', set: 'licht'},
-  Io:        {str: .0062, tast: .0004, grond: 'zwavel', n: 9, zon: 0, dosis: '36', set: 'lood'},
-  Europa:    {str: .0036, grond: 'ijs', n: 9, zon: 0, dosis: '5,4', set: 'lood'},
+  Io:        {str: .0046, tast: .0004, grond: 'zwavel', n: 9, zon: 0, dosis: '36', set: 'lood'},
+  Europa:    {str: .0027, grond: 'ijs', n: 9, zon: 0, dosis: '5,4', set: 'lood'},
   Ganymede:  {str: .0012, weer: ['zon', 230], grond: 'ijs', n: 6, zon: 0, dosis: '0,08', set: 'vorst'},
   Callisto:  {str: .0002, grond: 'ijs', n: 7, zon: 0, dosis: '0,0001', set: 'vorst'},
   Titan:     {str: 0, weer: ['stof', 210], grond: 'slik', n: 8, zon: 0, set: 'vorst'},
@@ -29,7 +29,7 @@ const PROFIEL = {
   ijs:       {str: .0008, grond: 'ijs', n: 6, zon: 0, set: 'vorst'},
   ster:      {str: .0008, tast: .0030, grond: 'sporen', n: 10, zon: .4, gif: 1, set: 'licht'},
   rood:      {str: .0010, tast: .0012, heet: 165, grond: 'sporen', n: 10, zon: .4, gif: 1, set: 'hitte'},
-  blauw:     {str: .0072, tast: .0014, grond: 'sporen', n: 9, zon: 1, gif: 1, set: 'lood'},
+  blauw:     {str: .0062, tast: .0014, grond: 'sporen', n: 9, zon: 1, gif: 1, set: 'lood'},
   rest:      {str: .0040, tast: .0010, weer: ['zon', 200], grond: 'scherf', n: 8, zon: 0, set: 'lood'}};
 const profiel = p => PROFIEL[p.wereld] || PROFIEL[p.bron] || PROFIEL[p.k] || (p.alarm ? PROFIEL.rest : PROFIEL.puin);
 
@@ -43,9 +43,9 @@ const kan = {
   accu: () => 1 + .25 * L('energie')};
 // hoeveel verwarming of koeling de buitentemperatuur vraagt. Dikke lucht voert warmte sneller af en aan.
 const kou = (t, rho = 0) => min(1.4, max(0, -40 - t) / 190 * (rho > 2 ? 1.05 : 1)), hitte = (t, rho = 0) => min(1.5, max(0, t - 45) / 400 * (rho > 20 ? 1.15 : 1));
-const rust = .0008, stook_ = () => .0045 * (Nest.meester('hart') ? .5 : 1), tast_ = P => (P.tast || 0) * (Bezig.heeft('hoos') ? .67 : 1), vlam = () => kan.straal() * (Bezig.heeft('vlamvang') ? .5 : 1); // energie per tel: gewoon verbruik, en voor volle verwarming of koeling
+const rust = .0008, stook_ = () => .0034 * (Nest.meester('hart') ? .5 : 1), tast_ = P => (P.tast || 0) * (Bezig.heeft('hoos') ? .67 : 1), vlam = () => kan.straal() * (Bezig.heeft('vlamvang') ? .5 : 1); // energie per tel: gewoon verbruik, en voor volle verwarming of koeling
 // kou en hitte winnen het niet meer van de spanning: overal ruim half zo snel, behalve op de twee plekken die daar juist om draaien
-const TRAAG = P => P === PROFIEL.Venus || P === PROFIEL.Pluto ? 1 : .4;
+const TRAAG = P => P === PROFIEL.Venus || P === PROFIEL.Pluto ? 1 : P === PROFIEL.Titan || P === PROFIEL.enceladus ? .15 : P === PROFIEL.Mercury ? .36 : .2;
 const KOUD = 10, WARM = 32, TEKOUD = 6, TEWARM = 36;
 
 // ---------------------------------------------------------------- begin van een landing
@@ -60,10 +60,10 @@ function begin(s, T_) {
 // traag = loopsnelheid, barst = na zoveel tellen breekt het door (zacht lopen helpt), k = kleuren
 const GROND = {
   mul:      {traag: .55, k: ['#00000088', '#ffffff66', '#000000b0'], teken: 'rimpel'},
-  ijs:      {barst: 2.6, kou: 7, pijn: .24, k: ['#06283acc', '#0a3a55b0', '#dff6ffcc'], teken: 'barst'},
+  ijs:      {barst: 2.6, kou: 4, pijn: .24, k: ['#06283acc', '#0a3a55b0', '#dff6ffcc'], teken: 'barst'},
   zwavel:   {barst: 2.3, kou: -9, pijn: .28, k: ['#5a2a00c0', '#a35a08b0', '#ff7a1ad0'], teken: 'barst'},
   gloed:    {warm: 190, slijt: .014, k: ['#ff5a14c0', '#7a1c04c0', '#ffc46ad0'], teken: 'barst'},
-  slik:     {traag: .5, kou_: .42, k: ['#0a0603d8', '#160c05c8', '#c98a4a40'], teken: 'glans'},
+  slik:     {traag: .5, kou_: .26, k: ['#0a0603d8', '#160c05c8', '#c98a4a40'], teken: 'glans'},
   pekel:    {traag: .62, stroom: .011, k: ['#1c2a30d0', '#2c4048b0', '#ffffffa0'], teken: 'glans'},
   stikstof: {traag: .72, kou_: .6, k: ['#dcefffd8', '#eef8ffc8', '#7fb4d0e0'], teken: 'glans'},
   scherf:   {slijt: .02, k: ['#00000090', '#00000070', '#e8eef2e0'], teken: 'punt'},
@@ -95,7 +95,7 @@ function opGrond(s, dt, n, sn) {
   if (q.traag) s.rem = s.rijdt ? (Uitrusting.heeft('cabine') ? .85 : .5) : Math.pow(q.traag, set() === 'licht' ? .5 : 1);
   if (q.kou_) o.ti -= dt * q.kou_ * (s.rijdt ? .2 : 1); if (q.stroom) o.e = max(0, o.e - dt * q.stroom / o.cap); if (q.slijt && !s.rijdt && (k === 'gloed' || k === 'sporen' || sn > 2)) slijt(s, dt * q.slijt, k === 'gloed' ? 'hitte' : k);
   if (q.barst && !z.weg) { z.t += dt * (s.rijdt ? 4 : sn > 6.6 ? 3.2 : sn > 3.2 ? 1.9 : .16); const f = z.t / q.barst; for (const [i, a] of [.25, .55, .8].entries()) if (f > a && !(z.kr > i)) { z.kr = i + 1; Klank.kraak(.35 + i * .3); navigator.vibrate?.(20 + i * 25); s.beef = .08 + i * .06; if (i === 1 && !o.waar.barst) { o.waar.barst = 1; s.meldw(t_('barstT'), 3200); } }
-    if (f >= 1) { z.weg = 1; s.S.remove(z.g); s.rem = .12; o.val = 1.5; if (s.rijdt) vast(s); Klank.kraak(1); Klank.barst(); s.beef = .5; o.ti -= q.kou; raak(s, q.pijn, k); s.meldw(t_('g_' + k + '_door'), 4600); } }
+    if (f >= 1) { z.weg = 1; s.S.remove(z.g); s.rem = .12; o.val = 1.5; if (s.rijdt) vast(s); Klank.kraak(1); Klank.barst(); s.beef = .5; o.ti = q.kou > 0 ? min(o.ti, max((o.val_ || 0) < 3 ? KOUD + 1 : 8, o.ti - q.kou)) : o.ti - q.kou; o.val_ = (o.val_ || 0) + 1; raak(s, q.pijn, k); s.meldw(t_('g_' + k + '_door'), 4600); } }
   if (s.rijdt && k === 'mul' && !Uitrusting.heeft('cabine')) { z.t += dt; if (z.t > 1.3 && hypot(s.wx, s.wz) > 2) vast(s); }
 }
 // je wagen zit vast of is kapot: uitstappen en zelf oplossen
@@ -125,7 +125,7 @@ function tik(s, dt, n, sn, j, klap) {
   // temperatuur: wat de wereld vraagt tegen wat je pak aankan
   let buiten = (s.temp ?? 0) + (s.tun ? 0 : P.heet || 0); const storm_ = s.ex?.storm; if (storm_?.stof && storm_.f && !beschut(s)) buiten -= 45; if (P.avond && !s.tun) { buiten -= min(P.avond, (s.duurt || 0) * .33); if (!o.waar.avond && s.duurt > 100) { o.waar.avond = 1; s.meldw(t_('avond'), 4200); } } if (o.zone && GROND[P.grond].warm && s.op) buiten += GROND[P.grond].warm; if (s.W?.koud && !s.tun && hypot(s.x - s.W.koud[0], s.z - s.W.koud[1]) < s.W.koud[2]) buiten = s.W.koud[3]; if (s.W?.w === 'ballon') buiten -= max(0, s.y - (s.W.grond ??= s.H(0, 0))) * 5; o.buiten = buiten;
   let k = kou(buiten, rho), h = hitte(buiten, rho); if (v || cab) k = h = 0; if (doet) { k = max(0, k - .07); h += h > .02 ? .07 : 0; }
-  const heel = o.heel < .4 ? .75 + .6 * o.heel : 1, stroom = o.e > .001, patroonW = o.pw > 0, patroonK = o.pk > 0, cW = (stroom ? kan.warm() * heel : L('warm') >= 3 ? kan.warm() * .7 : .06) + (patroonW ? .7 : 0), cK = (stroom ? kan.koel() * heel : .06) + (patroonK ? .8 : 0);
+  const heel = o.heel < .4 ? .75 + .6 * o.heel : 1, stroom = o.e > .001, patroonW = o.pw > 0, patroonK = o.pk > 0, cW = (stroom ? kan.warm() * heel : L('warm') >= 3 ? kan.warm() * .7 : TRAAG(P) < 1 ? .16 : .06) + (patroonW ? .7 : 0), cK = (stroom ? kan.koel() * heel : .06) + (patroonK ? .8 : 0);
   o.pw = max(0, (o.pw || 0) - dt); o.pk = max(0, (o.pk || 0) - dt);
   const tekK = k - cW, tekH = h - cK; let dT = 0; if (tekK > 0) dT -= .7 * tekK * TRAAG(P); if (tekH > 0) dT += .6 * tekH * TRAAG(P); if (dT === 0) dT = klem(21 - o.ti, -1, 1) * (v ? 2.4 : (o.ti < 21 ? .18 + max(0, -tekK) * .6 : (.18 + max(0, -tekH) * .6) * (L('koel') >= 3 ? 2 : 1))); else if (dT > 0 && o.ti < 21 || dT < 0 && o.ti > 21) dT *= 2.2;
   o.ti = klem(o.ti + dT * dt, -5, 48); o.dT = dT; o.k = k; o.h = h;
@@ -140,7 +140,7 @@ function tik(s, dt, n, sn, j, klap) {
   if (P.tast && !v && !s.tun && !cab) slijt(s, dt * tast_(P), P.gif ? 'lucht' : 'druk'); if (o.heel < 1 && v && Uitrusting.heeft('autofix')) o.heel = min(1, o.heel + dt * .02);
   if (o.lek && L('pantser') >= 3 && !o.tape) { o.lekT += dt; if (o.lekT > 22) { o.lek--; o.lekT = 0; s.meldw(t_('lekZelf'), 2600); } }
   // conditie
-  const af = max(0, TEKOUD - o.ti, o.ti - TEWARM), kwijt = (af > 0 ? (1 + af / 6) / 42 : 0) + (o.dosis >= 1 ? 1 / 40 : 0) + (P.gif && o.lek ? o.lek / 70 : 0) + (o.heel <= 0 ? 1 / 45 : 0); if (kwijt) { o.cond = max(0, o.cond - dt * kwijt); o.oorzaak = af > 0 ? o.ti < 21 ? 'kou' : 'hitte' : o.dosis >= 1 ? 'straling' : o.heel <= 0 && !P.gif ? 'druk' : 'gif'; } else o.cond = min(1, o.cond + dt * (v ? .05 : .004));
+  const af = max(0, TEKOUD - o.ti, o.ti - TEWARM), kwijt = (af > 0 ? (1 + af / 6) / (TRAAG(P) < 1 ? 70 : 42) : 0) + (o.dosis >= 1 ? 1 / 40 : 0) + (P.gif && o.lek ? o.lek / 70 : 0) + (o.heel <= 0 ? 1 / 45 : 0); if (kwijt) { o.cond = max(0, o.cond - dt * kwijt); o.oorzaak = af > 0 ? o.ti < 21 ? 'kou' : 'hitte' : o.dosis >= 1 ? 'straling' : o.heel <= 0 && !P.gif ? 'druk' : 'gif'; } else o.cond = min(1, o.cond + dt * (v ? .05 : .004));
   if (o.cond <= 0 && Nest.meester('mantel') && !o.mantel) { o.mantel = 1; o.cond = .6; o.ti = 21; o.dosis = min(o.dosis, .4); o.lek = 0; o.heel = max(o.heel, .5); Klank.klaar(); navigator.vibrate?.([200, 60, 200]); s.meldw(t_('mst_mantel'), 4200); }
   if (Nest.meester('oog') && !s.tun && n - (o.og || 0) > 600) { o.og = n; for (const q of s.dk) if (!q.zicht && !q.weg && q.id !== 'gloei' && hypot(q.x - s.x, q.z - s.z) < 45) { q.zicht = true; Veld.baken(q); } for (const q of o.zones) if (hypot(q.x - s.x, q.z - s.z) < 45) q.zicht = true; }
   if (o.cond <= 0) return Veld.dood(t_('u_' + o.oorzaak));
@@ -215,7 +215,7 @@ const I = {koud: sv('M12 2v20M4 7l16 10M20 7L4 17M9.500 3.500L12 6l2.500-2.500M9
 
 // ---------------------------------------------------------------- vooraf inschatten: dezelfde regels als tik(), zonder beeld
 function schat(p) {
-  const P = profiel(p), [z1, d1, rho] = Metingen.van(p), z = z1 + (P.heet || 0), d = d1 + (P.heet || 0), cap = kan.accu(); let e = 1, ti = 21, ds = 0, co = 1, he = Uitrusting.heel(), t = 0, wie = ''; for (; t < 900; t++) { const T_ = (floor(t / 25) % 3 === 2 ? d : z) - (P.avond ? min(P.avond, t * .33) : 0), k = kou(T_, rho), h = hitte(T_, rho), cw = e > 0 ? kan.warm() : .06, ck = e > 0 ? kan.koel() : .06; e = klem(e - (rust + stook_() * (min(k, cw) + min(h, ck)) + (P.stat || 0) * kan.pantser()) / cap); const a = k - cw, b = h - ck; if (a > 0) ti -= .7 * TRAAG(P) * a * (ti > 21 ? 2.2 : 1); else if (b > 0) ti += .6 * TRAAG(P) * b * (ti < 21 ? 2.2 : 1); else ti += klem(21 - ti, -1, 1) * .3; ds = klem(ds + P.str * kan.straal()); he = max(0, he - tast_(P) * kan.pantser()); const af = max(0, TEKOUD - ti, ti - TEWARM), kw = (af ? (1 + af / 6) / 42 : 0) + (ds >= 1 ? 1 / 40 : 0) + (he < .4 && P.gif ? 1 / 60 : 0) + (he <= 0 ? 1 / 45 : 0); if (kw) { co -= kw; wie = af ? ti < 21 ? 'kou' : 'hitte' : ds >= 1 ? 'straling' : P.gif ? 'gif' : 'druk'; } if (co <= 0) break; } return {t, wie};
+  const P = profiel(p), [z1, d1, rho] = Metingen.van(p), z = z1 + (P.heet || 0), d = d1 + (P.heet || 0), cap = kan.accu(); let e = 1, ti = 21, ds = 0, co = 1, he = Uitrusting.heel(), t = 0, wie = ''; for (; t < 900; t++) { const T_ = (floor(t / 25) % 3 === 2 ? d : z) - (P.avond ? min(P.avond, t * .33) : 0), k = kou(T_, rho), h = hitte(T_, rho), cw = e > 0 ? kan.warm() : TRAAG(P) < 1 ? .16 : .06, ck = e > 0 ? kan.koel() : .06; e = klem(e - (rust + stook_() * (min(k, cw) + min(h, ck)) + (P.stat || 0) * kan.pantser()) / cap); const a = k - cw, b = h - ck; if (a > 0) ti -= .7 * TRAAG(P) * a * (ti > 21 ? 2.2 : 1); else if (b > 0) ti += .6 * TRAAG(P) * b * (ti < 21 ? 2.2 : 1); else ti += klem(21 - ti, -1, 1) * .3; ds = klem(ds + P.str * kan.straal()); he = max(0, he - tast_(P) * kan.pantser()); const af = max(0, TEKOUD - ti, ti - TEWARM), kw = (af ? (1 + af / 6) / (TRAAG(P) < 1 ? 70 : 42) : 0) + (ds >= 1 ? 1 / 40 : 0) + (he < .4 && P.gif ? 1 / 60 : 0) + (he <= 0 ? 1 / 45 : 0); if (kw) { co -= kw; wie = af ? ti < 21 ? 'kou' : 'hitte' : ds >= 1 ? 'straling' : P.gif ? 'gif' : 'druk'; } if (co <= 0) break; } return {t, wie};
 }
 // de gevaren van een wereld tegenover je pak. oordeel: 0 goed, 1 krap, 2 te zwak
 function gevaren(p) {
