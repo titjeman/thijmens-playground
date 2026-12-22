@@ -1,0 +1,43 @@
+{
+ "p:Mars": {
+  "tochten": 10,
+  "overleefd": 10,
+  "duur_gemiddeld": 182,
+  "kortste_dood": null,
+  "ontkomen": 9,
+  "gegrepen": 0,
+  "jachten": 5,
+  "kortste_jacht_tot_greep": null,
+  "gezien_voor_de_jacht": 6,
+  "redenen": []
+ },
+ "m:Europa": {
+  "tochten": 10,
+  "overleefd": 10,
+  "duur_gemiddeld": 214,
+  "kortste_dood": null,
+  "ontkomen": 11,
+  "gegrepen": 1,
+  "jachten": 8,
+  "kortste_jacht_tot_greep": 11.8,
+  "gezien_voor_de_jacht": 10,
+  "redenen": []
+ },
+ "m:Titan": {
+  "tochten": 10,
+  "overleefd": 6,
+  "duur_gemiddeld": 281,
+  "kortste_dood": 172,
+  "ontkomen": 16,
+  "gegrepen": 9,
+  "jachten": 10,
+  "kortste_jacht_tot_greep": 11.7,
+  "gezien_voor_de_jacht": 10,
+  "redenen": [
+   "Je werd gegrepen.",
+   "Je werd gegrepen.",
+   "Je werd gegrepen.",
+   "Je werd gegrepen."
+  ]
+ }
+}
