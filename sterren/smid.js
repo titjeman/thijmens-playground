@@ -29,10 +29,22 @@ boor:{n:'Scanner',t:'Je scan reikt verder en vindt meer.',k:[{ijzer:5,ijs:3},{ij
 motor:{n:'Motor',t:'Elke vlucht kost 8 procent minder brandstof. Zo kom je verder op één tank.',k:[{ijs:8},{ijs:14,koolstof:6},{zuurstof:12,ijs:12},{zuurstof:26,titaan:8},{zuurstof:32,goud:6,licht:4}]}};
 // hogere niveaus van het pak vragen bewerkt materiaal. De bijzondere stoffen (kristal, zwavel, zout, stikstof, licht, goud) blijven
 {const BEWERKT=[{},{plaat:2},{staal:3,glas:2},{legering:2,staal:3},{chip:2,legering:3}],RUW=['ijzer','ijs','koolstof','zuurstof','silicium','titaan'];for(const q of Object.values(SCHIP))q.k=q.k.map((k,i)=>{if(!i)return k;const u={};for(const[a,n]of Object.entries(k))u[a]=RUW.includes(a)?Math.ceil(n*(i>2?.4:.6)):n;return{...u,...BEWERKT[i]}})}
-const BOUW={zon:{n:'Zonnepanelen',t:'Je tank vult zichzelf drie keer zo snel bij.',k:{ijzer:12,ijs:4}},garage:{n:'Garage',t:'Bij elke landing staat er een wagen klaar, ruim twee keer zo snel als rennen. Het record op de maan is 18 km/u, uit 1972.',k:{ijzer:16,koolstof:4}},kas:{n:'Kas',t:'Levert na elke vlucht 2 water. Planten groeien echt in maangrond: dat lukte in 2022 op aarde.',k:{ijs:14,ijzer:8}},haven:{n:'Landingsplaats',t:'Je sonde brengt anderhalf keer zoveel mee.',k:{ijzer:20,ijs:8}},smelter:{n:'Smelterij',t:'Maakt platen en glas. Andere verbeteringen kosten een vijfde minder.',k:{ijzer:12,ijs:4}},telescoop:{n:'Telescoop',t:'Je scant elke landingsplek alvast vanuit de lucht: wat dichtbij ligt, zie je meteen.',k:{koolstof:12,silicium:10}},antenne:{n:'Antenne',t:'Je sonde kan naar sterren, en je weet een dag vooruit wanneer er alarm is.',k:{silicium:16,titaan:4}},museum:{n:'Museum',t:'Hier staat alles wat je onderweg ontdekte. Vol trots, zonder nut.',k:{titaan:12,goud:3}}};
-// Mars gaat open als de maanbasis af is
+// lv = vanaf welk niveau je het kunt bouwen, d = bouwtijd in seconden
+const BOUW={
+kas:{lv:1,n:'Kas',t:'Hier groeit alles wat je team eet en ademt. Planten groeien echt in maangrond: dat lukte in 2022 op aarde.',k:{ijs:6},d:60},
+smelter:{lv:3,n:'Smelterij',t:'Maakt platen en glas. Andere verbeteringen kosten een vijfde minder.',k:{ijzer:10,ijs:4},d:60},
+keuken:{lv:4,n:'Keuken',t:'Maakt eten van je oogst. Bemanningen op andere werelden zijn er dol op.',k:{plaat:3,ijzer:4,kr:20},d:120},
+zon:{lv:5,n:'Zonnepanelen',t:'Je tank vult zichzelf drie keer zo snel bij.',k:{glas:4,plaat:2,kr:30},d:180},
+werkplaats:{lv:7,n:'Werkplaats',t:'Maakt lampen, kabels en filters.',k:{plaat:8,glas:4,kr:80},d:300},
+haven:{lv:8,n:'Landingsplaats',t:'Je sonde brengt anderhalf keer zoveel mee.',k:{plaat:6,lamp:2,kr:80},d:900},
+telescoop:{lv:9,n:'Telescoop',t:'Je scant elke landingsplek alvast vanuit de lucht: wat dichtbij ligt, zie je meteen.',k:{glas:8,silicium:6,kr:120},d:1800},
+garage:{lv:10,n:'Garage',t:'Bij elke landing staat er een wagen klaar, ruim twee keer zo snel als rennen. Het record op de maan is 18 km/u, uit 1972.',k:{staal:4,plaat:6,kr:150},d:1800},
+lab:{lv:11,n:'Lab',t:'Onderzoekt vondsten, slijpt lenzen en maakt chips.',k:{glas:8,staal:4,lamp:2,kr:200},d:3600},
+antenne:{lv:12,n:'Antenne',t:'Je sonde kan naar sterren, en je weet een dag vooruit wanneer er alarm is.',k:{kabel:4,silicium:10,kr:250},d:3600},
+museum:{lv:14,n:'Museum',t:'Hier staan je mooiste vondsten echt tentoongesteld.',k:{staal:6,glas:8,titaan:6,kr:400},d:7200}};
+// De Marsbasis (dec 2026) zit niet in de eerste versie: hij was niet af. Wie er al iets had staan, houdt het voordeel. Nieuw bouwen kan niet
 Object.assign(BOUW,{mkoepel:{op:'mars',n:'Marskoepel',t:'Je tweede thuis, met een tank die anderhalf keer zo groot is. Een dag duurt hier 24 uur en 40 minuten.',k:{ijzer:40,zuurstof:20}},moxie:{op:'mars',n:'Zuurstofmaker',t:'Levert na elke vlucht 2 zuurstof. De rover Perseverance maakte in 2021 echt zuurstof uit Marslucht.',k:{ijzer:30,titaan:6}},ijsboor:{op:'mars',n:'IJsboor',t:'Levert na elke vlucht 3 water. Op Mars ligt op veel plekken ijs vlak onder de grond.',k:{ijzer:35,silicium:18}},mkas:{op:'mars',n:'Aardappelkas',t:'Levert na elke vlucht 2 koolstof. Marsgrond is giftig: je moet hem eerst wassen.',k:{ijs:40,koolstof:30}},heli:{op:'mars',n:'Helikopter',t:'Verkent de omgeving: taken leveren de helft meer op. Ingenuity vloog hier 72 keer.',k:{titaan:10,silicium:20}},raket:{op:'mars',n:'Sterrenschip',t:'Het grootste dat je kunt bouwen. Elke vlucht kost nog maar de helft.',k:{titaan:22,goud:8,zuurstof:40,licht:5}}});
-const marsOpen=()=>Object.entries(BOUW).every(([k,q])=>q.op||s.geb[k]);
+const marsOpen=()=>false;
 const SONDE={gordel:{n:'Planetoïdengordel',b:{ijzer:[5,8]},t:'Je sonde landde op een brok van 30 meter. De zwaartekracht was er zo zwak dat hij bijna wegstuiterde.'},europa:{n:'Europa',b:{ijs:[5,8]},t:'Je sonde schraapte ijs van Europa. Onder die korst zit waarschijnlijk meer water dan in alle zeeën op aarde.'},betelgeuze:{n:'Betelgeuze',eis:'antenne',b:{koolstof:[4,7]},t:'Je sonde vloog door het stof rond Betelgeuze. In 2019 werd de ster ineens zwakker, door precies zo’n stofwolk.'},krab:{n:'Krabnevel',eis:'antenne',b:{titaan:[1,3],ijzer:[2,4]},t:'Je sonde zeefde de Krabnevel. Al dat gas zat in 1054 nog in één ster.'}};
 // echte ontploffingen uit de geschiedenis, één avond per week
 const LJ=9.4607e12,ALARM=[{n:'De botsing van 2017',s:'kilo',d:1.3e8,kl:[.75,.8,1],hip:65474,t:'Op 17 augustus 2017 zagen we voor het eerst twee neutronensterren botsen. Eerst trilde de ruimte zelf, 1,7 seconde later kwam de flits.'},
@@ -48,15 +60,15 @@ let kop=0;function laadop(){s={};try{s=ob(JSON.parse(Proef.lees(KEY)||'{}'))}cat
 // stap 1.2 (21 dec 2026): zeezout is geen grondstof meer, stikstofijs heet nu vluchtig ijs. Niets gaat verloren
 function oud(){const m=s.m;if(m.stikstof){m.vluchtig=(+m.vluchtig||0)+(+m.stikstof||0)}delete m.stikstof;if(m.zout){m.silicium=(+m.silicium||0)+(+m.zout||0)}delete m.zout}laadop();
 // testmodus: na elke wijziging is alles weer vol
-function vul(){for(const k in STOF)s.m[k]=Proef.VEEL;s.sp=ob(s.sp);for(const k of['plaat','glas','staal','legering','chip'])s.sp[k]=Proef.VEEL;s.kr=Proef.VEEL;s.tk=ruimte();s.tkt=Date.now();s.vl=max(2,+s.vl||0)}
+function vul(){for(const k in STOF)s.m[k]=Proef.VEEL;s.sp=ob(s.sp);for(const k of Productie.SPUL)s.sp[k]=Proef.VEEL;s.kr=Proef.VEEL;s.tk=ruimte();s.tkt=Date.now();s.vl=max(2,+s.vl||0)}
 const bewaar=()=>{if(window.OPSLAG_DICHT)return;if(Proef.aan)vul();try{localStorage.setItem(Proef.key(KEY),JSON.stringify(s));if(s.vl>0&&Date.now()-kop>6e4){kop=Date.now();localStorage.setItem(Proef.key(KEY)+'.kopie',JSON.stringify(s));navigator.storage?.persist?.().catch(()=>0)}}catch{if(!kop){kop=1;App?.meld?.(BT.t('opslagVol'))}}};
 // wisselen tussen testmodus en normaal: elk zijn eigen opslag
 function wisselProef(){bewaar();Proef.zet(!Proef.aan);laadop();Avond.laadop();if(Proef.aan)bewaar();vers()}
-const heb=k=>+s.m[k]||0,lvl=k=>k==='schild'?PAK.reduce((a,q)=>a+lvl(q),0)/PAK.length|0:min(5,+(PAK.includes(k)?s.sch[k]??(k==='beweging'?max(s.sch.schild||0,s.sch.motor||0):s.sch.schild):s.sch[k])||0),geb=k=>(s.bw&&Werf.check(),!!s.geb[k]),geef=(k,n)=>{s.m[k]=heb(k)+n};
+const heb=k=>+s.m[k]||0,lvl=k=>k==='schild'?PAK.reduce((a,q)=>a+lvl(q),0)/PAK.length|0:min(5,+(PAK.includes(k)?s.sch[k]??(k==='beweging'?max(s.sch.schild||0,s.sch.motor||0):s.sch.schild):s.sch[k])||0),geb=k=>((s.bw||s.bw2)&&Werf.check(),!!s.geb[k]),geef=(k,n)=>Productie.bij(k,n);
 // elke avond nieuwe taken
 function vers(){const d=Avond.dag();if(s.dag===d)return;s.dag=d;s.op=0;s.klaar={};bewaar()}
 // ---- brandstof: waterstof en zuurstof, gemaakt van water. Zonnepanelen vullen langzaam bij, ook als de app dicht is.
-const PERWATER=4,ruimte=()=>geb('mkoepel')?150:100,perUur=()=>Werf.werkt('zon')?50+25*Werf.niveau('zon'):25;
+const PERWATER=4,ruimte=()=>geb('mkoepel')||Werf.kop()>=4?150:100,perUur=()=>Werf.werkt('zon')?50+25*Werf.niveau('zon'):25;
 const VLUCHT={Moon:8,Mars:15,Venus:16,Mercury:20,Io:34,Europa:34,Ganymede:34,Callisto:34,Titan:42,enceladus:42,ceres:24,Pluto:58,puin:22,rots:20,ijs:50,ster:45,rood:55,blauw:60,nevel:60,rest:65,wit:65,kilo:65};
 // alleen om de lijst te ordenen. Besluit Thijmen 19 dec: elke plek is vanaf het begin bereikbaar, niets zit op slot.
 const RING={Moon:0,Mars:0,Venus:0,Mercury:0,Io:1,Europa:1,Ganymede:1,Callisto:1,Titan:1,enceladus:1,ceres:1,bennu:0,Pluto:3,puin:1,ijs:3,rots:1},ring=p=>RING[p.wereld]??RING[p.bron]??RING[p.k]??3;
@@ -66,7 +78,7 @@ const vlucht=p=>Math.ceil((VLUCHT[p.wereld]||VLUCHT[p.bron]||VLUCHT[p.k]||30)*(1
 const water=p=>{const t=vlucht(p)-tank();return t<=0?0:Math.ceil(t/PERWATER)},haalt=p=>p.wereld==='Moon'||water(p)<=heb('ijs');
 const zonTijd=p=>Math.ceil((vlucht(p)-tank()-heb('ijs')*PERWATER)/perUur()*60);
 function tanken(n){tank();n=min(n??99,heb('ijs'),Math.ceil((ruimte()-s.tk)/PERWATER));if(n<1)return 0;s.m.ijs=heb('ijs')-n;s.tk=min(ruimte(),s.tk+n*PERWATER);bewaar();return n}
-const prijs=k=>geb('smelter')?Object.fromEntries(Object.entries(k).map(([a,n])=>[a,max(1,Math.ceil(n*.8))])):k,kan=k=>Object.entries(k).every(([a,n])=>heb(a)>=n),betaal=k=>{for(const a in k)s.m[a]=heb(a)-k[a]};
+const prijs=k=>geb('smelter')?Object.fromEntries(Object.entries(k).map(([a,n])=>[a,max(1,Math.ceil(n*.8))])):k,kan=k=>Productie.kan(k),betaal=k=>Productie.betaal(k);
 const verbeter=k=>Werf.pak(k);
 const bouw=k=>Werf.start(k);
 const rij=b=>Object.entries(b).filter(e=>e[1]).map(([k,n])=>`<span class="stof" style="--k:${STOF[k].k};--i:url(ic/${k}.webp)"><i></i>${n} ${STOF[k].n.toLowerCase()}</span>`).join('');
@@ -102,13 +114,13 @@ let voor=null;function start(p){Werf.check();if(!haalt(p))return false;Uitrustin
 // mislukt het opbouwen van de landing, dan krijg je je brandstof terug
 function terugboeken(){if(!voor)return;[s.tk,s.m.ijs,s.vl]=voor;s.tkt=Date.now();voor=null;bewaar()}
 // ---- landen: de buit komt pas binnen als je lander thuis is
-function thuis(p,u){const x2=dubbel(p),r={};for(const k in u)if(u[k])r[k]=u[k]*(x2?2:1);for(const k in r)geef(k,r[k]);const buit=Object.keys(r).length>0,vol=p.k==='ijs'&&u.ijs?min(ruimte()-tank(),u.ijs*8):0;tank();s.tk=min(ruimte(),s.tk+vol);const e={};if(buit){Productie.ronde();if(s.sonde)s.sonde.v=(s.sonde.v??3)-1;if(geb('kas'))e.ijs=2;if(geb('moxie'))e.zuurstof=2;if(geb('ijsboor'))e.ijs=(e.ijs||0)+3;if(geb('mkas'))e.koolstof=2;if(['ster','rood','blauw'].includes(p.k))e.licht=1}for(const k in e)geef(k,e[k]);if(Object.keys(r).length){telt('buit');telt(p.k)}bewaar();return{u:r,x2,vol,e}}
+function thuis(p,u){const x2=dubbel(p),r={};for(const k in u)if(u[k])r[k]=u[k]*(x2?2:1);for(const k in r)geef(k,r[k]);const buit=Object.keys(r).length>0,vol=p.k==='ijs'&&u.ijs?min(ruimte()-tank(),u.ijs*8):0;tank();s.tk=min(ruimte(),s.tk+vol);const e={};if(buit){Productie.ronde();if(s.sonde)s.sonde.v=(s.sonde.v??3)-1;if(geb('kas'))e.ijs=2;if(geb('moxie'))e.zuurstof=2;if(geb('ijsboor'))e.ijs=(e.ijs||0)+3;if(geb('mkas'))e.koolstof=2;if(['ster','rood','blauw'].includes(p.k))e.licht=1}for(const k in e)geef(k,e[k]);if(Object.keys(r).length){telt('buit');telt(p.k)}{const z=Expeditie?.zwaarte?.(p)||0;window.Niveau?.geef('land',buit?1+z*.6:.35)}bewaar();return{u:r,x2,vol,e}}
 // verzameling: welk mineraal je al eens oppakte
-const ken=id=>!!ob(s.min)[id];function vond(id,n=1){s.min=ob(s.min);const nw=!s.min[id];s.min[id]=(s.min[id]||0)+n;bewaar();return nw}
+const ken=id=>!!ob(s.min)[id];function vond(id,n=1){s.min=ob(s.min);const nw=!s.min[id];s.min[id]=(s.min[id]||0)+n;if(nw)window.Niveau?.geef('vondst',1+Mineralen.raar(id)*.5);bewaar();return nw}
 // plekken waar je al was, plus de maan en Mars
 const VAST=['p:Moon','p:Mars','p:Mercury','p:Venus','m:Io','m:Europa','m:Ganymede','m:Callisto','m:Titan','p:Pluto'],STER=['s:21421','s:27989','s:65474','s:24436','s:32349','s:91262'],BRONNEN=['bennu','psyche','ceres','enceladus'];
 function bekend(){const l=VAST.map(i=>App.obj[i]).filter(Boolean),g=ob(Avond.log.g);for(const i of[...STER,...Object.keys(g).map(i=>i.match(/^[wc]:((?:p|m|s):.+)/)?.[1]).filter(Boolean)]){const o=App.obj[i];if(o&&!l.includes(o))l.push(o)}const u=l.map(o=>plek(o.soort==='ster'?{n:o.naam.replace(/ \(.*/,''),ster:o,o}:{n:o.naam,w:o.b,o})).filter(Boolean);for(const q of Onderweg.L)if(BRON[q.id]&&(BRONNEN.includes(q.id)||Avond.heeft('o:'+q.id))){const x=plek({bron:q.id,n:q.n});if(x)u.push(x)}return u.map(x=>({...x,x2:dubbel(x)}))}
-function licht(){vers();geef('licht',1);bewaar();App.meld('Zelf gevonden: 1 sterrenlicht voor je maanbasis.')}
+function licht(){vers();geef('licht',1);window.Niveau?.geef('scan');bewaar();App.meld('Zelf gevonden: 1 sterrenlicht voor je maanbasis.')}
 const kort=()=>takenOpen()?'een taak is klaar':sondeKlaar()?'je sonde is terug':alarm()?'sterrenalarm vanavond':`tank ${round(tank()/ruimte()*100)}%`;
 function begin(a){App=a;if(Proef.aan)bewaar();vers();if(s.openG?.tas){const g=s.openG;s.graf=ob(s.graf);const t={...g.tas};for(const i in s.graf[g.k]?.tas||{})t[i]=(t[i]||0)+s.graf[g.k].tas[i];s.graf[g.k]={x:g.x,z:g.z,tas:t,n:g.n};s.openG=null;bewaar()}if(s.open){const u=ob(s.open);s.open=null;for(const k in u)if(STOF[k]&&u[k]>0)geef(k,u[k]);bewaar()}}
 return{terugboeken,PAK,wisselProef,bewaar,DOE,LEVER,loon,taken,taakKlaar,telt,innen,takenOpen,marsOpen,tank,ruimte,vlucht,water,haalt,ring,tanken,zonTijd,PERWATER,ken,vond,STOF,PLEK,SCHIP,BOUW,SONDE,ALARM,begin,heb,lvl,geb,verbeter,bouw,kost,prijs,kan,rij,stuur,sondeKlaar,haalSonde,alarm,alarmDoel,plek,knop,start,thuis,bekend,knal,licht,kort,sterSoort,get s(){return s},geef}})();
