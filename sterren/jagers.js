@@ -255,7 +255,7 @@ function ritme(s, e, j, q, dt, d) {
 // alleen hard wegrennen is niet genoeg: hoe langer hij je volgt, hoe harder hij gaat. Je moet hem kwijtraken
 const drift = (e, j) => min([1.5, 1.8, 2][e.z], max(0, e.k - (j.j0 ?? e.k) - WACHT) * .2);
 const WACHT = 8, rest = (e, j) => j.st === 'jaagt' ? max(0, (j.j0 ?? -99) + WACHT - e.k) : 0;
-function meldt(s, e, j, eerder = 0) { if (e.k - (j.jw ?? -99) < 10) return; j.j0 = e.k - eerder; if (j.i) return; s.flik = max(s.flik || 0, 1.6); Klank.kraak(.6); Klank.ver(); const c = document.getElementById('veld').classList; c.remove('hapert'); void document.getElementById('veld').offsetWidth; c.add('hapert'); setTimeout(() => c.remove('hapert'), 1700); }
+function meldt(s, e, j, eerder = 0) { if (e.k - (j.jw ?? -99) < 1.2) return; j.j0 = e.k - eerder; if (j.i) return; s.flik = max(s.flik || 0, 1.6); Klank.kraak(.6); Klank.ver(); const c = document.getElementById('veld').classList; c.remove('hapert'); void document.getElementById('veld').offsetWidth; c.add('hapert'); setTimeout(() => c.remove('hapert'), 1700); }
 function jaag(s, e, j, q, d) { meldt(s, e, j); j.jw = e.k; j.st = 'jaagt'; j.al = 1.6; e.gejaagd = (e.gejaagd || 0) + 1; Klank.opzij(sin(atan2(j.x - s.x, j.z - s.z) - s.yaw) * -.8, () => roep(q, min(1, 22 / d))); navigator.vibrate?.([120, 40, 220]); }
 // springen: hij zakt door zijn poten, dan recht vooruit. Na de landing staat hij even stil
 function sprong(s, e, j, q, dt, d, da) {

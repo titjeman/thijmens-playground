@@ -45,7 +45,7 @@ const kan = {
 const kou = (t, rho = 0) => min(1.4, max(0, -40 - t) / 190 * (rho > 2 ? 1.05 : 1)), hitte = (t, rho = 0) => min(1.5, max(0, t - 45) / 400 * (rho > 20 ? 1.15 : 1));
 const rust = .0008, stook_ = () => .0034 * (Nest.meester('hart') ? .5 : 1), tast_ = P => (P.tast || 0) * (Bezig.heeft('hoos') ? .67 : 1), vlam = () => kan.straal() * (Bezig.heeft('vlamvang') ? .5 : 1); // energie per tel: gewoon verbruik, en voor volle verwarming of koeling
 // kou en hitte winnen het niet meer van de spanning: overal ruim half zo snel, behalve op de twee plekken die daar juist om draaien
-const TRAAG = P => P === PROFIEL.Venus || P === PROFIEL.Pluto ? 1 : P === PROFIEL.Titan || P === PROFIEL.enceladus ? .19 : .27;
+const TRAAG = P => P === PROFIEL.Venus || P === PROFIEL.Pluto ? 1 : P === PROFIEL.Titan || P === PROFIEL.enceladus ? .15 : .2;
 const KOUD = 10, WARM = 32, TEKOUD = 6, TEWARM = 36;
 
 // ---------------------------------------------------------------- begin van een landing
