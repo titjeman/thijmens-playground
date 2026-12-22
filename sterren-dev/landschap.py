@@ -8,7 +8,7 @@ os.makedirs(U,exist_ok=True);K='/tmp/landsch_'+str(os.getpid());shutil.copytree(
 P=str(8200+os.getpid()%700);srv=subprocess.Popen(['python3','-m','http.server',P,'-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);T={}
 try:
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':844,'height':390});g.on('pageerror',lambda e:print('FOUT',str(e)[:400]));g.on('console',lambda m:print('C',m.text[:500]) if m.type=='error' and 'ERR_' not in m.text and 'Failed to load' not in m.text else 0)
+  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':844,'height':390});F_=[];g.on('pageerror',lambda e:(F_.append(1),print('FOUT',str(e)[:400])) if len(F_)<6 else 0);g.on('console',lambda m:print('C',m.text[:500]) if m.type=='error' and 'ERR_' not in m.text and 'Failed to load' not in m.text else 0)
   # vaste toevalsgetallen, zodat voor en na hetzelfde landschap geven
   g.add_init_script("(()=>{let z=12345;const r=Math.random;window.__vast=()=>{z=12345;Math.random=()=>(z=(z*16807)%2147483647)/2147483647};window.__los=()=>{Math.random=r}})()")
   g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()")
@@ -17,6 +17,8 @@ try:
    g.evaluate("document.querySelector('#vkaart .vk button')?.click();Veld.v.kwal=1.5;Veld.v.komt=0;vhud.style.visibility='hidden';if(Veld.v.e)Veld.v.e.w=1e9")
    for soort,js in[('w','s.x=18;s.z=14;s.yaw=2.2;s.pit=.12'),('d','s.x=-14;s.z=-20;s.yaw=.6;s.pit=.42')]:
     g.evaluate("(()=>{const s=Veld.v;"+js+";s.draai=s.yaw;s.y=s.H(s.x,s.z);s.cy=s.y;s.vy=0;s.op=true})()");g.wait_for_timeout(1500);g.screenshot(path=f'{U}/{soort}_{n}.png')
+   nan=g.evaluate("()=>{const r=[];Veld.v.S.traverse(o=>{const a=o.geometry?.attributes?.position?.array;if(a)for(let i=0;i<a.length;i++)if(!isFinite(a[i])){r.push([o.type,o.name,o.parent?.type,o.geometry.type,i,a.length,(Veld.v.dk.find(q=>{let p=o;while(p){if(p===q.g)return 1;p=p.parent}})||{}).s].join(' '));break}});return r}")
+   if nan:print('KAPOTTE PUNTEN',w,nan[:4])
    T[n]=g.evaluate("__i");g.evaluate("vhud.style.visibility='';__los();Veld.v.kg=0;Veld.v.x=0;Veld.v.z=6;__sterren.App.terug()");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.wait_for_timeout(250);g.evaluate("document.querySelector('[data-u=verder]')?.click()");g.wait_for_timeout(350)
   b.close()
 finally:srv.kill();shutil.rmtree(K,ignore_errors=True)
