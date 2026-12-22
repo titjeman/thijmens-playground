@@ -28,6 +28,6 @@ NIEUW.hond = k => { const {huid, loft, poten, licht} = Jagers, g = new T.Group()
   // kaken: twee zijkaken en een onderkaak met tanden van staal
   const kaak = new T.Group(); kaak.position.set(0, -.05, .02); kaak.add(ms(loft([[0, .09, .03], [.25, .06, .025], [.5, .02, .015]], 8, 2).rotateX(PI / 2), d, 0, -.03, 0)); const zij = [-1, 1].map(s => { const q = new T.Group(); q.position.set(s * .11, -.02, .1); q.add(ms(L3([[0, 0, 0], [s * .07, -.01, .18], [s * .03, -.02, .42], [-s * .05, -.02, .54]], .035, .008, 9, 5), st)); for (let i = 0; i < 4; i++) { const t = ms(new T.ConeGeometry(.013, .075, 4), st, s * (.05 - i * .012), -.01, .16 + i * .1); t.rotation.z = s * PI / 2; q.add(t); } kop.add(q); return [q, s]; }); for (let i = 0; i < 8; i++) { const t = ms(new T.ConeGeometry(.012, .07, 4), st, (i % 2 ? 1 : -1) * (.065 - (i >> 1) * .012), .02, .12 + (i >> 1) * .1); kaak.add(t); } kop.add(kaak); l.add(kop); g.kop = kop;
   g.bek = (f, n) => { kaak.rotation.x = .1 + .5 * f + .06 * sin(n / 60) * f; for (const [q, s] of zij) q.rotation.y = s * (.12 + .55 * f * (.7 + .3 * sin(n / 75))); staart.rotation.set(.12 * sin(n / 340) - .25 * f, .55 * sin(n / 260), 0); };
-  return poten(g, l, {mech: 1, z: [.62, -.62], heup: .4, uit: .52, sprei: 1.15, hoog: 1.22, knie: -.22, dik: .068, m1: a, m2: d}); };
+  return poten(g, l, {mech: 1, z: [.62, -.62], heup: .4, uit: .52, sprei: 1.15, hoog: 1.22, knie: -.22, dik: .085, m1: a, m2: d}); };
 return {maak, NIEUW, BEWEEGT};
 })();
