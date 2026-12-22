@@ -15,7 +15,7 @@ function lijst() {
 function doen(p) { const u = [], z = Expeditie.zwaarte(p), w = p.wereld || p.bron; if (Eigen.soort(p)) u.push(t_('ue_' + Eigen.soort(p))); if (w === 'Titan') u.push(t_('d_vlieg')); if (w === 'Europa') u.push(t_('d_geiser')); u.push(t_('d_kern')); return u; }
 // voorraad die bij deze gevaren past
 function raad(p) { const g = Overleven.gevaren(p), u = {}; for (const q of g) { if (q.i === 'koud' && q.o) u.warmte = q.o; if (q.i === 'warm' && q.o) u.koelte = q.o; if (q.i === 'dosis' && q.o) u.pil = q.o; if (q.i === 'druk' && q.o) u.kit = q.o; } const z = Expeditie.zwaarte(p); if (z) { u.fles = 1; u.cel = u.cel || (g.some(q => q.i === 'koud') ? 1 : 0); } if (z === 2) u.kist = 1; return Object.keys(u).filter(k => u[k]).sort((a, b) => u[b] - u[a]).slice(0, 4); }
-const stip = t => t >= 900 ? 0 : t >= 240 ? 1 : 2;
+const stip = t => t >= 600 ? 0 : t >= 240 ? 1 : 2;
 const gevaarRij = q => `<div class="pg o${q.o}">${Overleven.I[q.i]}<span><b>${t_(q.n)}</b><small>${q.w || t_('oor' + q.o)}</small></span></div>`;
 // wat je alleen hier krijgt: het gereedschap van de bezigheid en de vreemde vondst
 function uniek(p) { const w = Eigen.soort(p), r = Nest.id(p), l = []; if (w && Bezig.SOORT[w]) l.push([Bezig.heeft(w), t_(Bezig.heeft(w) ? 'gerHeb' : 'gerNog', {n: t_('ger_' + w)}), t_('gert_' + w)]); if (r) l.push([Nest.heeft(r), Nest.heeft(r) ? t_('relHeb', {n: t_('rel_' + r)}) : t_('relNog'), '']); return l.length ? `<h4>${t_('plUniek')}</h4><div class="pun_">${l.map(([h, a, b]) => `<div class="${h ? 'ok' : ''}"><b>${h ? '✓ ' : ''}${a}</b>${b ? `<small>${b}</small>` : ''}</div>`).join('')}</div>` : ''; }

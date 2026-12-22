@@ -37,7 +37,7 @@ function boog(s) {
   for (let i = 0; i < 50; i++) { const r = a + s.toeval() * (b - a), q = h + (s.toeval() - .5) * d, x = sin(q) * r, z = cos(q) * r; let f = 0; for (let k = 0; k < 6; k++) f += abs(s.H(x + cos(k) * 5, z + sin(k) * 5) - s.H(x, z)); for (const c of s.blok) if (hypot(c[0] - x, c[1] - z) < 9 + c[2]) f += 14; for (const c of s.dk) if (hypot(c.x - x, c.z - z) < 9) f += 14; if (f < bs) { bs = f; best = [x, z]; } }
   const [x, z] = best, ry = atan2(-x, -z), W = 5.2, y0 = s.H(x, z); for (let i = 0; i < 17; i++) { if (los) { const l = i % 6, a_ = i * 2.4; o.position.set(cos(a_) * (i < 6 ? 2.6 : i < 12 ? 1.7 : .6), i < 6 ? 1 : i < 12 ? 4 : 6.8, sin(a_) * (i < 6 ? 2.6 : i < 12 ? 1.7 : .6)); o.scale.setScalar(2.6 - l * .1); } else { const u = i / 16 * PI, r = 1.5 + .5 * sin(i * 2.3); o.position.set(cos(u) * W, sin(u) * 8.2 - .4, .5 * sin(i * 1.9)); o.scale.set(r, r * 1.1, r * 1.15); } o.rotation.set(i, i * 2.1, 0); o.updateMatrix(); I.setMatrixAt(i, o.matrix); }
   I.castShadow = I.receiveShadow = true; g.add(I); g.position.set(x, y0, z); g.rotation.y = ry; s.S.add(g); const c = cos(ry), q = sin(ry); if (los) s.blok.push([x, z, 4.4, 1]); else for (const k of [-1, 1]) s.blok.push([x + k * W * c, z - k * W * q, 1.9, 1]);
-  s.land.vrij(x, z, 7); const k = sleutel(s.p), d_ = {s: 'plaats', q: {n: t_('tp_' + k), t: t_(los ? 'tpt_rots' : 'tpt_boog'), open: 1}, x, z, g, ver: los ? 6 : 3.4}; s.dk.push(d_); return d_;
+  s.land.vrij(x, z, 7); const k = sleutel(s.p), d_ = {s: 'plaats', q: {n: t_('tp_' + k).replace(/^(de|het|the) /, '').replace(/^./, c => c.toUpperCase()), t: t_(los ? 'tpt_rots' : 'tpt_boog'), open: 1}, x, z, g, ver: los ? 6 : 3.4}; s.dk.push(d_); return d_;
 }
 const mt = (k, o = {}) => new T.MeshStandardMaterial({color: k, roughness: .5, ...o}), ms = (g, m, x = 0, y = 0, z = 0) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); q.castShadow = true; return q; };
 // ---- wat je meeneemt of neerzet. Klein, met een lampje dat je van ver ziet
@@ -51,6 +51,7 @@ function begin(s, T_) {
   T = T_; const e = s.ex, k = s.tocht, p = s.p, z = e.z; let q = s.dk.find(o => o.s === 'plaats' && o.eerst); if (!q && k !== 'eerste') q = boog(s); s.site = q; const o = s.opd = {k, w: '', klaar: 0, f: 0};
   if (k !== 'expeditie') { e.fase = 9; if (q) { e.x = q.x; e.y = q.z; } }
   if (q && (k === 'ontdek' || k === 'eerste')) { q.zicht = true; q.doel = 1; Veld.baken(q); if (q.straal) { q.straal.scale.set(2.2, 2.4, 2.2); q.straal.position.y += 11; } }
+  else if (q) { q.zicht = true; Veld.baken(q); }
   if (k === 'verzamel') spoor(s, o); if (k === 'eerste') pad(s, q); if (k !== 'ontdek' || !q) return;
   o.w = opdracht(p, +Smid.s.vl || 1); const a = atan2(q.x, q.z), r = q.q.open ? 2 : q.ver + 1.4, x = q.x - sin(a) * r + cos(a) * 1.8, y = q.z - cos(a) * r - sin(a) * 1.8, zet = (id, g, u = {}) => { g.position.set(x, s.H(x, y), y); s.S.add(g); const d = {s: 'exp', tc: 1, id, x, z: y, g, ver: 1.6, ...u}; s.dk.push(d); s.land.vrij(x, y, 1.6); return d; };
   if (o.w === 'foto') o.q = zet('foto', new T.Group(), {ver: 17, x: q.x, z: q.z}); if (o.w === 'meten') o.q = zet('meter', ring()); if (o.w === 'halen') o.q = zet('capsule', MODEL.capsule(), {doos: 1}); if (o.w === 'redden') { o.q = zet('maat', MODEL.maat()); o.q.h = random_(s) * 6; o.q.g.rotation.set(.12, o.q.h, .3); }
@@ -76,6 +77,7 @@ function af(s, k = 'tcKlaar') { const o = s.opd; if (o.klaar) return; o.klaar = 
 const lawaai = (s, r) => s.ex.J && Jagers.hoor(s.ex, s.x, s.z, r, 1);
 function tik(s, dt, n) {
   const o = s.opd; if (!o || s.af) return; if (s.glim) { const d = hypot(s.site.x - s.x, s.site.z - s.z); s.glim.material.opacity = max(0, sin(n / 620)) ** 6 * min(1, max(0, (d - 14) / 20)); }
+  if (opPlek(s) !== !!o.oud_) { o.oud_ = opPlek(s); Veld.knop(); }
   tips(s, dt); if (s.tun) return;
   if (o.k === 'verzamel') { for (const [i, q] of o.l.entries()) if (q.weg && !q.nv) { q.nv = 1; const v = o.l[i + 1]; if (v && !v.weg) { v.zicht = true; v.stil_ = 0; Veld.baken(v); Klank.opzij(sin(atan2(v.x - s.x, v.z - s.z) - s.yaw) * -.8, () => Klank.kraak(.5)); } } if (!o.klaar && gehaald(s) >= o.n) af(s, 'tcVol'); o.f = min(1, gehaald(s) / o.n); return; }
   if (o.w === 'meten' && o.m && !o.klaar) { const d = hypot(o.m.x - s.x, o.m.z - s.z); if (d < 13) { o.f = min(1, o.f + dt / 26); o.pt = (o.pt || 0) - dt; if (o.pt < 0) { o.pt = 1.5 - o.f; Klank.ping(.7 + o.f * .6); lawaai(s, 30 + o.f * 26); } o.m.g.la.visible = n % 500 < 250; if (o.f >= 1) { o.m.g.la.visible = true; af(s, 'tcMeten'); } } else o.f = max(0, o.f - dt * .03); }
@@ -96,7 +98,7 @@ function tips(s, dt) {
 
 // ---------------------------------------------------------------- aanraken
 const naam = q => t_(q.id === 'foto' ? 'tp_' + (q.pn || 'hier') : 'tn_' + q.id), knop = q => t_('tb_' + q.id);
-const opPlek = s => s.ex?.accu?.id === 'baken' && s.opd.doel && hypot(s.x - s.opd.doel[0], s.z - s.opd.doel[1]) < 4.5;
+const opPlek = s => !!s.opd?.doel && s.ex?.accu?.id === 'baken' && hypot(s.x - s.opd.doel[0], s.z - s.opd.doel[1]) < 4.5;
 function doe(s, q) {
   const o = s.opd, weg = () => { q.weg = true; if (q.straal) q.straal.visible = false; }; s.bij = null;
   if (q.id === 'foto') return Foto.open(s); s.buk = 1;
@@ -116,7 +118,7 @@ function bekijk(s, q) {
   Veld.kaart(q.q.n, q.q.t + '<br>' + t_('teK'), [[t_('teA'), () => { if (Tn) { Tn.zicht = true; Tn.doel = 1; Veld.baken(Tn); } af(s, 'teA1'); }, t_('teAs')], [t_('teB'), () => { Veld.pak({oranjeglas: 4}); s.opd.klaar = 1; Klank.korrel(.4); s.meldw(t_('teB1'), 5200); schim(); }, t_('teBs')]]); if (Tn) s.opd.na = schim; return true;
 }
 // de regel linksboven, alleen als er iets te zeggen is
-function regel(s) { const o = s.opd; if (!o) return ''; if (o.k === 'verzamel') return o.klaar ? t_('tcVolK') : t_('tdVerz', {n: o.n, s: t_(o.s).toLowerCase()}); if (o.k === 'eerste') return t_(o.keus ? 'tdTerug' : 'tdEersteK'); if (o.klaar) return t_('tdTerug'); if (o.w === 'meten' && o.m) return t_('tdMeetK'); if (o.w === 'redden' && o.maat) return t_('tdMaatK'); return t_('td_' + o.w, {p: t_('tp_' + sleutel(s.p))}); }
+function regel(s) { const o = s.opd; if (!o) return ''; if (o.k === 'verzamel') return o.klaar ? t_('tcVolK') : t_('tdkVerz', {n: o.n, s: t_(o.s).toLowerCase()}); if (o.k === 'eerste') return t_(o.keus ? 'tdTerug' : 'tdEersteK'); if (o.klaar) return t_('tdTerug'); if (o.w === 'meten' && o.m) return t_('tdMeetK'); if (o.w === 'redden' && o.maat) return t_('tdMaatK'); return t_('tdk_' + o.w); }
 // de hele zin, voor de kaart na de landing
 const doelNu = s => { const o = s.opd; return !o || o.k === 'expeditie' ? t_('tdExp') : o.k === 'eerste' ? t_('tdEerste') : o.k === 'verzamel' ? t_('tdVerz', {n: o.n, s: t_(o.s).toLowerCase()}) : t_('td_' + o.w, {p: t_('tp_' + sleutel(s.p))}); };
 const bezig = s => { const o = s.opd; return !o || o.klaar ? 0 : o.w === 'meten' && o.m || o.k === 'verzamel' && o.f ? max(.02, o.f) : 0; };
