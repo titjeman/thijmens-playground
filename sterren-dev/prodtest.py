@@ -1,7 +1,7 @@
 # Bot: kan iemand met gewone landingen blijven leveren? Simuleert uren met een eigen klok. python3 prodtest.py [app]
 import subprocess,time,sys
 from playwright.sync_api import sync_playwright
-D=sys.argv[1] if len(sys.argv)>1 else '/home/claude/app'
+D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren')
 srv=subprocess.Popen(['python3','-m','http.server','8185','-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
 try:
  with sync_playwright() as p:

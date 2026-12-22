@@ -2,7 +2,7 @@
 # vluchten vooraf: 0 = allereerste landing (zonder jager), 2 = met jager. Meet hoe lang hij leeft en hoeveel seconden tussen jacht en greep zitten.
 import subprocess,time,sys,shutil,json,re
 from playwright.sync_api import sync_playwright
-D=sys.argv[1] if len(sys.argv)>1 else '/home/claude/app';WL=(sys.argv[2] if len(sys.argv)>2 else 'p:Moon,p:Mars,m:Europa,m:Titan').split(',');VL=int(sys.argv[3]) if len(sys.argv)>3 else 2
+D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren');WL=(sys.argv[2] if len(sys.argv)>2 else 'p:Moon,p:Mars,m:Europa,m:Titan').split(',');VL=int(sys.argv[3]) if len(sys.argv)>3 else 2
 KIJKT='kijkt' in sys.argv # met 'kijkt' gaat hij terug naar de lander als zijn pak waarschuwt voor kou of hitte
 K='/tmp/nieuweling';shutil.rmtree(K,ignore_errors=True);shutil.copytree(D,K);f=K+'/veld.js';t=open(f).read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
 open(f,'w').write(t.replace('ren.render(s.S,s.cam)','0').replace(a,'window.__stap=n=>lus(n);function lus(n){if(!v)return;'))

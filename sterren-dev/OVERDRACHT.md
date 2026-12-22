@@ -13,7 +13,7 @@ Reizen → buit pakken → smeden → schip beter → verder/heter. Maanbasis is
 - Bewust niet: quiz, deelkaart, wachttijd afkopen, vee/planten op verzonnen planeten.
 
 ## Werkwijze
-- Testscripts in `sterren-dev/` (paden wijzen naar /home/claude/app; zet daar een kopie van `sterren/` neer). `r10.py` = hele avond, `r12.py` = nieuwigheid, `alles.py` = alle objecten.
+- Testscripts in `sterren-dev/` (de vaste tests nemen een map als argument, zonder argument de app uit de repo; oudere scripts wijzen soms nog naar /home/claude/app). `alles.py` = alle objecten. Verouderde scripts staan in `oud/`.
 - Na elke wijziging: cache-naam in `sw.js` ophogen en `?v=` in `index.html`.
 - Artifact: slug 23feadb1-df83-4e67-8049-cddd8200b7bc (laatste versie 1797677204-06de).
 
@@ -274,3 +274,12 @@ Gemeten met vaste toevalsgetallen (tri.py, driehoeken per beeld inclusief schadu
 - `Smid.s.rij` en `rijR`: levend thuis op rij en record, alleen op landingen met een jager.
 - Eindscherm meldde "Alle meetpalen gezet" als er geen palen waren: opgelost.
 - Cache `sterren-46`, `?v=45`. Test: `nieuweling.py`.
+
+## Vangnet (22 dec 2026, blok 1)
+- `.github/workflows/sterren.yml`: bij elke push op elke branch zeven tests naast elkaar op een kopie van `sterren/` (de vijf vaste plus `fouttest.py` en `versietest.py`). Job `live` heeft `needs: test` en zet alleen `sterrensmid` door naar `main`, zonder force. Rood: `main` blijft staan. Schermbeelden van een rode test staan 7 dagen bij de run.
+- Loopt `main` voor op `sterrensmid`, dan stopt `live`: eerst main in sterrensmid opnemen.
+- Wie rechtstreeks naar `main` pusht, slaat het vangnet over. Dat is een afspraak, geen slot.
+- `fouten.js` (`Fouten`) laadt als eerste script. Bewaart de laatste 20 fouten in `sterren.fouten` (tijd, versie, melding, plek, aantal): losse fouten, geweigerde beloften en elke `console.warn`/`console.error` met een Error erbij. Zonder webadressen. Er gaat niets vanzelf weg.
+- "Fout melden" (maillink, tekst hooguit 1700 tekens gecodeerd) en "Kopieer melding" (alle 20) staan in Instellingen van de kijker, van het spel en op het foutscherm. De ontvanger staat in `MAIL` bovenaan `fouten.js` en is nog leeg: Thijmen vult hem zelf in.
+- Versienummer = `?v=` van `fouten.js`. Cachenaam en `?v=` zijn nu hetzelfde nummer (47).
+- `tochttest.py`: landing zonder post of met zwarte doos in de hand loopt niet meer vast. `veldtest.py` is weg (`rooktest` en `nieuwtest` doen hetzelfde), 31 verouderde scripts staan in `oud/`.

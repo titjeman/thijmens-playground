@@ -11,7 +11,7 @@ Dit is de centrale plek voor de verdere ontwikkeling van Sterrensmid, het spel i
 5. Na afloop werk je bij: de status in dit bestand, de roadmap, de beslissingen, en de technische notities in `sterren-dev/OVERDRACHT.md`.
 
 Thijmen speelt op zijn telefoon. Antwoord in het Nederlands, eindig met de volgende stap, en zeg concreet wat hij moet testen.
-Elke ronde gaat naar `sterrensmid` én naar `main` (live op https://titjeman.github.io/thijmens-playground/sterren/).
+Elke ronde gaat naar `sterrensmid`. De GitHub Action test hem en zet hem alleen bij groen op `main` (live op https://titjeman.github.io/thijmens-playground/sterren/).
 
 ## Statuslabels (overal in deze map)
 | Label | Betekent |

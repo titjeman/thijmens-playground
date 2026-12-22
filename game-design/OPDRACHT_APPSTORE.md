@@ -41,8 +41,8 @@ Niet: betalen om te wachten, straf als je een dag mist, een teller die je kwijtr
 3. Speel wat je maakt zelf op 390×844 én 375×667, met echte tikken, en bekijk de schermbeelden. Code die bestaat is geen bewijs.
 4. Oude opslag blijft altijd werken. Verandert er iets aan de opslag, dan komt er een omzetting plus een test met een oude save.
 5. Draai vóór elke push: `eerstelandingtest.py`, `nieuwtest.py`, `rooktest.py`, `basistest.py`, `oudtest.py`. Nul fouten, anders niet pushen.
-6. Verhoog bij elke wijziging `?v=` in `index.html` en de cachenaam in `sw.js`.
-7. Push naar `main` en `sterrensmid`. Main staat meteen live.
+6. Verhoog bij elke wijziging `?v=` in `index.html` en de cachenaam in `sw.js`, allebei naar hetzelfde nummer. `versietest.py` controleert dit.
+7. Push **alleen naar `sterrensmid`**, nooit zelf naar `main`. De GitHub Action `Sterrenscanner` draait de tests en zet de versie pas op `main` (live) als alles groen is. Controleer na de push of de Action groen is en of `main` is bijgewerkt.
 8. Markeer getallen als *gemeten* of *geschat*. Zeg eerlijk wat je niet kon testen. Een echte telefoon kun jij niet testen.
 9. Feiten over de sterrenhemel krijgen een bron. Weet je het niet, dan staat er "onbekend".
 10. Kopieer geen beelden, namen of figuren uit Hay Day of andere spellen.
@@ -94,7 +94,13 @@ Niet: betalen om te wachten, straf als je een dag mist, een teller die je kwijtr
 
 **Volgorde: 1, 2, 3, 4, 7, 5, 6, 8, 9, 10.** Eerst betrouwbaar, dan een goede eerste minuut, dan spanning, dan het Hay Day-deel, dan de winkel. Alle blokken horen bij de eerste versie.
 
-### ☐ Blok 1. Vangnet
+### ☑ Blok 1. Vangnet
+**Af op 22 december 2026** (technisch getest, nog niet op een echte telefoon bekeken). Bewijs:
+- Branch `proef-kapot` met de oude landingscrash erin: `eerstelandingtest` rood, `main` bleef staan ([run 51065073736](https://github.com/titjeman/thijmens-playground/actions/runs/51065073736)).
+- De vijf vaste tests, `fouttest.py`, `versietest.py` en `laadtest.py`: nul fouten. `tochttest.py`: 12 van 12 landingen uitgespeeld, waarvan 3 op Europa zonder post.
+- Publiceren loopt via `sterrensmid`: alleen groen gaat naar `main`. Een push rechtstreeks naar `main` slaat dit over, dus die doen we niet meer.
+- **Open voor Thijmen:** het mailadres voor meldingen invullen in `sterren/fouten.js` (regel `const MAIL`). Tot dan opent de mail zonder ontvanger.
+
 **Waarom:** K10. Zonder dit breekt elke nieuwe ronde weer iets.
 - Maak een GitHub Action die bij elke push de vijf tests uit regel 5 draait op een kopie van `sterren/`. Tests gebruiken nu vaste paden zoals `/home/claude/app` (49 bestanden); laat de vijf vaste tests een map als argument aannemen.
 - `tochttest.py` struikelt sinds ronde 20 soms op landingen zonder post of palen (`q[0]` bestaat dan niet). Repareer de test.

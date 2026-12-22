@@ -18,9 +18,10 @@ BOT=r"""async([w,slim])=>{const s=Veld.v,e=s.ex,K=e.K;let n=s.t,t=0;s.komt=0;con
   if(G){merk('grot');const q=bij(s.dk.filter(q=>q.s==='exp'))||bij(s.dk.filter(q=>q.s==='uit'));doel=[q[0].x,q[0].z];if(q[1]<2.2&&s.bij){const u=q[0].s==='uit';if(knop()&&u)await wacht(50)}else{const v=G.weg(s.x,s.z,...doel,.7);doel=v}if(s.o2<.14){const u=s.dk.find(q=>q.s==='uit');doel=G.weg(s.x,s.z,u.x,u.z,.7);if(Math.hypot(u.x-s.x,u.z-s.z)<2)knop()}}
   else if(e.vertrek>0){merk('vertrek');doel=[s.x+(s.x-j.x),s.z+(s.z-j.z)];if(L>24)doel=[-s.z,s.x];hoe=dj<22?1:.3}
   else if(laag&&e.fase!==4){merk(fase||'lucht');const ps=bij(s.dk.filter(q=>q.id==='post'));const kl=K?.aan?Math.hypot(K.st.x-s.x,K.st.z-s.z):1e9;if(ps&&ps[1]<Math.min(L,kl)&&!pakLaag){doel=[ps[0].x,ps[0].z];if(ps[1]<3)knop()}else if(kl<L){doel=[K.st.x,K.st.z];if(kl<6.5){if(s.o2<.8)knop();hoe=0}}else{doel=[0,4];if(L<6){uit.rust=+((uit.rust||0)+.05).toFixed(1);hoe=0}}}
+  else if(e.accu&&(e.accu.doos||!K.st)){merk('wrak');doel=[0,4];if(L<6)knop()}
   else if(e.accu){merk('post');doel=[K.st.x,K.st.z];if(Math.hypot(doel[0]-s.x,doel[1]-s.z)<6.5)knop()}
   else if(e.fase===3.5){const q=s.dk.find(q=>q.id==='kern'&&!q.weg);doel=[q.x,q.z];if(Math.hypot(q.x-s.x,q.z-s.z)<2.4)knop()}
-  else if(K&&!K.aan&&e.fase!==4){merk('post');const q=bij(s.dk.filter(q=>q.id==='accu'));doel=[q[0].x,q[0].z];if(q[1]<2.8)knop()}
+  else if(K?.st&&!K.aan&&e.fase!==4){merk('post');const q=bij(s.dk.filter(q=>q.id==='accu'));doel=[q[0].x,q[0].z];if(q[1]<2.8)knop()}
   else if(K&&K.palen<K.A.paal&&e.fase!==4){merk('palen');const q=bij(s.dk.filter(q=>q.id==='paal'));doel=[q[0].x,q[0].z];if(q[1]<2.8)knop()}
   else if(e.fase<5){merk('kern');const d=Math.hypot(e.x-s.x,e.y-s.z),pl=plek();if(e.fase===0){if(p<3){doel=pl[p];if(Math.hypot(doel[0]-s.x,doel[1]-s.z)<3&&s.scan<=0){document.getElementById('vscan').click();p++}}else{doel=[e.x,e.y];if(d<12&&s.scan<=0)document.getElementById('vscan').click()}}else if(e.fase===4)doel=[0,4];else{doel=[e.x,e.y];if(d<3.4){hoe=0;if((e.vastNu||!e.aan||e.fase===3||e.fase===1)&&(dj>(slim?12:0)))knop()}}}
   else if(K&&!(K.kris===K.A.kristal&&K.schub)){merk('grot');doel=[K.in_.x,K.in_.z];if(Math.hypot(doel[0]-s.x,doel[1]-s.z)<2.6&&knop())await wacht(1300)}

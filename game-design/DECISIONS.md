@@ -62,10 +62,11 @@ Daarnaast: zeldzaamheid oplossen door het label aan te passen, of door de kans o
 |---|---|---|---|
 | B25 | Lessen uit succesvolle Roblox-spellen: altijd een aankondiging (DOORS), kamp en gevaarlijk gebied met een record (99 Nights in the Forest), langer blijven loont en wordt gevaarlijker | Thijmen vroeg dit op 22 dec. Eigen uitwerking, geen beelden of namen overgenomen | Alles zelf bedenken |
 | B26 (voorstel) | Samen spelen niet in 1.0. Daarna eerst elkaars basis bezoeken, pas later samen op tocht | Zie OPDRACHT_APPSTORE.md §8 | Meteen met z'n tweeën: te groot voor de eerste versie |
+| B27 | **Alleen nog via `sterrensmid` live** (vervangt B11). Een GitHub Action test elke push en zet alleen een groene versie op `main` | De crash op 15 van de 20 werelden stond live zonder dat een test hem zag (K10) | Pages laten publiceren vanuit een Action: kan ook, maar daarvoor moet een instelling op GitHub om |
 
 ## Uitgesteld
 - Meer jagersoorten: pas na fase 2.
-- Online fouten melden, Engelse vertaling van oude teksten, App Store: zie het dashboard (launchlijst).
+- Fouten die vanzelf naar ons komen (melden via mail kan sinds 22 dec), Engelse vertaling van oude teksten, App Store: zie het dashboard (launchlijst).
 - De bron van het signaal: wat het is, beslissen we in fase 4.
 
 ## Geschrapt
