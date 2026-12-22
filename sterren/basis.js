@@ -81,7 +81,7 @@ function haal(k) {
   const u = Productie.oogst(k), van = M[k]?.e && M[k].e.style.visibility !== 'hidden' ? M[k].e : punt(k); if (Productie.oogst.vol) zeg(t_('kzVol'), 'kist'); if (!u) return 0; for (const r in u) { vlieg(van, r, u[r]); plus(Array.isArray(van) ? van : plek(van), '+' + u[r]); } erv(van, Productie.oogst.erv); Klank.binnen(2); tril(25); W.poef(k); merken(); if (gekozen === k) dok(); return 1;
 }
 function pluk(i, wacht = 0) { const o = Productie.oogstBed(i); if (o === 'vol') { if (Date.now() - (pluk.t || 0) > 3000) { pluk.t = Date.now(); zeg(t_('kzVol'), 'kist'); } return false; } if (!o) return false; const q = W.bed[i], p = schermPunt(q.x, 1, q.z); W.beddenBij(); vlieg(p, o.k, o.n, $('bsilo'), wacht); plus(p, '+' + o.n); erv(p, o.erv); Klank.korrel((i % 5) / 5); tril(12); return true; }
-function plant(i) { if (!Productie.plant(i, gewas)) { if (!Productie.kan(Productie.RECEPT[gewas].in) && !Productie.beds()[i] && Date.now() - (plant.t || 0) > 3000) { plant.t = Date.now(); zeg(t_('kzWater'), 'ijs'); } return false; } if ((Smid.s.les2 | 0) < 5) { const q = Productie.beds()[i]; q.e = q.b + 14000; } W.beddenBij(); const q = W.bed[i]; plus(schermPunt(q.x, .6, q.z), ' '); Klank.stap?.(.7); tril(10); return true; }
+function plant(i) { if (!Productie.RECEPT[gewas]) return false; if (!Productie.plant(i, gewas)) { if (!Productie.kan(Productie.RECEPT[gewas].in) && !Productie.beds()[i] && Date.now() - (plant.t || 0) > 3000) { plant.t = Date.now(); zeg(t_('kzWater'), 'ijs'); } return false; } if ((Smid.s.les2 | 0) < 5) { const q = Productie.beds()[i]; q.e = q.b + 14000; } W.beddenBij(); const q = W.bed[i]; plus(schermPunt(q.x, .6, q.z), ' '); Klank.stap?.(.7); tril(10); return true; }
 function put() { const n = Productie.put(); if (n < 1) return zeg(t_('putLeegT', {t: tijd(max(1, (Smid.s.put + Productie.PUTT - Date.now()) / 1000))}), 'ijs'); const m = Productie.putLeeg(), v = punt('ijsput'); if (!m) return zeg(t_('kzVol'), 'kist'); vlieg(v, 'ijs', m); plus(v, '+' + m); erv(v, 1); Klank.binnen(1); tril(20); W.poef('ijsput'); merken(); }
 
 // ---- het vel onderin (plat: rechts): één gebouw tegelijk
@@ -99,10 +99,21 @@ function maakDok(k) {
   return kopje(bNaam(k), t_('niveau', {n: Werf.niveau(k)}), wb ? t_('wfDicht', {n: tijd(Werf.rest(wb))}) : '') + `<div class="pls">${Array.from({length: pl}, (_, i) => { const q = l[i], af = q && q.e <= nu; return q ? `<span class="${af ? 'kl' : ''}" style="--f:${af ? 100 : q.b > nu ? 0 : round((nu - q.b) / (q.e - q.b) * 100)}%">${ic(Productie.uitVan(q.r))}</span>` : '<span class="lg"></span>'; }).join('')}${l.find(q => q.e > nu) ? `<em>${tijd((l.find(q => q.e > nu).e - nu) / 1000)}</em>` : ''}</div>
 <div class="rc">${R.filter(([r]) => Productie.open_(r)).reverse().map(([r, q]) => { const u = Productie.uitVan(r), ok = !wb && !vol && Productie.kan(q.in); return `<button data-rec="${r}" ${ok ? '' : 'disabled'}><span class="gr">${ic(u)}<b>${q.uit > 1 ? q.uit + '×' : ''}</b></span><strong>${cap(naam(u))}</strong>${sterren_(Productie.sterren(u), 5)}<span class="prs">${prijs(q.in)}</span><small>${tijd(Productie.duur(r) / 1000)}</small></button>`; }).join('')}${dicht.map(([r, q]) => `<button disabled class="dicht_"><span class="gr">${ic(Productie.uitVan(r))}</span><strong>${cap(naam(Productie.uitVan(r)))}</strong><small>${t_('vanafNiv', {n: q.lv})}</small></button>`).join('')}</div>${vol && !wb ? `<p class="kopt">${t_('plekkenVol')}</p>` : ''}${verbK(k)}${k === 'lab' ? `<button class="leeg breed" data-tab="lab">${ic('boek')}${t_('uitvK')}</button>` : ''}`;
 }
+// Alleen aanpassen wat anders is. Een knop die je net indrukt of een zaadje dat je sleept, blijft zo hetzelfde element.
+function ververs(e, h) { const s = document.createElement('template'); s.innerHTML = h; gelijk(e, s.content); }
+function gelijk(a, b) {
+  const x = [...a.childNodes], y = [...b.childNodes];
+  y.forEach((n, i) => {
+    const o = x[i]; if (!o) return a.append(n); if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) return o.replaceWith(n);
+    if (n.nodeType !== 1) { if (o.data !== n.data) o.data = n.data; return; }
+    for (const q of [...o.attributes]) if (!n.hasAttribute(q.name)) o.removeAttribute(q.name); for (const q of n.attributes) if (o.getAttribute(q.name) !== q.value) o.setAttribute(q.name, q.value); gelijk(o, n);
+  });
+  for (const o of x.slice(y.length)) o.remove();
+}
 function dok() {
   const k = gekozen, e = $('bdok'); if (!k) return; const [s, a] = k.split(':'), w = Werf.bezig(k); let h;
   if (s === 'terrein') h = DOK.terrein(a); else if (DOK[k] && !(Smid.BOUW[k] && !Smid.geb(k))) h = DOK[k](); else if (WK.includes(k) && Smid.geb(k)) h = maakDok(k); else { if (!Smid.BOUW[k]) return kies(''); const er = Smid.geb(k); h = kopje(bNaam(k), er && Werf.VER[k] ? t_('niveau', {n: Werf.niveau(k)}) : '', t_('gt_' + k)) + (er && !Werf.VER[k] ? '' : `<div class="bw">${foto('g', k, er ? min(5, Werf.niveau(k) + 1) : 1)}${verbK(k)}</div>`); }
-  if (e.h !== h) { const sc_ = [...e.querySelectorAll('.bs,.rc,.zaad')].map(q => q.scrollLeft), oud = e.k === k; e.h = h; e.k = k; e.innerHTML = h; if (oud) [...e.querySelectorAll('.bs,.rc,.zaad')].forEach((q, i) => { q.scrollLeft = sc_[i] || 0; }); } e.hidden = false; $('basis').classList.add('metdok'); if (!$('bzeg').hidden) zegPlek();
+  if (e.h !== h) { const sc_ = [...e.querySelectorAll('.bs,.rc,.zaad')].map(q => q.scrollLeft), oud = e.k === k; e.h = h; if (oud) ververs(e, h); else e.innerHTML = h; e.k = k; if (oud) [...e.querySelectorAll('.bs,.rc,.zaad')].forEach((q, i) => { q.scrollLeft = sc_[i] || 0; }); } e.hidden = false; $('basis').classList.add('metdok'); if (!$('bzeg').hidden) zegPlek();
 }
 $('bdok').onclick = e => {
   const el = e.target.closest('button'), q = el?.dataset; if (!q) return; if (q.dicht) return kies(''); if (q.tab) return paneel(q.tab); if (q.wandel) return loop(true); if (q.robot) return robotKaart();
@@ -182,7 +193,7 @@ $('bpad').onclick = () => { if (!(Smid.s.vl > 0)) { Smid.s.les2 = 9; Smid.bewaar
 function lesTik() {
   const S = Smid.s; let l = S.les2 | 0; if (l >= 9 || !sc || !$('laad').hidden) return; if (l === 4 && S.vl > 0) { S.les2 = 9; Smid.bewaar(); return; }
   if (l === 0 && !Productie.klaar('kas').length) { S.les2 = 1; Smid.bewaar(); setTimeout(() => { if (!$('basis').hidden && !gekozen) kies('kas'); }, 500); }
-  else if (l === 1) { if (Productie.rij('kas').length >= Productie.bedden() || Productie.rij('kas').length && Date.now() - (Productie.rij('kas').at(-1).b) > 1800) { S.les2 = 2; Smid.bewaar(); kies(''); naarGebouw('bord', recht() ? 38 : 34); } else if (!gekozen && performance.now() - raakt > 2500) kies('kas'); }
+  else if (l === 1) { if (druk) return; if (Productie.rij('kas').length >= Productie.bedden() || Productie.rij('kas').length && Date.now() - (Productie.rij('kas').at(-1).b) > 1800) { S.les2 = 2; Smid.bewaar(); kies(''); naarGebouw('bord', recht() ? 38 : 34); } else if (!gekozen && performance.now() - raakt > 2500) kies('kas'); }
   else if (l === 2 && gekozen === 'bord') S.les2 = 3; else if (l === 3 && gekozen !== 'bord') S.les2 = 2;
 }
 function vinger(n) {
