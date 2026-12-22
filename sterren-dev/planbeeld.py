@@ -1,6 +1,7 @@
 # Maakt de beelden voor het planscherm uit het spel zelf: jij in het landschap, met de blikvanger van die wereld links van je.
 # python3 planbeeld.py <app> zoek [werelden] [uitmap]   proefopnamen per wereld op een vel, met een nummer eronder
 # python3 planbeeld.py <app> maak [werelden]            de gekozen opnamen (KEUS) groot naar <app>/plan
+# python3 planbeeld.py <app> veel [werelden] [uitmap]   twaalf grote opnamen per wereld om uit te kiezen (het landschap wisselt een beetje per keer, dus dit is het handigst bij rotsen en bossen)
 # python3 planbeeld.py <app> basis                      alleen het beeld van de basis
 # De astronaut staat op 46% van de breedte: rechtop valt hij dan rechts van de tekst, plat precies tussen de lijst en het paneel.
 import subprocess,time,sys,os,io,json
@@ -28,7 +29,7 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
   if DOE!='basis':
-   g=b.new_page(viewport={'width':B if DOE=='maak' else 464,'height':H if DOE=='maak' else 240});g.set_default_timeout(150000);g.on('pageerror',lambda e:print('FOUT',str(e)[:300],flush=True))
+   g=b.new_page(viewport={'width':B if DOE in('maak','veel') else 464,'height':H if DOE in('maak','veel') else 240});g.set_default_timeout(150000);g.on('pageerror',lambda e:print('FOUT',str(e)[:300],flush=True))
    g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");g.evaluate("async()=>{const b=await Reis.doos();window.Reis_T=()=>b.T;Foto.beeld=()=>0}")
    for w in W:
     try:
@@ -40,6 +41,8 @@ try:
       l=g.evaluate(PUNT);o=Image.new('RGB',(4*464,-(-len(l)//4)*240));t=ImageDraw.Draw(o)
       for i,q in enumerate(l):g.evaluate(ZET,q);o.paste(Image.open(io.BytesIO(g.screenshot())).convert('RGB'),(i%4*464,i//4*240));t.text((i%4*464+6,i//4*240+4),f'{i} {q}',fill=(255,255,0))
       o.save(f'{U}/{n}.jpg',quality=80)
+     elif DOE=='veel':
+      for i,q in enumerate(g.evaluate(PUNT)):g.evaluate(ZET,[q[0],q[1],q[2]-.28,q[3],6.2,40,.45,float(os.environ.get('LICHT','1.35'))]);Image.open(io.BytesIO(g.screenshot())).convert('RGB').resize((1080,559),Image.LANCZOS).save(f'{U}/{n}-{i}.webp',quality=KW,method=6)
      else:
       g.evaluate(ZET,KEUS[n]);im=Image.open(io.BytesIO(g.screenshot())).convert('RGB').resize((1080,559),Image.LANCZOS);im.save(f'{U}/{n}.webp',quality=KW,method=6)
      print(n,flush=True)
@@ -49,8 +52,8 @@ try:
   if DOE=='basis' or DOE=='maak' and len(sys.argv)<4:
    g=b.new_page(viewport={'width':B,'height':H});g.set_default_timeout(150000);g.on('pageerror',lambda e:print('FOUT',str(e)[:300],flush=True))
    g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("()=>{const s=Smid.s;s.geb={};s.nv={};s.les2=9;s.welkom=1;s.leer=9;s.vl=20;s.bas=2;s.erv=0;s.nvl=16;for(const k in Smid.BOUW)if(!Smid.BOUW[k].op){s.geb[k]=1;s.nv[k]=3}document.getElementById('zonder').click();__sterren.App.basis()}");g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc&&laad.hidden");g.wait_for_timeout(2500)
-   for i,q in enumerate(json.loads(os.environ.get('STAND','[[-2,13,25,1.5,1,-3,36]]'))):
+   for i,q in enumerate((lambda l:[l[0]]+l)(json.loads(os.environ.get('STAND','[[3.4,7.6,28,2.4,1,0,36]]')))):
     g.evaluate("([x,y,z,a,b,c,f])=>{window.requestAnimationFrame=()=>0;document.querySelectorAll('#basis>*:not(#bcv),body>:not(#basis):not(script):not(style)').forEach(e=>e.style.setProperty('display','none','important'));const k=Basis.cam;k.clearViewOffset();k.aspect=innerWidth/innerHeight;k.fov=f;k.position.set(x,y,z);k.lookAt(a,b,c);k.updateProjectionMatrix();Basis.ren.setSize(innerWidth,innerHeight,false);Basis.ren.shadowMap.needsUpdate=true;Basis.ren.render(Basis.sc,k)}",q)
-    Image.open(io.BytesIO(g.screenshot())).convert('RGB').save(f'{U}/basis{i or ""}.webp',quality=KW,method=6);print('basis',i,flush=True)
+    Image.open(io.BytesIO(g.screenshot())).convert('RGB').save(f'{U}/basis{i-1 if i>1 else ""}.webp',quality=KW,method=6);print('basis',i,flush=True)
   b.close()
 finally:srv.kill()
