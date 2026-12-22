@@ -21,16 +21,16 @@ try:
   g=b.new_page(viewport={'width':844,'height':390});fout=[];g.on('pageerror',lambda e:fout.append(str(e)))
   g.goto(f'http://localhost:{P}/?test');g.wait_for_timeout(1500);scan(g,'beginscherm')
   g.evaluate("document.getElementById('metbasis').click()");g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc",timeout=90000);g.wait_for_timeout(2500);scan(g,'basis welkom')
-  g.evaluate("bwelkom.hidden=true;Smid.s.welkom=1;Smid.s.kr=99999");
+  g.evaluate("Smid.s.les2=9;Smid.s.kr=99999;Smid.s.erv=Niveau.TOT[24];Smid.s.nvl=25;Smid.s.nvq=[]");
   ks=g.evaluate("Object.keys(Smid.BOUW||{})")
-  for k in ks+['lab','silo','pak','schip','handel','koepel']:
+  for k in ks+g.evaluate('Basis.KIESBAAR')+g.evaluate('Basis.TABS'):
     try:
-      g.evaluate(f"Basis.kies('{k}')");g.wait_for_timeout(250);scan(g,'basis '+k)
+      g.evaluate(f"Basis.TABS.includes('{k}')?Basis.paneel('{k}'):Basis.kies('{k}')");g.wait_for_timeout(250);scan(g,'basis '+k)
       for i in range(g.evaluate("document.querySelectorAll('[data-tab]').length")):
         g.evaluate(f"document.querySelectorAll('[data-tab]')[{i}]?.click()");g.wait_for_timeout(150);scan(g,f'basis {k} tab{i}')
     except Exception as e: print('kies',k,str(e)[:80])
   g.evaluate("Basis.kies('')");g.evaluate("document.getElementById('bbouw')?.click()");g.wait_for_timeout(400);scan(g,'bouwen');g.evaluate("Basis.kies('')")
-  for sel in ['#bboek','#bmars','#bpad']:
+  for sel in ['#bboek','#bsierk','#bpad']:
     try: g.evaluate(f"document.querySelector('{sel}')?.click()");g.wait_for_timeout(600);scan(g,'knop '+sel)
     except Exception as e: print(sel,e)
   # planscherm: alle werelden aanklikken
