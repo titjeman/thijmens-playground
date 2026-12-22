@@ -1,0 +1,31 @@
+# Briefing voor alle bouwers van de rework (22 december 2026)
+
+Thijmen (eigenaar, productontwerper, geen programmeur) wil een volledige rework van de Sterrenscanner en het spel Sterrensmid: ga voluit, maak nieuwe modellen waar het beter kan, maar **maak de game niet zwaar**. Hij heeft overal toestemming voor gegeven en wil geen vragen. Kies zelf en schrijf op wat je koos.
+
+## Lees eerst
+`game-design/OPDRACHT_APPSTORE.md` (§1 t/m 4 en jouw blok), `game-design/README.md`, `game-design/DECISIONS.md`, het eind van `sterren-dev/OVERDRACHT.md`. Daarna de code van jouw bestanden, helemaal. De code wint van documenten.
+
+## Regels
+1. Werk alleen in jouw eigen map (git worktree) en jouw eigen branch. **Nooit pushen.** Commit na elk werkend onderdeel; de machine kan herstarten.
+2. Raak bestanden van een ander alleen aan als het echt moet, met zo klein mogelijke wijzigingen, en meld dat in je eindverslag. Zet nieuwe code in nieuwe bestanden.
+3. Nieuw script: tag in `index.html` met dezelfde `?v=` als de rest, plus een regel in lijst `B` van `sw.js`. Verhoog zelf **niet** `?v=` of de cachenaam, dat doet de hoofdsessie.
+4. Oude opslag blijft altijd werken. Nieuwe velden krijgen een veilige standaard, en je schrijft een test met een oude save.
+5. Nieuwe tekst altijd in het Nederlands én Engels via `BT.t` (tabellen in basistekst.js, bezigtekst.js, overtekst.js, of een eigen teksttabel die zich bij BT.N voegt). Gewone mensentaal, kort, geen vaktaal, geen uitroeptekens.
+6. Feiten over de hemel moeten kloppen. Weet je het niet zeker, zoek het op of laat het weg. Wat verzonnen is, heet ook zo.
+7. Geen beelden, namen of figuren uit andere spellen. Geen gedownloade modellen. Alles zelf gemaakt met three.js-geometrie of canvas.
+8. Speel wat je maakt met echte tikken op 390x844 en 375x667 (en plat 844x390), maak schermbeelden en **bekijk ze met Read**. Kritisch, als strenge klant. Lelijk, onduidelijk of over elkaar? Opnieuw.
+9. Geen vlakken die er half bij hangen: liever één ding af dan drie half.
+10. Geen quiz, schieten, betalen om door te gaan, straf voor een dag missen, lootkisten, valse haast.
+11. Laat andere agents met rust, start zelf geen agents, en stop alleen processen die je zelf startte.
+
+## Zwaarte (harde grens, meten met `sterren-dev/tri.py`)
+Nu gemeten (driehoeken met schaduw / tekenopdrachten): basis 182k/340, Maan 333k/424, Mars 362k/399, Titan 408k/526, Europa 338k/571, ster 21421 431k/788, ster 91262 480k/706.
+Doel: basis (alles gebouwd) hooguit 200k/260, elke landing hooguit 350k/420. Hergebruik geometrie en materiaal, InstancedMesh, samenvoegen (`Gebouwen.verdicht`), minder detail op afstand. Geen nieuwe grote plaatjes: hooguit 300 kB erbij per bouwer. Geen nieuwe bibliotheken. Geen nabewerking over het hele scherm. Per beeld geen nieuwe objecten aanmaken in de lus.
+
+## Testen
+- Draai **elke** browsertest via `beurt`: `beurt python3 sterren-dev/basistest.py sterren /tmp/<jouwnaam>/basis`. Dat geeft een eigen netwerk (poorten botsen niet) en regelt dat er hooguit twee tegelijk draaien, want er zijn maar 2 processorkernen. Houd eigen scripts kort en zet uitvoer in `/tmp/<jouwnaam>/`.
+- Voor je klaar bent: nul fouten op `eerstelandingtest`, `nieuwtest`, `basistest`, `oudtest`, `fouttest`, `rooktest`, voor zover ze jouw deel raken. Verandert het gewenste gedrag, dan pas je de test mee aan, zonder hem slapper te maken.
+- Schrijf minstens één eigen test voor jouw deel in `sterren-dev/`, met argumenten `[app] [uitmap]`.
+
+## Eindverslag (kort, hooguit 40 regels)
+Wat af is, wat niet, wat je zelf koos en waarom, gemeten cijfers, welke bestanden van anderen je raakte, waar schermbeelden staan. Eerlijk: wat werkt nog niet goed? Schrijf ook `game-design/rework/<jouwnaam>.md` met de technische notities voor de volgende bouwer.

@@ -4,7 +4,7 @@ import subprocess,time,sys,shutil,json,re
 from playwright.sync_api import sync_playwright
 D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren');WL=(sys.argv[2] if len(sys.argv)>2 else 'p:Moon,p:Mars,m:Europa,m:Titan').split(',');VL=int(sys.argv[3]) if len(sys.argv)>3 else 2
 KIJKT='kijkt' in sys.argv # met 'kijkt' gaat hij terug naar de lander als zijn pak waarschuwt voor kou of hitte
-K='/tmp/nieuweling';shutil.rmtree(K,ignore_errors=True);shutil.copytree(D,K);f=K+'/veld.js';t=open(f).read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
+K='/tmp/nieuweling%d'%__import__('os').getpid();shutil.rmtree(K,ignore_errors=True);shutil.copytree(D,K);f=K+'/veld.js';t=open(f).read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
 open(f,'w').write(t.replace('ren.render(s.S,s.cam)','0').replace(a,'window.__stap=n=>lus(n);function lus(n){if(!v)return;'))
 srv=subprocess.Popen(['python3','-m','http.server','8194','-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
 BOT=r"""([max])=>{const s=Veld.v,e=s.ex;let n=s.t,t=0;s.komt=0;const u={jacht0:null,min:99,kg0:null,raap:0,meld:[]};let lx=0,lz=0,vast=0,b=0,l=0,sc=0,vorig='';
