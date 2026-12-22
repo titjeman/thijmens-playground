@@ -33,7 +33,7 @@ const verkoopprijs = (k, n = 5) => max(1, floor(WAARDE[k] * n * .4)); function v
 
 // ---- gebouwen
 const niveau = w => max(1, Werf.niveau(w)), plekken = w => w === 'kas' ? bedden() : 1 + niveau(w), bedden = () => min(9, 2 + niveau('kas') + Niveau.tel('x_bed'));
-const fit = () => (+S().fit || 0) > Date.now(), duur = r => RECEPT[r].d * .87 ** (niveau(RECEPT[r].w) - 1) * (fit() ? .75 : 1) * (1 - .06 * sterren(uitVan(r))) * SEC * (Proef.aan ? .1 : 1), open_ = r => Niveau.vrij(RECEPT[r]);
+const fit = () => (+S().fit || 0) > Date.now(), duur = r => RECEPT[r].d * .87 ** (niveau(RECEPT[r].w) - 1) * (fit() ? .75 : 1) * (1 - .04 * sterren(uitVan(r))) * SEC * (Proef.aan ? .1 : 1), open_ = r => Niveau.vrij(RECEPT[r]);
 const beds = () => { if (!Array.isArray(S().bed)) S().bed = []; const b = S().bed; while (b.length < bedden()) b.push(null); return b; };
 // wat er loopt: in de kas een bed per plant naast elkaar, in de andere gebouwen een rij achter elkaar
 const rij = w => w === 'kas' ? beds().filter(Boolean) : Array.isArray(ob('pr')[w]) ? S().pr[w] : (S().pr[w] = []);
@@ -60,9 +60,9 @@ function zetAan(r) {
   const l = rij(R.w); if (!Werf.werkt(R.w) || !open_(r) || l.length >= plekken(R.w) || !kan(R.in)) return false;
   betaal(R.in); const b = max(Date.now(), l.at(-1)?.e || 0); l.push({r, b, e: b + duur(r)}); Smid.bewaar(); return true;
 }
-// hoe vaker je iets maakt, hoe beter je het kunt: een, twee en drie sterren. Elke ster maakt het 6 procent sneller
-const STER = [10, 40, 120], sterren = k => STER.filter(n => (+S().gm?.[k] || 0) >= n).length, tel_ = k => { const n = +S().gm?.[k] || 0; return {n, naar: STER.find(q => q > n) || 0}; };
-const gemaakt = k => { const g = ob('gm'), v = sterren(k); g[k] = (g[k] || 0) + 1; const n = sterren(k); if (n > v) { meld({s: 'ster', k, n}); Niveau.geef('bouw', 6 * n * n); } };
+// hoe vaker je iets maakt, hoe beter je het kunt: één tot vijf sterren. Elke ster maakt het 4 procent sneller
+const STER = [8, 20, 45, 90, 160], sterren = k => STER.filter(n => (+S().gm?.[k] || 0) >= n).length, tel_ = k => { const n = +S().gm?.[k] || 0; return {n, naar: STER.find(q => q > n) || 0}; };
+const gemaakt = k => { const g = ob('gm'), v = sterren(k); g[k] = (g[k] || 0) + 1; const n = sterren(k); if (n > v) { meld({s: 'ster', k, n}); Niveau.geef('bouw', 5 * n * n); } };
 // kleine mijlpalen die je op de basis te zien krijgt: sterren en vriendschap
 const meld = q => { (S().nws = Array.isArray(S().nws) ? S().nws : []).push(q); if (S().nws.length > 12) S().nws.shift(); }, nieuws = () => S().nws?.shift?.() || null;
 // alles ophalen wat klaar is en past

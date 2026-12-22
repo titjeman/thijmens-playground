@@ -31,17 +31,17 @@ function korrel() { // tegel met fijn maanstof, twee keer gebruikt: als kleur en
 }
 let vloer = null, keien = null, stenen = null, plas = null, schaduw = null;
 function grond() {
-  const g = new T.PlaneGeometry(132, 124, 96, 92); g.rotateX(-PI / 2); g.translate(0, 0, -8); const p = g.attributes.position, uv = g.attributes.uv, kl = new Float32Array(p.count * 3);
+  const g = new T.PlaneGeometry(132, 124, 74, 70); g.rotateX(-PI / 2); g.translate(0, 0, -8); const p = g.attributes.position, uv = g.attributes.uv, kl = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, hoogte(x, z)); uv.setXY(i, x / 9, z / 9); } g.setAttribute('color', new T.BufferAttribute(kl, 3)); g.computeVertexNormals(); const t = korrel(); vloer = new T.Mesh(g, new T.MeshStandardMaterial({map: t, bumpMap: t, bumpScale: 2.2, roughness: 1, vertexColors: true, envMapIntensity: .5})); vloer.receiveShadow = true; sc.add(vloer);
-  keien = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({color: 0xa89c97, roughness: 1, flatShading: true}), 210); keien.castShadow = keien.receiveShadow = true; sc.add(keien);
-  stenen = new T.InstancedMesh(Vorm.potG(.5, .1, .04, 7), new T.MeshStandardMaterial({color: 0xffffff, roughness: .9}), 260); stenen.receiveShadow = true; sc.add(stenen);
+  keien = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({color: 0xa89c97, roughness: 1, flatShading: true}), 130); keien.castShadow = keien.receiveShadow = true; sc.add(keien);
+  stenen = new T.InstancedMesh(new T.CylinderGeometry(.45, .5, .1, 7), new T.MeshStandardMaterial({color: 0xffffff, roughness: .9}), 260); stenen.receiveShadow = true; sc.add(stenen);
   const v = new T.PlaneGeometry(1, 1); v.rotateX(-PI / 2); schaduw = new T.InstancedMesh(v, new T.MeshBasicMaterial({map: b.gloedT(), color: 0x1a1220, transparent: true, opacity: .5, depthWrite: false}), 24); schaduw.renderOrder = 1; schaduw.material.polygonOffset = true; schaduw.material.polygonOffsetFactor = -2;
   plas = new T.InstancedMesh(v, new T.MeshBasicMaterial({map: b.gloedT(), transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending}), 140); plas.renderOrder = 1; for (const m of [schaduw, plas]) { m.frustumCulled = false; sc.add(m); }
 }
 let aarde = null; function hemel() {
   const n = 1100, v = new Float32Array(n * 3), c = new Float32Array(n * 3), q = new T.Vector3; for (let i = 0; i < n; i++) { q.randomDirection(); q.y = abs(q.y) * .9 - .12; q.z = -abs(q.z); q.multiplyScalar(420).toArray(v, i * 3); const f = .35 + random() ** 3 * .65; c.set([f, f * (.88 + random() * .12), f * (.8 + random() * .2)], i * 3); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(v, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); sc.add(new T.Points(g, new T.PointsMaterial({size: 2, sizeAttenuation: false, vertexColors: true, fog: false})));
-  aarde = b.bolletje('earth2', 21); aarde.rotation.set(.35, 2, .2); const l = b.lucht(21, 0x6fb0ff, 1); sc.add(aarde, l); aarde.l = l;
+  aarde = b.bolletje('earth2', 21); aarde.rotation.set(.35, 2, .2); const bl = new T.SphereGeometry(21, 40, 24); aarde.traverse(o => { if (o.isMesh) o.geometry = bl; }); const l = b.lucht(21, 0x6fb0ff, 1); sc.add(aarde, l); aarde.l = l;
 }
 const o_ = () => o_.o ??= new T.Object3D, k_ = () => k_.k ??= new T.Color;
 
@@ -52,12 +52,12 @@ const deel = (x, z, a, c) => { const dx = c[0] - a[0], dz = c[1] - a[1], f = max
 function kleurGrond() {
   const er = Object.keys(PLAATS).filter(k => staat(k)), kn = new Set(er.map(k => DEUR[k])), aan = LIJN.filter(([a, c]) => { const v = [a, c].map(i => kn.has(i)); return v[0] && v[1] || a < 6 && c < 6; }), L = aan.map(([a, c]) => [PUNT[a], PUNT[c]]);
   for (const k of er) if (DEUR[k] !== undefined && k !== 'koepel') L.push([PUNT[DEUR[k]], [PLAATS[k][0], PLAATS[k][1]]]); L.push([[0, 5], PUNT[0]], [[0, 5], PUNT[1]]);
-  const p = vloer.geometry.attributes.position, c = vloer.geometry.attributes.color, vlek = new T.Color(0xc9b8ab), licht = new T.Color(0xe9d8c4), don = new T.Color(0x8f8389), k = new T.Color;
+  const p = vloer.geometry.attributes.position, c = vloer.geometry.attributes.color, vlek = new T.Color(0xdccbba), licht = new T.Color(0xf6e4cd), don = new T.Color(0x9d8f92), k = new T.Color;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); k.copy(vlek); const n = .5 + .5 * sin(x * .23 + 2 * sin(z * .13)) * cos(z * .21 + x * .05); k.lerp(don, n * .3); let d = 99; for (const l of L) d = min(d, deel(x, z, l[0], l[1])); if (d < 2.2) k.lerp(licht, .75 * (1 - d / 2.2)); if (!Mooi.open(x, z)) k.lerp(don, .42); const y = p.getY(i); if (y < -.6 && hypot(x, z) < 60) k.multiplyScalar(max(.55, 1 + y * .12)); c.setXYZ(i, k.r, k.g, k.b); } c.needsUpdate = true;
   // stapstenen over de paden
   const o = o_(), kk = k_(); let n = 0; const vrij = (x, z) => er.every(k => hypot(PLAATS[k][0] - x, PLAATS[k][1] - z) > PLAATS[k][2] + .1); for (const [a, e] of L) { const l = hypot(e[0] - a[0], e[1] - a[1]), m = floor(l / 1.02); for (let i = 0; i < m && n < 260; i++) { const f = (i + .5) / m, x = a[0] + (e[0] - a[0]) * f + (hs(i, a[0] + e[1]) - .5) * .5, z = a[1] + (e[1] - a[1]) * f + (hs(a[1], i + e[0]) - .5) * .4; if (!vrij(x, z)) continue; const s = .8 + hs(i, z) * .5; o.position.set(x, -.02, z); o.rotation.set(0, i * 1.7, 0); o.scale.set(s, 1, s * .85); o.updateMatrix(); stenen.setMatrixAt(n, o.matrix); stenen.setColorAt(n++, kk.set(0xe2d2bd).multiplyScalar(.86 + hs(x, i) * .22)); } } stenen.count = n; stenen.instanceMatrix.needsUpdate = true; if (stenen.instanceColor) stenen.instanceColor.needsUpdate = true;
   // losse keien: buiten je terrein, dus gekocht terrein is opgeruimd
-  let m = 0; for (let i = 0; m < 210 && i < 900; i++) { const x = (hs(i, 1) - .5) * 104, z = -8 + (hs(i, 2) - .5) * 100; if (Mooi.open(x, z)) continue; const s = .14 + hs(i, 3) ** 4 * 1.7; o.position.set(x, hoogte(x, z) + s * .25, z); o.rotation.set(i, i * 2, i * 3); o.scale.set(s, s * .72, s * .9); o.updateMatrix(); keien.setMatrixAt(m, o.matrix); keien.setColorAt(m++, kk.set(0xffffff).multiplyScalar(.75 + hs(i, 4) * .35)); } keien.count = m; keien.instanceMatrix.needsUpdate = true; keien.instanceColor.needsUpdate = true;
+  let m = 0; for (let i = 0; m < 130 && i < 900; i++) { const x = (hs(i, 1) - .5) * 104, z = -8 + (hs(i, 2) - .5) * 100; if (Mooi.open(x, z)) continue; const s = .14 + hs(i, 3) ** 4 * 1.7; o.position.set(x, hoogte(x, z) + s * .25, z); o.rotation.set(i, i * 2, i * 3); o.scale.set(s, s * .72, s * .9); o.updateMatrix(); keien.setMatrixAt(m, o.matrix); keien.setColorAt(m++, kk.set(0xffffff).multiplyScalar(.75 + hs(i, 4) * .35)); } keien.count = m; keien.instanceMatrix.needsUpdate = true; keien.instanceColor.needsUpdate = true;
 }
 
 // ---- gebouwen
@@ -112,8 +112,8 @@ function beddenBij(alles) {
     if (q.s !== s) { q.s = s; anders = true; q.m.visible = !!p; if (p) { q.m.geometry = gewas(p.r, st); if (!alles) q.p = 1; } aardeM.setColorAt(i, k.set(BEDK[p ? 'nat' : s])); aardeM.instanceColor.needsUpdate = true; } });
   if (anders) schaduwAan();
 }
-// ---- museum: je zeldzaamste vondsten staan er echt
-function vitrines() { const g = bouw.museum; if (!g?.sokkels) return; try { const l = Object.keys(Smid.s.min || {}).filter(i => Mineralen.L[i]).sort((a, c) => Mineralen.raar(c) - Mineralen.raar(a)).slice(0, 4); l.forEach((i, j) => { const m = Mineralen.maak(T, i, 1, 2), [x, y, z] = g.sokkels[j], d = new T.Box3().setFromObject(m), s = .5 / max(.1, d.max.x - d.min.x, d.max.y - d.min.y); m.scale.multiplyScalar(s); m.position.set(x, y - .14, z); m.traverse(o => { if (o.isMesh) o.castShadow = false; }); g.add(m); }); } catch (e) { console.warn('vitrine', e); } }
+// ---- museum: je zeldzaamste vondsten staan er echt, in de vitrines voor de deur
+const ladr = {}; function vitrines() { const g = bouw.museum; if (!g?.sokkels) return; try { Object.keys(Smid.s.min || {}).filter(i => Mineralen.L[i]).sort((a, c) => Mineralen.raar(c) - Mineralen.raar(a)).slice(0, 4).forEach((i, j) => { ladr[i] ??= (() => { const t = new T.TextureLoader().load(Mineralen.plaatje(b, i)); t.colorSpace = T.SRGBColorSpace; return new T.SpriteMaterial({map: t}); })(); const q = new T.Sprite(ladr[i]), [x, y, z] = g.sokkels[j]; q.position.set(x, y + .22, z); q.scale.setScalar(.74); g.add(q); }); } catch (e) { console.warn('vitrine', e); } }
 
 // ---- versieringen: alles wat stilstaat in één vorm, wat beweegt los
 let sier = null, sierLos = [], spook = null;
@@ -149,7 +149,7 @@ let stof = []; const wolk = (x, z, s = 1) => { for (let i = 0; i < 7; i++) stof.
 let bt = 0, pop = null; const poef = k => { const g = bouw[k]; if (g) pop = {g, t: 0, s: g.scale.x}; };
 function tik(t, dt, rust) {
   const S = state; bt += dt; if (bt > .4) { bt = 0; beddenBij(); for (const w of Productie.WERK) S[w] = !!(bouw[w] && Productie.voortgang(w)); bouw.silo?.vul?.(Productie.inhoud() / Productie.cap()); bouw.ijsput?.vul?.(Productie.put() / Productie.putMax()); mensen(); if (bouw.vrachtraket) bouw.vrachtraket.visible = !Smid.s.vr?.weg || vluchten.some(v => v.g === bouw.vrachtraket); }
-  if (!rust) for (const g of tikkers) g.tik(t, dt, S); for (const g of sierLos) g.tik(t, dt); aarde.rotation.y += dt * .02; { const p = cam.position, d = 250, h = (p.y + 2) / (p.z + 44); aarde.position.set(p.x * .55 + 26 * min(1.6, max(.8, cam.aspect * 1.7)), p.y - d * h + 25, p.z - d); aarde.l.position.copy(aarde.position); }
+  if (!rust) for (const g of tikkers) g.tik(t, dt, S); for (const g of sierLos) g.tik(t, dt); aarde.rotation.y += dt * .02; { const p = cam.position, d = 250, h = (p.y + 2) / (p.z + 44); aarde.position.set(p.x * .55 + 26 * min(1.6, max(.8, cam.aspect * 1.7)), p.y - d * h + 17, p.z - d); aarde.l.position.copy(aarde.position); }
   for (let i = 0; i < bed.length; i++) { const q = bed[i]; if (!q.m.visible) continue; q.p = max(0, q.p - dt * 2.4); const st = +q.s.at(-1), groei = st === 3 ? 1 : st === 0 ? .7 + q.f * 1.6 : st === 1 ? .9 + (q.f - .18) * .5 : .92 + (q.f - .55) * .22; q.m.scale.setScalar(groei * (1 + .35 * sin(q.p * PI))); if (q.rijp) { q.m.rotation.z = sin(t / 260 + i * 1.7) * .075; q.m.position.y = .63 + abs(sin(t / 330 + i)) * .1; } else { q.m.rotation.z = 0; q.m.position.y = .63; } }
   if (pop) { pop.t += dt; const e = min(1, pop.t / .8); pop.g.scale.setScalar(max(.02, e < 1 ? pop.s * (1 + .24 * sin(e * PI) - (1 - e) ** 3) : pop.s)); if (e >= 1) { pop = null; schaduwAan(); } }
   // mensen en robot

@@ -18,7 +18,7 @@ const KLEUR = [0, 0xe8693f, 0xf2b84a, 0x7cbf63, 0x4fb8b0, 0x5a8fe0, 0x9a78e0, 0x
 const MIDDEN = [-13, 13, -32, 24], TERREIN = {oost: {lv: 6, p: 200, v: [13, 26, -5, 24]}, west: {lv: 10, p: 600, v: [-26, -13, -5, 24]}, noordoost: {lv: 15, p: 1500, v: [13, 26, -32, -5]}, noordwest: {lv: 20, p: 3200, v: [-26, -13, -32, -5]}};
 const MAX = 220, in_ = (v, x, z, m = 0) => x >= v[0] + m && x <= v[1] - m && z >= v[2] + m && z <= v[3] - m;
 const staat = () => Array.isArray(S().mo) ? S().mo : (S().mo = []), berging = () => S().mb && typeof S().mb === 'object' ? S().mb : (S().mb = {}), stuk = k => !!S().tr?.[k];
-const open = (x, z) => in_(MIDDEN, x, z, .3) || Object.keys(TERREIN).some(k => stuk(k) && in_(TERREIN[k].v, x, z, .3));
+const open = (x, z) => in_(MIDDEN, x, z) || Object.keys(TERREIN).some(k => stuk(k) && in_(TERREIN[k].v, x, z));
 // blok = lijst [x, z, r] van gebouwen, komt uit de wereld van de basis
 let blok = () => []; const gebruik = f => { blok = f; };
 function past(k, x, z, zelf) {

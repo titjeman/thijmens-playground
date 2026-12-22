@@ -52,7 +52,7 @@ function maak(lang) {
 }
 function bouwen() {
   const af = Werf.check(); if (af?.startsWith('pak:')) iets('pak', af.slice(4) + Smid.lvl(af.slice(4)));
-  for (const [k] of wens()) if (!Werf.waarom(k)) Werf.start(k); if (Werf.lijst().length < Werf.robots()) for (const [k] of wens()) if (!Werf.waarom(k)) { Werf.start(k); break; }
+  const pot = Niveau.nu() > 14 ? 500 : 0, mag = k => !Werf.waarom(k) && P.heb('kr') - (prijs(k).kr || 0) >= pot; for (const [k] of wens()) if (mag(k)) Werf.start(k); if (Werf.lijst().length < Werf.robots()) for (const [k] of wens()) if (mag(k)) { Werf.start(k); break; }
   if (!Werf.pw) { const l = Smid.PAK.concat(['ruim', 'boor', 'motor']).filter(k => !Werf.pakWaarom(k)).sort((x, y) => Smid.lvl(x) - Smid.lvl(y)); const w = wens()[0], k = l.find(k => { if (!w) return true; const a = prijs(w[0]), c = Smid.prijs(Smid.SCHIP[k].k[Smid.lvl(k)]); return Object.keys(c).every(q => !a[q] || P.heb(q) - c[q] >= a[q]); }); if (k) Werf.pak(k); }
 }
 function leveren() {
@@ -62,10 +62,12 @@ function leveren() {
   const q = Klanten.gast(); if (q) { iets('bezoek', q.w); if (Klanten.gastJa()) teller.bezoek++; }
 }
 const extra = {}; function kopen() { // een versiering als er genoeg over is na de eerstvolgende verbetering
-  const spaar = Math.min(...wens().map(([k]) => prijs(k).kr || 0), 1e9), r = spaar > 1e8 ? 150 : Math.min(spaar, 700); for (const t of Mooi.teKoop()) if (P.heb('kr') > Mooi.TERREIN[t].p + r && Mooi.koopTerrein(t)) iets('terrein', t);
+  const spaar = Math.min(...wens().map(([k]) => prijs(k).kr || 0), 1e9), r = Math.max(Niveau.nu() > 14 ? 500 : 0, spaar > 1e8 ? 150 : Math.min(spaar, 700)); // boven niveau 14 houdt hij een spaarpot van 500
+  for (const t of Mooi.teKoop()) if (P.heb('kr') > Mooi.TERREIN[t].p + r && Mooi.koopTerrein(t)) iets('terrein', t);
   const l = Object.keys(Mooi.L).filter(k => Mooi.vrij(k) && !Mooi.heeft(k)).sort((x, y) => Mooi.L[x].p - Mooi.L[y].p); for (const k of l) { if (P.heb('kr') < Mooi.L[k].p + r) break; const p = Mooi.plek(k); if (p && Mooi.zet(k, ...p)) { iets('versiering', k); break; } }
-  // en zoals iedereen: af en toe nog een lantaarn, plantje of pad erbij (hooguit drie per dag, telt niet als nieuw)
-  const klein = ['pad_tegel', 'pad_licht', 'lantaarn', 'plantenbak', 'struik', 'cactus', 'bloemen'].filter(Mooi.vrij); if (extra.dag !== dag) { extra.dag = dag; extra.n = 0; } if (extra.n < 3 && P.heb('kr') > r + 300) { const k = klein[Math.floor(rnd() * klein.length)], p = Mooi.plek(k); if (p && Mooi.zet(k, ...p)) extra.n++; }
+  // en zoals iedereen: af en toe nog een lantaarn, plantje of pad erbij (hooguit drie per dag, telt niet als nieuw).
+  // Heeft hij ruim krediet, dan mag het ook een tweede boom of schommel zijn
+  const klein = ['pad_tegel', 'pad_licht', 'lantaarn', 'plantenbak', 'struik', 'cactus', 'bloemen'].concat(P.heb('kr') > 2500 ? ['boom', 'palm', 'bank', 'schommel', 'bloemboog', 'standbeeld', 'vijver'] : []).filter(Mooi.vrij); if (extra.dag !== dag) { extra.dag = dag; extra.n = 0; } if (extra.n < 3 && P.heb('kr') > r + 300) { const k = klein[Math.floor(rnd() * klein.length)], p = Mooi.plek(k); if (p && Mooi.zet(k, ...p)) extra.n++; }
 }
 function verkoop() { if (P.plek() > 30) return; const t = tekort(); for (let n = 0; n < 40 && P.plek() < 45; n++) { const k = [...Object.keys(S.m), ...P.SPUL].filter(k => !['licht', 'goud', 'kristal'].includes(k)).map(k => [k, P.heb(k) - (t[k] || 0) - (k === 'ijs' ? 15 : 6)]).sort((x, y) => y[1] - x[1])[0]; if (!k || k[1] < 3) break; P.verkoop(k[0], Math.min(5, k[1])); } }
 function basis(lang) { P.schuif(); if (P.put()) P.putLeeg(); if (P.bakN() > 5) P.bakLeeg(); for (const w of P.WERK) if (Smid.geb(w)) { const u = P.oogst(w); if (u) for (const k in u) { teller.oogst += u[k]; iets('product', k); } } if (!P.fit() && P.heb('soep') > 4) P.eet('soep'); leveren(); bouwen(); maak(lang); while (P.heb('ijs') < 6 && P.heb('kr') > 400) if (!P.koopStof('ijs')) break; { const t = tekort(); for (const k of ['ijzer', 'silicium', 'titaan']) if (P.heb(k) < 5 && P.plek() > 20 && P.heb('kr') > 250 && P.prijsVan(k) < P.KOOP[k] * 2.1) P.koopStof(k); } verkoop(); kopen(); kijk(); boek(); }
@@ -88,6 +90,6 @@ for (dag = 1; dag <= DAGEN; dag++) { if (process.env.KIJK) console.log(dag, JSON
 const uit = {zaad: ZAAD, dagen, niveaus: punt, langste_stil: Math.max(0, ...stil.map(q => q[2])), sessies_zonder: stil.length, teller, versieringen: Mooi.staat().length, soorten: Object.keys(S.mk || {}).length, gebouwen: Object.fromEntries(Object.keys(Werf.VER).map(k => [k, Werf.niveau(k)])), pak: Smid.PAK.map(Smid.lvl).join(''), ervaring: S.ervb};
 if (UIT) fs.writeFileSync(UIT, JSON.stringify(uit, null, 1));
 console.log('dag  niveau krediet verdiend nieuw silo'); for (const d of dagen) console.log(String(d.dag).padStart(3), String(d.niveau).padStart(5), String(d.krediet).padStart(8), String(d.verdiend).padStart(8), String(d.nieuw).padStart(5), d.silo.padStart(9), d.dingen.slice(0, 7).join(', '));
-console.log('niveaus:', Object.entries(punt).map(([n, q]) => `${n}: d${q.dag}s${q.sessie} (${q.min}m)`).join('  ')); console.log('langste stil:', uit.langste_stil, 'sessies zonder nieuws:', stil.length, teller, 'versieringen', uit.soorten, 'gebouwen', uit.gebouwen, 'pak', uit.pak, uit.ervaring);
+console.log('stil:', stil.filter(q => q[2] > 1).map(q => 'd' + q[0] + 's' + q[1]).join(' ')); console.log('niveaus:', Object.entries(punt).map(([n, q]) => `${n}: d${q.dag}s${q.sessie} (${q.min}m)`).join('  ')); console.log('langste stil:', uit.langste_stil, 'sessies zonder nieuws:', stil.length, teller, 'versieringen', uit.soorten, 'gebouwen', uit.gebouwen, 'pak', uit.pak, uit.ervaring);
 const e = dagen.at(-1), mis = []; if (dagen.some(d => !d.nieuw)) mis.push('dag zonder nieuws'); if (uit.langste_stil > 2) mis.push('langer dan 2 sessies niets nieuws'); if (!(punt[5]?.min <= 60)) mis.push('niveau 5 niet in het eerste uur'); if (!(punt[10]?.dag >= 2 && punt[10]?.dag <= 5)) mis.push('niveau 10 niet rond dag 3'); if (DAGEN >= 28 && !(punt[20]?.dag >= 17 && punt[20]?.dag <= 26)) mis.push('niveau 20 niet rond week 3'); if (DAGEN === 30 && !(e.krediet >= 500 && e.krediet <= 3000)) mis.push('krediet op dag 30: ' + e.krediet);
 console.log(mis.length ? 'MIS ' + mis.join('; ') : 'ok   alle doelen gehaald'); process.exit(mis.length ? 1 : 0);

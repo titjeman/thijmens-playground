@@ -5,7 +5,7 @@ const {min, max, round, floor} = Math, S = () => Smid.s, MAX = 30;
 // wat één keer waard is. Bij 'oogst' en 'lever' is aantal gewoon het aantal punten, want dat hangt af van wat je oogst of levert
 const BRON = {oogst: 1, lever: 1, land: 22, vondst: 9, scan: 8, bouw: 1, bezoek: 1};
 // ervaring die nodig is voor de stap van niveau n naar n+1. Bijgesteld met sterren-dev/bot30.py
-const STAP = [0, 10, 40, 60, 85, 230, 330, 440, 560, 700, 880, 1080, 1280, 1500, 1720, 1950, 2180, 2420, 2660, 2900, 3200, 3700, 4200, 4800, 5400, 6100, 6800, 7600, 8400, 9300];
+const STAP = [0, 10, 40, 60, 85, 230, 330, 440, 560, 700, 880, 1080, 1280, 1500, 1720, 1950, 2180, 2420, 2660, 2850, 2800, 2900, 3050, 3250, 3550, 4000, 4600, 5300, 6100, 7000];
 const TOT = STAP.reduce((a, n) => (a.push((a.at(-1) ?? 0) + n), a), []); // TOT[n-1]: ervaring waarmee je op niveau n staat
 const vanErv = x => { let n = 1; while (n < MAX && x >= TOT[n]) n++; return n; };
 // iemand die al speelde voordat er niveaus waren: kijk wat er staat en geef een niveau dat daarbij past
