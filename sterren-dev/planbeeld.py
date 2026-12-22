@@ -1,23 +1,47 @@
-# Maakt de beelden voor het planscherm uit het spel zelf, plus de iconen van zwavel, zout en stikstofijs. python3 planbeeld.py <app> [werelden]
-import subprocess,time,sys,os,base64,io
+# Maakt de beelden voor het planscherm uit het spel zelf: jij in het landschap, met de blikvanger van die wereld links van je.
+# python3 planbeeld.py <app> zoek [werelden] [uitmap]   proefopnamen per wereld op een vel, met een nummer eronder
+# python3 planbeeld.py <app> maak [werelden]            de gekozen opnamen (KEUS) groot naar <app>/plan
+# python3 planbeeld.py <app> basis                      alleen het beeld van de basis
+# De astronaut staat op 46% van de breedte: rechtop valt hij dan rechts van de tekst, plat precies tussen de lijst en het paneel.
+import subprocess,time,sys,os,io,json
 from playwright.sync_api import sync_playwright
-from PIL import Image
-D=sys.argv[1];W=sys.argv[2].split(',') if len(sys.argv)>2 else 'p:Moon,p:Mercury,p:Venus,p:Mars,m:Io,m:Europa,m:Ganymede,m:Callisto,m:Titan,p:Pluto,x:enceladus,x:ceres,x:bennu,x:psyche,s:21421,s:27989,s:65474,s:24436,s:32349,s:91262'.split(',')
-P='8471';srv=subprocess.Popen(['python3','-m','http.server',P,'-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);U=os.environ.get('UIT',D+'/plan');os.makedirs(U,exist_ok=True)
-NM={'p':'','m':'','x':'','s':'s'}
+from PIL import Image,ImageDraw
+D=sys.argv[1];DOE=sys.argv[2];AL='p:Moon,p:Mercury,p:Venus,p:Mars,m:Io,m:Europa,m:Ganymede,m:Callisto,m:Titan,p:Pluto,x:enceladus,x:ceres,x:bennu,x:psyche,s:21421,s:27989,s:65474,s:24436,s:32349,s:91262'
+W=(sys.argv[3] if len(sys.argv)>3 and sys.argv[3]!='-' else AL).split(',');U=sys.argv[4] if len(sys.argv)>4 else (D+'/plan' if DOE!='zoek' else '/tmp/plan/zoek');os.makedirs(U,exist_ok=True)
+B,H=1160,600;KW=int(os.environ.get('KWAL','60'));KB=os.path.join(os.path.dirname(os.path.abspath(__file__)),'planbeeld.json')
+KEUS=json.load(open(KB)) if os.path.exists(KB) else {}
+P='8471';srv=subprocess.Popen(['python3','-m','http.server',P,'-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
+naam=lambda w:('s' if w[0]=='s' else '')+w.split(':')[1]
+# standpunten: [x, z, kijkrichting, omhoog kijken]. Berekend uit wat er op die wereld staat
+PUNT=r"""()=>{const s=Veld.v,l=[],h=s.zicht?.[0]?.v,ah=h?Math.atan2(h.x,h.z):null,q=s.site,bij=(X,Z,a,d,p=0)=>l.push([X-Math.sin(a)*d,Z-Math.cos(a)*d,a+.16,p]);
+if(q)for(const [a,d] of[[0,15],[1.6,18],[3.1,15],[4.7,22]])bij(q.x,q.z,a,d);
+if(ah!=null){bij(0,0,ah,17,.1);l.push([26,-22,ah+.2,.12]);l.push([-30,24,ah+.2,.12]);if(q)bij(q.x,q.z,ah,17,.1)}else{bij(0,0,.6,17);bij(0,0,3.6,17);l.push([26,-22,2,0]);l.push([-30,24,5,0])}
+for(let i=0;i<4;i++)l.push([22*Math.cos(i*1.57),-22+18*Math.sin(i*1.57),i*1.57+.5,0]);return l.map(p=>p.map(x=>+x.toFixed(2)))}"""
+ZET=r"""([x,z,a,pit,d=6.2,fov=40,kijk=.45,licht=1])=>{const s=Veld.v,T=Reis_T();s.foto={};if(!window.fotost){window.fotost=document.createElement('style');fotost.textContent='#veld>*:not(#vcv),body>:not(#veld):not(script):not(style){display:none!important}';document.head.append(fotost)}fotost.disabled=false;const ren=Veld.ren;ren.belicht??=ren.toneMappingExposure;ren.toneMappingExposure=ren.belicht*licht;
+for(const q of s.dk){if(q.straal)q.straal.visible=false;if(q.s==='stof')q.g.visible=true}for(const o of[s.golf,s.opd?.ring,s.glim])if(o)o.visible=false;const j=s.ex?.jager;for(const o of[j,j?.g,s.ex?.g?.j])if(o?.isObject3D)o.visible=false;
+s.x=x;s.z=z;s.y=s.cy=s.H(x,z);s.draai=a+kijk;const ik=s.ik;ik.visible=true;ik.position.set(x,s.y,z);ik.rotation.y=s.draai;Reiziger.houding(ik,.4,{fase:0,sn:0,op:true,hoog:0,vy:0,g:s.g,buk:0,sprint:0,dr:0,n:900});
+const c=s.cam,cx=x-Math.sin(a)*d,cz=z-Math.cos(a)*d;let y=Math.max(s.y+1.5,s.H(cx,cz)+.5);c.clearViewOffset();c.aspect=innerWidth/innerHeight;c.fov=fov;c.position.set(cx,y,cz);c.lookAt(x+Math.sin(a)*20,y+(s.y+1.5-y)*.4+20*pit+.6,z+Math.cos(a)*20);c.updateProjectionMatrix();c.updateMatrixWorld();
+// schuif het beeld zo dat jij op 46% staat, met je voeten op 84%
+const v=new T.Vector3(x,s.y,z).project(c),W=innerWidth,H=innerHeight,ox=(v.x+1)/2*W-.46*W,oy=pit>0?0:Math.max(-60,Math.min(60,(1-v.y)/2*H-.84*H));c.setViewOffset(W,H,ox,oy,W,H);
+s.hemel.position.set(x,0,z);for(let i=0;i<4;i++){s.land.volg(x,z,c,1,false);s.decor.tik(.03,900+i*30);s.vulling.tik(.03,900+i*30)}s.zon.castShadow=true;if(Veld.ren.shadowMap)Veld.ren.shadowMap.needsUpdate=true;Veld.ren.render(s.S,c)}"""
 try:
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':960,'height':444});g.on('pageerror',lambda e:print('FOUT',str(e)[:300]))
-  g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()")
-  if len(sys.argv)<3:
-   g.evaluate("async()=>{window.__b=await Reis.doos()}")
-   for i,n in(('zwavel','zwavel'),('zeezout','zout'),('stikstofijs','stikstof')):
-    u=g.evaluate("i=>Mineralen.plaatje(__b,i)",i);im=Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA');bb=im.getbbox();im=im.crop(bb);im.thumbnail((96,96));o=Image.new('RGBA',(96,96));o.paste(im,((96-im.width)//2,(96-im.height)//2));o.save(f'{D}/ic/{n}.webp',quality=88)
-  for w in W:
-   g.evaluate("""w=>{Smid.s.tk=100;Smid.s.vl=9;Smid.s.kernen=9;const A=__sterren.App,o=A.obj[w];A.veld(w[0]=='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{})}""",w);g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v",timeout=90000)
-   # de blikvanger voor je, jij klein in beeld
-   g.evaluate("document.querySelector('#vkaart .vk button')?.click();(()=>{const s=Veld.v;s.kwal=1.5;s.komt=0;vhud.style.display='none';vterug.style.visibility='hidden';if(s.e)s.e.w=1e9;s.ov.weer=1e9;for(const q of s.dk)if(q.straal)q.straal.visible=false;s.x=9;s.z=-16;s.yaw=s.draai=-.35;s.pit=.06;s.y=s.cy=s.H(s.x,s.z);s.op=true;if(s.ex)s.ex.k=0})()");g.wait_for_timeout(3500)
-   n=NM[w[0]]+w.split(':')[1];Image.open(io.BytesIO(g.screenshot())).convert('RGB').save(f'{U}/{n}.webp',quality=70,method=6)
-   g.evaluate("vhud.style.display='';vterug.style.visibility='';Veld.v.kg=0;Veld.v.x=0;Veld.v.z=6;__sterren.App.terug()");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.wait_for_timeout(300);g.evaluate("document.querySelector('[data-u=verder]')?.click()");g.wait_for_timeout(400)
+  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+  if DOE!='basis':
+   g=b.new_page(viewport={'width':B if DOE=='maak' else 464,'height':H if DOE=='maak' else 240});g.set_default_timeout(150000);g.on('pageerror',lambda e:print('FOUT',str(e)[:300],flush=True))
+   g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");g.evaluate("async()=>{const b=await Reis.doos();window.Reis_T=()=>b.T;Foto.beeld=()=>0}")
+   for w in W:
+    try:
+     g.evaluate("""w=>{Smid.s.tk=100;Smid.s.vl=9;Smid.s.kernen=9;Tocht.kies('ontdek');const A=__sterren.App,o=A.obj[w];A.veld(w[0]=='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{zaad:7})}""",w);g.wait_for_function("!veld.hidden&&laad.hidden&&vwacht.hidden&&!!Veld.v")
+     g.evaluate("()=>{document.querySelector('#vkaart .vk button')?.click();Veld.v.komt=0;Veld.v.ov.weer=1e9}");g.wait_for_timeout(1200);n=naam(w)
+     if DOE=='zoek':
+      l=g.evaluate(PUNT);o=Image.new('RGB',(4*464,-(-len(l)//4)*240));t=ImageDraw.Draw(o)
+      for i,q in enumerate(l):g.evaluate(ZET,q);o.paste(Image.open(io.BytesIO(g.screenshot())).convert('RGB'),(i%4*464,i//4*240));t.text((i%4*464+6,i//4*240+4),f'{i} {q}',fill=(255,255,0))
+      o.save(f'{U}/{n}.jpg',quality=80)
+     else:
+      g.evaluate(ZET,KEUS[n]);im=Image.open(io.BytesIO(g.screenshot())).convert('RGB');im.save(f'{U}/{n}.webp',quality=KW,method=6)
+     print(n,flush=True)
+    except Exception as e:print('MIS',w,str(e)[:200],flush=True)
+    g.evaluate("()=>{const s=Veld.v;if(s)s.foto=null;if(window.fotost)fotost.disabled=true;if(Veld.ren?.belicht)Veld.ren.toneMappingExposure=Veld.ren.belicht;Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(700)
   b.close()
 finally:srv.kill()

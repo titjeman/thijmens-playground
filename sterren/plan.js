@@ -1,15 +1,17 @@
 // Plannen: kiezen waar je heen gaat en inpakken. Links de werelden, in het midden de plek zelf, rechts wat je moet weten en wat je meeneemt.
 // De beelden in plan/*.webp zijn opnamen uit het spel (sterren-dev/planbeeld.py). Over wat er rondloopt staat hier bewust niets.
 const Plan = (() => {
-const $ = i => document.getElementById(i), {min, max, round} = Math, t_ = BT.t; let App = null, b = null, l = [], k = 0, ga = null, acties = null;
+const $ = i => document.getElementById(i), {min, max, round, abs} = Math, t_ = BT.t; let App = null, b = null, l = [], k = 0, ga = null, acties = null;
 const GAS = ['Jupiter', 'Saturn', 'Uranus', 'Neptune'], sl = p => p.gas || p.wereld || p.bron || (p.hip ? 's' + p.hip : p.k);
 const BEELD = new Set(['Moon', 'Mercury', 'Venus', 'Mars', 'Io', 'Europa', 'Ganymede', 'Callisto', 'Titan', 'Pluto', 'enceladus', 'ceres', 'bennu', 'psyche', 's21421', 's27989', 's65474', 's24436', 's32349', 's91262']), VAL = {ster: 's21421', rood: 's21421', blauw: 's65474', puin: 'psyche', ijs: 'Pluto'};
 const beeld = p => { const i = sl(p); return `plan/${BEELD.has(i) ? i : VAL[p.k] || 's91262'}.webp`; }, globe = p => p.gas || p.wereld ? `<img src="tex/mini-${WERELD[p.gas || p.wereld].model}.webp" alt="">` : `<u style="background:${p.o?.c ? `radial-gradient(circle at 35% 35%,#fff,rgb(${p.o.c}) 45%,#0000 72%)` : 'radial-gradient(circle at 35% 35%,#b5a58f,#4a4038)'}"></u>`;
+// de achtergrond onder het beeld krijgt de kleur van de wereld
+const TINT = {Jupiter: '#1a120c', Saturn: '#19150c', Uranus: '#0a171b', Neptune: '#0a1224'};
 const naam = p => p.naam.replace(/ \(.*/, ''), eenheid = p => Smid.bekend().some(q => q.naam === p.naam);
 // alles waar je heen kunt, in groepen
 function lijst() {
   const w = Smid.bekend(), gr = n => w.filter(p => Smid.ring(p) === n), a = Smid.alarm(), o = Avond.bestemming(Avond.dag()), g = [];
-  if (a) g.push(['plAlarm', [{alarm: a, naam: a.n, t: a.t}]]); const mars = w.find(p => p.wereld === 'Mars'); if (mars) g.push(['plRaadK', [mars]]); g.push(['plG0', gr(0).filter(p => p !== mars)], ['plG1', gr(1)], ['plG2', GAS.map(i => ({gas: i, naam: App.obj['p:' + i].naam}))], ['plG3', gr(3)], ['plRoute', [{route: o, naam: naam(o)}]]); l = g.flatMap(q => q[1]); return g;
+  if (a) g.push(['plAlarm', [{alarm: a, naam: a.n, t: a.t}]]); const vl = +Smid.s.vl || 0, top = w.find(p => p.wereld === (vl ? 'Mars' : 'Moon')); if (top) g.push([vl > 9 ? 'plRaadK' : 'plBegin', [top]]); g.push(['plG0', gr(0).filter(p => p !== top)], ['plG1', gr(1)], ['plG2', GAS.map(i => ({gas: i, naam: App.obj['p:' + i].naam}))], ['plG3', gr(3)], ['plRoute', [{route: o, naam: naam(o)}]]); l = g.flatMap(q => q[1]); return g;
 }
 // wat je er kunt doen, zonder te verklappen wat er rondloopt
 function doen(p) { const u = [], z = Expeditie.zwaarte(p), w = p.wereld || p.bron; if (Eigen.soort(p)) u.push(t_('ue_' + Eigen.soort(p))); if (w === 'Titan') u.push(t_('d_vlieg')); if (w === 'Europa') u.push(t_('d_geiser')); u.push(t_('d_kern')); return u; }
@@ -20,14 +22,13 @@ const gevaarRij = q => `<div class="pg o${q.o}">${Overleven.I[q.i]}<span><b>${t_
 // wat je alleen hier krijgt: het gereedschap van de bezigheid en de vreemde vondst
 function uniek(p) { const w = Eigen.soort(p), r = Nest.id(p), l = []; if (w && Bezig.SOORT[w]) l.push([Bezig.heeft(w), t_(Bezig.heeft(w) ? 'gerHeb' : 'gerNog', {n: t_('ger_' + w)}), t_('gert_' + w)]); if (r) l.push([Nest.heeft(r), Nest.heeft(r) ? t_('relHeb', {n: t_('rel_' + r)}) : t_('relNog'), '']); return l.length ? `<h4>${t_('plUniek')}</h4><div class="pun_">${l.map(([h, a, b]) => `<div class="${h ? 'ok' : ''}"><b>${h ? '✓ ' : ''}${a}</b>${b ? `<small>${b}</small>` : ''}</div>`).join('')}</div>` : ''; }
 function info(p) {
-  if (p.alarm) return `<p class="pt">${p.t}</p>`; if (p.route) return `<p class="pt">${t_('plRouteT', {n: naam(p.route)})}</p>`; if (p.gas) return `<p class="pt">${Basis.GAS[p.gas]}</p><p class="pt">${t_('plGasT')}</p>`;
   const v = Basis.volledig(p), nog = v.l.filter(q => !q[1]).length, r = raad(p), P = Overleven.profiel(p), graf = Uitrusting.grafVan(p);
   const min_ = Object.keys(Mineralen.lijst(p)).sort((a, c) => Mineralen.raar(c) - Mineralen.raar(a)).map(i => `<span class="pm_ ${Smid.ken(i) ? '' : 'on'}" style="--r:${Mineralen.RKL[Mineralen.raar(i)]}">${Smid.ken(i) && b ? `<img src="${Mineralen.plaatje(b, i)}" alt="">` : '<em>?</em>'}<b>${Smid.ken(i) ? Mineralen.L[i].n : t_('r_' + Mineralen.raar(i))}</b></span>`).join('');
-  const kop = `<div class="ptab drie_">${['plT0', 'plT1b', 'plT2b'].map((q, i) => `<button data-tab="${i}" aria-pressed="${tab === i}">${t_(q)}</button>`).join('')}</div>`;
-  if (!tab) return kop + tocht(p) + (graf ? `<p class="pgraf">${t_('plGraf', {n: Object.entries(graf.tas).map(([i, n]) => `${n} ${Mineralen.L[i]?.n.toLowerCase()}`).join(', ')})}</p>` : '');
-  return `${kop}${tab === 2 ? '' : `${graf ? `<p class="pgraf">${t_('plGraf', {n: Object.entries(graf.tas).map(([i, n]) => `${n} ${Mineralen.L[i]?.n.toLowerCase()}`).join(', ')})}</p>` : ''}
-  <h4>${t_('plMee')}<em>${t_('plVak', {n: Uitrusting.vol(), m: Uitrusting.vakken()})}</em></h4>${zak(p, r)}${setRij(P)}`}
-  ${tab === 2 ? `${uniek(p)}<h4>${t_('plGevaar')}</h4><div class="pgs">${Overleven.gevaren(p).sort((a, c) => c.o - a.o || c.f - a.f).map(gevaarRij).join('')}</div><h4>${t_('plVind')}</h4><div class="pms">${min_}</div>
+  const kop = recht() ? '' : `<div class="ptab" role="tablist">${['plT0', 'plT1b', 'plT2b'].map((q, i) => `<button role="tab" data-tab="${i}" aria-selected="${tab === i}">${t_(q)}</button>`).join('')}</div>`, gr = graf ? `<p class="pgraf">${t_('plGraf', {n: Object.entries(graf.tas).map(([i, n]) => `${n} ${Mineralen.L[i]?.n.toLowerCase()}`).join(', ')})}</p>` : '';
+  if (!tab) return kop + tocht(p) + gr;
+  return `${kop}${tab === 2 ? '' : `${gr}
+  <h4>${recht() ? '' : t_('plMee')}<em>${t_('plVak', {n: Uitrusting.vol(), m: Uitrusting.vakken()})}</em></h4>${zak(p, r)}${setRij(P)}`}
+  ${tab === 2 ? `${recht() ? `<p class="pt">${Tocht.reden(p)}</p>` : ''}${uniek(p)}<h4>${t_('plGevaar')}</h4><div class="pgs">${Overleven.gevaren(p).sort((a, c) => c.o - a.o || c.f - a.f).map(gevaarRij).join('')}</div><h4>${t_('plVind')}</h4><div class="pms">${min_}</div>
   <h4>${t_('plDoen')}</h4><ul>${doen(p).map(q => `<li>${q}</li>`).join('')}</ul>
   <h4>${nog ? t_('plOnb') : t_('plOnb0')}<em>${t_('compleet', {n: round(v.f * 100)})}</em></h4>` : ''}`;
 }
@@ -39,35 +40,61 @@ function zak(p, r) {
 function setRij(P) { const l = Object.keys(Uitrusting.SETS).filter(Uitrusting.heeftSet); return l.length ? `<div class="pst">${l.map(q => `<button data-set="${q}" aria-pressed="${Uitrusting.set() === q}" style="--c:${Uitrusting.SETS[q].c}"><i></i>${t_('set_' + q)}${P.set === q ? ' ★' : ''}</button>`).join('')}</div>` : ''; }
 // de drie soorten tochten, en in gewone woorden hoe het er is. Het getal staat achter een tik
 const TI = {verzamel: 'M8 7V5a4 4 0 018 0v2M5 9a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2zM5 13h14', ontdek: 'M12 3a9 9 0 100 18 9 9 0 000-18zM15.500 8.500l-2 5-5 2 2-5z', expeditie: 'M12 3v10M8 9l4 4 4-4M5 14l2 6h10l2-6M9 17h6'};
-const stand = q => t_('lv' + q.o), kiesT = p => tochtK && tochtK[0] === p.naam ? tochtK[1] : Tocht.raad(p);
-function tocht(p) {
-  const w = [...Overleven.gevaren(p)].sort((a, c) => c.o - a.o || c.f - a.f).slice(0, 4), lv = `<h4>${t_('plAangek')}</h4><div class="lvs">${w.map((q, i) => `<button class="o${q.o}" data-lv="${i}">${Overleven.I[q.i]}<span>${t_(q.n)} <b>${getal === i && q.w ? q.w : stand(q)}</b></span></button>`).join('')}</div>`;
-  const sch = Overleven.schat(p).t, st = Aankomst.stand(sch), sm = `<div class="smal"><b>${naam(p)}</b><p>${Tocht.reden(p)}</p><p class="ptd o${st}">${t_('plTijd' + st, {n: Aankomst.duur(sch)})}</p></div>`;
-  if (Tocht.eerste(p)) return `${sm}<p class="pt">${t_('tdEerste')}</p>${lv}`; const k = kiesT(p), r = Tocht.raad(p);
-  return `${sm}<div class="tks" role="radiogroup" aria-label="${t_('tk_kop')}">${Tocht.SOORT.map(q => `<button role="radio" data-tocht="${q}" aria-checked="${k === q}"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="${TI[q]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${t_('tk_' + q)}${r === q ? ` <em>${t_('tk_raad')}</em>` : ''}</b><em>${t_('tm_' + q)}</em><small>${Tocht.doelTekst(p, q)}</small></button>`).join('')}</div><p class="tkd">${Tocht.doelTekst(p, k)}</p>${lv}`; }
-let gekozen = '', melding = '', tab = 0, tochtK = null, getal = -1;
-function teken(scr) {
-  const g = lijst(), p = l[k] || l[0], e = $('bplan'), oud = e.querySelector('.pinf')?.scrollTop || 0, oudL = e.querySelector('.pl')?.scrollTop || 0, grond = !p.alarm && !p.gas && !p.route, s = grond ? Overleven.schat(p) : null, zw = grond && s.t < 240, wt = grond ? Smid.water(p) : 0, haalt = !grond || Smid.haalt(p), t = round(Smid.tank()), w = Smid.heb('ijs'), kanT = min(w, Math.ceil((Smid.ruimte() - t) / Smid.PERWATER));
-  let i = -1;
-  // het beeld blijft staan als alleen de rest verandert, anders knippert het bij elke tik
-  const url = grond ? beeld(p) : p.gas ? `tex/${WERELD[p.gas].model.replace('saturnbol', 'saturn')}.jpg` : 'plan/s91262.webp'; let f = [...e.querySelectorAll('.pf')].at(-1), in_ = e.querySelector('.pin'); if (!in_) { e.innerHTML = '<div class="pf"></div><div class="ps"></div><div class="pin"></div>'; f = e.querySelector('.pf'); in_ = e.querySelector('.pin'); } if (f.url !== url) { const nw = f.cloneNode(); nw.url = url; nw.style.backgroundImage = `url(${url})`; f.after(nw); setTimeout(() => { for (const x of [...e.querySelectorAll('.pf')].slice(0, -1)) x.remove(); }, 600); }
-  in_.innerHTML = `<div class="pl">${g.map(([n, q]) => q.length ? `<h5>${t_(n)}</h5>${q.map(x => { i++; const gv = !x.alarm && !x.gas && !x.route, m = gv ? stip(Overleven.schat(x).t) : 0; return `<button data-i="${i}" aria-pressed="${i === k}">${x.alarm || x.route ? '<u class="ster"></u>' : globe(x)}<b>${naam(x)}</b>${gv ? `<i class="o${m}"></i>` : ''}${Uitrusting.grafVan(x) && !x.gas && !x.route && !x.alarm ? '<s></s>' : ''}</button>`; }).join('')}` : '').join('')}</div>
-  <div class="pk"><h2>${naam(p)}</h2>${grond ? `<p class="prd">${Tocht.reden(p)}</p><p class="ptd o${Aankomst.stand(s.t)}">${t_('plTijd' + Aankomst.stand(s.t), {n: Aankomst.duur(s.t)})}</p>` : ''}</div>
-  <div class="pinf">${info(p)}</div>
-  <div class="pb"><div class="ptank"><img src="ic/brandstof.webp" alt="${t_('brandstof')}"><span><b>${t}%</b><small>${grond ? t_('plKost', {n: Smid.vlucht(p)}) + (wt && haalt ? `, ${wt} ${t_('ijs')}` : '') : ''}</small></span>${kanT > 0 && t < Smid.ruimte() - 3 ? `<button data-tank="1">${t_('plTank')}<small>${kanT} ${t_('ijs')}</small></button>` : ''}</div>${grond && tab === 1 && s.t < 900 ? `<button class="pp" data-pak="1">${t_('plPak')}</button>` : ''}<button class="pga ${zw ? 'zw' : ''}" data-ga="1" ${haalt ? '' : 'disabled'}>${haalt ? p.gas ? t_('plDuik') : t_(zw ? 'plGaD' : 'plGa') : t_('plLeeg')}</button></div>
-  <button class="rond" data-dicht="1" aria-label="${t_('dicht')}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`;
-  e.querySelector('.pinf').scrollTop = scr ? 0 : oud; e.querySelector('.pl').scrollTop = oudL; if (scr === 1) e.querySelector(`[data-i="${k}"]`)?.scrollIntoView({block: 'nearest'});
+const stand = q => t_('lv' + q.o), kiesT = p => tochtK && tochtK[0] === p.naam ? tochtK[1] : Tocht.raad(p), recht = () => Scherm.H() > Scherm.W();
+const PIJL = '<svg class="pijl" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TAS = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 6V5a3 3 0 016 0v1M6 11a5 5 0 015-5h2a5 5 0 015 5v8a2 2 0 01-2 2H8a2 2 0 01-2-2zM9 14h6v4H9zM10 10h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// hoe lang je het volhoudt. Is het te gevaarlijk, dan staat erbij wat je eraan kunt doen
+function tijd(p, sch, st) {
+  if (st < 2) return `<p class="ptd o${st}">${t_('plTijd' + st, {n: Aankomst.duur(sch)})}</p>`; const m = l.find(q => q.wereld === 'Mars'), beter = m && m.naam !== p.naam && Smid.haalt(m) && Overleven.schat(m).t > sch * 1.3;
+  return `<div class="pwaar"><p>${t_('plZwaar', {n: Aankomst.duur(sch)})}</p><div><button data-pak="1">${t_('plPak')}</button>${beter ? `<button data-naar="Mars">${t_('plEerst', {n: naam(m)})}</button>` : ''}</div></div>`;
 }
-function open(app, doos, o) { App = app; b = doos; acties = o; gekozen = melding = ''; tab = 0; getal = -1; tochtK = null; lijst(); if (Smid.s.lw && (+Smid.s.vl || 0) > 1) { const i = l.findIndex(p => p.naam === Smid.s.lw); if (i >= 0) k = i; } else k = max(0, l.findIndex(p => p.wereld === ((+Smid.s.vl || 0) ? 'Mars' : 'Moon'))); $('bplan').hidden = false; $('basis').classList.add('metplan'); teken(1); }
+const leeg = p => `<div class="pwaar tank"><p>${t_('plLeegT', {n: naam(p)})}</p></div>`;
+function tocht(p) {
+  const w = [...Overleven.gevaren(p)].sort((a, c) => c.o - a.o || c.f - a.f).slice(0, 4), sch = Overleven.schat(p).t, st = Aankomst.stand(sch), R = recht(), eerst = Tocht.eerste(p);
+  const lv = `<h4>${t_('plAangek')}${R ? `<button class="pmeer" data-tab="2">${t_('plT2b')}${PIJL}</button>` : ''}</h4>${eerst || st > 1 ? '' : tijd(p, sch, st)}<div class="lvs">${w.map((q, i) => `<button class="o${q.o}" data-lv="${i}">${Overleven.I[q.i]}<span>${t_(q.n)} <b>${getal === i && q.w ? q.w : stand(q)}</b></span></button>`).join('')}</div>`;
+  const sm = R ? '' : `<div class="smal"><b>${naam(p)}</b><p>${Tocht.reden(p)}</p></div>`, let_ = `${Smid.haalt(p) ? '' : leeg(p)}${st > 1 && !eerst ? tijd(p, sch, st) : ''}`;
+  if (eerst) return `${sm}<div class="peerst"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="${TI.ontdek}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>${t_('plEersteK')}</b>${t_('tdEerste')}</p></div>${lv}`; const k = kiesT(p), r = Tocht.raad(p);
+  return `${sm}${let_}<div class="tks" role="radiogroup" aria-label="${t_('tk_kop')}">${Tocht.SOORT.map(q => `<button role="radio" data-tocht="${q}" aria-checked="${k === q}"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="${TI[q]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${t_('tk_' + q)}${r === q ? ` <i>${t_('tk_raad')}</i>` : ''}</b><em>${t_('tm_' + q)}</em><small>${Tocht.doelTekst(p, q)}</small></button>`).join('')}</div><p class="tkd">${Tocht.doelTekst(p, k)}</p>${lv}`; }
+let gekozen = '', melding = '', tab = 0, tochtK = null, getal = -1;
+// het grote beeld. Een landing: een opname uit het spel. Een gasreus: de planeet zelf, die langzaam draait. Een ster: een gloed
+const GASB = {Jupiter: 'jupiter', Saturn: 'saturn', Uranus: 'uranus', Neptune: 'neptune'};
+function achter(e, p) {
+  const url = p.alarm || p.route ? (p.alarm ? 'alarm' : 'ster' + p.naam) : p.gas ? p.gas : beeld(p), f = [...e.querySelectorAll('.pf')]; if (f.at(-1)?.url === url) return; const n = document.createElement('div'); n.className = 'pf'; n.url = url;
+  if (p.alarm) n.innerHTML = '<div class="pgloed knal"></div>'; else if (p.route) n.innerHTML = `<div class="pgloed" style="--c:${p.route.c ? `rgb(${p.route.c})` : '#ffd9a0'}"></div>`; else if (p.gas) n.innerHTML = `<div class="gbol ${p.gas}" style="--b:url(tex/${GASB[p.gas]}.jpg)">${p.gas === 'Saturn' ? '<s></s>' : ''}<i></i>${p.gas === 'Saturn' ? '<s class="voor"></s>' : ''}</div>`; else n.style.backgroundImage = `url(${url})`;
+  e.querySelector('.ps').before(n); if (f.length) setTimeout(() => f.forEach(x => x.remove()), 600);
+}
+// alleen wat verandert wordt opnieuw neergezet, zodat de rij blijft staan waar je hem liet
+const zet = (e, h) => { if (e.h_ !== h) { e.h_ = h; e.innerHTML = h; return true; } };
+function teken(scr) {
+  const g = lijst(), p = l[k] || l[0], e = $('bplan'), R = recht(), grond = !p.alarm && !p.gas && !p.route; if (!grond) tab = 0; const s = grond ? Overleven.schat(p) : null, zw = grond && s.t < 240 && !Tocht.eerste(p), wt = grond ? Smid.water(p) : 0, haalt = !grond || Smid.haalt(p), t = round(Smid.tank()), kanT = min(Smid.heb('ijs'), Math.ceil((Smid.ruimte() - t) / Smid.PERWATER)), kost = grond ? Smid.vlucht(p) : 0;
+  let i = -1, in_ = e.querySelector('.pin'); if (!in_) { e.innerHTML = `<div class="ps"></div><div class="pin"><div class="pk"></div><div class="pl" role="listbox"></div><div class="pinf"></div><div class="pb"></div><button class="rond" data-dicht="1" aria-label="${t_('dicht')}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`; in_ = e.querySelector('.pin'); }
+  const D = q => in_.querySelector(q); e.className = R ? 'recht' : 'plat'; in_.dataset.t = tab; achter(e, p); e.style.setProperty('--w', grond ? TINT[beeld(p).slice(5, -5)] || '#0a1216' : p.gas ? TINT[p.gas] : '#12100c');
+  zet(D('.pl'), g.map(([n, q]) => q.length ? `<section><h5>${t_(n)}</h5><div>${q.map(x => { i++; const gv = !x.alarm && !x.gas && !x.route, m = gv ? stip(Overleven.schat(x).t) : 0; return `<button role="option" data-i="${i}">${x.alarm || x.route ? '<u class="ster"></u>' : globe(x)}<b>${naam(x).replace(/^(Planetoïde|Dwergplaneet|Asteroid|Dwarf planet) /, '')}</b>${gv ? `<i class="o${m}"></i>` : ''}${Uitrusting.grafVan(x) && gv ? '<s></s>' : ''}</button>`; }).join('')}</div></section>` : '').join(''));
+  for (const q of D('.pl').querySelectorAll('[data-i]')) q.setAttribute('aria-selected', +q.dataset.i === k);
+  const zin = grond ? Tocht.reden(p) : p.alarm ? p.t : p.route ? t_('plRouteT', {n: naam(p.route)}) : Basis.GAS[p.gas], kn = zin.indexOf('. ');
+  zet(D('.pk'), R && tab ? `<button class="pterug" data-tab="0"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${naam(p)}</button><h2>${t_(tab === 1 ? 'plT1b' : 'plT2b')}</h2>` : `<h2>${naam(p)}</h2><p class="prd">${R && grond && kn > 0 ? zin.slice(0, kn + 1) : zin}</p>`);
+  zet(D('.pinf'), grond ? info(p) : p.gas ? `<p class="pt">${t_('plGasT')}</p>` : '');
+  const T = Smid.ruimte(), na = max(0, t - kost);
+  zet(D('.pb'), `<div class="ptank">${`<img src="ic/brandstof.webp" alt="${t_('brandstof')}">`}<span><b>${t}%</b> <small>${grond ? t_('plKost', {n: kost}) + (wt && haalt ? `, ${wt} ${t_('ijs').toLowerCase()}` : '') : ''}</small><i class="pbalk ${haalt ? '' : 'op'}"><u style="width:${min(100, t / T * 100)}%"></u><u style="width:${min(100, na / T * 100)}%"></u></i></span>${kanT > 0 && t < T - 3 ? `<button data-tank="1">${t_('plTank')}<small>${kanT} ${t_('ijs').toLowerCase()}</small></button>` : ''}</div>${grond && R && tab !== 1 ? `<button class="ptas" data-tab="1">${TAS}<span>${t_('plT1b')}</span><b>${Uitrusting.vol()}/${Uitrusting.vakken()}</b></button>` : ''}${grond && tab === 1 && s.t < 900 ? `<button class="pp" data-pak="1">${t_('plPak')}</button>` : ''}<button class="pga ${zw ? 'zw' : ''}" ${haalt ? 'data-ga="1"' : 'data-naar="Moon"'}>${haalt ? p.gas ? t_('plDuik') : t_(zw ? 'plGaD' : 'plGa') : t_('plNaarMaan')}</button>`);
+  if (scr) { D('.pinf').scrollTop = 0; const q = D(`[data-i="${k}"]`), P = D('.pl'); if (q) { const a = q.getBoundingClientRect(), o = P.getBoundingClientRect(); if (R) P.scrollTo({left: P.scrollLeft + a.left - o.left - (o.width - a.width) / 2, behavior: scr === 1 || Instel.S.rust ? 'auto' : 'smooth'}); else if (a.top < o.top + 30 || a.bottom > o.bottom - 10) P.scrollTop += a.top - o.top - 60; } }
+}
+function open(app, doos, o) { App = app; b = doos; acties = o; gekozen = melding = ''; tab = 0; getal = -1; tochtK = null; lijst(); const w = Smid.s.lw && (+Smid.s.vl || 0) > 1 ? l.findIndex(p => p.naam === Smid.s.lw) : -1; k = w >= 0 ? w : max(0, l.findIndex(p => p.wereld === ((+Smid.s.vl || 0) ? 'Mars' : 'Moon'))); $('bplan').hidden = false; $('basis').classList.add('metplan'); teken(1); }
+addEventListener('resize', () => { if (!$('bplan').hidden && App) teken(1); });
 const dicht = () => { if ($('bplan').hidden) return false; $('bplan').hidden = true; $('bplan').innerHTML = ''; $('basis').classList.remove('metplan'); return true; };
+// de terugknop van de telefoon: eerst terug naar de tocht, dan pas dicht
+const terug = () => { if (!$('bplan').hidden && recht() && tab) { tab = 0; teken(); return true; } return dicht(); };
+function wissel(i) { if (i < 0 || i >= l.length || i === k) return; k = i; gekozen = melding = ''; getal = -1; Klank.stap?.(.4); teken(2); }
+const naar = w => { const i = l.findIndex(p => p.wereld === w); if (i >= 0) { tab = 0; wissel(i); } };
+// vegen over het grote beeld: de volgende of de vorige wereld
+{ const e = $('bplan'); let x = 0, y = 0, t = 0; e.addEventListener('pointerdown', q => { t = recht() && !tab && q.target.closest('.pk') && !q.target.closest('button') ? 1 : 0; x = q.clientX; y = q.clientY; }); e.addEventListener('pointerup', q => { const d = q.clientX - x; if (t && abs(d) > 44 && abs(d) > abs(q.clientY - y) * 1.5) wissel(k + (d < 0 ? 1 : -1)); t = 0; }); }
 function kies(n) { lijst(); const i = l.findIndex(p => p.naam === n); if (i >= 0) { k = i; gekozen = melding = ''; teken(1); } }
 $('bplan').onclick = e => {
   const q = e.target.closest('button')?.dataset; if (!q) return; const p = l[k]; melding = '';
-  if (q.dicht) return dicht(); if (q.tab) { tab = +q.tab; return teken(2); } if (q.tocht) { tochtK = [p.naam, q.tocht]; Klank.stap?.(.4); return teken(); } if (q.lv != null) { getal = getal === +q.lv ? -1 : +q.lv; return teken(); } if (q.i != null) { k = +q.i; gekozen = ''; getal = -1; Klank.stap?.(.4); return teken(2); }
+  if (q.dicht) return dicht(); if (q.tab) { tab = +q.tab; return teken(tab || !recht() ? 2 : 0); } if (q.naar) return naar(q.naar); if (q.tocht) { tochtK = [p.naam, q.tocht]; Klank.stap?.(.4); return teken(); } if (q.lv != null) { getal = getal === +q.lv ? -1 : +q.lv; return teken(); } if (q.i != null) return wissel(+q.i);
   if (q.plus) { const m = Uitrusting.kanErbij(q.plus, p); gekozen = q.plus; if (m) { melding = m === 'vol' ? t_('plVolV') : t_('plDuur', {x: Object.keys(Uitrusting.VOORRAAD[q.plus].k).map(s => t_(s)).join(', ')}); Klank.stap?.(.2); } else { Uitrusting.erbij(q.plus, p); Klank.binnen(0); navigator.vibrate?.(12); } return teken(); }
   if (q.min) { gekozen = q.min; Uitrusting.eraf(q.min); Klank.stap?.(.3); return teken(); }
   if (q.set) { Uitrusting.draag(q.set); Klank.binnen(0); return teken(); } if (q.tank) { if (Smid.tanken()) Klank.binnen(2); return teken(); } if (q.pak) { dicht(); return acties.pak(); }
   if (q.ga) { if (!p.alarm && !p.route) { Smid.s.lw = p.naam; Smid.bewaar(); } dicht(); if (p.alarm) return acties.alarm(); if (p.route) return acties.route(); if (p.gas) return acties.gas(p.gas); Tocht.kies(Tocht.eerste(p) ? null : kiesT(p)); acties.ga(p); }
 };
-return {open, dicht, kies, teken: () => teken(), get aan() { return !$('bplan').hidden; }, get lijst() { return l; }, beeld, BEELD};
+return {open, dicht, terug, kies, teken: () => teken(), get aan() { return !$('bplan').hidden; }, get lijst() { return l; }, beeld, BEELD};
 })();
