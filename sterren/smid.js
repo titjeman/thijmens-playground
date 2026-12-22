@@ -68,7 +68,7 @@ const heb=k=>+s.m[k]||0,lvl=k=>k==='schild'?PAK.reduce((a,q)=>a+lvl(q),0)/PAK.le
 // elke avond nieuwe taken
 function vers(){const d=Avond.dag();if(s.dag===d)return;s.dag=d;s.op=0;s.klaar={};bewaar()}
 // ---- brandstof: waterstof en zuurstof, gemaakt van water. Zonnepanelen vullen langzaam bij, ook als de app dicht is.
-const PERWATER=4,ruimte=()=>geb('mkoepel')||Werf.kop()>=4?150:100,perUur=()=>Werf.werkt('zon')?50+25*Werf.niveau('zon'):25;
+const PERWATER=4,ruimte=()=>geb('mkoepel')||Werf.kop()>=4?150:100,perUur=()=>Werf.werkt('zon')?(50+25*Werf.niveau('zon'))*(window.Hemel?.paneel()??1):25;
 const VLUCHT={Moon:8,Mars:15,Venus:16,Mercury:20,Io:34,Europa:34,Ganymede:34,Callisto:34,Titan:42,enceladus:42,ceres:24,Pluto:58,puin:22,rots:20,ijs:50,ster:45,rood:55,blauw:60,nevel:60,rest:65,wit:65,kilo:65};
 // alleen om de lijst te ordenen. Besluit Thijmen 19 dec: elke plek is vanaf het begin bereikbaar, niets zit op slot.
 const RING={Moon:0,Mars:0,Venus:0,Mercury:0,Io:1,Europa:1,Ganymede:1,Callisto:1,Titan:1,enceladus:1,ceres:1,bennu:0,Pluto:3,puin:1,ijs:3,rots:1},ring=p=>RING[p.wereld]??RING[p.bron]??RING[p.k]??3;
@@ -107,10 +107,11 @@ function sterSoort(o){const q=Diepte.ster(o);if(!q.L)return'ster';if(q.T>9500&&q
 // echte zwaartekracht van kleine werelden, in m/s2
 const KLEIN={ceres:.28,vesta:.25,psyche:.14,enceladus:.113,eris:.82,trojaan:.04,chariklo:.04,bennu:.00006,apophis:.0002,dimorphos:.00005,arrokoth:.001,halley:.001,staart:.001,oort:.005,schroot:0,oumuamua:.0001};
 function plek(q){if(!q||q.start||q.keus)return null;const k=q.o?.alarm||(q.ster?sterSoort(q.ster):q.w?(q.w==='Sun'?null:ROTS.includes(q.w)?'rots':IJS.includes(q.w)?'ijs':null):q.bron?BRON[q.bron]:q.n==='Planetoïdengordel'?'puin':null);return k?{k,id:q.o?.id||q.bron||q.n,...PLEK[k],b:Mineralen.stoffen({k,wereld:q.w,bron:q.bron}),wereld:q.w,bron:q.bron,alarm:q.o?.alarm?alarm():null,...(q.ster?(x=>x?{scene:x.scene,g:9.81*(.55+(q.ster.hip*7%100)/100*1.15),hip:q.ster.hip}:{})(Diepte.sterLand(q.ster)):k==='puin'||q.bron?{g:KLEIN[q.bron]??.05,nr:(q.bron||'x').length}:q.w?{g:WERELD[q.w].g}:{}),...(k==='rood'&&q.ster&&Diepte.ster(q.ster).T>4300?{n:'Bij een oranje reus'}:{}),naam:q.n,b_:Mineralen.stoffen({k,wereld:q.w,bron:q.bron}),o:q.o}:null}
-const dubbel=p=>!!(p.o?.v&&!p.o.alarm&&Avond.moment(p.o).k.alt>10);
+// staat hij vanavond boven jouw huis? Wat bij het vertrek beloofd was (x2v), geldt ook bij thuiskomst
+const dubbel=p=>p.x2v??(window.Hemel?.App?Hemel.dubbel(p):!!(p.o?.v&&!p.o.alarm&&Avond.moment(p.o).k.alt>10));
 const knop=q=>{const p=plek(q);if(!p)return'';const w=water(p);return haalt(p)?`<button class="buit" data-k="land">Landen<small>${w?`kost ${w} water`:`${vlucht(p)}% brandstof`}${dubbel(p)?', dubbel':''}</small></button>`:`<button class="buit" data-k="land">Tank te leeg<small>${round(tank())}% van ${vlucht(p)}%</small></button>`};
 // ---- vertrekken kost brandstof; is die op, dan splitst je basis water. De maan haal je altijd.
-let voor=null;function start(p){Werf.check();if(!haalt(p))return false;Uitrusting.pakIn(p);const w=min(water(p),heb('ijs'));tank();voor=[s.tk,heb('ijs'),s.vl||0];s.m.ijs=heb('ijs')-w;s.tk=max(0,s.tk+w*PERWATER-vlucht(p));s.vl=(s.vl||0)+1;bewaar();return true}
+let voor=null;function start(p){Werf.check();if(!haalt(p))return false;p.x2v=undefined;p.x2v=dubbel(p);Uitrusting.pakIn(p);const w=min(water(p),heb('ijs'));tank();voor=[s.tk,heb('ijs'),s.vl||0];s.m.ijs=heb('ijs')-w;s.tk=max(0,s.tk+w*PERWATER-vlucht(p));s.vl=(s.vl||0)+1;bewaar();return true}
 // mislukt het opbouwen van de landing, dan krijg je je brandstof terug
 function terugboeken(){if(!voor)return;[s.tk,s.m.ijs,s.vl]=voor;s.tkt=Date.now();voor=null;bewaar()}
 // ---- landen: de buit komt pas binnen als je lander thuis is
@@ -120,7 +121,7 @@ const ken=id=>!!ob(s.min)[id];function vond(id,n=1){s.min=ob(s.min);const nw=!s.
 // plekken waar je al was, plus de maan en Mars
 const VAST=['p:Moon','p:Mars','p:Mercury','p:Venus','m:Io','m:Europa','m:Ganymede','m:Callisto','m:Titan','p:Pluto'],STER=['s:21421','s:27989','s:65474','s:24436','s:32349','s:91262'],BRONNEN=['bennu','psyche','ceres','enceladus'];
 function bekend(){const l=VAST.map(i=>App.obj[i]).filter(Boolean),g=ob(Avond.log.g);for(const i of[...STER,...Object.keys(g).map(i=>i.match(/^[wc]:((?:p|m|s):.+)/)?.[1]).filter(Boolean)]){const o=App.obj[i];if(o&&!l.includes(o))l.push(o)}const u=l.map(o=>plek(o.soort==='ster'?{n:o.naam.replace(/ \(.*/,''),ster:o,o}:{n:o.naam,w:o.b,o})).filter(Boolean);for(const q of Onderweg.L)if(BRON[q.id]&&(BRONNEN.includes(q.id)||Avond.heeft('o:'+q.id))){const x=plek({bron:q.id,n:q.n});if(x)u.push(x)}return u.map(x=>({...x,x2:dubbel(x)}))}
-function licht(){vers();geef('licht',1);window.Niveau?.geef('scan');bewaar();App.meld('Zelf gevonden: 1 sterrenlicht voor je maanbasis.')}
+function licht(stil){vers();geef('licht',1);window.Niveau?.geef('scan');bewaar();if(!stil)App.meld('Zelf gevonden: 1 sterrenlicht voor je maanbasis.')}
 const kort=()=>takenOpen()?'een taak is klaar':sondeKlaar()?'je sonde is terug':alarm()?'sterrenalarm vanavond':`tank ${round(tank()/ruimte()*100)}%`;
 function begin(a){App=a;if(Proef.aan)bewaar();vers();if(s.openG?.tas){const g=s.openG;s.graf=ob(s.graf);const t={...g.tas};for(const i in s.graf[g.k]?.tas||{})t[i]=(t[i]||0)+s.graf[g.k].tas[i];s.graf[g.k]={x:g.x,z:g.z,tas:t,n:g.n};s.openG=null;bewaar()}if(s.open){const u=ob(s.open);s.open=null;for(const k in u)if(STOF[k]&&u[k]>0)geef(k,u[k]);bewaar()}}
 return{terugboeken,PAK,wisselProef,bewaar,DOE,LEVER,loon,taken,taakKlaar,telt,innen,takenOpen,marsOpen,tank,ruimte,vlucht,water,haalt,ring,tanken,zonTijd,PERWATER,ken,vond,STOF,PLEK,SCHIP,BOUW,SONDE,ALARM,begin,heb,lvl,geb,verbeter,bouw,kost,prijs,kan,rij,stuur,sondeKlaar,haalSonde,alarm,alarmDoel,plek,knop,start,thuis,bekend,knal,licht,kort,sterSoort,get s(){return s},geef}})();

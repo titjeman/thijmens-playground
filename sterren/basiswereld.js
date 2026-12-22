@@ -19,7 +19,7 @@ function hoogte(x, z) { // binnen het terrein vlak, daarbuiten heuvels en krater
 function begin(b_, ren_) {
   b = b_; T = b.T; ren = ren_; Gebouwen.gebruik(b); sc = new T.Scene(); cam = new T.PerspectiveCamera(40, 1, 1, 620);
   sc.background = new T.Color(0x070a1a); const zon = new T.DirectionalLight(0xffe3bd, 3.1); zon.position.set(-26, 40, 27); zon.target.position.set(0, 0, -4); zon.castShadow = true; zon.shadow.mapSize.set(2048, 2048); Object.assign(zon.shadow.camera, {left: -34, right: 34, top: 34, bottom: -34, near: 5, far: 120}); zon.shadow.bias = -.0006; zon.shadow.normalBias = .06; zon.shadow.radius = 3;
-  sc.add(zon, zon.target, new T.HemisphereLight(0xa9c4ff, 0xc08a62, .85)); omgeving(); grond(); hemel(); leven0(); sc.traverse(o => { if (o.isMesh) o.matrixAutoUpdate && o.updateMatrix(); }); return {sc, cam};
+  sc.add(zon, zon.target, new T.HemisphereLight(0xa9c4ff, 0xc08a62, .85)); omgeving(); grond(); hemel(); leven0(); window.HemelBasis?.begin({b, sc, ren, zon, hemi: sc.children.find(o => o.isHemisphereLight), aarde, schaduw: schaduwAan, nacht: f => { const n = nachtF; nachtF = f; if (n !== f && plas.count) { plas.material.opacity = .55 + .4 * f; } }}); sc.traverse(o => { if (o.isMesh) o.matrixAutoUpdate && o.updateMatrix(); }); return {sc, cam};
 }
 // zacht licht van alle kanten, uit een piepkleine eigen scène. Geen plaatje nodig
 function omgeving() { try { const s = new T.Scene(), bol = new T.Mesh(new T.SphereGeometry(10, 16, 10), new T.MeshBasicMaterial({side: 1, vertexColors: true})), p = bol.geometry.attributes.position, c = [], a = new T.Color(0x39497a), q = new T.Color(0xb08a6e), k = new T.Color; for (let i = 0; i < p.count; i++) { k.copy(q).lerp(a, min(1, max(0, p.getY(i) / 10 * .9 + .55))); c.push(k.r, k.g, k.b); } bol.geometry.setAttribute('color', new T.Float32BufferAttribute(c, 3)); const l = new T.Mesh(new T.SphereGeometry(2.6, 12, 8), new T.MeshBasicMaterial({color: new T.Color(9, 7.4, 5.4)})); l.position.set(-5, 7, 4); s.add(bol, l); const g = new T.PMREMGenerator(ren); sc.environment = g.fromScene(s, .05).texture; sc.environmentIntensity = .55; g.dispose(); } catch (e) { console.warn('omgeving', e); } }
@@ -38,7 +38,7 @@ function grond() {
   const v = new T.PlaneGeometry(1, 1); v.rotateX(-PI / 2); schaduw = new T.InstancedMesh(v, new T.MeshBasicMaterial({map: b.gloedT(), color: 0x1a1220, transparent: true, opacity: .5, depthWrite: false}), 24); schaduw.renderOrder = 1; schaduw.material.polygonOffset = true; schaduw.material.polygonOffsetFactor = -2;
   plas = new T.InstancedMesh(v, new T.MeshBasicMaterial({map: b.gloedT(), transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending}), 140); plas.renderOrder = 1; for (const m of [schaduw, plas]) { m.frustumCulled = false; sc.add(m); }
 }
-let aarde = null; function hemel() {
+let nachtF = 0; let aarde = null; function hemel() {
   const n = 1100, v = new Float32Array(n * 3), c = new Float32Array(n * 3), q = new T.Vector3; for (let i = 0; i < n; i++) { q.randomDirection(); q.y = abs(q.y) * .9 - .12; q.z = -abs(q.z); q.multiplyScalar(420).toArray(v, i * 3); const f = .35 + random() ** 3 * .65; c.set([f, f * (.88 + random() * .12), f * (.8 + random() * .2)], i * 3); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(v, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); sc.add(new T.Points(g, new T.PointsMaterial({size: 2, sizeAttenuation: false, vertexColors: true, fog: false})));
   aarde = b.bolletje('earth2', 21); aarde.rotation.set(.35, 2, .2); const bl = new T.SphereGeometry(21, 40, 24); aarde.traverse(o => { if (o.isMesh) o.geometry = bl; }); const l = b.lucht(21, 0x6fb0ff, 1); sc.add(aarde, l); aarde.l = l;
@@ -83,7 +83,7 @@ const schaduwAan = () => { ren.shadowMap.needsUpdate = true; };
 function lichtjes() {
   const o = o_(), k = k_(); let n = 0; o.rotation.set(0, 0, 0); const plek = (x, z, s, c) => { if (n >= 140) return; o.position.set(x, .06, z); o.scale.set(s, 1, s); o.updateMatrix(); plas.setMatrixAt(n, o.matrix); plas.setColorAt(n++, k.set(c)); };
   const er = k => bouw[k] && (staat(k) && !(bouwt(k)?.n === 1)); plek(0, 5, 7, 0xffb060); plek(0, -1.5, 13, 0x6a4a2a); if (er('kas')) plek(-7.2, 6.6, 10, 0x4a3a20); if (er('smelter')) plek(7.6, -1, 7, 0xff7a2a); if (er('keuken')) plek(-7.6, -.2, 6, 0xffb060); if (er('werkplaats')) plek(-6.6, -10, 6, 0xffb060); if (er('lab')) plek(8, -10, 8, 0x8a63e0); if (er('museum')) plek(7.4, -18.4, 7, 0xffc070); if (er('garage')) plek(-8, -18.8, 6, 0xffb060); plek(.6, 12, 6, 0xffb060); plek(1.4, -9.8, 5, 0x3a88b0);
-  const L = {lantaarn: [4.5, 0xffb060], bollamp: [5, 0xffc070], warmtelamp: [6, 0xff8a3a], slinger: [5, 0xffb060], lichtboog: [6, 0xffb060], pad_licht: [1.8, 0x6fe0c0], discobol: [7, 0xb09aff], lavalamp: [6, 0xff6a4a], zonnestelsel: [7, 0xffb050], reuzenrad: [8, 0xffb060], ijspaleis: [7, 0x9ad8ff], goudraket: [6, 0xffb060], vuurtoren: [6, 0xffc070], poort: [5, 0xffb060], klok: [3, 0xffc070]}; for (const q of Mooi.staat()) if (L[q.k]) plek(q.x, q.z, L[q.k][0], L[q.k][1]);
+  const L = {lantaarn: [4.5, 0xffb060], bollamp: [5, 0xffc070], warmtelamp: [6, 0xff8a3a], slinger: [5, 0xffb060], lichtboog: [6, 0xffb060], pad_licht: [1.8, 0x6fe0c0], discobol: [7, 0xb09aff], lavalamp: [6, 0xff6a4a], zonnestelsel: [7, 0xffb050], reuzenrad: [8, 0xffb060], ijspaleis: [7, 0x9ad8ff], goudraket: [6, 0xffb060], vuurtoren: [6, 0xffc070], poort: [5, 0xffb060], klok: [3, 0xffc070]}; for (const q of Mooi.staat()) { const l = L[q.k] || Mooi.L[q.k]?.gl; if (l) plek(q.x, q.z, l[0], l[1]); }
   plas.count = n; plas.instanceMatrix.needsUpdate = true; if (plas.instanceColor) plas.instanceColor.needsUpdate = true;
 }
 
@@ -148,6 +148,7 @@ let stof = []; const wolk = (x, z, s = 1) => { for (let i = 0; i < 7; i++) stof.
 
 let bt = 0, pop = null; const poef = k => { const g = bouw[k]; if (g) pop = {g, t: 0, s: g.scale.x}; };
 function tik(t, dt, rust) {
+  window.HemelBasis?.tik(t, dt, rust);
   const S = state; bt += dt; if (bt > .4) { bt = 0; beddenBij(); for (const w of Productie.WERK) S[w] = !!(bouw[w] && Productie.voortgang(w)); bouw.silo?.vul?.(Productie.inhoud() / Productie.cap()); bouw.ijsput?.vul?.(Productie.put() / Productie.putMax()); mensen(); if (bouw.vrachtraket) bouw.vrachtraket.visible = !Smid.s.vr?.weg || vluchten.some(v => v.g === bouw.vrachtraket); }
   if (!rust) for (const g of tikkers) g.tik(t, dt, S); for (const g of sierLos) g.tik(t, dt); aarde.rotation.y += dt * .02; { const p = cam.position, d = 250, h = (p.y + 2) / (p.z + 44); aarde.position.set(p.x * .55 + 26 * min(1.6, max(.8, cam.aspect * 1.7)), p.y - d * h + 17, p.z - d); aarde.l.position.copy(aarde.position); }
   for (let i = 0; i < bed.length; i++) { const q = bed[i]; if (!q.m.visible) continue; q.p = max(0, q.p - dt * 2.4); const st = +q.s.at(-1), groei = st === 3 ? 1 : st === 0 ? .7 + q.f * 1.6 : st === 1 ? .9 + (q.f - .18) * .5 : .92 + (q.f - .55) * .22; q.m.scale.setScalar(groei * (1 + .35 * sin(q.p * PI))); if (q.rijp) { q.m.rotation.z = sin(t / 260 + i * 1.7) * .075; q.m.position.y = .63 + abs(sin(t / 330 + i)) * .1; } else { q.m.rotation.z = 0; q.m.position.y = .63; } }
@@ -168,7 +169,7 @@ const juich = () => { for (const w of poppen) w.blij = 1.6; if (robot) robot.w.z
 // ---- waar tik je op? Een straal door het scherm tegen eenvoudige cilinders, geen dure berekening
 function straal(nx, ny) { const s = straal.r ??= new T.Raycaster(), v = straal.v ??= new T.Vector2(); v.set(nx, ny); s.setFromCamera(v, cam); return s.ray; }
 const opY = (r, y) => { const t = (y - r.origin.y) / r.direction.y; return t > 0 ? [r.origin.x + r.direction.x * t, r.origin.z + r.direction.z * t, t] : null; };
-function grondPunt(nx, ny) { return opY(straal(nx, ny), 0); }
+function grondPunt(nx, ny, y = 0) { return opY(straal(nx, ny), y); }
 function raak(nx, ny, wat = {}) {
   const r = straal(nx, ny); if (wat.bed !== false && bed.length && bouw.kas?.naam && !bouwt('kas')) { const p = opY(r, .75); if (p) for (let i = 0; i < Productie.bedden(); i++) if (abs(p[0] - bed[i].x) < .95 && abs(p[1] - bed[i].z) < .95) return {s: 'bed', i, d: p[2]}; }
   if (wat.alleenBed) return null; let best = null; const cil = (x, z, R, h, q) => { for (let y = h; y >= 0; y -= .5) { const p = opY(r, y); if (p && hypot(p[0] - x, p[1] - z) < R) { if (!best || p[2] < best.d) best = {...q, d: p[2]}; return; } } };
