@@ -111,7 +111,9 @@ Niet: betalen om te wachten, straf als je een dag mist, een teller die je kwijtr
 
 **Klaar als:** een expres kapotte versie op een testbranch rood wordt en niet live komt.
 
-### ☐ Blok 2. De kijker klopt voor iedereen
+### ☑ Blok 2. De kijker klopt voor iedereen
+**Af op 23 december 2026** (technisch getest). Bewijs: `kijkertest.py` vergelijkt Jupiter, Sirius en Orion boven Sydney, New York en Wierden met PyEphem, onder 1 graad. Stellarium was hier niet te draaien. Notities: `rework/kijker.md`.
+
 **Waarom:** K1. Een sterrenapp die de verkeerde hemel toont, is stuk.
 - **Locatie.** Vraag er ook om bij "Zonder camera rondkijken", met één zin uitleg vooraf. Zegt iemand nee: laat een stad kiezen uit een ingebouwde lijst van ongeveer 500 wereldsteden. Breedtegraad en lengtegraad typen gaat naar "Geavanceerd".
 - Toon altijd klein in beeld voor welke plek de hemel geldt ("Hemel boven Enschede"). Tik erop om te wijzigen.
@@ -127,7 +129,9 @@ Niet: betalen om te wachten, straf als je een dag mist, een teller die je kwijtr
 
 **Klaar als:** een test met Sydney, New York en Wierden overal de juiste sterren toont, vergeleken met Stellarium voor Jupiter, Sirius en Orion (afwijking onder 1 graad), met en zonder locatietoestemming.
 
-### ☐ Blok 3. De eerste vijf minuten
+### ◐ Blok 3. De eerste vijf minuten
+**Gebouwd op 23 december 2026.** Bot zonder kennis: Mars 10, Europa 10 en Titan 6 van 10 levend thuis (`rework/tocht_voor.json`, `rework/tocht_na.json`). **Open:** drie echte mensen die zonder hulp hun tweede landing starten.
+
 **Waarom:** K7, K8. Hier beslist de klant.
 - **Beginscherm.** Twee knoppen blijven. Zet eronder in één regel wat je krijgt als je terugkomt ("Vanavond: Jupiter en Mars, vanaf 20:00").
 - **Eerste keer in de basis:** één gerichte vinger, geen leeswerk. Volgorde: oogsten, iets aanzetten, bestelling leveren, eerste beloning. Dit moet binnen 60 seconden drie keer iets opleveren. Pas daarna de eerste landing.
@@ -142,7 +146,9 @@ Niet: betalen om te wachten, straf als je een dag mist, een teller die je kwijtr
 
 **Klaar als:** de bot zonder kennis (`sterren-dev/nieuweling.py`) op Mars, Europa en Titan in minstens 5 van 10 tochten levend terugkomt, nooit binnen 90 seconden dood is, en drie echte mensen zonder hulp hun tweede landing starten.
 
-### ☐ Blok 4. Bediening op een gewone telefoon
+### ◐ Blok 4. Bediening op een gewone telefoon
+**Gebouwd op 23 december 2026.** Basis en planscherm rechtop, landingen plat, keuze "Basis plat" in Instellingen, `schermtest.py` voor alle schermen, meetstand `?meet`. **Open:** `?meet`-cijfers van twee echte telefoons.
+
 **Waarom:** Thijmen wil dat het op een normale telefoon werkt.
 - Loop elk scherm na op 375×667, 390×844, 430×932 en iPad, rechtop en plat. Maak een script dat overlappende tekst, afgekapte tekst en knoppen kleiner dan 44 punten meldt.
 - Tekst minimaal 14 punten, belangrijke getallen 16. Eenheden als "sievert per dag" zeggen een klant niets: gebruik "veilig", "let op", "gevaarlijk" en zet het getal achter een tik.
@@ -154,7 +160,9 @@ Niet: betalen om te wachten, straf als je een dag mist, een teller die je kwijtr
 
 **Klaar als:** het script nul meldingen geeft en Thijmen `?meet`-cijfers van minstens twee echte telefoons heeft doorgegeven.
 
-### ☐ Blok 5. De basis wordt de reden om terug te komen
+### ☑ Blok 5. De basis wordt de reden om terug te komen
+**Af op 23 december 2026** (technisch getest). Bewijs: `rework/bot30.json`, elke dag minstens één nieuw ding, niveau 25 op dag 30. Marsbasis is uit de eerste versie gehaald, wie hem had houdt het voordeel. Notities: `rework/basis.md`.
+
 **Waarom:** K3 tot en met K6. Dit is het Hay Day-deel.
 
 **a. Aanraken.** Oogsten en planten door met je vinger over de bedden te vegen. Elk vak groeit zichtbaar in stappen. Alles wat klaar is, beweegt een beetje. Alles in het beeld zelf, zo min mogelijk panelen.
@@ -186,7 +194,9 @@ Groente en maaltijden zijn op 20 december geschrapt omdat ze nergens voor diende
 
 **Klaar als:** de bot 30 dagen speelt en elke dag minstens één nieuw ding krijgt, nooit langer dan 2 sessies niets nieuws ziet, en een grafiek dat laat zien (niveau, krediet en nieuwe dingen per dag).
 
-### ☐ Blok 6. Echte hemel en spel worden één
+### ☑ Blok 6. Echte hemel en spel worden één
+**Af op 23 december 2026** (technisch getest). Bewijs: `hemeltest.py` met vaste datums in Wierden en Sydney. Notities: `rework/hemel.md`.
+
 **Waarom:** dit maakt de app anders dan alle andere.
 - **Vanavond telt.** Staat Jupiter boven je huis, dan geven tochten naar zijn manen dubbele buit. Die regel bestaat al, maar het planscherm laat hem niet zien. Zet hem erin met een sterretje en de uitleg "Staat nu boven jouw huis".
 - **Scan met de camera** levert ervaring en sterrenlicht op, één keer per object per avond. Laat na elke echte scan een kleine beloning zien met de knop "Naar je basis".
@@ -199,6 +209,8 @@ Groente en maaltijden zijn op 20 december geschrapt omdat ze nergens voor diende
 **Klaar als:** je vanuit "scan Jupiter" in drie tikken op Europa kunt landen en ziet waarom vanavond extra loont.
 
 ### ◐ Blok 7. Spanning en een reden om te gaan
+**Gebouwd op 23 december 2026.** De jacht in vier stappen, drie soorten tochten, reden per wereld, fotostand. Kortste tijd van jacht tot greep bij de bot: 8,9 tellen. Notities: `rework/tocht.md`. **Open:** wat echte spelers navertellen.
+
 Doe dit blok **vóór blok 5**. Een mooie basis heeft geen zin als de tochten saai of oneerlijk zijn.
 
 **Al gebouwd op 22 december 2026 (technisch getest, nog niet gespeeld):**

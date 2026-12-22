@@ -283,3 +283,10 @@ Gemeten met vaste toevalsgetallen (tri.py, driehoeken per beeld inclusief schadu
 - "Fout melden" (maillink, tekst hooguit 1700 tekens gecodeerd) en "Kopieer melding" (alle 20) staan in Instellingen van de kijker, van het spel en op het foutscherm. De ontvanger staat in `MAIL` bovenaan `fouten.js` en is nog leeg: Thijmen vult hem zelf in.
 - Versienummer = `?v=` van `fouten.js`. Cachenaam en `?v=` zijn nu hetzelfde nummer (47).
 - `tochttest.py`: landing zonder post of met zwarte doos in de hand loopt niet meer vast. `veldtest.py` is weg (`rooktest` en `nieuwtest` doen hetzelfde), 31 verouderde scripts staan in `oud/`.
+
+## Rework (23 december 2026, versie 48)
+Blok 2 t/m 7 gebouwd door zes bouwers naast elkaar. Per deel technische notities in `game-design/rework/` (kijker, basis, tocht, beeld, plan, hemel). Lees het deel dat je aanraakt.
+- `beurt <commando>` uit de briefing bestaat alleen in die sessie. Tests gebruiken vaste poorten: draai dezelfde test niet twee keer tegelijk.
+- Wat een gebouw klaarmeldt loopt via `Werf.gereed()`, niet `Werf.check()`, anders ziet de basis het soms niet.
+- Panelen in de basis worden bijgewerkt met `ververs()`: bestaande knoppen blijven staan, zodat een tik of sleep nooit verloren gaat.
+- `Scherm.recht(true)` luistert naar de keuze "Basis plat" (`sterren.instel.plat`).

@@ -1,0 +1,26 @@
+{
+ "p:Mars": {
+  "tochten": 10,
+  "overleefd": 10,
+  "duur_gemiddeld": 174,
+  "kortste_dood": null,
+  "ontkomen": 11,
+  "gegrepen": 2,
+  "jachten": 6,
+  "kortste_jacht_tot_greep": 12,
+  "gezien_voor_de_jacht": 10,
+  "redenen": []
+ },
+ "m:Europa": {
+  "tochten": 10,
+  "overleefd": 10,
+  "duur_gemiddeld": 194,
+  "kortste_dood": null,
+  "ontkomen": 14,
+  "gegrepen": 4,
+  "jachten": 7,
+  "kortste_jacht_tot_greep": 8.9,
+  "gezien_voor_de_jacht": 10,
+  "redenen": []
+ }
+}
