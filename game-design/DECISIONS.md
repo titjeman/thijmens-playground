@@ -53,8 +53,10 @@ Daarnaast: zeldzaamheid oplossen door het label aan te passen, of door de kans o
 **V4. De maan als achtertuin.** Je loopt vanuit de luchtsluis de maan op, zonder lander. De basis zelf blijft veilig (B12).
 *Nodig: voor fase 3. Niet dringend.*
 
-**V5 / B24 (voorstel van Claude, 22 dec 2026). Twee standen.** *Verkennen* wordt standaard: geen jagers, zachtere gevaren. *Overleven* is het huidige spel. De basis wordt het hart, tochten het avontuur. Reden: Thijmen wil een Hay Day-achtig deel dat mensen terughaalt, en een nieuwe speler is nu op de mooie werelden binnen drie minuten dood (gemeten met een bot). Wijkt af van B4 en B5 als eerste indruk.
-*Nodig: voor blok 3 van OPDRACHT_APPSTORE.md.*
+## 22 dec 2026
+| # | Besluit | Waarom | Alternatief |
+|---|---|---|---|
+| B24 | **De jagers blijven standaard aan.** De basis is het veilige kamp, de planeten zijn eng. Wel wordt de jacht eerlijker: opbouw, minstens 8 seconden, en een tweede kans (OPDRACHT_APPSTORE.md, blok 7) | Thijmen: zonder horror is er te weinig reden om naar de planeten te gaan. Meting: de jacht eindigt nu vaak binnen 1 tot 6 seconden | Een rustige stand zonder jagers als standaard: voorstel van Claude, verworpen |
 
 ## Uitgesteld
 - Meer jagersoorten: pas na fase 2.

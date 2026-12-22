@@ -22,14 +22,14 @@ Eén app met twee deuren die elkaar versterken:
 De verbinding is het unieke punt: **wat vanavond echt aan jouw hemel staat, telt in het spel.** Geen concurrent heeft die combinatie bij onze controle laten zien (alleen Star Walk 2 en Stellarium bekeken).
 
 ### Richting van het spel
-In de oude documenten staat "hardcore survival" als belangrijkste identiteit. Thijmen vroeg op 22 december om een app met een Hay Day-achtig deel dat leuk en verslavend is. Allebei tegelijk als eerste indruk werkt niet. Ga daarom uit van:
+**De spanning blijft, voor iedereen, vanaf het begin (besluit B24, Thijmen, 22 december 2026).** Een eerder voorstel om standaard zonder jagers te spelen is vervallen. Zonder jager blijft er te weinig over: elke landing is dan scannen, lopen, tikken en teruglopen (zie `EXPEDITIONS.md` §2).
 
-- **De basis is het hart.** Daar begin je, daar kom je terug, daar zie je vooruitgang.
-- **Tochten zijn het avontuur.** Kort en vriendelijk dichtbij, spannend en zwaar ver weg.
-- **Twee standen.** *Verkennen* is standaard: geen jagers, zachtere gevaren, ongeveer twee keer zoveel tijd. *Overleven* is het huidige spel, met alles erop en eraan. Wisselen kan altijd in de basis.
-- Niets van het survivalwerk gaat weg. Het is alleen niet meer de voordeur.
-
-Dit is besluit B24 (voorstel). Heeft Thijmen in de chat iets anders gezegd, dan geldt dat.
+- **De basis is je kamp.** Veilig, warm, van jou. Hier zit het Hay Day-deel.
+- **De planeten zijn het bos in het donker.** Je gaat erheen omdat je iets nodig hebt, en je wilt er weer weg.
+- De twee maken elkaar sterker: hoe mooier je basis, hoe meer je te verliezen hebt, en hoe enger de tocht, hoe fijner het thuiskomen.
+- Voorbeeld dat dit werkt: 99 Nights in the Forest op Roblox, met een kamp dat groeit, grondstoffen halen in gevaarlijk gebied, en een wezen dat je opjaagt. Let op het verschil: dat spel speel je samen, dit is alleen. De spanning moet dus helemaal uit geluid, licht en gedrag komen.
+- Voor wie slecht tegen schrikken kan, blijft de bestaande instelling "Rustiger beeld en minder schrik". De jager blijft dan wel.
+- De kijker blijft volledig vrij van schrikmomenten.
 
 ### Wat verslavend hier wel en niet betekent
 Wel: iets dat klaarstaat, een doel dat bijna af is, iets nieuws om te ontdekken, een plek waar je trots op bent.
@@ -37,7 +37,7 @@ Niet: betalen om te wachten, straf als je een dag mist, een teller die je kwijtr
 
 ## 3. Werkregels
 1. Lees eerst `game-design/README.md`, `DECISIONS.md` en het eind van `sterren-dev/OVERDRACHT.md`. De code wint van elk document.
-2. Doe één blok per sessie, in volgorde. Een half blok live zetten mag niet.
+2. Doe één blok per sessie, in de volgorde die boven de blokken staat. Een half blok live zetten mag niet.
 3. Speel wat je maakt zelf op 390×844 én 375×667, met echte tikken, en bekijk de schermbeelden. Code die bestaat is geen bewijs.
 4. Oude opslag blijft altijd werken. Verandert er iets aan de opslag, dan komt er een omzetting plus een test met een oude save.
 5. Draai vóór elke push: `eerstelandingtest.py`, `nieuwtest.py`, `rooktest.py`, `basistest.py`, `oudtest.py`. Nul fouten, anders niet pushen.
@@ -81,6 +81,8 @@ Niet: betalen om te wachten, straf als je een dag mist, een teller die je kwijtr
 | K6 | Geen niveau, geen ervaring, niets dat vrijkomt | Niet aanwezig in de code |
 | K7 | Een nieuwe speler heeft op de maan na anderhalve minuut alles in de buurt opgeraapt | Bot zonder kennis: 11 vondsten in 88 tot 111 seconden, drie van de vier keer |
 | K8 | Kiest hij daarna een mooie wereld, dan is hij binnen één tot drie minuten dood | Bot zonder kennis: Venus 49 tot 50 s, Europa 55 tot 136 s, Titan 96 s, Ganymedes 169 s |
+| K8b | De jager is nu een plotselinge dood, geen achtervolging | Bot die niet reageert, vanaf de derde vlucht, 18 landingen: 9 keer gegrepen, 3 keer doodgevroren, 6 keer thuis. Tussen het begin van de jacht en het einde zat op Mars, Europa en Ganymedes maar 1 tot 6 seconden |
+| K8c | Op de maan werkt het wel | Bot: 4 van de 4 keer opgejaagd tot op 1 tot 4 meter, en 4 van de 4 keer thuis. Dit is het gevoel dat elke wereld nodig heeft |
 | K9 | Niets haalt je terug naar de app | Geen meldingen als iets klaar is of als er iets aan de hemel gebeurt |
 | K10 | Geen vangnet tegen kapotte versies | Alles gaat direct live. De crash hierboven stond live en geen test zag hem |
 | K11 | Voortgang staat alleen in de browseropslag | Weg bij opschonen of een nieuwe telefoon. Er is alleen een code om over te typen |
@@ -90,7 +92,7 @@ Niet: betalen om te wachten, straf als je een dag mist, een teller die je kwijtr
 
 ## 5. De blokken
 
-Volgorde: eerst betrouwbaar, dan een goede eerste minuut, dan het Hay Day-deel, dan de winkel. Blok 1 tot en met 4 en 8 tot en met 10 zijn nodig voor de eerste versie. Blok 5 tot en met 7 maken hem leuk genoeg om te houden.
+**Volgorde: 1, 2, 3, 4, 7, 5, 6, 8, 9, 10.** Eerst betrouwbaar, dan een goede eerste minuut, dan spanning, dan het Hay Day-deel, dan de winkel. Alle blokken horen bij de eerste versie.
 
 ### ☐ Blok 1. Vangnet
 **Waarom:** K10. Zonder dit breekt elke nieuwe ronde weer iets.
@@ -126,11 +128,12 @@ Volgorde: eerst betrouwbaar, dan een goede eerste minuut, dan het Hay Day-deel, 
 - **Voor de landing** staat nu een kaart met acht stukken tekst. Maak er drie getallen en één doel van. De rest zit achter "Meer over de maan".
 - **Eerste maanlanding als klein avontuur** van 3 tot 5 minuten: iets oprapen, één plek vinden die indruk maakt (Apollo-lander, grot, de aarde boven de horizon), één keuze, en terug. Leg de eerste vondsten verder uit elkaar en laat iets zichtbaars in de verte lokken.
 - **Eerste eigen keuze.** De speler mag overal heen, maar het planscherm zegt in gewone taal wat er gebeurt: "Met dit pak ongeveer 50 seconden. Alleen voor durfals." Zet Mars bovenaan als aanrader.
-- **Stand Verkennen** (B24) invoeren als standaard: geen jagers, ongeveer dubbele tijd, bij gevaar een duidelijke waarschuwing met één knop "Terug naar de lander". Doodgaan kost in deze stand niets behalve wat je op zak had.
-- In stand Overleven blijft B7 gelden: het spel vertelt niets over jagers.
+- **De eerste schrik komt op de maan**, op de tweede vlucht, en loopt goed af. Dat werkt nu al, dus niet slopen.
+- **Kou mag niet eerder winnen dan de spanning.** Met het beginpak heb je op Europa 100 seconden en op Titan 75. Geef een nieuwe speler op elke wereld minstens 3 minuten voor de omgeving hem doodt, behalve op Venus en Pluto.
+- B7 blijft gelden: het spel vertelt niets over jagers.
 - Leg zuurstof, stroom en warmte uit op het moment dat ze voor het eerst belangrijk worden, niet vooraf.
 
-**Klaar als:** de bot zonder kennis (`nieuweling.py`, maak hem) in Verkennen op Mars, Europa en Titan in minstens 8 van 10 tochten levend terugkomt, en drie echte mensen zonder hulp hun tweede landing starten.
+**Klaar als:** de bot zonder kennis (`sterren-dev/nieuweling.py`) op Mars, Europa en Titan in minstens 5 van 10 tochten levend terugkomt, nooit binnen 90 seconden dood is, en drie echte mensen zonder hulp hun tweede landing starten.
 
 ### ☐ Blok 4. Bediening op een gewone telefoon
 **Waarom:** Thijmen wil dat het op een normale telefoon werkt.
@@ -188,10 +191,31 @@ Groente en maaltijden zijn op 20 december geschrapt omdat ze nergens voor diende
 
 **Klaar als:** je vanuit "scan Jupiter" in drie tikken op Europa kunt landen en ziet waarom vanavond extra loont.
 
-### ☐ Blok 7. Tochten met variatie
+### ☐ Blok 7. Spanning en een reden om te gaan
+Doe dit blok **vóór blok 5**. Een mooie basis heeft geen zin als de tochten saai of oneerlijk zijn.
+
+**a. Van plotselinge dood naar achtervolging (K8b).** Elke jacht krijgt vier stappen:
+1. *Er klopt iets niet.* Geluid valt weg, je lamp flikkert, stof beweegt, sporen op de grond. 10 tot 30 seconden.
+2. *Je ziet hem even.* Ver weg, half achter een rots, en dan weg.
+3. *Hij komt.* Minstens 8 seconden tussen het begin van de jacht en de eerste greep, ook als je pas laat reageert.
+4. *Net ontsnapt of gegrepen.* De eerste greep is niet het einde: je raakt je rugzak kwijt of je pak scheurt, en je krijgt één kans om weg te komen. De tweede greep is het einde.
+
+Test per jager dat er altijd minstens één manier is om te ontkomen die je met kijken en luisteren kunt ontdekken.
+
+**b. Nog één ding pakken.** Hoe langer je blijft, hoe beter de vondsten en hoe actiever de jager. De speler kiest zelf wanneer hij teruggaat. Maak dit voelbaar met geluid en licht, niet met een teller.
+
+**c. Een reden per wereld.** Elke wereld heeft iets dat je basis echt nodig heeft en dat je nergens anders haalt, plus één plek die je gezien moet hebben. Zet in het planscherm in één zin waarom je zou gaan, zonder de jager te verklappen.
+
+**d. Thuiskomen is een beloning.** Rustige muziek, warm licht, je vondsten worden zichtbaar uitgeladen, bemanning reageert. Laat op het eindscherm zien hoe dichtbij hij was.
+
+**e. Zonder jager moet het ook boeien.** Speel elke wereld een keer met de jager uit (alleen als test). Is hij dan binnen twee minuten saai, dan mist hij een eigen bezigheid. Horror mag een saaie wereld niet verbergen.
+
+**Klaar als:** de bot zonder kennis op geen wereld binnen 8 seconden na het begin van de jacht gegrepen wordt, en 3 van 5 echte spelers uit zichzelf een ontsnapping navertellen.
+
+#### Variatie
 **Waarom:** in `GAME_VISION.md` §6 staat al: elke landing is dezelfde lus.
 - Een bestelling of bemanning geeft een reden voor een tocht: ophalen, redden, fotograferen, meten, iets neerzetten.
-- Bouw drie soorten die echt anders spelen: **verzamelen** (kort, 3 min), **ontdekken** (één bijzondere plek, 6 min), **expeditie** (kern en grot, 15 min, vooral Overleven).
+- Bouw drie soorten die echt anders spelen: **verzamelen** (kort, 3 min), **ontdekken** (één bijzondere plek, 6 min), **expeditie** (kern en grot, 15 min, de zwaarste).
 - Geef elke wereld één ding waar mensen over praten: vliegen op Titan, geiser op Europa, tijgerstrepen op Enceladus. Veel bestaat al. Zorg dat een speler het in de eerste twee minuten ziet.
 - Fotostand: een mooi beeld maken en bewaren of delen. Geen quiz.
 - Stap 1.3 uit de oude roadmap hoort hier: rugzak per grondstof gegroepeerd.
@@ -228,13 +252,13 @@ Groente en maaltijden zijn op 20 december geschrapt omdat ze nergens voor diende
 - **Openbare repo.** Er staan taak-id's, mappaden van Thijmens pc en plannen in. Zet de app in een eigen repo en haal dit soort informatie eruit.
 - **Engels.** Haal alle vaste zinnen uit `app.js`, `teksten.js`, `werelden.js`, `diepte.js`, `heelal.js`, `avond.js`, `kalender.js`, `tour.js`, `extra.js`, `onderweg.js`, `reis.js`, `loop.js`, `smid.js`, `mineralen.js`, `wezens.js` en `basis.js` naar één systeem. Volg de taal van de telefoon, met een knop in Instellingen. Namen van sterren en sterrenbeelden volgens Engels gebruik. Laat `teksttest.py` in het Engels lopen en Nederlandse woorden melden.
 - Ingesproken stemmen zijn alleen Nederlands. In het Engels: stemmen uit, tekst aan.
-- **Leeftijd.** Vul de vragenlijst van Apple eerlijk in. Met jagers en schrikmomenten wordt het hoger dan de 4+ van Star Walk 2. Stand Verkennen als standaard helpt. Zet hem niet in de categorie Kinderen.
+- **Leeftijd.** Vul de vragenlijst van Apple eerlijk in. Met jagers en schrikmomenten wordt het hoger dan de 4+ van Star Walk 2. Dat is de prijs van de horror. Reken erop dat scholen en ouders van jonge kinderen afvallen. Zet hem niet in de categorie Kinderen, en noem de schrikmomenten in de omschrijving.
 - **Naam.** Controleer of "Sterrenscanner" en "Sterrensmid" vrij zijn in de App Store, bij het BOIP en als webadres. Kies ook een Engelse naam.
 
 **Klaar als:** elk bestand in de app een regel heeft in de bronnenlijst zonder open vragen, en een Engelse testronde nul Nederlandse zinnen vindt.
 
 ### ☐ Blok 10. Testen en indienen
-- **Vijf echte spelers** met `sterren-dev/SPELERTEST.md`, bijgewerkt voor Verkennen en de basis. Kijk mee, help niet.
+- **Vijf echte spelers** met `sterren-dev/SPELERTEST.md`, bijgewerkt voor de basis. Kijk mee, help niet.
 - Laat ze daarna een week de TestFlight-versie houden. Vraag op dag 1, 3 en 7 of ze hem open hebben gehad en waarom.
 - **Grens om in te dienen:** 0 crashes, 4 van 5 snappen de eerste vijf minuten, 3 van 5 openen hem op dag 3 uit zichzelf.
 - Los eerst op wat zij noemen. Bouw geen nieuwe dingen.
@@ -257,7 +281,6 @@ Groente en maaltijden zijn op 20 december geschrapt omdat ze nergens voor diende
 | Wanneer | Wat |
 |---|---|
 | Nu | Vijf landingen op zijn eigen telefoon spelen en opschrijven waar hij vastliep of zich verveelde |
-| Nu | Zeggen of B24 klopt: Verkennen als standaard, Overleven als keuze |
 | Voor blok 8 | Nakijken welk model Mac hij heeft en of Xcode 26 erop past |
 | Voor blok 8 | Apple-ontwikkelaarsaccount aanvragen ($ 99 per jaar). Dit duurt soms even, dus begin op tijd |
 | Voor blok 9 | Beslissen welk adres en telefoonnummer in de winkel mogen. Met een eenmanszaak ben je waarschijnlijk handelaar volgens de Europese regels, en dan toont Apple adres, telefoon en e-mail openbaar. Een postbusadres mag |
