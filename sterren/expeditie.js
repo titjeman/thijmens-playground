@@ -41,7 +41,7 @@ function begin(s, T_, b_) {
   // zeldzame grondstoffen: ver weg, zwaar, en het loshakken hoort de jager
   const l = Mineralen.lijst(p), kl = Object.keys(l).sort((a, b) => l[a] - l[b]).slice(0, 3); for (let i = 0; i < Z.nest; i++) { const [x, y] = s.plek(s.rand * (.5 + .06 * i), s.rand * (.72 + .04 * i)); e.nest.push(s.erts(i % 3 ? kl[i % kl.length] : Mineralen.zeldzaam(p), Z.nkg + (i % 2), x, y, {nest: 1, ader: 1, groot: 1.45})); }
   for (let i = 0; i < Z.post; i++) { const a = i / Z.post * 2 * PI + random() * .7, d = s.rand * (i % 2 ? .72 : .42), x = cos(a) * d, y = sin(a) * d, g = postmodel(); if (s.decor.meer && hypot(s.decor.meer[0] - x, s.decor.meer[1] - y) < s.decor.meer[2] + 4) continue; g.position.set(x, s.H(x, y), y); g.rotation.y = random() * 6; s.S.add(g); s.dk.push({s: 'exp', id: 'post', x, z: y, g, ver: 1.6}); }
-  Jagers.zetT(T); if (e.jager) Jagers.begin(s, e, T); if (z) { e.fles_ = 0; Klussen.begin(s, e, T); } if (z === 2 || e.soort?.donker) voorbereid(s, e); e.bl = new T.PointLight(0xffb45a, 0, 20, 1.6); s.S.add(e.bl); return e;
+   if (e.jager) Jagers.begin(s, e, T); if (z) { e.fles_ = 0; Klussen.begin(s, e, T); } if (z === 2 || e.soort?.donker) voorbereid(s, e); e.bl = new T.PointLight(0xffb45a, 0, 20, 1.6); s.S.add(e.bl); return e;
 }
 // een nieuwe plek voor de kern, ver van de vorige
 function plaats(s) {
