@@ -4,19 +4,46 @@ const {sin, cos, PI, floor, hypot, max, min, abs, random, sqrt} = Math; let T = 
 const hs = (x, z) => { const s = sin(x * 127.1 + z * 311.7) * 43758.5453; return s - floor(s); }, gl = q => q * q * (3 - 2 * q);
 const ru = (x, z) => { const i = floor(x), k = floor(z), u = gl(x - i), w = gl(z - k), a = hs(i, k), c = hs(i + 1, k), d = hs(i, k + 1), e = hs(i + 1, k + 1); return a + (c - a) * u + (d - a) * w + (a - c - d + e) * u * w; };
 const fb = (x, z, n = 4) => { let s = 0, a = .5; for (let i = 0; i < n; i++) { s += a * ru(x, z); x = x * 2.03 + 3.1; z = z * 2.03 + 1.7; a *= .5; } return s; };
-// ---- horizon: een kring bergen in de stijl van de wereld
+// ---- horizon: elke wereld heeft zijn eigen silhouet, naar wat er echt staat of te verwachten is
+const daf = (a, b) => abs(((a - b + 3 * PI) % (2 * PI)) - PI), stap = (a, b, x) => gl(min(1, max(0, (x - a) / (b - a))));
+// losse bergen: n stuks, [breedte van, tot] in radialen, [hoogte van, tot], vorm: f(afstand -1..1) => 0..1
+const bergen = (a, z, n, b0, b1, h0, h1, f) => { let h = 0; for (let i = 0; i < n; i++) { const p = (i + .75 * hs(i, z)) / n * 2 * PI, w = b0 + (b1 - b0) * hs(i, z + 1), d = (((a - p + 3 * PI) % (2 * PI)) - PI) / w; if (abs(d) < 1) h = max(h, (h0 + (h1 - h0) * hs(i, z + 2) ** 1.4) * f(d, i)); } return h; };
+// prof: hoe steil de helling is van voet (0) naar top (1). geul: hoe diep het water of de tijd erin sneed
 const STIJL = {
-  rond: (a, z) => 8 + 30 * fb(a * 3 + z, z) ** 1.6, // oude, stoffige heuvels
-  tafel: (a, z) => { const h = fb(a * 4 + z, z, 3); return 6 + 34 * gl(min(1, max(0, (h - .42) * 7))) * (.75 + .25 * hs(floor(a * 4), 3)) + 3 * fb(a * 22, z, 2); }, // tafelbergen
-  klif: (a, z) => 14 + 46 * gl(min(1, max(0, (fb(a * 2 + z, z, 2) - .36) * 4))) + 8 * fb(a * 18, z, 3),
-  spits: (a, z) => 6 + 62 * max(0, fb(a * 6 + z, z) - .3) ** 1.1 + 26 * max(0, ru(a * 26, z) - .55), // ijsbergen en pieken
-  rug: (a, z) => 6 + 15 * abs(sin(a * 9 + 3 * ru(a * 3, z))) + 10 * fb(a * 8, z), // dubbele ijsruggen
-  vulkaan: (a, z) => { let h = 5 + 12 * fb(a * 7, z); for (const [p, w, t] of [[.9, .34, 62], [2.7, .2, 34], [4.6, .42, 78]]) { const d = abs(((a - p + 3 * PI) % (2 * PI)) - PI) / w; h = max(h, t * max(0, 1 - d) ** 1.35 - (d < .1 ? t * .12 : 0)); } return h; },
-  laag: (a, z) => 3 + 9 * fb(a * 5 + z, z),
+  // Maan: oude, ronde massieven zoals bij Taurus-Littrow, zonder scherpe randen
+  massief: {h: (a, z) => 4 + bergen(a, z, 7, .3, .62, 16, 46, d => cos(d * PI / 2) ** 1.5) * (.86 + .28 * fb(a * 7, z)), prof: u => stap(0, .8, u), geul: .14},
+  // Mercurius: brede kraterranden met terrassen
+  terras: {h: (a, z) => 5 + bergen(a, z, 5, .5, .9, 12, 26, d => min(1, 1.9 * (1 - abs(d)) ** .6)) * (.8 + .3 * fb(a * 16, z)), prof: u => .3 * stap(0, .25, u) + .32 * stap(.36, .5, u) + .38 * stap(.62, .82, u), geul: .2},
+  // Venus: een enorme, vlakke schildvulkaan en gerimpeld hoogland
+  schild: {h: (a, z) => 3 + 30 * max(0, 1 - daf(a, 1.35) / 1.25) ** 1.25 - 3 * (daf(a, 1.35) < .07) + 7 * stap(.45, .7, fb(a * 2.2 + z, z)) * (.6 + .8 * fb(a * 38, z)), prof: u => stap(0, .95, u), geul: .08},
+  // Mars: tafelbergen met een puinhelling eronder en een steile rand bovenaan
+  mesa: {h: (a, z) => { const q = fb(a * 3.3 + z, z, 3), v = fb(a * 11, z + 4, 3); return 4 + 17 * stap(.44, .5, q + .1 * (v - .5)) + 15 * stap(.56, .6, q + .08 * (v - .5)) + 13 * bergen(a, z + 8, 6, .05, .13, .7, 1, d => abs(d) < .55 ? 1 : 1 - stap(.55, 1, abs(d))) + 1.6 * v; }, prof: u => .52 * stap(0, .5, u) ** .8 + .48 * stap(.52, .62, u), geul: .26, laag: 1},
+  // Io: losse bergen van gekantelde korst, aan één kant steil afgebroken, in een vlakte vol zwavel
+  kantel: {h: (a, z) => 2.5 + bergen(a, z, 5, .2, .42, 26, 62, (d, i) => { const e = i % 2 ? d : -d; return (e < -.25 ? stap(-1, -.25, e) ** 1.4 : 1 - ((e + .25) / 1.25) ** .8) * .98; }) * (.84 + .32 * fb(a * 20, z)), prof: u => stap(0, .7, u) ** 1.1, geul: .3},
+  // Europa: bijna vlak, met lange dubbele richels
+  richel: {h: (a, z) => 2.5 + 8.5 * stap(.42, .58, fb(a * 1.8 + z, z, 2)) * (.85 + .3 * fb(a * 24, z)) + 6 * stap(.5, .62, fb(a * 2.6 + 9, z + 5, 2)), prof: u => stap(.05, .22, u) * (1 - .75 * stap(.24, .36, u)) + .75 * stap(.4, .6, u), geul: .12},
+  // Ganymedes: trage golven van gegroefd ijs
+  golf: {h: (a, z) => 5 + 9 * (.5 + .5 * sin(a * 7 + 3 * fb(a * 2, z))) * fb(a * 3, z + 2) * 1.6 + 2.4 * fb(a * 30, z), prof: u => stap(0, .4, u) * .55 + .45 * stap(.5, .85, u), geul: .12},
+  // Callisto: de ringen van Valhalla, met knobbels ijs op de kam
+  knobbel: {h: (a, z) => 6 + 6 * fb(a * 4, z) + bergen(a, z, 34, .018, .055, 3, 17, d => (1 - abs(d)) ** .8) + 4 * fb(a * 34, z), prof: u => .5 * stap(0, .4, u) + .5 * stap(.45, .7, u), geul: .28},
+  // Titan: lange zandduinen, en ver weg lage heuvels die in de nevel verdwijnen
+  duin: {h: (a, z) => { const q = a * 4.5 + 1.4 * fb(a * 2, z), s = q - floor(q); return 3 + 8 * (s < .7 ? gl(s / .7) : 1 - gl((s - .7) / .3)) * (.6 + .6 * fb(a * 3, z)) + 24 * max(0, 1 - daf(a, 2.3) / .6) ** 1.6; }, prof: u => stap(0, .8, u), geul: .05},
+  // Pluto: bergen van waterijs, als losgebroken blokken naast een vlakte van stikstof
+  blokberg: {h: (a, z) => { const m = stap(.36, .56, fb(a * 1.4 + z, z, 2)); return 2 + m * (10 + bergen(a, z, 19, .09, .24, 14, 52, (d, i) => max(0, 1 - abs(d + .3 * (hs(i, 5) - .5)) * 1.18) ** .85)) * (.82 + .36 * fb(a * 26, z)); }, prof: u => stap(0, .72, u) ** 1.15, geul: .34},
+  // Enceladus: zachte bulten van vers gevallen sneeuw
+  sneeuw: {h: (a, z) => 4 + 15 * fb(a * 3.2, z, 2) ** 1.5 * 1.6 + .8 * fb(a * 16, z), prof: u => stap(0, .9, u), geul: .05},
+  // Ceres: lage, donkere heuvels, zodat Ahuna Mons erbovenuit steekt
+  laag: {h: (a, z) => 4 + 9 * fb(a * 4 + z, z) + 2 * fb(a * 30, z), prof: u => stap(0, .7, u), geul: .16},
+  // andere sterren: niemand weet het, dus vijf mogelijkheden
+  zuilen: {h: (a, z) => 4 + bergen(a, z, 30, .035, .085, 14, 66, d => abs(d) < .6 ? 1 - .12 * abs(d) : 1 - stap(.6, 1, abs(d))) * (.9 + .2 * fb(a * 40, z)) + 5 * fb(a * 9, z), prof: u => .2 * stap(0, .4, u) + .8 * stap(.42, .6, u), geul: .3},
+  naalden: {h: (a, z) => 4 + bergen(a, z, 15, .1, .26, 18, 62, d => (1 - abs(d)) ** 1.7) * (.7 + .6 * fb(a * 22, z)), prof: u => stap(0, .7, u) ** 1.4, geul: .4},
+  kaap: {h: (a, z) => 5 + 34 * stap(.42, .47, fb(a * 1.7 + z, z, 2)) * (.9 + .2 * fb(a * 9, z)) + 3 * fb(a * 26, z), prof: u => .35 * stap(0, .42, u) + .65 * stap(.44, .56, u), geul: .3, laag: 1},
 };
 // een ronde kring moet bij het begin weer precies aansluiten
 const rond = (f, u) => { const w = gl(min(1, max(0, (u - 2 * PI + .9) / .9))); return w ? f(u) * (1 - w) + f(u - 2 * PI) * w : f(u); };
-function horizon(stijl, z, kl, mist, mk) { const G = new T.Group(); for (const [R, sch, dim] of [[168, .62, .18], [235, 1, .45]]) { const n = 420, m = 9, g = new T.PlaneGeometry(1, 1, n, m), p = g.attributes.position, c = [], A = new T.Color(...kl[0]), B = new T.Color(...kl[1]), K = new T.Color(...mk); for (let i = 0; i < p.count; i++) { const u = i % (n + 1) / n * 2 * PI, v = 1 - floor(i / (n + 1)) / m, h = rond(a => STIJL[stijl](a, z + R * .013), u) * sch * (1 + .16 * (fb(u * 9 + z, 3) - .5)) + .9 * rond(a => abs(fb(a * 46, z) - .5), u) * 7 * sch - 1, y = v < .12 ? -55 + v / .12 * 50 : -5 + (h + 5) * (v - .12) / .88, r = R - (1 - v) * 18 + 9 * rond(a => fb(a * 14, v * 4 + z), u) * (1 - v * .5); p.setXYZ(i, cos(u) * r, y, sin(u) * r); const k = A.clone().lerp(B, min(1, max(0, rond(a => fb(a * 30, v * 5 + z), u) * 1.5 - .25 + (stijl === 'tafel' ? .25 * (floor(v * 9) % 2) : 0)))).lerp(K, min(.94, dim * mist + (v < .3 && mist > .4 ? (1 - v / .3) * .5 : 0))); c.push(k.r, k.g, k.b); } g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); const q = new T.Mesh(g, new T.MeshStandardMaterial({vertexColors: true, roughness: 1, side: T.DoubleSide, fog: false})); G.add(q); } return G; }
+// twee ringen echt land: dichtbij en ver. De helling vangt licht en schaduw, de lucht ertussen maakt de verste ring lichter
+function horizon(stijl, z, kl, mist, mk) { const G = new T.Group(), st = STIJL[stijl], A = new T.Color(...kl[0]), B = new T.Color(...kl[1]), K = new T.Color(...mk), k = new T.Color; for (const [R, br, sch, dim, n, m] of [[150, 46, .6, .2, 330, 11], [215, 60, 1.12, .52, 300, 9]]) { const w = m + 1, p = new Float32Array((n + 1) * w * 3), c = new Float32Array(p.length), ix = []; let i = 0; for (let q = 0; q <= n; q++) { const u = q / n * 2 * PI, h = rond(a => st.h(a + 7, z + R * .013), u) * sch, g1 = rond(a => fb(a * 21, z + 3), u), g2 = rond(a => abs(fb(a * 40, z + 9) - .5), u); for (let j = 0; j <= m; j++, i++) { const v = j / m, geul = st.geul * ((g1 - .5) * 1.1 - g2 * 1.4) * sin(PI * min(1, v * 1.05)), e = st.prof(min(1, max(0, v + geul))), y = -5 + (h + 5) * e * (v > .95 ? .96 : 1), r = R + br * v + 7 * (g1 - .5) * v; p[i * 3] = cos(u) * r; p[i * 3 + 1] = y; p[i * 3 + 2] = sin(u) * r; let f = .15 + 1.1 * fb(u * 24 + v * 2, v * 6 + z, 3) - .25 + .3 * v; if (st.laag) f += .3 * (floor(y * .32) % 2) - .1; k.copy(A).lerp(B, min(1, max(0, f))).multiplyScalar(.86 + .28 * g1).lerp(K, min(.94, dim * mist * (1 + .25 * (1 - v)))); c[i * 3] = k.r; c[i * 3 + 1] = k.g; c[i * 3 + 2] = k.b; } }
+  for (let q = 0; q < n; q++) for (let j = 0; j < m; j++) { const a = q * w + j, b = a + w; ix.push(a, b, a + 1, a + 1, b, b + 1); } const g = new T.BufferGeometry; g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals(); { const N = g.attributes.normal; for (let j = 0; j <= m; j++) { const a = j, b = n * w + j; for (const f of ['X', 'Y', 'Z']) { const s = (N['get' + f](a) + N['get' + f](b)) / 2; N['set' + f](a, s); N['set' + f](b, s); } } } G.add(new T.Mesh(g, new T.MeshStandardMaterial({vertexColors: true, roughness: 1, side: T.DoubleSide, fog: false}))); } return G; }
 // ---- zacht licht
 // de laagste plek op de rand van een cirkel: hoger mag het water niet staan
 const oever = (H, x, z, r) => { let m = 1e9; for (let i = 0; i < 96; i++) { const a = i / 96 * 2 * Math.PI; m = Math.min(m, H(x + Math.cos(a) * r, z + Math.sin(a) * r)); } return m; };
@@ -36,10 +63,11 @@ function pluim(b, kl, R, hg, n = 900) { const a = new Float32Array(n * 3), g = n
 
 // ---- per wereld
 const WERK = {
-  Moon: ['rond'], Mercury: ['klif'], Venus: ['laag'], Mars: ['tafel'], Io: ['vulkaan'], Europa: ['rug'], Ganymede: ['rug'], Callisto: ['rond'], Titan: ['laag'], Pluto: ['spits'], enceladus: ['rug'], ceres: ['rond'], ster: ['klif'], rood: ['tafel'], blauw: ['spits'], ijs: ['spits'],
+  Moon: ['massief'], Mercury: ['terras'], Venus: ['schild'], Mars: ['mesa'], Io: ['kantel'], Europa: ['richel'], Ganymede: ['golf'], Callisto: ['knobbel'], Titan: ['duin'], Pluto: ['blokberg'], enceladus: ['sneeuw'], ceres: ['laag'], ijs: ['blokberg'],
+  ster: ['zuilen', 'massief', 'naalden', 'kaap', 'blokberg'], rood: ['naalden', 'mesa', 'zuilen', 'kaap'], blauw: ['blokberg', 'zuilen', 'kaap', 'massief', 'naalden'],
 };
 // s: de landing uit veld.js. Geeft {tik, heet} terug.
-function maak(T_, b, s, p, sc) { T = T_; const w = p.wereld || (p.bron === 'enceladus' || p.bron === 'ceres' ? p.bron : null), stijl = (WERK[w] || WERK[p.k])?.[0], S = s.S, tik = [], z = (sc.zaad || 0) + .7, u = {}; if (p.k === 'puin') return {tik: () => 0};
+function maak(T_, b, s, p, sc) { T = T_; const w = p.wereld || (p.bron === 'enceladus' || p.bron === 'ceres' ? p.bron : null), stijl = (q => q?.[(p.hip || 0) % q.length])(WERK[w] || WERK[p.k]), S = s.S, tik = [], z = (sc.zaad || 0) + .7, u = {}; if (p.k === 'puin') return {tik: () => 0};
   const mk = (sc.mist || 0) > .002 ? (sc.mk || sc.lo) : (sc.lo || [0, 0, 0]);
   if (stijl) { const h = horizon(stijl, z, [sc.ga.map(x => x * 1.1), sc.gb.map(x => x * 1.05)], min(2, .25 + (sc.mist || 0) * 130), mk); h.scale.setScalar(s.M || 1); S.add(h); tik.push(() => h.position.set(s.x * .2, 0, s.z * .2)); }
   const vrij = (r1, r2, m = 0) => { for (let i = 0; i < 40; i++) { const a = random() * 2 * PI, r = r1 + random() * (r2 - r1), x = cos(a) * r, y = sin(a) * r; if (s.blok.every(q => hypot(q[0] - x, q[1] - y) > m + q[2])) return [x, y]; } return [r1, r1 * .3]; };
@@ -55,11 +83,11 @@ function maak(T_, b, s, p, sc) { T = T_; const w = p.wereld || (p.bron === 'ence
   if (w === 'Ganymede') { for (const [k, q] of [[0x3fe0a0, -60], [0x58b8ff, 40]]) { const g = gordijn(k, 330, 120); g.position.set(q, 150, 260); s.hemel.add(g); tik.push(dt => { g.material.uniforms.t.value += dt; }); } }
   if (w === 'Pluto') { // laagjes blauwe nevel en stikstofvelden in veelhoeken
     for (let i = 0; i < 9; i++) { const m = new T.Mesh(new T.CylinderGeometry(560, 560, 8 + i * 2.4, 60, 1, true), new T.MeshBasicMaterial({color: 0x5f9fe8, transparent: true, opacity: .16 * (1 - i / 10), side: T.BackSide, depthWrite: false, fog: false, blending: T.AdditiveBlending})); m.position.y = 18 + i * 15; s.hemel.add(m); } }
-  if (w === 'Callisto') { // verweerde torens van ijs, zoals de sonde Galileo ze fotografeerde. Donker stof blijft onderin liggen.
-    const m = s.land.rots(0, {ijs: true, vlak: true, stof: .5}), o = new T.Object3D(), kl = new T.Color(); for (let v = 0; v < 4; v++) { const n = 11, q = new T.InstancedMesh(Grond.toren(T, v * 5 + 2), m, n); for (let i = 0; i < n; i++) { const [x, y] = vrij(24, 125, 3), h = 4 + random() ** 2 * 18, r = h * (.2 + random() * .12); o.position.set(x, s.H(x, y) - .5, y); o.scale.set(r, h, r); o.rotation.set((random() - .5) * .1, random() * 6, (random() - .5) * .1); o.updateMatrix(); q.setMatrixAt(i, o.matrix); q.setColorAt(i, kl.setRGB(.74, .8, .84).multiplyScalar(.75 + random() * .4)); s.blok.push([x, y, r * .85 + .3]); } q.castShadow = q.receiveShadow = true; q.frustumCulled = false; S.add(q); } }
+  if (w === 'Callisto') { // verweerde torens van ijs, zoals de sonde Galileo ze fotografeerde. Donker stof blijft op de flanken liggen.
+    const m = s.land.rots(0, {ijs: true, stof: .5}), o = new T.Object3D(); m.vertexColors = true; m.customProgramCacheKey = () => 'vulijs'; Vulling.zetT(T); for (let v = 0; v < 2; v++) { const items = []; for (let i = 0; i < 22; i++) { const [x, y] = vrij(24, 125, 3), h = 4 + random() ** 2 * 18, r = h * (.62 + random() * .4); o.position.set(x, s.H(x, y) - .5, y); o.scale.set(r, h, r); o.rotation.set((random() - .5) * .1, random() * 6, (random() - .5) * .1); o.updateMatrix(); const f = .75 + random() * .4; items.push({x, z: y, r: h * .7, m: o.matrix.clone(), c: new T.Color(f, f, f)}); s.blok.push([x, y, r * .4 + .3]); } s.land.stuks.push(new Rotsen.Stuks(T, S, {items, mat: m, naam: 'toren', schaduw: 24, lod: [[Vulling.VORM.naald([0xc4ced2, 0x3e3934], v * 5 + 2), 60], [Vulling.VORM.naald([0xc4ced2, 0x3e3934], v * 5 + 2, 1), 400]]})); } }
   if (w === 'enceladus') { for (let i = 0; i < 5; i++) { const g = pluim(b, 0xe8f6ff, 34, 150 + (i % 2) * 40, 620); g.material.opacity = .34; g.position.set(-130 + i * 62, 0, 172 + (i % 2) * 22); S.add(g); tik.push(dt => g.tik(dt)); } }
   if (w === 'Moon' || w === 'Mercury') { // grote losse blokken met schaduw om in te staan
-    const blokM = s.land.rots(0, {vlak: true});
+    const blokM = s.land.rots(0, {});
     for (let i = 0; i < 9; i++) { const [x, y] = vrij(16 + i * 8, 30 + i * 11, 4), r = 2.2 + random() * 2.6, q = new T.Mesh(Grond.blokvorm(T, i * 3 + 11), blokM); q.material.color.setRGB(...sc.gb.map(v => v * .66)); q.scale.setScalar(r * 1.15); q.rotation.y = i; q.position.set(x, s.H(x, y) + r * .12, y); q.castShadow = q.receiveShadow = true; S.add(q); s.blok.push([x, y, r * 1.02]); } }
   if (p.hip) { const soort = p.hip % 5, a = (p.hip % 63) / 10, x = cos(a) * 36, y = sin(a) * 36, hg = s.H(x, y), G = new T.Group(); G.position.set(x, hg, y); S.add(G); const R = k => hs(k, p.hip % 91), kl = new T.Color().setHSL((p.hip * 37 % 100) / 100, .36, .4), blok = (dx, dz, r) => s.blok.push([x + dx, y + dz, r]), sch = m => { m.castShadow = m.receiveShadow = true; return m; };
     if (soort === 0) { // woud van kristallen zo hoog als een huis
