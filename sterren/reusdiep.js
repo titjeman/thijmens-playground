@@ -73,5 +73,5 @@ function stap(s, dt) {
   }
   const mg = MAG[s.dl.magneet]; for (const q of s.erts) { if (!q.aan) continue; q.t += dt; const dx = s.x - q.x, dy = s.y - q.y, dz = s.z - q.z, a = hypot(dx, dy, dz); if (a > 560 || q.t > 45) { q.aan = false; continue; } if (a < 46 * mg) { const f = min(1, dt * (s.dl.magneet ? 3.4 : 1.6)); q.x += dx * f; q.y += dy * f; q.z += dz * f; } if (a < 15 * mg) { q.aan = false; buit(s, q.k); } }
 }
-return {E, TOP, BODEM, BAND, GRENS, MAG, NIEUW, MR, MW, MH, NH, NE, laagVan, nieuw, stap, klap, scheer, zuig, nErts, buit};
+return {E, TOP, BODEM, BAND, GRENS, MAG, NIEUW, MR, MW, MH, NH, NE, laagVan, nieuw, stap, klap, scheer, zuig, nErts, buit, groep, ader};
 })();
