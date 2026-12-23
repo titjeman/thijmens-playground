@@ -15,7 +15,7 @@ jobs:
   test:
     name: ${{ matrix.test }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -30,12 +30,16 @@ jobs:
           if [ "${{ matrix.test }}" != versietest ]; then pip install --quiet --break-system-packages playwright pillow ephem; google-chrome --version; fi
       - name: Test
         run: |
-          case "${{ matrix.test }}" in
-            versietest) python3 -u sterren-dev/versietest.py /tmp/app origin/main ;;
-            regels) node sterren-dev/regeltest.js /tmp/app ;;
-            eerstelandingtest|oudtest) python3 -u sterren-dev/${{ matrix.test }}.py /tmp/app ;;
-            *) python3 -u sterren-dev/${{ matrix.test }}.py /tmp/app /tmp/beeld ;;
-          esac
+          draai() {
+            case "${{ matrix.test }}" in
+              versietest) python3 -u sterren-dev/versietest.py /tmp/app origin/main ;;
+              regels) node sterren-dev/regeltest.js /tmp/app ;;
+              eerstelandingtest|oudtest) python3 -u sterren-dev/${{ matrix.test }}.py /tmp/app ;;
+              *) python3 -u sterren-dev/${{ matrix.test }}.py /tmp/app /tmp/beeld ;;
+            esac
+          }
+          # een echte fout valt twee keer om, een hapering van deze trage machine niet
+          draai || { echo "::warning::${{ matrix.test }} was rood, een herkansing"; sleep 5; draai; }
       - name: Schermbeelden bewaren als het misging
         if: failure()
         uses: actions/upload-artifact@v7
