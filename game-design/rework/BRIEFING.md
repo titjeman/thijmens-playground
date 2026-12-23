@@ -34,3 +34,9 @@ Wat af is, wat niet, wat je zelf koos en waarom, gemeten cijfers, welke bestande
 Kijker, basis, tocht en beeld zijn samengevoegd. Lees ook `kijker.md`, `basis.md`, `tocht.md` en `beeld.md` in deze map. De landingen zitten nu op hooguit 330k/284. De basis staat rechtop, landingen liggen plat.
 Schermcontrole: `beurt python3 sterren-dev/schermtest.py sterren /tmp/<naam>/scherm 375x667,844x390` moet nul meldingen geven op wat je maakt.
 Wees zuinig: lees gericht, houd uitvoer klein, geen onnodige herhaling van zware tests.
+
+## Stand na versie 52 (23 december 2026, 22:50)
+Thijmen speelt nu op zijn iPhone (Safari met balken, ongeveer 393x700) en geeft korte, scherpe meldingen. Zijn woorden staan in jouw opdracht: los op wat hij bedoelt, niet alleen wat er letterlijk staat.
+- Tests zonder tekenen zijn vijf keer zo snel: `cp -r sterren /tmp/<naam>/blind; python3 sterren-dev/zonderbeeld.py /tmp/<naam>/blind` en draai gedragstests daarop. Beelden maken doe je met de echte app.
+- `meldingtest.py` bewaakt eerdere meldingen, `BT.mist` verzamelt teksten die niet bestaan. Laat tests niet van de datum van vandaag afhangen (`Hemel.gebeurtenis=()=>null`).
+- Er is een limiet op ons tegoed: lees gericht, houd uitvoer klein, commit vaak. Wat niet gecommit is, kan verloren gaan.
