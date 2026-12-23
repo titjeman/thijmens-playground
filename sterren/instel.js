@@ -12,7 +12,7 @@ $('pauze').onclick = e => { const b = e.target.closest('button'); if (!b) return
 $('pauze').oninput = e => { const k = e.target.dataset.i; if (!k) return; if (k === 'proef') { Smid.wisselProef(); dispatchEvent(new Event('proefwissel')); return; } S[k] = e.target.type === 'checkbox' ? +e.target.checked : +e.target.value; if (k === 'vol') { if (S.vol > 0 !== Klank.aan) { Klank.zet(S.vol > 0); const o = $('oKlank'); if (o) o.checked = Klank.aan; } } zet(); if (k === 'plat' && !$('basis').hidden) Scherm.recht(true); };
 $('pauze').onchange = e => { if (e.target.dataset.i === 'vol') { Klank.stilte(false); Klank.binnen(0); } };
 // ga je even uit het spel, dan staat het stil tot je zelf verdergaat
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (Veld.v && !Veld.v.af && $('laad').hidden) Veld.pauze(); else { Klank.stilte(true); Geluid.stilte(true); } } else if (!open) { Klank.stilte(false); Geluid.stilte(false); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (Veld.v && !Veld.v.af && $('laad').hidden) Veld.pauze(); else if (Reus.bezig) Reus.pauze(); else { Klank.stilte(true); Geluid.stilte(true); } } else if (!open) { Klank.stilte(false); Geluid.stilte(false); } });
 addEventListener('pagehide', () => { try { Veld.borg(); } catch {} });
 
 // ---- het misgaat: nooit een bevroren scherm zonder uitleg
@@ -20,7 +20,7 @@ let fouten = [], gemeld = false;
 function mis(tekst, kop = 'misK') { if (gemeld) return; gemeld = true; Fouten.zet(tekst, 'foutscherm'); try { Veld.borg(); Smid.bewaar(); } catch {} $('mis').innerHTML = `<div><h2>${t_(kop)}</h2><p>${t_('misT')}</p><button class="vol">${t_('misDoe')}</button><small></small>${Fouten.html()}</div>`; $('mis').querySelector('small').textContent = String(tekst || '').slice(0, 160); $('mis').hidden = false; $('mis').querySelector('button').onclick = () => location.reload(); }
 addEventListener('error', e => { if (!e.message || !/^Script error/.test(e.message) && e.filename && !e.filename.startsWith(location.origin)) return; const n = performance.now(); fouten = fouten.filter(q => n - q < 3000); fouten.push(n); if (fouten.length > 25) mis(e.message); });
 // de telefoon kan het beeld afpakken (te weinig geheugen, lang in een andere app). Meestal komt het terug
-for (const c of ['vcv', 'bcv', 'rcv']) { let w = 0; const e = $(c); e.addEventListener('webglcontextlost', q => { q.preventDefault(); if (e.closest('.scherm').hidden) return; clearTimeout(w); w = setTimeout(() => mis('beeld ' + c, 'misB'), 5000); }); e.addEventListener('webglcontextrestored', () => { clearTimeout(w); setTimeout(() => { try { (c === 'vcv' ? Veld : c === 'bcv' ? Basis : null)?.herstel?.(); } catch (x) { mis(x.message, 'misB'); } }, 0); }); }
+for (const c of ['vcv', 'bcv', 'rcv', 'wcv']) { let w = 0; const e = $(c); e.addEventListener('webglcontextlost', q => { q.preventDefault(); if (e.closest('.scherm').hidden) return; clearTimeout(w); w = setTimeout(() => mis('beeld ' + c, 'misB'), 5000); }); e.addEventListener('webglcontextrestored', () => { clearTimeout(w); setTimeout(() => { try { (c === 'vcv' ? Veld : c === 'bcv' ? Basis : c === 'wcv' ? Reus : null)?.herstel?.(); } catch (x) { mis(x.message, 'misB'); } }, 0); }); }
 zet();
 const leer = x => { S.px = x; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 return {S, leer, toon, dicht, mis, get open() { return open; }};

@@ -23,7 +23,7 @@ function toestel(T) {
     s.bij(vleugel(T, [[0, .5, -.55, 0, .1], [1.15, -.25, -.72, 0, .05]], k), (x, y, z, q) => q.set(abs(x) > .85 ? OR : W), WIT, {p: [k * .22, .16, -2.5], r: [0, 0, k * .72]});
     // gastank onder de vleugelwortel, met inlaat
     s.bij(new T.CapsuleGeometry(.27, 1.35, 6, 14).rotateX(PI / 2), (x, y, z, q) => q.set(GOUD).multiplyScalar(.8 + .2 * sin(z * 11 + x * 5)), FOLIE, {p: [k * 1.02, -.3, -.2]}); for (const z of [-.7, .3]) s.bij(new T.TorusGeometry(.285, .025, 5, 16), DO, DOF, {p: [k * 1.02, -.3, z]}); s.bij(cil(T, .16, .23, .34, 14, 1).rotateX(PI / 2), GR, STAAL, {p: [k * 1.02, -.3, .92]}); s.bij(new T.CircleGeometry(.17, 14), DO, DOF, {p: [k * 1.02, -.3, .86]});
-    li.bij(new T.SphereGeometry(.075, 8, 6), k > 0 ? 0x6fffc0 : 0xff6a5a, WIT, {p: [k * 6.12, .42, -1.22]}); }
+    li.bij(new T.SphereGeometry(.075, 8, 6), k > 0 ? 0xff6a5a : 0x6fffc0, WIT, {p: [k * 6.12, .42, -1.22]}); }
   // motor
   s.bij(cil(T, .34, .25, .5, 18, 1).rotateX(-PI / 2), 0x5a5f63, STAAL, {p: [0, 0, -3.15]}); s.bij(new T.TorusGeometry(.335, .035, 6, 20), DO, DOF, {p: [0, 0, -3.4]}); s.bij(new T.CircleGeometry(.24, 16).rotateY(PI), DO, DOF, {p: [0, 0, -3.02]});
   s.bij(cil(T, .012, .02, .7, 5), DO, DOF, {p: [0, .72, -1.1], r: [-.4, 0, 0]}); g.add(s.klaar(2), li.lamp()); g.children[0].castShadow = false;

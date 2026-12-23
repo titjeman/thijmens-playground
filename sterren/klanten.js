@@ -4,11 +4,11 @@
 const Klanten = (() => {
 const {min, max, floor, round, random} = Math, S = () => Smid.s, P = () => Productie, UUR = 36e5;
 // lv = vanaf wanneer je ze leert kennen, wil = waar ze graag om vragen, c = kleur van hun pak
-const WIE = {Europa: {p: 'otto', lv: 1, c: 0x5fb4e8, wil: ['zuurstof', 'soep', 'lamp', 'filter']}, Mars: {p: 'mila', lv: 1, c: 0xf08a4a, wil: ['sla', 'aardappel', 'brood', 'maaltijd', 'katoen']}, Titan: {p: 'yara', lv: 4, c: 0xf2b84a, wil: ['kabel', 'zonnecel', 'staal', 'soep']}, Ceres: {p: 'kofi', lv: 6, c: 0x9ac07a, wil: ['plaat', 'staal', 'legering', 'brood']}, Io: {p: 'ines', lv: 9, c: 0xe2604a, wil: ['glas', 'filter', 'legering', 'aardbei']}, Ganymedes: {p: 'tove', lv: 12, c: 0x8fe3cb, wil: ['kabel', 'lamp', 'chip', 'lens', 'taart']}, Pluto: {p: 'lin', lv: 16, c: 0xb79bff, wil: ['monster', 'lens', 'gegevens', 'sterkaart', 'taart']}};
+const WIE = {Europa: {p: 'otto', lv: 1, c: 0x5fb4e8, wil: ['zuurstof', 'soep', 'lamp', 'filter', 'waterstof']}, Mars: {p: 'mila', lv: 1, c: 0xf08a4a, wil: ['sla', 'aardappel', 'brood', 'maaltijd', 'katoen']}, Titan: {p: 'yara', lv: 4, c: 0xf2b84a, wil: ['kabel', 'zonnecel', 'staal', 'soep', 'brandstofcel']}, Ceres: {p: 'kofi', lv: 6, c: 0x9ac07a, wil: ['plaat', 'staal', 'legering', 'brood', 'diamantboor']}, Io: {p: 'ines', lv: 9, c: 0xe2604a, wil: ['glas', 'filter', 'legering', 'aardbei']}, Ganymedes: {p: 'tove', lv: 12, c: 0x8fe3cb, wil: ['kabel', 'lamp', 'chip', 'lens', 'taart']}, Pluto: {p: 'lin', lv: 16, c: 0xb79bff, wil: ['monster', 'lens', 'gegevens', 'sterkaart', 'taart']}};
 const ZINNEN = 4, kent = w => WIE[w] && Niveau.vrij(WIE[w]), ploeg = () => Object.keys(WIE).filter(kent);
 const vakken = () => 3 + Niveau.tel('x_bord');
 // wat iemand nu kan vragen: alles wat jij kunt maken, met voorkeur voor wat je pas kunt
-function maakbaar() { const l = new Map(); for (const [r, R] of Object.entries(P().RECEPT)) if (Niveau.vrij(R) && Smid.geb(R.w)) l.set(P().uitVan(r), R); return l; }
+function maakbaar() { const l = new Map(); for (const [r, R] of Object.entries(P().RECEPT)) if (Niveau.vrij(R) && Smid.geb(R.w) && (!R.x || window.Reuzen?.gevlogen())) l.set(P().uitVan(r), R); if (window.Reuzen?.gevlogen() && Niveau.nu() >= 5) l.set('waterstof', {lv: 5}); return l; }
 function kies(l, gewicht) { let som = 0; for (const q of l) som += gewicht(q); let r = random() * som; for (const q of l) { r -= gewicht(q); if (r <= 0) return q; } return l[0]; }
 const aantal = (k, deel = 1) => { const w = P().WAARDE[k], n = Niveau.nu(), m = w < 8 ? 3 + min(5, n / 4) : w < 20 ? 2 + min(4, n / 6) : w < 50 ? 1 + min(3, n / 8) : 1 + min(1.6, n / 16); return max(1, round((.6 + random() * .6) * m * deel)); };
 const waarde = v => Object.entries(v).reduce((a, [k, n]) => a + P().WAARDE[k] * n, 0);
