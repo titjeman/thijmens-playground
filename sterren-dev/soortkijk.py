@@ -11,7 +11,7 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
   def land(w,vl=9,maat=(760,430)):
-   c=b.new_context(viewport={'width':maat[0],'height':maat[1]},locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(120000);g.on('pageerror',lambda e:print('FOUT',str(e)[:300],flush=True));g.on('console',lambda m:m.type=='warning' and 'GL' not in m.text and print('let op',m.text[:200],flush=True));g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");g.evaluate(OPEN,[w,vl]);g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v&&laad.hidden");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.evaluate(HULP);return g
+   c=b.new_context(viewport={'width':maat[0],'height':maat[1]},locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(120000);g.on('pageerror',lambda e:print('FOUT',str(e)[:300],flush=True));g.on('console',lambda m:m.type=='warning' and not any(k in m.text for k in('GL','Service','CelesTrak','ISS')) and print('let op',m.text[:200],flush=True));g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");g.evaluate(OPEN,[w,vl]);g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v&&laad.hidden");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.evaluate(HULP);return g
   if WAT=='dieren':
    for k,w in {'stofpluis':'p:Moon','dobber':'m:Titan','sneeuwneus':'x:enceladus','krukel':'x:ceres','gapper':'s:71683'}.items():
     if KIES and k not in KIES:continue
@@ -36,5 +36,24 @@ try:
   if WAT=='puls':
    for w in ['m:Io','x:psyche','p:Pluto']:
     g=land(w,9,(393,700));q=g.evaluate("""()=>{const s=Veld.v,e=s.ex;s.komt=0;s.x=0;s.z=24;Jagers.vrijlaten(s,e);let u=0;while(!(e.mp?.f===2)&&u++<3000){s.o2=1;s.ov.cond=1;st(1)}window.__teken=1;st(8);return[u,e.mp?.f,e.mp?.r]}""");g.screenshot(path=f"{U}/puls_{w[2:]}.png");print(w,q,flush=True);g.context.close()
+  if WAT=='groot':
+   def shot(g,n):g.evaluate("()=>{window.__teken=1;st(1);window.__teken=0}");g.screenshot(path=f'{U}/gr_{n}.png')
+   doe=KIES or ['titan','stelt','io','vega','callisto','rigel','pluto','ganymede','venus']
+   if 'titan' in doe:
+    g=land('m:Titan',9,(393,700));g.evaluate("()=>{const s=Veld.v,D=s.dieren,A=D.l[0];s.komt=0;const m=s.decor.meer;s.x=D.oever[0]-6*Math.sin(Math.atan2(m[0]-D.oever[0],m[1]-D.oever[1]));s.z=D.oever[1]-6*Math.cos(Math.atan2(m[0]-D.oever[0],m[1]-D.oever[1]));s.y=s.cy=s.H(s.x,s.z);s.yaw=s.draai=Math.atan2(D.W.x-s.x,D.W.z-s.z);s.pit=-.05;st(60)}");shot(g,'titan0')
+    print(g.evaluate("()=>{const s=Veld.v,D=s.dieren;s.tas.tholine=3;for(let i=0;i<2;i++){Dieren.doe(s,D.l[0].q);st(40)}D.vriend||0;return[D.hap,vmeld.innerText]}"));g.wait_for_timeout(1400)
+    print(g.evaluate("()=>{const s=Veld.v,D=s.dieren;let u=0;while(D.W.st!=='wacht'&&u++<3000){s.o2=1;s.yaw=Math.atan2(D.W.hx-s.x,D.W.hz-s.z);st(1);if(u===200){}}s.x=D.wq.x+4;s.z=D.wq.z+4;s.yaw=s.draai=Math.atan2(D.wq.x-s.x,D.wq.z-s.z);st(30);return[u,D.W.st,D.vriend]}"));shot(g,'titan1')
+    g.evaluate("()=>{const s=Veld.v,D=s.dieren;Dieren.doe(s,D.wq);st(330)}");shot(g,'titan2');g.evaluate("()=>{st(380)}");shot(g,'titan3');print(g.evaluate("()=>{const s=Veld.v,D=s.dieren;let u=0;while(D.W.st!=='wacht'&&u++<3000)st(1);st(120);return[u,D.W.st,D.gegeven,s.x,s.z,s.y-s.H(s.x,s.z)]}"));shot(g,'titan4');g.context.close()
+   for k,w in {'stelt':'s:71683','vega':'s:91262','callisto':'m:Callisto','rigel':'s:24436','pluto':'p:Pluto','ganymede':'m:Ganymede','venus':'p:Venus','europa':'m:Europa','mercurius':'p:Mercury'}.items():
+    if k not in doe:continue
+    g=land(w,9,(393,700))
+    if k=='stelt':g.evaluate("()=>{const s=Veld.v;s.komt=0;s.pit=0;s.x=6;s.z=10;s.yaw=s.draai=.47;st(120)}");shot(g,'stelt')
+    else:
+     print(k,g.evaluate("()=>{const s=Veld.v,e=s.ex;s.komt=0;s.pit=-.08;s.x=0;s.z=30;Jagers.vrijlaten(s,e);const j=e.J[0];let u=0;j.x=s.x+4;j.z=s.z+34;for(const o of e.J)o.diep=.6;while(j.diep>0&&u++<900){s.o2=1;s.ov.cond=1;j.moe=9;st(1)}const R=(e.soort.r1||2)+(e.soort.sc>5?3:9);const h=1.2;j.x=s.x+Math.sin(h)*R;j.z=s.z+Math.cos(h)*R;j.y=null;j.g.zet(s,j);j.st='jaagt';j.jw=j.j0=e.k;j.moe=0;j.t=3;s.yaw=s.draai=h;st(40,s=>{j.st='jaagt';j.j0=e.k;s.yaw=Math.atan2(j.x-s.x,j.z-s.z);s.o2=1});return[u,j.d,e.sid,j.diep]}"));shot(g,k)
+     if k=='vega':print(g.evaluate("()=>{const s=Veld.v,j=s.ex.J[0];s.x=j.x+1;s.z=j.z+1;s.pit=.05;s.yaw=.5;st(5,s=>{j.st='ver';j.moe=9;j.tx=j.x+30});return j.d}"));shot(g,'vega2')
+    g.context.close()
+   if 'io' in doe:
+    g=land('m:Io',9,(393,700));g.evaluate("()=>{const s=Veld.v,e=s.ex,j=e.J[0];s.komt=0;s.pit=.02;s.x=0;s.z=12;s.yaw=s.draai=Math.atan2(j.x,j.z-12);e.v0=1e9;st(60)}");shot(g,'io0')
+    g.evaluate("()=>{const s=Veld.v,e=s.ex,j=e.J[0];const a=Math.atan2(j.x,j.z),d=Math.hypot(j.x,j.z)-34;s.x=Math.sin(a)*d;s.z=Math.cos(a)*d;s.yaw=s.draai=a;e.v0=0;st(300,s=>{s.o2=1;s.ov.cond=1})}");shot(g,'io1');g.evaluate("()=>{const s=Veld.v,j=s.ex.J[0];st(560,s=>{s.o2=1;s.ov.cond=1;s.ov.dosis=0;s.yaw=Math.atan2(j.x-s.x,j.z-s.z)})}");shot(g,'io2');print(g.evaluate("[Veld.v.ex.fz,Veld.v.ex.J[0].diep,Veld.v.ex.J[0].d]"));g.context.close()
   b.close()
 finally:srv.kill();shutil.rmtree(K,ignore_errors=True)
