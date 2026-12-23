@@ -24,6 +24,9 @@ const opdracht = (p, vl = (+Smid.s.vl || 0) + 1) => DL[(getal(sleutel(p)) + vl) 
 const aantal = z => [12, 15, 18][z];
 function doelTekst(p, k) { const pl = t_('tp_' + sleutel(p)); if (k === 'verzamel') { const q = nodig(p); return q ? t_(q.be ? 'tdVerzB' : 'tdVerz', {n: aantal(Expeditie.zwaarte(p)), s: t_(q.k).toLowerCase()}) : t_('tk_verzamel'); } if (k === 'ontdek') return t_('td_' + opdracht(p), {p: pl}); return t_(k === 'eerste' ? 'tdEerste' : 'tdExp'); }
 const reden = p => t_('tr_' + sleutel(p));
+// hoe lang zo'n tocht echt duurt: het gemiddelde van jouw eigen tochten, en tot je er een deed wat we met de speelrobot maten
+const DUUR = {verzamel: 150, ontdek: 130, expeditie: 480}, minuten = k => max(1, round((+Smid.s.tdr?.[k] || DUUR[k]) / 60));
+function gemeten(s) { const k = s.tocht, t = s.duurt; if (!DUUR[k] || !(t > 20)) return; const o = Smid.s.tdr && typeof Smid.s.tdr === 'object' ? Smid.s.tdr : (Smid.s.tdr = {}); o[k] = round(o[k] ? o[k] * .6 + t * .4 : (DUUR[k] + t) / 2); }
 
 // ---------------------------------------------------------------- begin van een landing (veld.js)
 // voor het neerzetten: welke soort is dit, en waar komt de bijzondere plek
@@ -115,7 +118,7 @@ function foto(s, cam) { const o = s.opd; if (o?.w !== 'foto' || o.klaar || !s.si
 // de plek zelf bekijken. De eerste keer op de maan kies je daar hoe je verdergaat
 function bekijk(s, q) {
   if (q !== s.site) return false; { const l = Smid.s.plk && typeof Smid.s.plk === 'object' ? Smid.s.plk : (Smid.s.plk = {}); l[sleutel(s.p)] = 1; Smid.bewaar(); } if (s.tocht !== 'eerste' || s.opd.keus) return false; s.opd.keus = 1; q.weg = true; s.wk.push(q.q.n); Klank.klaar(); const Tn = s.dk.find(o => o.s === 'keus' && o.q.tunnel), schim = () => setTimeout(() => Veld.v === s && !s.af && Jagers.schim(s), 7000);
-  Veld.kaart(q.q.n, q.q.t + '<br>' + t_('teK'), [[t_('teA'), () => { if (Tn) { Tn.zicht = true; Tn.doel = 1; Veld.baken(Tn); } af(s, 'teA1'); }, t_('teAs')], [t_('teB'), () => { Veld.pak({oranjeglas: 4}); s.opd.klaar = 1; Klank.korrel(.4); s.meldw(t_('teB1'), 5200); schim(); }, t_('teBs')]]); if (Tn) s.opd.na = schim; return true;
+  Veld.kaart(q.q.n, q.q.t + '<br>' + t_('teK'), Object.assign([[t_('teA'), () => { if (Tn) { Tn.zicht = true; Tn.doel = 1; Veld.baken(Tn); } af(s, 'teA1'); }, t_('teAs')], [t_('teB'), () => { Veld.pak({oranjeglas: 4}); s.opd.klaar = 1; Klank.korrel(.4); s.meldw(t_('teB1'), 5200); schim(); }, t_('teBs')]], {dwing: 1})); if (Tn) s.opd.na = schim; return true;
 }
 // de regel linksboven, alleen als er iets te zeggen is
 function regel(s) { const o = s.opd; if (!o) return ''; if (o.k === 'verzamel') return o.klaar ? t_('tcVolK') : t_('tdkVerz', {n: o.n, s: t_(o.s).toLowerCase()}); if (o.k === 'eerste') return t_(o.keus ? 'tdTerug' : 'tdEersteK'); if (o.klaar) return t_('tdTerug'); if (o.w === 'meten' && o.m) return t_('tdMeetK'); if (o.w === 'redden' && o.maat) return t_('tdMaatK'); return t_('tdk_' + o.w); }
@@ -123,17 +126,17 @@ function regel(s) { const o = s.opd; if (!o) return ''; if (o.k === 'verzamel') 
 const doelNu = s => { const o = s.opd; return !o || o.k === 'expeditie' ? t_('tdExp') : o.k === 'eerste' ? t_('tdEerste') : o.k === 'verzamel' ? t_('tdVerz', {n: o.n, s: t_(o.s).toLowerCase()}) : t_('td_' + o.w, {p: t_('tp_' + sleutel(s.p))}); };
 const bezig = s => { const o = s.opd; return !o || o.klaar ? 0 : o.w === 'meten' && o.m || o.k === 'verzamel' && o.f ? max(.02, o.f) : 0; };
 // levend terug: wat de opdracht oplevert
-function thuis(s) { const o = s.opd, z = s.ex?.z || 0; if (!o || !o.klaar || o.betaald) return; o.betaald = 1; const kr = {verzamel: 25, ontdek: 45, eerste: 30}[o.k] * (z + 1) || 0; if (kr) { Smid.s.kr = (+Smid.s.kr || 0) + kr; if (s.ov) s.ov.kennis += o.k === 'ontdek' ? 4 + 2 * z : 1; const q = Smid.s.tcht && typeof Smid.s.tcht === 'object' ? Smid.s.tcht : (Smid.s.tcht = {}); q[o.w || o.k] = (+q[o.w || o.k] || 0) + 1; Smid.bewaar(); } }
+function thuis(s) { gemeten(s); const o = s.opd, z = s.ex?.z || 0; if (!o || !o.klaar || o.betaald) return; o.betaald = 1; const kr = {verzamel: 25, ontdek: 45, eerste: 30}[o.k] * (z + 1) || 0; if (kr) { Smid.s.kr = (+Smid.s.kr || 0) + kr; if (s.ov) s.ov.kennis += o.k === 'ontdek' ? 4 + 2 * z : 1; const q = Smid.s.tcht && typeof Smid.s.tcht === 'object' ? Smid.s.tcht : (Smid.s.tcht = {}); q[o.w || o.k] = (+q[o.w || o.k] || 0) + 1; Smid.bewaar(); } }
 const gedaan = s => { const o = s.opd; return o?.klaar ? t_('tu_' + (o.w || o.k), {p: t_('tp_' + sleutel(s.p)), n: o.n, s: o.s ? t_(o.s).toLowerCase() : ''}) : ''; };
-return {SOORT, sleutel, bron, kies, get gekozen() { return gekozen; }, eerste, raad, nodig, opdracht, doelTekst, reden, voor, plek, minder, begin, tik, naam, knop, doe, zet, opPlek, binnen, foto, bekijk, doelNu, regel, bezig, thuis, gedaan, gehaald, MODEL};
+return {minuten, SOORT, sleutel, bron, kies, get gekozen() { return gekozen; }, eerste, raad, nodig, opdracht, doelTekst, reden, voor, plek, minder, begin, tik, naam, knop, doe, zet, opPlek, binnen, foto, bekijk, doelNu, regel, bezig, thuis, gedaan, gehaald, MODEL};
 })();
 // De kaart als je net staat: drie getallen en één doel. De rest zit achter een tik.
 const Aankomst = (() => {
 const {round} = Math, t_ = BT.t, nl = (x, d = 0) => x.toLocaleString(BT.en ? 'en-GB' : 'nl-NL', {maximumFractionDigits: d}), naam = p => p.naam === 'Maan' ? t_('uMaan') : p.naam;
 const duur = t => t < 75 ? t_('plSec', {n: round(t / 10) * 10}) : t < 90 ? t_('plMin1') : t_('plMin', {n: round(t / 60)}), stand = t => t >= 600 ? 0 : t >= 240 ? 1 : 2;
 function kaart(s, toon) {
-  const p = s.p, q = Overleven.schat(p), [z] = Metingen.van(p), h = Metingen.sprong(p.g || 9.81), kop = p.naam === 'Maan' ? t_('uMaan').replace(/^./, c => c.toUpperCase()) : p.naam, tg = (w, l, k = 0) => `<div class="o${k}"><b>${w}</b><span>${l}</span></div>`;
-  const eerst = () => toon(kop, `<div class="drie">${tg(Metingen.graden(z), t_('kGraad'))}${tg(h > 100 ? t_('kRuimte') : nl(h, 1) + ' m', t_('kSprong'))}${tg(q.t >= 600 ? t_('kLang') : duur(q.t), t_('kTijd'), stand(q.t))}</div><p class="kdoel"><small>${t_('kDoel')}</small>${Tocht.doelNu(s)}</p>`, [[t_('kGa'), () => 0], [t_('kMeer', {n: naam(p)}), meer]], 'land'), meer = () => { toon(kop, s.meer(), [[t_('kGa'), () => 0]], 'land'); };
+  const p = s.p, q = Overleven.schat(p), [z] = Overleven.temp(p), lucht = s.duur / Overleven.adem(s), pak = q.t < lucht, tt = pak ? q.t : lucht, h = Metingen.sprong(p.g || 9.81), kop = p.naam === 'Maan' ? t_('uMaan').replace(/^./, c => c.toUpperCase()) : p.naam, tg = (w, l, k = 0) => `<div class="o${k}"><b>${w}</b><span>${l}</span></div>`;
+  const eerst = () => toon(kop, `<div class="drie">${tg(Metingen.graden(z), t_('kGraad'))}${tg(h > 100 ? t_('kRuimte') : nl(h, 1) + ' m', t_('kSprong'))}${tg(duur(tt), t_(pak ? 'kTijd' : 'kLucht'), pak ? stand(q.t) : 0)}</div><p class="kdoel"><small>${t_('kDoel')}</small>${Tocht.doelNu(s)}</p>`, [[t_('kGa'), () => 0], [t_('kMeer', {n: naam(p)}), meer]], 'land'), meer = () => { toon(kop, s.meer(), [[t_('kGa'), () => 0]], 'land'); };
   eerst();
 }
 return {kaart, duur, stand};

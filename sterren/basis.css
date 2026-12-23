@@ -58,3 +58,6 @@
 @media(orientation:portrait) and (max-height:700px){#bbar button{min-height:62px}#bbar .ic{width:36px;height:36px}#bdok .bs p{font-size:15px}.gez{width:48px!important;height:48px!important}#bdok,#bsier{max-height:66%}}
 @media(min-width:700px) and (orientation:portrait){#bhud{right:calc(var(--r) + 116px)}#basis #bniv{flex:0 1 240px;margin:0}#bdok,#bsier,#bpan{max-width:640px;margin:auto}}
 .rust #bmerk .klaar .ic{animation:none}
+
+#basis #bmid:not([hidden]){position:absolute;left:50%;top:44%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 10px;border-radius:26px;background:var(--c);box-shadow:0 4px 0 var(--s),0 8px 20px #0006;white-space:nowrap}#bmid .ic{width:36px;height:36px}
+.pr small{display:inline;margin-left:3px;font:500 14px/1.1 "Instrument Sans",sans-serif;color:var(--d2)}.pr.mis small{color:inherit}
