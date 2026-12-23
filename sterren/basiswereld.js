@@ -65,12 +65,19 @@ function opbouw() {
     if (k === 'gast') continue; const w = bouwt(k), er = staat(k); let g = null;
     if (k === 'schip') { zet('haven', x, z, 0, 1).visible = Smid.geb('haven'); if (bouwt('haven')) { const s = zet('steiger', x - 2.6, z + 2.4, .3, 1); s.scale.setScalar(.4); } g = zet('schip', x, z, ry, 1); g.position.y = Smid.geb('haven') ? .3 : 0; g.scale.setScalar(1.12); }
     else if (k === 'vracht') { if (!er) continue; g = zet('vrachtplek', x, z, 0, 1); bouw.vrachtraket = zet('vrachtraket', x, z, ry, 1); bouw.vrachtraket.position.y = .24; }
-    else if (k === 'sonde') { g = zet('sondeplek', x, z, 0, 1); if (Smid.s.sonde == null || Smid.sondeKlaar()) { const s = new T.Group(); Gebouwen.gebruik(b); const q = b.sat(); q.scale.setScalar(.27); q.position.y = 1; q.traverse(o => { if (o.isMesh) o.castShadow = true; }); s.add(q); s.position.set(x, 0, z); groep.add(s); bouw.sondeZelf = s; } }
+    else if (k === 'sonde') { g = zet('sondeplek', x, z, 0, 1); if (Smid.s.sonde == null || Smid.sondeKlaar()) { const s = new T.Group(); Gebouwen.gebruik(b); const q = b.sat(); q.scale.setScalar(.27); q.position.y = 1; q.traverse(o => { if (o.isMesh) o.castShadow = true; }); s.add(plet(q)); s.position.set(x, 0, z); groep.add(s); bouw.sondeZelf = s; } }
     else if (w && w.n === 1) g = zet('steiger', x, z, ry * .5, 1); else if (er) { g = zet(k, x, z, ry, NIV.includes(k) ? Werf.niveau(k) : 1); if (w) { const s = zet('steiger', x + 2.6, z + 1.6, .4, 1); s.scale.setScalar(.5); } } else if (magNu(k)) g = zet('kavel', x, z, 0, 1); else continue;
     g.naam = k; bouw[k] = g;
   }
   if (Smid.geb('garage')) { const [x, z] = PLAATS.garage, g = zet('kar', x + 1.5, z + 3.4, 1.1, 1); bouw.kar = g; }
-  bedden(); vitrines(); robotModel(); bezoek(); versier(); kleurGrond(); lichtjes(); schaduwAan();
+  smelt(); bedden(); vitrines(); robotModel(); bezoek(); versier(); kleurGrond(); lichtjes(); schaduwAan();
+}
+// een model uit losse delen wordt één vorm, met de kleur in de punten
+function plet(g) { g.updateMatrixWorld(true); const V = Vorm.maak(); g.traverse(o => { if (!o.isMesh) return; const q = o.geometry.clone().applyMatrix4(o.matrixWorld), m = Array.isArray(o.material) ? o.material[0] : o.material; if (!q.attributes.normal) q.computeVertexNormals(); V.zet(q, m.color?.getHex() ?? 0xffffff, 0, 0, 0, {m: 'glans'}); }); return V.klaar(); }
+// platforms, lege plekken en de wagen staan altijd stil: samen één vorm per materiaal, dat scheelt tekenopdrachten
+const STIL = ['haven', 'vrachtplek', 'sondeplek', 'kavel', 'kar']; function smelt() {
+  const d = new Map(); for (const g of [...groep.children]) { if (!STIL.includes(g.soort) || !g.visible) continue; g.updateMatrixWorld(true); for (const m of [...g.children]) { if (!m.isMesh) continue; const l = d.get(m.material) || {p: [], n: [], c: [], s: m.castShadow, r: m.receiveShadow}; d.set(m.material, l); const q = m.geometry; q.applyMatrix4(m.matrixWorld); for (const [k, a] of [['p', 'position'], ['n', 'normal'], ['c', 'color']]) l[k].push(q.attributes[a].array); g.remove(m); q.dispose(); } }
+  for (const [mat, l] of d) { const q = new T.BufferGeometry(); for (const [k, a] of [['p', 'position'], ['n', 'normal'], ['c', 'color']]) { const u = new Float32Array(l[k].reduce((s, x) => s + x.length, 0)); let i = 0; for (const x of l[k]) { u.set(x, i); i += x.length; } q.setAttribute(a, new T.BufferAttribute(u, 3)); } const m = new T.Mesh(q, mat); m.castShadow = l.s; m.receiveShadow = l.r; groep.add(m); }
 }
 const schaduwAan = () => { ren.shadowMap.needsUpdate = true; };
 // warme lichtplekken op de grond en donkere vlekken onder gebouwen, allebei in één opdracht
