@@ -22,7 +22,7 @@ try:
    BW,BH=map(int,mt.split('x'));R=BH>BW
    def nieuw(oud=None,taal='nl'):
     c=b.new_context(viewport={'width':BW,'height':BH},has_touch=True,is_mobile=True,device_scale_factor=2,locale='nl-NL',timezone_id='Europe/Amsterdam',service_workers='block');g=c.new_page();g.set_default_timeout(60000);g.on('pageerror',lambda e:(F.append(str(e)),print('FOUT',str(e)[:300],(e.stack or '')[:300],flush=True)))
-    g.add_init_script("if(!localStorage.getItem('sterren.smid')&&%s)localStorage.setItem('sterren.smid',JSON.stringify(%s));localStorage.setItem('sterren.taal','%s')"%('true' if oud else 'false',json.dumps(oud or {}),taal));g.goto('http://localhost:8193/');g.wait_for_selector('#start:not([hidden])');g.evaluate("document.getElementById('zonder').click();__sterren.App.basis()");g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc&&laad.hidden");g.evaluate("if(window.bkaart)bkaart.hidden=true");return c,g
+    g.add_init_script("if(!localStorage.getItem('sterren.smid')&&%s)localStorage.setItem('sterren.smid',JSON.stringify(%s));localStorage.setItem('sterren.taal','%s')"%('true' if oud else 'false',json.dumps(oud or {}),taal));g.goto('http://localhost:8193/');g.wait_for_selector('#start:not([hidden])');g.evaluate("window.Hemel&&(Hemel.gebeurtenis=()=>null);document.getElementById('zonder').click();__sterren.App.basis()");g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc&&laad.hidden");g.evaluate("if(window.bkaart)bkaart.hidden=true");return c,g
    def sh(g,n):
     f=f'{U}/{mt}-{n}.png';g.screenshot(path=f)
     if g.evaluate("document.body.classList.contains('kantel')"):Image.open(f).rotate(90,expand=True).save(f)

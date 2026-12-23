@@ -28,6 +28,8 @@ jobs:
         run: |
           cp -r sterren /tmp/app
           if [ "${{ matrix.test }}" != versietest ]; then pip install --quiet --break-system-packages playwright pillow ephem; google-chrome --version; fi
+          # deze machine heeft geen grafische kaart. Tests die naar het beeld kijken tekenen echt, de rest slaat alleen het tekenen over
+          case "${{ matrix.test }}" in versietest|regels|beeldtest|rooktest|eerstelandingtest|standtest|fouttest|oudtest) ;; *) python3 sterren-dev/zonderbeeld.py /tmp/app ;; esac
       - name: Test
         run: |
           draai() {
