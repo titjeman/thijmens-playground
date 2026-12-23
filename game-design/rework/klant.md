@@ -53,3 +53,40 @@ De eerste minuut in de basis met de vinger, Apollo 17 en de keuze bij het gat, d
 
 ## Vijf sterren?
 Nee, drie: het ziet er beter uit dan ik verwachtte, maar een app die bij een dubbele tik wegvliegt en mij bij doodgaan meer geeft dan bij winnen, krijgt van mij nu geen vijf.
+
+---
+
+# Wat er met de 25 punten gebeurde (bouwer "herstel", 23 december 2026)
+
+Alles hieronder zit in branch `rework-herstel`. Test: `beurt python3 sterren-dev/klanttest.py sterren /tmp/klanttest` (echte tikken, vegen en de echte terugknop; derde argument `1,5` doet alleen die punten).
+
+| # | Gedaan |
+|---|---|
+| 1, 5 | Eén oplossing in `tik.js`, dat vóór alle andere scripts luistert. Gaat er door je tik een scherm open of dicht, dan telt een tik op de knop die daardoor onder je vinger verscheen 0,4 tel niet. Knoppen die er al stonden, reageren meteen, dus oogsten, scannen, springen, vegen en snel op + tikken blijven even snel. Geen lijst van schermen: nieuwe schermen doen vanzelf mee. Vlakken die zelf op vingers letten vragen `Tik.mag()` |
+| 2 | Terug sluit hooguit de kaart. Een vraag blijft onbeantwoord, en de ene kaart waar je móet kiezen (Apollo 17) blijft liggen. Weggaan loopt altijd via `einde()`. Nog twee gratis ontsnappingen dichtgemaakt: ver weg met een lege rugzak mocht je meteen opstijgen (nu ook 45 tellen), en via Pauze sloeg je het warmdraaien van de motoren over |
+| 3 | Vlak voor vertrek wordt je hele stand bewaard (`sterren.smid.vlucht`). Valt de app weg tijdens een landing, dan sta je weer precies daar: brandstof, voorraad en uitleg terug, niets van die tocht gehouden. Op je basis staat één regel uitleg. Je kunt je dood dus wegherladen, maar je houdt er niets aan over |
+| 4 | Kaarten op de basis passen altijd: wat te lang is schuift binnenin, de knop blijft staan. Plat staat de kop naast de ster. Nagekeken op 844x390, 844x340, 667x375 en 393x700 |
+| 6 | Ervaring komt pas als de tocht voorbij is (`Niveau.tocht`). Levend: 3,5 tot 6% van je balk (minstens 22), 40% extra met je opdracht, plus nieuwe soorten. Opgehaald: de helft. Dood: 12%, en nieuwe soorten tellen dan niet. De trap vanaf niveau 6 is steiler gemaakt; oude opslag komt op hetzelfde punt van dezelfde balk uit |
+| 7 | "Hun wereld staat vanavond boven jouw huis: vandaag een kwart extra", en alleen "nu" als het nu zo is |
+| 8 | "Vandaag de hele dag dubbele buit, want Mars staat vanaf 23:30 boven jouw huis" |
+| 9 | Elke landing telt meteen als bezocht, in het sterrenboek en in je logboek |
+| 10 | `Klanten.zin()`: elke zin die over een product gaat, hoort bij dat product. Voor elk product is er een eigen zin bij |
+| 11 | De opmaak van een lijst met overkomsten (`.over`) raakte per ongeluk elke knop zodra een infopagina boven het spel lag. Nu geldt hij alleen voor die lijst |
+| 12 | Eén bron (`Overleven.temp`) voor kaart, planscherm en thermometer. Mars koelt nu af tot −125° in plaats van −175° en komt in een storm nooit onder −140°. De grens van −153° is de waarde uit deze lijst, niet opnieuw opgezocht. Gevolg: Mars is iets milder |
+| 13 | De versiering verschijnt op een vrije plek, ruim naast en voor gebouwen, en het beeld schuift erheen |
+| 14 | "3 minuten lucht per tank", of hoe lang je pak het volhoudt als dat korter is. De meters staan al goed voor je de kaart leest |
+| 15 | De knop heet Inladen, de vraag zegt wat je opdracht was, en het eindscherm "Geen stenen bij je, maar je opdracht is gehaald". Verlies je spullen bij een greep en ga je daarna dood, dan liggen ze in je achtergelaten rugzak en staan ze in de lijst |
+| 16 | Enter opent het bovenste resultaat, op beide plekken |
+| 17 | Ga je naar je basis, dan sluit alles wat in de hemel openstond |
+| 18 | Schuiven en zoomen werkt ook als je op een belletje begint. Staat er geen gebouw meer in beeld, dan komt er een knop Terug naar je basis |
+| 19 | Namen bij alle prijzen, bij de vakken van Inpakken en bij de tekens tijdens een landing. Op schermen smaller dan 800 punten vallen die laatste woorden weg zodra er meer dan drie tekens staan |
+| 20 | Brandstof is een getal van je tank (100 van 150) in plaats van procenten. Sterrenlicht, glinsters, de sonde en het onderzoek van een wereld worden uitgelegd waar ze staan |
+| 21 | Dagdoelen groeien mee: meer grondstof, krediet (op niveau 17: 56) en 2% van je balk. Alle drie af geeft vanaf niveau 10 titanium en goud |
+| 22 | Hooguit één epische of legendarische plek per landing, en nog een als je heel lang blijft. Alleen bij een sterrenalarm ligt er meer |
+| 23 | Garage en antenne vertellen iets wat je kunt gebruiken en hebben werkende, oranje knoppen |
+| 24 | Het verhaal van een zwerm komt één keer. Daarna staat er alleen nog wat je vanavond buiten ziet, met de maan erbij als die fel schijnt |
+| 25 | Wie nog nooit landde, begint altijd op de maan met uitleg, langs welke weg je ook komt |
+
+**De drie saaiste momenten**
+- (a) `terugweg.js`: heb je wat je zocht, dan slaat er naast je pad iets in (warm ijzer, maar alles in de buurt hoort het), of er loopt een spoor van kleine vondsten langs een omweg. Eén keer per landing. De tijden bij de tochten zijn een schatting tot je er zelf een deed, daarna je eigen gemiddelde.
+- (c) Klein spul dat je al kent, raap je in het voorbijgaan op. De rest pak je met een tik. Een ader hak je los in twee of drie tikken, met lawaai. Een kaart komt alleen bij je allereerste vondst en bij iets nieuws dat zeldzaam of beter is; ander nieuws is één regel met een plaatje.
