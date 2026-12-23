@@ -39,6 +39,8 @@ try:
    # wijds
    g.evaluate("Veld.v.x=18;Veld.v.z=14;Veld.v.yaw=2.2;Veld.v.pit=.12");W(1200);sh(n+'_wijd')
    g.evaluate("(()=>{Veld.v.tas={};Veld.v.kg=0;Veld.v.x=0;Veld.v.z=6})()");g.evaluate("vterug.click();document.querySelector('[data-d=stop]')?.click()");W(200);g.evaluate("document.querySelector('#vkaart .vk button').click()");W(400)
+   # op een gevaarlijke wereld draaien eerst de motoren warm: laat die klok hier aflopen, zoals een speler die het uithoudt
+   if g.evaluate("!!Veld.v?.ex?.vertrek"):g.evaluate("Veld.v.ex.vertrek=1");g.wait_for_function("!!Veld.v?.ex?.klaarV",timeout=60000);g.evaluate("Veld.v.x=0;Veld.v.z=6;Veld.v.o2=1;vterug.click();document.querySelector('[data-d=stop]')?.click()");W(300);g.evaluate("document.querySelector('#vkaart .vk button').click()");W(500)
    if i==0: sh('2uit')
    g.evaluate("document.querySelector('[data-u=verder]').click()");W(700);assert g.evaluate("veld.hidden"),w+' sluit niet'
   g.evaluate("__sterren.App.terug()");W(800);sh("30terug");print('klassen',g.evaluate("document.body.className"))
