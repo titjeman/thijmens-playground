@@ -14,6 +14,7 @@ Object.assign(BT.N, {
   plKost: ['vlucht kost {n}', 'flight costs {n}'], tankVan: ['{n} van {m}', '{n} of {m}'],
   // naar het midden van je basis
   bdMid: ['Terug naar je basis', 'Back to your base'],
+  bdPlat: ['Je basis is opnieuw ingedeeld. Al je versieringen staan er nog.', 'Your base has a new layout. All your decorations are still here.'],
   // garage en antenne
   gaT: ['Je wagen staat bij elke landing klaar. Hij rijdt ruim 50 km per uur en rijdt een minuut op een volle accu. Bij de lander laadt hij op.', 'Your rover is waiting at every landing. It does over 50 km an hour and runs for a minute on a full battery. It recharges at the lander.'],
   gaCab: ['Met een cabine schuil je erin tegen kou, hitte en straling.', 'With a cabin you can shelter inside from cold, heat and radiation.'], gaCabJa: ['Je wagen heeft een cabine. Daarin ben je veilig voor kou, hitte en straling.', 'Your rover has a cabin. Inside you are safe from cold, heat and radiation.'], gaCabK: ['Cabine maken', 'Build a cabin'],

@@ -55,7 +55,7 @@ function ontgrendel(k) {
   // de eerste drie staan er meteen, daarna kies je zelf een plek bij Versieren
   const p = hemelding() < 3 && Mooi.staat().length < Mooi.MAX ? VOORAAN.find(q => Mooi.past(k, ...q)) || Mooi.plek(k, 2, 9) : null; if (p) Mooi.staat().push({k, x: p[0], z: p[1], d: 0, c: 0}); else Mooi.berging()[k] = (Mooi.berging()[k] || 0) + 1; h.nw.push(k); return true;
 }
-const VOORAAN = [[-3, 8.5], [4.2, 8.5], [-3.5, 12], [4.5, 12], [-10.5, 11], [10.5, 10]];
+const VOORAAN = [[-9, 14], [9, 13.5], [-9.5, 4], [9.5, 4], [-12, 14], [12, 13.5]];
 let laatst = null;
 function vond(o, hoe = 'oog') {
   laatst = null; if (o.soort === 'sat' && o.nr !== 25544) return null; const e = echt(o); if (!e.ja) return {o, nee: e.nee, hoe}; const h = S(), d = dag(); if (h.av?.d !== d || !Array.isArray(h.av.l)) h.av = {d, l: []}; if (h.av.l.includes(o.id)) return {o, al: 1, hoe};
