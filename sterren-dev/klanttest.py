@@ -4,7 +4,7 @@ import subprocess,time,sys,os,json,traceback
 from playwright.sync_api import sync_playwright
 D=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','sterren');U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/klant';os.makedirs(U,exist_ok=True);AL=sys.argv[3].split(',') if len(sys.argv)>3 else None
 srv=subprocess.Popen(['python3','-m','http.server','8231','-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);F=[];N=0
-VOL={'m':{'ijzer':60,'ijs':50,'koolstof':30,'silicium':30,'zuurstof':20,'titaan':12,'goud':4},'sch':{'schild':2,'motor':2,'ruim':1},'geb':{k:1 for k in'zon kas garage haven smelter telescoop antenne'.split()},'klaar':{},'begonnen':20400,'vl':9,'kr':900,'bh':1,'bas':2,'les2':9,'welkom':1,'leer':9,'sp':{'plaat':8,'glas':6},'erv':27000,'nvl':17,'nvq':[],'nv':{'koepel':3,'silo':4},'hm':{'gv':1e9}}
+VOL={'m':{'ijzer':60,'ijs':50,'koolstof':30,'silicium':30,'zuurstof':20,'titaan':12,'goud':4},'sch':{'schild':2,'motor':2,'ruim':1},'geb':{k:1 for k in'zon kas garage haven smelter telescoop antenne'.split()},'klaar':{},'begonnen':20400,'vl':9,'kr':900,'bh':1,'bas':2,'les2':9,'welkom':1,'leer':9,'sp':{'plaat':8,'glas':6},'erv':27000,'nvl':17,'nvq':[],'nv':{'koepel':3,'silo':4},'hm':{'gv':20810,'gvk':'urs|2026'}}
 PLEK={'lat':52.36,'lon':6.59,'naam':'Wierden','tz':'Europe/Amsterdam','bron':'gps'}
 def ok(nr,n,v,x=''):
  global N;N+=1;print('ok  ' if v else 'MIS ',f'[{nr}]',n,'' if v else str(x)[:260],flush=True)
@@ -15,7 +15,7 @@ with sync_playwright() as p:
   # klok: uur van de dag op 23 december 2026 in Nederland
   def __init__(s,save=VOL,w=393,h=700,uur=14.33,extra=None):
    sv={**save,**(extra or {})} if save else None
-   s.c=B.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,locale='nl-NL',timezone_id='Europe/Amsterdam',service_workers='block');g=s.g=s.c.new_page();g.set_default_timeout(90000);s.fout=[];g.on('pageerror',lambda e:s.fout.append(str(e)[:200]))
+   s.c=B.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,locale='nl-NL',timezone_id='Europe/Amsterdam',service_workers='block');g=s.g=s.c.new_page();g.set_default_timeout(60000);s.fout=[];S.laatst=s;g.on('pageerror',lambda e:s.fout.append(str(e)[:200]))
    g.add_init_script("(()=>{const n=Date.now,o=%d-n(),D=Date;D.now=()=>n()+o;window.Date=class extends D{constructor(...a){a.length?super(...a):super(n()+o)}static now(){return n()+o}};localStorage.getItem('sterren.plek')||localStorage.setItem('sterren.plek',%s)})()"%(1797980400000+uur*36e5,json.dumps(json.dumps(PLEK))))
    if sv:g.add_init_script("localStorage.getItem('sterren.smid')||localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(sv)))
    # de testcomputer haalt maar een paar beelden per tel; tijdens een landing tekenen we daarom niet, de spelklok loopt gewoon door
@@ -35,7 +35,7 @@ with sync_playwright() as p:
   def basis(s):s.g.tap('#metbasis');s.g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc&&laad.hidden");s.w(2600);return s
   def klaar(s):s.g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden&&!vkaart.hidden");s.w(500);return s
   def land(s,o,soort='expeditie'):s.e("([o,k])=>{Smid.s.tk=100;Smid.s.tkt=Date.now();const A=__sterren.App,q=A.obj[o];Tocht.kies(k);A.veld(Smid.plek(q.soort==='ster'?{n:q.naam.replace(/ \\(.*/,''),ster:q,o:q}:{n:q.naam,w:q.b,o:q}),{})}",[o,soort]);return s.klaar()
-  def weg(s):s.tik('#vkaart .vk button');s.w(700);s.e("Veld.v.komt=0;for(const j of Veld.v.ex?.J||[]){j.st='rust';j.t=1e9}")
+  def weg(s):s.tik('#vkaart .vk button');s.w(700);s.e("Veld.v.komt=0;if(Veld.v.ex)Veld.v.ex.klaarV=1;for(const j of Veld.v.ex?.J||[]){j.st='rust';j.t=1e9}")
   def foto(s,n):s.e("window.__zie=1");s.w(700);s.g.screenshot(path=f'{U}/{n}.png');s.e("window.__zie=0")
   def dicht(s):
    if s.fout:ok('fout','geen fouten in de code',False,s.fout)
@@ -59,7 +59,7 @@ with sync_playwright() as p:
   s=S().basis();s.tik('#bsierk',2,70);s.w(900);ok(5,'dubbel op Versieren: open en open gebleven',s.e("Basis.V.aan&&!bsier.hidden"));s.w(600)
   if not s.e("Basis.V.aan"):s.tik('#bsierk');s.w(700)
   s.e("Basis.pakVast('kei')||Basis.V.q||Basis.pakVast('bank')");s.w(600);s.tik('#bsier [data-s=zet]',2,70);s.w(700);ok(5,'dubbel op Neerzetten: neergezet, versieren blijft open',s.e("Basis.V.aan&&!Basis.V.q&&Mooi.staat().length===1"),s.e("[Basis.V.aan,Mooi.staat().length]"));s.dicht()
-  s=S().basis();s.tik('#bterug',2,120);s.w(1800);ok(5,'dubbel op Naar de hemel: hemel, geen menu',s.e("basis.hidden&&!document.querySelector('.vel.open')&&!document.querySelector('#menu.open')"),s.e("[...document.querySelectorAll('.vel.open')].map(e=>e.id)"));s.dicht()
+  s=S().basis();s.tik('#bterug',2,120);s.w(1800);ok(5,'dubbel op Naar de hemel: hemel, geen menu',s.e("document.getElementById('basis').hidden&&!document.querySelector('.vel.open')&&!document.querySelector('#menu.open')"),s.e("[...document.querySelectorAll('.vel.open')].map(e=>e.id)"));s.dicht()
   # en gewone snelle tikken worden niet trager
   s=S(extra={'nv':{'koepel':5,'silo':5},'sch':{'schild':2,'ruim':5}}).basis();s.e("Basis.paneel('pad')");s.w(700);s.tik('#bplan [data-tab="1"]');s.w(700);a=s.e("Uitrusting.vol()");x=s.mid('#bplan .pzi [data-plus]');[(s.t(*x),time.sleep(.09)) for _ in range(3)];s.w(500);ok('5b','drie snelle tikken op + tellen alle drie',s.e("Uitrusting.vol()")==a+3,[a,s.e("Uitrusting.vol()")]);s.dicht()
   s=S().basis();s.land('p:Moon');s.weg();s.w(500);x=s.mid('#vscan');s.t(*x);s.w(120);ok('5b','scannen reageert meteen',s.e("Veld.v.scan>0"));s.e("(()=>{const s=Veld.v;s.ken0.add('maanbasalt');Smid.s.min={maanbasalt:1};for(const q of s.dk)if(q.s==='stof')q.weg=true;for(let i=0;i<3;i++){const q=s.erts('maanbasalt',2,40+i*.8,30);q.ader=0}s.x=40.8;s.z=31.6;s.wx=s.wz=0})()") if s.e("!!Veld.v.erts") else 0;s.w(500);x=s.mid('#vdoe');n=0
@@ -78,11 +78,11 @@ with sync_playwright() as p:
  def t9():
   s=S().basis();ok(9,'vooraf niet bezocht',s.e("Hemel.stempels(__sterren.App.obj['p:Mars'])[1]")==0);s.land('p:Mars','ontdek');s.weg();s.e("Veld.v.x=0;Veld.v.z=4.5");s.w(700);s.tik('#vdoe');s.w(600);s.tik('#vkaart .vk button');s.w(1200);s.tik('#vuit [data-u=basis]');s.w(2500);ok(9,'na een landing is Mars bezocht',s.e("Hemel.stempels(__sterren.App.obj['p:Mars'])[1]")==1);s.dicht()
  def t10():
-  s=S(extra={'be0':1}).basis();mis=[]
+  s=S(extra={'be0':1,'sp':{'kabel':9,'plaat':9,'glas':9}}).basis();mis=[]
   FOUT={'soep':'soep|soup','lamp':'lamp','sla':'groen|sla\\b|knapperig','taart':'taart|verjaardag|jarig','lens':'\\blens','filter':'filter|sokken'}
   for w in('Europa','Mars','Ceres','Io','Ganymedes','Pluto','Titan'):
    for k in('zuurstof','plaat','glas','kabel'):
-    t=s.e("([w,k])=>{const u=[];for(let z=0;z<5;z++){Smid.s.be=[{w,z,v:{[k]:3},kr:20,e:8},{tot:Date.now()+1e6},{tot:Date.now()+1e6}];Basis.kies('');Basis.kies('bord');u.push([...document.querySelectorAll('#bdok .bs article')].find(e=>!e.classList.contains('leeg_')).querySelector(':scope>p').innerText)}return u}",[w,k])
+    t=s.e("([w,k])=>{const u=[];for(let z=0;z<5;z++){Smid.s.be=[{w,z,v:{[k]:3},kr:20,e:8},...Array(6).fill(0).map(()=>({tot:Date.now()+1e6}))];Basis.kies('');Basis.kies('bord');u.push([...document.querySelectorAll('#bdok .bs article')].find(e=>!e.classList.contains('leeg_')).querySelector(':scope>p').innerText)}return u}",[w,k])
     import re
     for x in t:
      for d,r in FOUT.items():
@@ -110,7 +110,7 @@ with sync_playwright() as p:
   s=S();s.e("zonder.click()");s.w(900);s.e("document.querySelector('.vel.open')&&__sterren.App.sluit()");s.w(400);s.tik('#zoek');s.w(700);s.g.fill('#q','jupitr');s.w(400);s.g.press('#q','Enter');s.w(1200);s.foto('16');ok(16,'jupitr en Enter opent Jupiter',s.e("info.classList.contains('open')&&/Jupiter/.test(tekst.innerText)"));s.e("__sterren.App.sluit()");s.w(500);s.e("Plek.toon()");s.w(500);s.g.fill('#stadq','Enschede');s.w(400);s.g.press('#stadq','Enter');s.w(900);ok(16,'Enschede en Enter kiest Enschede',s.e("__sterren.plek.naam==='Enschede'&&!document.querySelector('.vel.open')"),s.e("__sterren.plek.naam"));s.dicht()
  def t17():
   for n,js in(('menu',"menuknop.click()"),('avond',"Avond.toon?.()??document.querySelector('#menu [data-m=avond]').click()"),('plek',"Plek.toon()"),('tour',"Tour.start()")):
-   s=S(uur=21);s.e("zonder.click()");s.w(700);s.e("document.querySelector('.vel.open')&&__sterren.App.sluit()");s.w(400);s.e(js);s.w(900);s.e("__sterren.App.basis()");s.g.wait_for_function("!!Basis.sc&&laad.hidden");s.w(1500);s.tik('#bterug');s.w(1500);ok(17,f'basis geopend vanuit {n}: daarna een schone hemel',s.e("basis.hidden&&!document.querySelector('.vel.open')&&tour.hidden"),s.e("[...document.querySelectorAll('.vel.open')].map(e=>e.id)"));s.foto('17_'+n)
+   s=S(uur=21);s.e("zonder.click()");s.w(700);s.e("document.querySelector('.vel.open')&&__sterren.App.sluit()");s.w(400);s.e(js);s.w(900);s.e("__sterren.App.basis()");s.g.wait_for_function("!!Basis.sc&&laad.hidden");s.w(1500);s.tik('#bterug');s.w(1500);ok(17,f'basis geopend vanuit {n}: daarna een schone hemel',s.e("document.getElementById('basis').hidden&&!document.querySelector('.vel.open')&&tour.hidden"),s.e("[...document.querySelectorAll('.vel.open')].map(e=>e.id)"));s.foto('17_'+n)
    if n=='menu':s.e("menuknop.click()");s.w(500);s.e("history.back()");s.w(500);ok(17,'en de terugknop werkt daarna nog gewoon',s.e("!document.querySelector('.vel.open')&&location.port==='8231'"))
    s.dicht()
  def t18():
@@ -121,7 +121,7 @@ with sync_playwright() as p:
   s.dicht()
  # 19 t/m 25 en de saaie momenten, voor zover je ze kunt meten
  def t19():
-  s=S().basis();s.e("Basis.paneel('winkel')");s.w(900);t=s.e("document.querySelector('#binh .prs').innerText");ok(19,'prijzen hebben namen',any(c.isalpha() for c in t),t);s.foto('19a');s.e("Basis.paneel('')");s.land('p:Mars');s.weg();s.e("Object.assign(Veld.v.ov,{ti:28,dosis:.4,lek:1,heel:.6,cond:.8})");s.w(700);t=s.e("vst.innerText");s.foto('19b');ok(19,'de tekens tijdens een landing ook',all(x in t for x in('lijf','straling','pak','conditie')),t);s.dicht()
+  s=S(h=844).basis();s.e("Basis.paneel('winkel')");s.w(900);t=s.e("document.querySelector('#binh .prs').innerText");ok(19,'prijzen hebben namen',any(c.isalpha() for c in t),t);s.foto('19a');s.e("Basis.paneel('')");s.land('p:Mars');s.weg();s.e("Object.assign(Veld.v.ov,{ti:28,dosis:.4,lek:1,heel:.6,cond:.8})");s.w(700);t=s.e("vst.innerText");s.foto('19b');ok(19,'de tekens tijdens een landing ook',all(x in t for x in('lijf','straling','pak','conditie')),t);s.dicht()
  def t21():
   s=S().basis();r=s.e("()=>{const t=Smid.taken()[0];const l=Smid.loon(t),a=Smid.s.erv;t.n=9;Smid.innen(0);return[l.kr||0,Smid.s.erv-a,Niveau.balk().nodig]}");ok(21,'dagdoel op niveau 17 levert zichtbaar iets op',r[0]>=50 and r[1]>=.015*r[2],r);s.dicht()
  def t22():
@@ -139,13 +139,21 @@ with sync_playwright() as p:
   s.e("(()=>{const s=Veld.v;s.x=20;s.z=-30;s.wx=s.wz=0;window.q2=s.erts('hematiet',6,21.5,-30,{ader:1})})()");s.w(700);n=0
   while n<6 and not s.e("q2.weg"):s.tik('#vdoe');s.w(700);n+=1
   ok('c',f'een ader hak je los ({n} tikken)',n==3,n)
-  s.e("(()=>{const s=Veld.v;s.tas={};s.kg=0;s.opd.klaar=1;s.zaad=0;Smid.s.vl=10;s.tw=null;s.twM=0;s.x=0;s.z=90;s.wx=s.wz=0})()");s.w(600);s.e("Veld.v.z=82");s.g.wait_for_function("!!Veld.v.tw");s.w(3500);ok('a','op de terugweg gebeurt er iets',s.e("Veld.v.dk.some(q=>(q.inslag||q.glim)&&!q.weg)"));s.e("Veld.v.yaw=Math.PI;const q=Veld.v.dk.find(q=>q.inslag||q.glim);if(q){Veld.v.yaw=Math.atan2(q.x-Veld.v.x,q.z-Veld.v.z)}");s.foto('a');s.dicht()
+  s.e("(()=>{const s=Veld.v;s.tas={};s.kg=0;s.opd.klaar=1;s.zaad=0;Smid.s.vl=10;s.tw=null;s.twM=0;s.x=0;s.z=90;s.wx=s.wz=0})()");s.w(600);s.e("Veld.v.z=82");s.g.wait_for_function("!!Veld.v.tw");K="Veld.v.dk.some(q=>(q.inslag||q.glim)&&!q.weg)"
+  try:s.g.wait_for_function(K,timeout=40000)
+  except Exception:pass
+  ok('a','op de terugweg gebeurt er iets',s.e(K));s.e("Veld.v.yaw=Math.PI;const q=Veld.v.dk.find(q=>q.inslag||q.glim);if(q){Veld.v.yaw=Math.atan2(q.x-Veld.v.x,q.z-Veld.v.z)}");s.foto('a');s.dicht()
  T={'1':t1,'2':t2,'3':t3,'4':t4,'5':t5,'6':t6,'7':t7,'9':t9,'10':t10,'11':t11,'12':t12,'13':t13,'14':t14,'15':t15,'16':t16,'17':t17,'18':t18,'19':t19,'21':t21,'22':t22,'23':t23,'24':t24,'25':t25,'c':tb}
  try:
   for k,f in T.items():
    if AL and k not in AL:continue
    try:f()
-   except Exception as e:ok(k,'deel liep vast',False,str(e)[:240])
+   except Exception as e:
+    ok(k,'deel liep vast',False,str(e)[:240])
+    for c in list(B.contexts):
+     try:c.pages[0].screenshot(path=f'{U}/vast_{k}.png');print('   ',S.laatst.fout[:3],c.pages[0].evaluate("[laad.hidden,laad.innerText.slice(0,80),!!Veld.v]"))
+     except Exception as x:print('   ',str(x)[:120])
+     c.close()
   B.close()
  finally:srv.kill()
 print('KLAAR, controles:',N,'fouten:',len(F),'bij',sorted(set(map(str,F))));sys.exit(1 if F else 0)

@@ -2,15 +2,15 @@
 // Een tweede tik op die nieuwe knop telt even niet. Knoppen die er al stonden, reageren altijd meteen: oogsten, scannen, springen en vegen worden dus niet trager.
 // Dit bestand luistert vóór alle andere en hoeft geen enkel scherm bij naam te kennen.
 const Tik = (() => {
-const DICHT = 420, VER = 250, BIJ = 64; // ms op dezelfde plek, ms ergens anders op een nieuw scherm (sneller kan niemand een nieuw scherm lezen), punten
-const KNOP = 'button,a[href],input,select,summary,label,[role=button],[data-b],[data-o],[data-k]', nieuw = new WeakMap(); let weg = -1e9, vorig = null, neer = null; const vingers = new Map();
+const DICHT = 420, VER = 250, BIJ = 64, KORT = 1500; // ms op dezelfde plek, ms ergens anders op een nieuw scherm (sneller kan niemand een nieuw scherm lezen), punten, en alleen vlak na een vorige tik
+const KNOP = 'button,a[href],input,select,summary,label,[role=button],[data-b],[data-o],[data-k]', nieuw = new WeakMap(); let weg = -1e9, om_ = -1e9, vorig = null, neer = null; const vingers = new Map();
 // het moment waarop je iets kunt zien is het eerstvolgende beeld, niet het moment waarop de code het neerzet
 const laat = f => { f(performance.now()); requestAnimationFrame(() => f(performance.now())); };
 const scherm = e => e.nodeType === 1 && !e.matches(KNOP) && !!e.querySelector(KNOP);
 const kijk = l => { for (const m of l) {
   if (m.type === 'childList') { for (const n of m.addedNodes) if (n.nodeType === 1 && (n.matches(KNOP) || n.querySelector(KNOP))) laat(t => nieuw.set(n, {t})); continue; }
   const e = m.target, dicht = m.attributeName === 'hidden' ? e.hidden : !e.classList.contains('open'), was = m.attributeName === 'hidden' ? m.oldValue !== null : !/(^| )open( |$)/.test(m.oldValue || ''); if (!scherm(e)) continue;
-  if (dicht && !was) laat(t => { weg = t; }); else if (!dicht && was) laat(t => nieuw.set(e, {t, open: 1}));
+  if (dicht && !was) laat(t => { weg = om_ = t; }); else if (!dicht && was) laat(t => { om_ = t; nieuw.set(e, {t, open: 1}); });
 } };
 const O = new MutationObserver(kijk), OPT = {attributes: true, attributeOldValue: true};
 function begin() { O.observe(document.body, {...OPT, subtree: true, childList: true, attributeFilter: ['hidden']}); for (const e of document.querySelectorAll('.vel,#menu')) { const V = new MutationObserver(kijk); V.observe(e, {...OPT, attributeFilter: ['class']}); } }
@@ -24,13 +24,15 @@ const erAl = k => !!k && (vorig.om.has(k) || !naam(k).endsWith('#') && vorig.om.
 const dichtbij = p => !!vorig && Math.hypot(p.x - vorig.x, p.y - vorig.y) < BIJ;
 // telt deze tik niet? p = {x, y, t, k}: plek, tijd en knop
 function vers(p) {
-  kijk(O.takeRecords()); const bij = dichtbij(p); let open = -1e9, bij_ = -1e9; for (let e = p.k || p.doel; e; e = e.parentElement) { const q = nieuw.get(e); if (q?.open) open = Math.max(open, q.t); else if (q) bij_ = Math.max(bij_, q.t); }
+  kijk(O.takeRecords()); if (!vorig || p.t - vorig.t > KORT) return false; const bij = dichtbij(p); let open = -1e9, bij_ = -1e9; for (let e = p.k || p.doel; e; e = e.parentElement) { const q = nieuw.get(e); if (q?.open) open = Math.max(open, q.t); else if (q) bij_ = Math.max(bij_, q.t); }
   if (p.t - open < (bij ? DICHT : VER)) return true; if (!bij || erAl(p.k)) return false;
   return p.t - weg < DICHT || !!p.k && p.t - bij_ < DICHT;
 }
+// een trage telefoon verwerkt twee snelle tikken pas na elkaar: ging er tussen het neerzetten van je vinger en nu een scherm open of dicht, dan was deze tik voor het vorige scherm bedoeld
+const tussen = p => { kijk(O.takeRecords()); return !!vorig && p !== vorig && p.t - vorig.t < KORT && dichtbij(p) && om_ > p.t; };
 const punt = e => ({x: e.clientX, y: e.clientY, t: Math.min(performance.now(), e.timeStamp || 1e15), k: e.target.closest?.(KNOP), doel: e.target});
 addEventListener('pointerdown', e => { neer = e.isTrusted ? punt(e) : null; if (vingers.size > 9) vingers.clear(); if (neer) { vingers.set(e.pointerId, neer); neer.nee = vers(neer); if (!neer.nee) neer.om = rond(neer); } }, true);
-addEventListener('click', e => { const p = vingers.get(e.pointerId) || neer; if (!e.isTrusted || !p || !e.detail) return; vingers.delete(e.pointerId); if (p.nee) { e.stopImmediatePropagation(); e.preventDefault(); return; } vorig = p; }, true);
+addEventListener('click', e => { const p = vingers.get(e.pointerId) || neer; if (!e.isTrusted || !p || !e.detail) return; vingers.delete(e.pointerId); if (p.nee || tussen(p)) { e.stopImmediatePropagation(); e.preventDefault(); return; } vorig = p; }, true);
 // voor vlakken die zelf op vingers letten (de basis en de hemel): mag deze tik iets kiezen?
 return {mag: () => !neer?.nee, vers};
 })();
