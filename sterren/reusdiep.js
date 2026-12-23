@@ -9,7 +9,7 @@ const TOP = [0, .34, .7, 1.04], BODEM = 1.42, BAND = [[.12, .31], [.4, .66], [.7
 // romp: tot hoe diep je toestel tegen de druk kan. Elke versterking opent het element van een laag dieper
 const GRENS = [.46, .62, .8, .98, 1.13], MAG = [1, 1.35, 1.7], NH = 30, NE = 26, VER = 245, MR = 118, MW = 125, MH = 84;
 const laagVan = d => d < 0 ? -1 : d < TOP[1] ? 0 : d < TOP[2] ? 1 : d < TOP[3] ? 2 : 3;
-const KLAP = {ijs: .2, kristal: .17, dbrok: .21, kwal: .05, wervel: .15, muur: .2, bliksem: .16};
+const KLAP = {ijs: .2, cel: .15, kristal: .17, dbrok: .21, kwal: .05, wervel: .15, muur: .2, bliksem: .16};
 function nieuw(s, opt) {
   s.dl = {vleugel: 0, magneet: 0, schild: 0, kern: 0, ...(opt.deel || {})}; s.e = {}; s.hin = Array.from({length: NH}, () => ({k: ''})); s.erts = Array.from({length: NE}, () => ({aan: false})); s.hT = 3; s.eT = 1; s.sl = {x: 0, y: 0, z: 0}; s.tol = 0; s.vrij = 0; s.reeks = 0; s.reeksT = 0; s.sch = s.dl.schild; s.schT = 0; s.laag = -1; s.puls = 0; s.school = null; s.scT = 14; s.rn = (s.zaad * 7919 + 13) % 2147483646 + 1; s.klappen = 0; s.scheren = 0; s.eerst = !!opt.eerst; s.gn = 0;
 }
@@ -22,14 +22,14 @@ const nErts = s => { let n = 0; for (const k in s.e) n += s.e[k]; return n; };
 const P = {x: 0, y: 0, z: 0}; function voor(s, ver, a, h) { const th = klem(s.th, -.5, .4), f = cos(th) * ver, c = cos(s.psi), q = sin(s.psi); P.x = s.x + q * f + c * a; P.z = s.z + c * f - q * a; P.y = klem(s.y + sin(th) * ver + h, -1385, -46); return P; }
 function hang(s, k, ver, a, h, r, q = 1) { let o = null; for (const x of s.hin) if (!x.k) { o = x; break; } if (!o) return null; voor(s, ver, a, h); o.k = k; o.x = P.x; o.y = P.y; o.z = P.z; o.r = r; o.q = q; o.t = 0; o.g = 0; o.raak = 0; o.vn = -1; o.m = 1e9; o.af = 0; o.gv = 0; o.zd = rnd(s); o.id = ++s.gn; o.nx = sin(s.psi); o.nz = cos(s.psi); return o; }
 const los = (s, n, k, r0, r1, q) => { let i0 = rnd(s) < .5 ? -1 : 1; for (let i = 0; i < n; i++) { const r = r0 + (r1 - r0) * rnd(s), a = i ? i0 * (44 + 27 * ((i + 1) >> 1) + 12 * rnd(s)) * (i & 1 ? 1 : -1) : (rnd(s) - .5) * 22; hang(s, k, VER + i * 26 * rnd(s), a, (rnd(s) - .5) * (i ? 64 : 14), r, q); } };
-const muur = s => { const o = hang(s, 'muur', VER, 0, 0, MW); if (o) { o.gx = (rnd(s) - .5) * 104; o.gy = (rnd(s) - .5) * 52; o.gr = 27 - 7 * klem(-s.y / 1200, 0, 1); } return o; };
+const muur = s => { const o = hang(s, 'muur', VER, 0, 0, MW); if (o) { o.gx = (rnd(s) - .5) * 104; o.gy = (rnd(s) - .5) * 52; o.gr = 25 - 7 * klem(-s.y / 1200, 0, 1); } return o; };
 function groep(s, d) {
   const b = s.b, r = rnd(s), n = 1 + floor(rnd(s) * (1 + d * 3.6)), tel = k => s.hin.reduce((a, o) => a + (o.k === k ? 1 : 0), 0);
   if (d > .13 && r < .15) { const m = 3 + floor(rnd(s) * 3), a = (rnd(s) - .5) * 30, w = rnd(s) < .5 ? 0 : 1; for (let i = 0; i < m; i++) hang(s, 'kwal', VER - 20 + i * 7, a + (w ? (i - m / 2) * 26 : sin(i * 2) * 8), w ? sin(i) * 9 : (i - m / 2) * 24, 6.5 + 2.5 * rnd(s)); return; }
-  if (b === 'Jupiter') { if (tel('wervel') < 2) hang(s, 'wervel', VER + 20, (rnd(s) - .5) * 70, 0, 13 + 5 * d); return; }
+  if (b === 'Jupiter') { if (d > .5) los(s, min(3, n), 'cel', 12, 16 + 8 * d, .8); if (tel('wervel') < 2) hang(s, 'wervel', VER + 20, (rnd(s) - .5) * 70, 0, 13 + 5 * d); return; }
   if (b === 'Saturn') { if (d > .46 && r < .5 && !tel('muur')) return muur(s); return los(s, n, 'ijs', 13, 21 + 10 * d, .85); }
   if (b === 'Uranus') return los(s, n + (d > .6 ? 1 : 0), 'kristal', 11, 15 + 7 * d, 1.75);
-  if ((r < .55 || d < .36) && !tel('muur')) return muur(s); los(s, n, 'dbrok', 11, 15 + 8 * d, 1.1);
+  if (d > .42) los(s, d > 1.04 ? 2 + floor(rnd(s) * 2) : 1, 'dbrok', 11, 15 + 7 * d, 1.1); if ((r < .55 || d < .36) && !tel('muur')) return muur(s); los(s, n, 'dbrok', 11, 15 + 8 * d, 1.1);
 }
 // een ader van het element van deze laag, een stukje naast je lijn. Dieper staan er wachters naast
 function ader(s, d) {
@@ -41,7 +41,7 @@ function ader(s, d) {
 
 // ---- geraakt: een klap, je wordt weggeslingerd en verliest vaart. Een halve tel later kun je weer sturen. rx, ry, rz = de kant op waar je heen vliegt
 function klap(s, k, rx, ry, rz) {
-  if (s.vrij > 0) return false; let sch = KLAP[k] * (1 + 1.1 * max(0, -s.y / 1000 - .5)); s.vrij = 1.15; if (k !== 'kwal') s.reeks = 0; if (s.sch >= 1 && k !== 'kwal') { s.sch--; sch *= k === 'bliksem' ? 0 : .25; meld(s, 'schild', 0); }
+  if (s.vrij > 0) return false; let sch = KLAP[k] * (1 + 1.6 * max(0, -s.y / 1000 - .5)); s.vrij = 1.15; if (k !== 'kwal') s.reeks = 0; if (s.sch >= 1 && k !== 'kwal') { s.sch--; sch *= k === 'bliksem' ? 0 : .25; meld(s, 'schild', 0); }
   s.romp -= sch * (1 - .06 * s.romp0); s.klappen++; (s.soort ??= {})[k] = (s.soort[k] || 0) + 1; s.schok = k === 'kwal' ? .35 : 1; s.v = max(16, s.v * (k === 'kwal' ? .8 : .58)); const l = hypot(rx, ry, rz) || 1, f = k === 'kwal' ? 14 : 44; s.sl.x = rx / l * f; s.sl.y = ry / l * f * .7; s.sl.z = rz / l * f; const zij = rx * cos(s.psi) - rz * sin(s.psi); s.tol = (zij < 0 ? -1 : 1) * (k === 'kwal' ? .4 : 1); meld(s, 'klap', k); return true;
 }
 // rakelings erlangs: vaart, een stuk van je stoot terug en wat extra gas. Een paar op rij levert steeds meer op, en elke derde een stukje van het element van deze laag

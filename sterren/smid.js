@@ -2,7 +2,7 @@
 // Wat je waar vindt, klopt met hoe de natuur het maakt. Het scheppen zelf is spel.
 const Smid=(()=>{
 const $=i=>document.getElementById(i),{min,max,random,floor,round,sin,cos,PI}=Math,KEY='sterren.smid';
-const STOF={ijzer:{n:'IJzer',k:'#b9c0c8'},ijs:{n:'Water',k:'#8fd3ff'},koolstof:{n:'Koolstof',k:'#8d8f99'},zuurstof:{n:'Zuurstof',k:'#7fa8ff'},silicium:{n:'Silicium',k:'#c79bff'},titaan:{n:'Titanium',k:'#7fe0c4'},goud:{n:'Goud',k:'#ffd04a'},waterstof:{n:'Waterstof',k:'#ffe2a0'},diamant:{n:'Diamant',k:'#bdf0ff'},licht:{n:'Sterrenlicht',k:'#fff3c4'},kristal:{n:'Grotkristal',k:'#ffb24a'},zwavel:{n:'Zwavel',k:'#f2d21b'},vluchtig:{n:'Vluchtig ijs',k:'#d4e4ee'},zout:{n:'Zeezout',k:'#f0dfa8'},stikstof:{n:'Stikstofijs',k:'#d4e4ee'}};
+const STOF={ijzer:{n:'IJzer',k:'#b9c0c8'},ijs:{n:'Water',k:'#8fd3ff'},koolstof:{n:'Koolstof',k:'#8d8f99'},zuurstof:{n:'Zuurstof',k:'#7fa8ff'},silicium:{n:'Silicium',k:'#c79bff'},titaan:{n:'Titanium',k:'#7fe0c4'},goud:{n:'Goud',k:'#ffd04a'},waterstof:{n:'Waterstof',k:'#ffe2a0'},diamant:{n:'Diamant',k:'#bdf0ff'},ammoniakijs:{n:'Ammoniak-ijs',k:'#eef3ff'},methaanijs:{n:'Methaan-ijs',k:'#5ff0d0'},zwavelijs:{n:'Zwavel-ijs',k:'#e6ff3a'},helium3:{n:'Helium-3',k:'#ff5ab8'},kernvonk:{n:'Kernvonk',k:'#b48aff'},licht:{n:'Sterrenlicht',k:'#fff3c4'},kristal:{n:'Grotkristal',k:'#ffb24a'},zwavel:{n:'Zwavel',k:'#f2d21b'},vluchtig:{n:'Vluchtig ijs',k:'#d4e4ee'},zout:{n:'Zeezout',k:'#f0dfa8'},stikstof:{n:'Stikstofijs',k:'#d4e4ee'}};
 // hitte per seconde laden, verdeling van de buit, waarom
 const PLEK={
 rots:{n:'Rotswereld',h:.08,b:{ijzer:.84,silicium:.12,titaan:.04},w:'In de grond van rotswerelden zit veel ijzer. Op Mars is het verroest, en daarom is hij rood.'},

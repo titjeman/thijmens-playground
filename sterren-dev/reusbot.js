@@ -6,7 +6,7 @@ const [V, RD] = new Function(['reusdiep.js', 'reusvlucht.js'].map(f => fs.readFi
 // dapper is een gewone speler die met alles erop meteen naar de onderste laag wil (moet meestal misgaan).
 // vaardig speelt met alles erop en duikt meteen door naar de onderste laag
 const ALLES = {vleugel: 2, magneet: 2, schild: 2, kern: 1};
-const WIE = {voorzichtig: {romp: .74, diep: .34, tijd: 70, wacht: .45, oog: .75, stil: .3}, gewoon: {romp: .5, diep: .62, tijd: 120, wacht: .4, oog: .6, stil: .3}, hebberig: {romp: .28, diep: 1, tijd: 400, wacht: .3, oog: .75, stil: .3}, dapper: {romp: .5, diep: 1.3, tijd: 150, wacht: .4, oog: .6, stil: .3, vanaf: 1.12, op: {romp: 4, deel: ALLES}}, vaardig: {romp: .56, diep: 1.3, tijd: 150, wacht: .16, oog: .97, stil: .1, vanaf: 1.12, op: {romp: 4, deel: ALLES}}};
+const WIE = {voorzichtig: {romp: .74, diep: .34, tijd: 70, wacht: .45, oog: .75, stil: .3}, gewoon: {romp: .4, diep: .67, tijd: 120, wacht: .4, oog: .6, stil: .3}, hebberig: {romp: .3, diep: 1, tijd: 400, wacht: .3, oog: .75, stil: .3, vanaf: .72}, dapper: {romp: .42, diep: 1.3, tijd: 150, wacht: .4, oog: .6, stil: .3, vanaf: 1.12, op: {romp: 4, deel: ALLES}}, vaardig: {romp: .56, diep: 1.3, tijd: 150, wacht: .16, oog: .97, stil: .1, vanaf: 1.12, op: {romp: 4, deel: ALLES}}};
 function vlieg(b, w, zaad, romp, deel) {
   const W = WIE[w], s = V.nieuw(b, {zaad, romp: romp ?? W.op?.romp ?? 0, deel: deel || W.op?.deel || {}}); let terug = false, denk = 0, jx = 0, jy = 0, r = zaad * 7 + 3; const rnd = () => { r = r * 16807 % 2147483647; return r / 2147483647; }, o = {}, u = {}, draai = (x, z) => { const a = atan2(x - s.x, z - s.z) - s.psi; return atan2(sin(a), cos(a)); }; const doel = {}; let tT = 0;
   const wereld = () => { // het dichtstbijzijnde gas dat voor je ligt

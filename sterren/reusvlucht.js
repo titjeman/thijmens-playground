@@ -7,9 +7,9 @@ const LAAG = [0, -340, -700, -1040, -1420], NL = 5, DIEP = 1000, SCHIP = 170, CE
 // toren = kans op een wolkentoren per laag, til = hoe hard de lucht erin stijgt, slijt = hoe snel de romp boven de grens slijt, b0 en b1 = druk in bar bovenin en op het diepst
 const REUS = {
   Jupiter: {toren: [.42, .5, .5, .42, .3], til: 27, slijt: 1, b0: .7, b1: 22, storm: .42, stroom: 'vlek'},
-  Saturn: {toren: [.34, .44, .42, .38, .3], til: 25, slijt: 1.04, b0: 1, b1: 24, storm: 0, stroom: 'hex', ring: 1},
+  Saturn: {toren: [.34, .44, .42, .38, .3], til: 25, slijt: 1.22, b0: 1, b1: 24, storm: 0, stroom: 'hex', ring: 1},
   Uranus: {toren: [.13, .15, .16, .2, .1], til: 21, slijt: .8, b0: 1.2, b1: 50, storm: 0, stroom: '', dia: .62},
-  Neptune: {toren: [.26, .3, .3, .3, .2], til: 24, slijt: 1.05, b0: 1.2, b1: 50, storm: 0, stroom: 'baan', dia: .5}};
+  Neptune: {toren: [.26, .3, .3, .3, .2], til: 24, slijt: 1.32, b0: 1.2, b1: 50, storm: 0, stroom: 'baan', dia: .5}};
 const VLEK = {x: 820, z: 1150, r: 640, w: 105}, HEX = {x: 0, z: 1000, r: 1050, w: 120}, BAAN = 270;
 const hs = (a, b, c, d) => { let h = (a * 374761393 + b * 668265263 + c * 1274126177 + d * 961748941) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); h = Math.imul(h ^ h >>> 15, 1597334677); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const bar = (b, y) => { const R = REUS[b], d = klem(-y / DIEP, 0, 1.5); return R.b0 * (R.b1 / R.b0) ** d; };
@@ -80,11 +80,11 @@ function stap(s, dt) {
   const kr = klem((s.v - 12) / 11, 0, 1), wil = s.jy * (s.jy > 0 ? .92 : 1.12), lim = -.38 + kr * 1.35; s.th += (min(wil, lim) - s.th) * min(1, dt * 2.6); s.psi += s.jx * (1.02 + .16 * s.dl.vleugel) * klem(s.v / 42, .62, 1.15) * dt; s.rol += (s.jx * 1.02 - s.rol) * min(1, dt * 3.6);
   const sn = sin(s.th), cs = cos(s.th), hx = sin(s.psi), hz = cos(s.psi), G = 32 * (sn > 0 ? 1 + .45 * L : 1);
   s.v = klem(s.v + (14 + 1.7 * s.dl.vleugel + 1.5 * s.dl.kern - .0079 * s.v * s.v - G * sn + (W.x * hx + W.z * hz) * cs + (s.stT > 0 ? 46 : 0)) * dt, 7, 120);
-  s.til = tilt(s, s.x, s.y, s.z); let op = s.til * s.R.til - 2.2 * L; dier(s, dt); if (s.dier) op = max(op, s.dier.til * 34);
+  s.til = tilt(s, s.x, s.y, s.z); let op = s.til * s.R.til - 2.2 * L - 7 * glad(1.04, 1.16, d); // onderin zakt de lucht: omhoog kost er veel meer dier(s, dt); if (s.dier) op = max(op, s.dier.til * 34);
   s.vy = s.v * sn + op; if (s.y > SCHIP + 60) s.vy -= (s.y - SCHIP - 60) * .5; s.x += (hx * cs * s.v + W.x * .8) * dt; s.z += (hz * cs * s.v + W.z * .8) * dt; s.y += s.vy * dt;
   if (s.y < -60) s.weg = true; s.diepst = max(s.diepst, d);
   // druk
-  const g = grens(s); let sl = d > -.02 ? (.0011 + .0027 * max(0, d)) * s.R.slijt * (1 - .1 * s.romp0) : 0; s.kraakt = klem((d - g) / .54, 0, 1.4); if (s.kraakt > 0) sl += .004 + .056 * s.kraakt ** 1.5; s.romp -= sl * dt;
+  const g = grens(s); let sl = d > -.02 ? (.0011 + .0027 * max(0, d)) * s.R.slijt * (1 - .1 * s.romp0) : 0; s.kraakt = klem((d - g) / .54, 0, 1.4); if (s.kraakt > 0) sl += .004 + .063 * s.kraakt ** 1.5; s.romp -= sl * dt;
   pakken(s); ReusDiep.stap(s, dt); if (s.R.storm && s.y < -160) onweer(s, dt); schip(s, dt); if (s.romp <= 0) stuk(s);
 }
 function stuk(s) { s.romp = 0; s.fase = 'klaar'; s.goed = false; meld(s, 'stuk', 0); }
