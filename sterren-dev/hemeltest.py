@@ -71,7 +71,11 @@ try:
     if naam=='volle maan dichtbij':
      n0=E(g,"Smid.heb('licht')")
      for i in range(5):
-      E(g,f"(()=>{{Basis.g.kaartDicht();const q=Hemel.stof().l[{i}];Basis.kijk(q.x,q.z,30)}})()");g.wait_for_timeout(1500);xy=E(g,f"(()=>{{const q=Hemel.stof().l[{i}];return Basis.g.punt(q.x,.6,q.z)}})()")
+      E(g,f"(()=>{{Basis.g.kaartDicht();const q=Hemel.stof().l[{i}];Basis.kijk(q.x,q.z,30)}})()");g.wait_for_timeout(1500);PT=f"(()=>{{const q=Hemel.stof().l[{i}];return Basis.g.punt(q.x,.6,q.z)}})()";xy=E(g,PT)
+      # een trage machine doet langer over de camerabeweging: tik pas als het beeld stilstaat, net als een speler
+      for _ in range(40):
+       g.wait_for_timeout(400);nw=E(g,PT);stil=abs(nw[0]-xy[0])+abs(nw[1]-xy[1])<1;xy=nw
+       if stil:break
       if i==1:sh(g,'6_glinster')
       g.touchscreen.tap(xy[0],xy[1]);g.wait_for_timeout(500)
      r=E(g,"[Hemel.stof().l.filter(q=>!q.af).length,Smid.heb('licht'),Hemel.heeft('h_volle')]");ok('   vijf glinsters aangetikt: sterrenlicht en een maanlamp',r==[0,n0+1,True],r)
