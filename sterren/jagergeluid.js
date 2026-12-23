@@ -99,6 +99,10 @@ const DING = {
   toren(K, m) { const f = [98, 146.8, 220, 329.6][m] || 98; for (const [q, v, d] of [[1, .42, 2.4], [2.003, .16, 1.6], [2.76, .12, 1.1], [4.07, .05, .7]]) K.toon({f: f * q, a: .025, h: .05, d, v}); K.ruis({f: f * 4, q: 9, a: .02, h: 0, d: .12, v: .5}); K.toon({f: f * .5, a: .06, h: .1, d: 1.6, v: .18}); },
   // alles klinkt samen en stijgt op. m = grondtoon
   akkoord(K, m = 98) { [1, 1.5, 2.25, 3, 3.375, 4.5].forEach((q, i) => { K.toon({t: i * .16, f: m * q, a: .4, h: 1.2, d: 2, v: .26 / (1 + i * .3), tr: [4 + i * .3, .003]}); K.toon({t: i * .16, f: m * q * 1.004, vorm: 'triangle', lp: 900, a: .6, h: 1, d: 1.8, v: .1 / (1 + i * .2)}); }); K.toon({f: m / 2, a: .5, h: 1.6, d: 1.6, v: .3}); },
+  // een goede stap: elke volgende een trede hoger. m = welke stap
+  stapje(K, m) { const f = 220 * PENTA[min(7, +m || 0)]; K.slag({f, p: [1, 2, 3.01], d: .7, v: .4, a: .025, lp: 2200}); K.toon({t: .1, f: f * 1.5, a: .05, h: .05, d: .6, v: .16}); },
+  // iets dooft en zakt terug
+  dooft(K) { K.toon({f: [196, 110], vorm: 'triangle', lp: 700, a: .04, h: .08, d: .6, v: .35}); K.ruis({f: [420, 140], q: 1, a: .04, h: .05, d: .5, v: .3}); },
   // iets groeit of komt omhoog: zachte glasnoten omhoog
   bloei(K, m = 220) { PENTA.forEach((q, i) => K.slag({t: i * .13, f: m * q, p: [1, 2.76], d: 1.1, v: .22, a: .025, lp: 2200})); K.toon({f: [m / 2, m * .75], a: .5, h: .6, d: 1, v: .2}); },
   fontein(K) { K.ruis({f: [180, 700, 420], q: .7, a: .35, h: .8, d: 1.4, v: .55}); K.toon({f: [52, 78, 60], a: .3, h: .7, d: 1, v: .5}); K.korrels({t: .9, over: 1.4, n: 22, f: [400, 1300], q: 6, d: .06, v: .25}); },
