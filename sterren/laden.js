@@ -10,9 +10,9 @@ function tip(p) {
   if (p) try { const g = Overleven.gevaren(p).sort((a, b) => b.o - a.o)[0]; if (g?.o > 0 && BT.N['ldg_' + g.h]) return t_('ldg_' + g.h); } catch {}
   const i = (+Smid.s.tipnr || 0) % tips.length; Smid.s.tipnr = i + 1; return t_(tips[i]);
 }
-async function open(naam, beeld, p) {
+async function open(naam, beeld, p, w = p) {
   const ik = ++nr, e = $('laad'); t0 = performance.now(); f = 0; e.classList.remove('weg'); e.style.backgroundImage = `url(${beeld})`;
-  $('ldnaam').textContent = naam; $('ldtip').textContent = tip(p); $('ldbalk').style.transform = 'scaleX(0)'; $('ldstap').textContent = ''; e.hidden = false; await tel(); return ik;
+  $('ldnaam').textContent = p ? Weet.naam(p) : naam; $('ldtip').textContent = tip(p); $('ldweet').innerHTML = w ? Weet.laad(w) : ''; $('ldbalk').style.transform = 'scaleX(0)'; $('ldstap').textContent = ''; e.hidden = false; await tel(); return ik;
 }
 async function stap(x, k) { f = Math.max(f, x); $('ldbalk').style.transform = `scaleX(${f})`; if (k) $('ldstap').textContent = t_(k); await tel(); }
 // wacht tot alle plaatjes binnen zijn die three.js nog ophaalt, maar nooit langer dan het geduld van een speler

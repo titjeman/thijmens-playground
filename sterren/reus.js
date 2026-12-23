@@ -7,7 +7,7 @@ const tril = p => navigator.vibrate?.(p), rust = () => Instel.S.rust || matchMed
 
 // ---- openen en sluiten
 async function open(app, reus) {
-  App = app; b = reus; pauz = false; const e = $('reus'); e.hidden = false; e.classList.remove('klaar'); $('whud').hidden = $('wmeld').hidden = $('wuit').hidden = true; $('wdek').style.opacity = 0; $('wuit').className = ''; const naam = App.obj['p:' + b].naam, ik = await Laden.open(naam, `tex/mini-${WERELD[b].model}.webp`); $('ldtip').textContent = t_('rzp_' + b); const weg = () => e.hidden || Laden.nr !== ik; nr = ik; if (weg()) return;
+  App = app; b = reus; pauz = false; const e = $('reus'); e.hidden = false; e.classList.remove('klaar'); $('whud').hidden = $('wmeld').hidden = $('wuit').hidden = true; $('wdek').style.opacity = 0; $('wuit').className = ''; const naam = App.obj['p:' + b].naam, ik = await Laden.open(naam, `tex/mini-${WERELD[b].model}.webp`, null, {gas: b, naam}); $('ldtip').textContent = t_('rzp_' + b); const weg = () => e.hidden || Laden.nr !== ik; nr = ik; if (weg()) return;
   try {
     await Laden.stap(.1, 'ld_motor'); const d = await Reis.doos(); T = d.T; Laden.volg(T); if (weg()) return;
     if (!ren) { ren = new T.WebGLRenderer({canvas: $('wcv'), antialias: true, powerPreference: 'high-performance'}); ren.toneMapping = T.NoToneMapping; }
