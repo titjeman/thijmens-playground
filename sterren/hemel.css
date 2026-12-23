@@ -36,14 +36,14 @@
 .hoog{width:210px;height:210px;margin:0 auto 12px;border-radius:50%;overflow:hidden;background:#04060f;box-shadow:0 0 0 9px #3b3f52,0 0 0 13px #f0b63c;display:grid;place-items:center}.hoog img{width:100%;height:100%;object-fit:cover}.hoog .bol{width:62%;height:62%;object-fit:contain}.htel .hloon{justify-content:center;margin-top:10px}.htel small{margin-top:8px;display:block}
 /* ---- planscherm */
 .hster{display:inline-grid;margin-left:auto;background:none!important;width:22px!important;height:22px!important;border-radius:0!important;box-shadow:none!important;flex:none}.hster .ic{width:22px;height:22px}
-.hplan{margin:6px 0 10px;display:grid;gap:8px}.hplan p{display:flex;gap:8px;align-items:center;margin:0;padding:8px 12px;border-radius:14px;background:#ffd27a;color:#3a2600;font-weight:600;font-size:15px;line-height:1.3}.hplan .ic{width:26px;height:26px;flex:none}.hplan button{min-height:44px;border-radius:22px;padding:0 16px;font-size:15px;font-weight:600;justify-self:start}
+#bplan .pin>.hplan{position:absolute;z-index:3;left:14px;top:calc(var(--t) - 2px);display:flex;align-items:center;gap:5px;height:29px;padding:0 12px 0 6px;border-radius:15px;background:#ffd27a;color:#3a2600;font-size:14px;font-weight:600;white-space:nowrap}#bplan.plat .pin>.hplan{left:calc(var(--l) + 206px);top:auto;bottom:calc(var(--b) + 84px)}.hplan .ic{width:21px;height:21px;flex:none}
 @media(orientation:landscape) and (max-height:560px){.hoog{width:130px;height:130px;margin-bottom:6px}.hbordk svg{width:130px;height:98px}}
 /* .over in de kijker is ook een klasse op body: knoppen hier houden hun eigen vorm */
 body .hkaart .hkn button,body .hbuit .hkn button,body .hkaart .breed{display:block;width:auto;text-align:center;border:0}body .hkaart .breed{width:100%}body .hchips button{display:flex;width:auto;border:0}body .hvak button{display:flex;border:0}
 #bdok .hkl{flex:none;margin:0 0 8px}.hmp .hgeb h3{padding-right:0}
 .hgeb.super>i{background:url(tex/mini-moon.webp) center/contain no-repeat;opacity:.9}.hgeb.maanv>i{background:url(tex/mini-moon.webp) center/contain no-repeat;filter:sepia(1) saturate(5) hue-rotate(-28deg) brightness(.72);opacity:.95}article.hgeb.super>i,article.hgeb.maanv>i{width:84px;height:84px;right:12px;top:12px}article.hgeb.super h3,article.hgeb.maanv h3{padding-right:96px}article.hgeb.super>i+h3+p,article.hgeb.maanv>i+h3+p{padding-right:84px}
 .nacht .hboog i{left:72%;bottom:28px;width:24px;height:24px;background:radial-gradient(circle at 35% 40%,#cfe8ff,#3f7fd0 55%,#17356e);box-shadow:0 0 12px 2px #5a9ae080}
-#bplan.recht .hster{position:absolute;right:8px;top:-2px;margin:0;width:28px!important;height:28px!important}#bplan.recht .hster .ic{width:28px;height:28px;filter:drop-shadow(0 1px 3px #000c)}#bplan .hplan button{background:#ffffff1f;color:#fff}
+#bplan.recht .hster{position:absolute;right:8px;top:-2px;margin:0;width:28px!important;height:28px!important}#bplan.recht .hster .ic{width:28px;height:28px;filter:drop-shadow(0 1px 3px #000c)}
 
 #bplan.recht .pl [aria-selected=true] .hster .ic{outline:0;transform:none}
 #bplan.plat .pl button{position:relative}#bplan.plat .hster{position:absolute;left:24px;top:0;margin:0;width:20px!important;height:20px!important}#bplan.plat .hster .ic{width:20px!important;height:20px!important;filter:drop-shadow(0 1px 2px #000c)}

@@ -1,5 +1,5 @@
 # Het planscherm, de draai-aanwijzing en thuiskomen, met echte tikken. python3 plantest.py [app] [uitmap] [maat,maat] [kort]
-# Per maat: eerste tocht, gewone wereld, vegen, drie tochten, inpakken, meer, gevaarlijk, lege tank, gasreus, route, alarm, oude opslag, en vertrekken tot en met de landing en thuiskomst (vol, leeg, opgehaald, dood).
+# Per maat: eerste tocht, gewone wereld, vegen, drie tochten, inpakken, meer, gevaarlijk, lege tank, gasreus, bijzondere plek, alarm, oude opslag, en vertrekken tot en met de landing en thuiskomst (vol, leeg, opgehaald, dood).
 import subprocess,time,sys,os,json
 from playwright.sync_api import sync_playwright
 from PIL import Image
@@ -47,8 +47,8 @@ try:
    g.evaluate("Smid.s.tk=2;Smid.s.m.ijs=0;Smid.s.tkt=Date.now();Plan.kies('Io')");kijk(g,'6tankleeg',900);g.locator('#bplan .pga').tap();g.wait_for_timeout(300);ok('knop brengt je naar de maan',g.evaluate("Plan.aan&&!!bplan.querySelector('[data-ga]')") and 'Maan' in naam(g),naam(g))
    g.evaluate("Smid.s.tk=60;Smid.s.m.ijs=20;Plan.teken()");g.locator('#bplan [data-tank]').tap();ok('tank vullen',g.evaluate("Smid.tank()>60"))
    for q in('Jupiter','Saturnus','Uranus','Neptunus'):kies(g,q);kijk(g,'7'+q,900)
-   g.locator('#bplan .pl [data-i]').last.tap();kijk(g,'8route',900)
-   g.evaluate("(()=>{const a=Smid.alarm;let d=0;while(!a(d)&&d<900)d++;const q=a(d);Smid.alarm=()=>q;Plan.teken()})()");g.locator('#bplan .pl [data-i]').first.tap();kijk(g,'9alarm',900);g.locator('#bplan .pga').tap();g.wait_for_timeout(1500);ok('alarm vertrekt',g.evaluate("!reis.hidden"));c.close()
+   g.locator('#bplan .pl [data-i]').last.tap();kijk(g,'8laatste',900);ok('geen lange route meer',g.evaluate("!/lange route/i.test(bplan.innerText)&&!Plan.lijst.some(p=>p.route)"));kies(g,'Vesta');kijk(g,'8bijzonder',900)
+   g.evaluate("(()=>{const a=Smid.alarm;let d=0;while(!a(d)&&d<900)d++;const q=a(d);const p=Smid.plek({n:q.n,o:Smid.alarmDoel(q)});p.alarm=q;Smid.alarmPlek=()=>p;Smid.s.tk=100;Plan.teken()})()");g.locator('#bplan .pl [data-i]').first.tap();kijk(g,'9alarm',900);g.locator('#bplan .pga').tap();g.wait_for_timeout(1500);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");ok('alarm landt rechtstreeks',g.evaluate("!!Veld.v.p.alarm&&reis.hidden"));c.close()
    c,g=nieuw(dict(OUD,graf={'Mars':{'tas':{'hematiet':3}}}),'en');g.locator('#bpad').tap();kijk(g,'10engels',800)
    if KORT:c.close();continue
    # beide aanwijzingen los bekijken, met de beweging halverwege stilgezet

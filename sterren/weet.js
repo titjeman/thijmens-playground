@@ -1,7 +1,7 @@
 // Weet: alles wat je over een bestemming wilt weten voor je vertrekt. Teksten staan in weettekst.js, hier staan het rekenwerk en de kaarten.
 // Van elke bestemming komt altijd iets terug: een echte wereld heeft een eigen verhaal, een ster wordt uit zijn metingen opgebouwd.
 Object.assign(BT.N, {
-  wtSprong: ['hoog spring je', 'high you can jump'], wtLicht: ['doet licht erover', 'for light to get here'], wtMeer: ['Meer', 'More'], wtAlles: ['Alles over {n}', 'All about {n}'], wtNl: ['', 'in Dutch'],
+  wtSprong: ['hoog spring je', 'high you can jump'], wtLicht: ['doet licht erover', 'for light to get here'], wtJr: ['jaar', 'years'], wtMeer: ['Meer', 'More'], wtAlles: ['Alles over {n}', 'All about {n}'], wtNl: ['', 'in Dutch'],
   wt_zien: ['Zien', 'See'], wt_buit: ['Buit', 'Loot'], wt_wie: ['Wie', 'Who'], wt_jij: ['Jij', 'You'], wt_bol: ['Bol', 'Globe'], wt_gevaar: ['Gevaar', 'Danger'],
   wtk_zien: ['Wat zie je hier', 'What you see here'], wtk_buit: ['Wat haal je hier', 'What you find here'], wtk_wie: ['Wie was hier al', 'Who came before you'], wtk_jij: ['Wat jij hier deed', 'What you did here'], wtk_bol: ['Van een afstand', 'From a distance'], wtk_gevaar: ['Waar je op let', 'What to watch for'],
   wtVerz: ['Verzonnen', 'Made up'], wtNooit: ['Je was hier nog niet. Na je eerste tocht staat hier wat je deed.', 'You have not been here yet. After your first trip you will find it here.'], wtTocht: ['keer geland', 'landings'], wtLang: ['langste tocht', 'longest trip'], wtDicht: ['dichtst bij gevaar', 'closest to danger'], wtVond: ['ontdekt van alles hier', 'of everything here found'], wtNogV: ['Nog te vinden', 'Still to find'],
@@ -14,7 +14,7 @@ Object.assign(BT.N, {
   wsV: ['De ster is echt. De planeet waar je op landt is verzonnen.', 'The star is real. The planet you land on is made up.'], wsS: ['Een onbekend land onder een {k} zon. Geen telescoop kan zo ver zo scherp zien hoe de grond eruitziet.', 'An unknown land under a {k} sun. No telescope is sharp enough to show what the ground looks like.'],
   wsk_reus: ['reus', 'giant'], wsk_super: ['superreus', 'supergiant'], wsk_ster: ['ster', 'star'], wsc_rood: ['rode', 'red'], wsc_oranje: ['oranje', 'orange'], wsc_geel: ['gele', 'yellow'], wsc_wit: ['witte', 'white'], wsc_blauw: ['blauwe', 'blue'],
   wuSec: ['{n} tel', '{n} sec'], wuMin: ['{n} min', '{n} min'], wuUur: ['{n} uur', '{n} hours'], wuDag: ['{n} dagen', '{n} days'], wuJaar: ['{n} jaar', '{n} years'], wuMln: ['{n} mln', '{n} mln'], wuMljd: ['{n} miljard', '{n} billion'],
-  plBijz: ['Bijzondere plekken', 'Special places'], plSlot: ['Vrij vanaf niveau {n}', 'Opens at level {n}'], plSlotT: ['Jij bent niveau {n}. Elke tocht en elk gebouw brengt je verder.', 'You are level {n}. Every trip and every building gets you closer.'], plSlotK: ['niveau {n}', 'level {n}'], plSlotG: ['Kies {n}', 'Choose {n}']
+  plBijz: ['Bijzondere plekken', 'Special places'], plSlot: ['Vrij vanaf niveau {n}', 'Opens at level {n}'], plSlotT: ['Jij bent niveau {n}. Elke tocht en elk gebouw brengt je verder.', 'You are level {n}. Every trip and every building gets you closer.'], plSlotK: ['niveau', 'level'], plSlotG: ['Kies {n}', 'Choose {n}']
 });
 const Weet = (() => {
 const t_ = BT.t, {round, max, min, floor} = Math, TL = () => BT.en ? 1 : 0, L = a => a ? a[TL()] : '', nl = (x, d = 0) => x.toLocaleString(BT.en ? 'en-GB' : 'nl-NL', {maximumFractionDigits: d}).replace('-', '−'), esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -31,16 +31,18 @@ function km(p) {
   if (p.alarm) return p.o.km; if (p.bron) { const q = Onderweg.bij(p.bron), sat = obj('p:Saturn')?.au; return q ? Onderweg.afstand(q, Date.now(), sat) : 0; }
   if (p.o?.lj) return p.o.lj * Onderweg.LJ; const w = p.gas || p.wereld, o = w && obj('p:' + (WERELD[w]?.ouder ? {Jupiter: 'Jupiter', Saturn: 'Saturn'}[WERELD[w].ouder] : w)); return o?.au ? o.au * Onderweg.AE : 0;
 }
+// een groot aantal jaren: het woord jaar gaat naar de uitleg, zodat het getal past
+const inJaren = (j, k) => j >= 1e4 ? {w: j >= 1e9 ? getal(j / 1e9, 'wuMljd') : j >= 1e6 ? getal(j / 1e6, 'wuMln') : nl(rond2(j)), l: `${t_('wtJr')} ${t_(k)}`} : {w: jaren(j), l: t_(k)}, inLicht = p => { const s = km(p) / C; return {i: 'licht', ...(s < 3.2e7 ? {w: duur(s), l: t_('wtLicht')} : inJaren(s / 3.15576e7, 'wtLicht'))}; };
 const sprong = g => .45 * 9.81 / g, hoog = g => { const h = sprong(g); return h < 1 ? round(h * 100) + ' cm' : nl(h, h < 10 ? 1 : 0) + ' m'; };
 const kleur = T => T < 4000 ? 'rood' : T < 5300 ? 'oranje' : T < 6200 ? 'geel' : T < 8500 ? 'wit' : 'blauw', K = k => t_('wsc_' + k);
 const keer = x => nl(rond2(x), x < 10 ? 1 : 0) + '×', graden = T => nl(round((T - 273) / 100) * 100) + '°';
 // ---- een ster: alles uit de metingen
 function ster(p) {
   const o = p.o, q = Diepte.ster(o), k = K(kleur(q.T)), eigen = WEET_S[p.hip], soort = q.R > 100 ? 'super' : q.R > 9 ? 'reus' : 'ster', f = [];
-  if (o.lj) f.push({i: 'licht', w: duur(km(p) / C), l: t_('wtLicht')}); f.push({i: 'warm', w: graden(q.T), l: t_('wsWarm')});
+  if (o.lj) f.push(inLicht(p)); f.push({i: 'warm', w: graden(q.T), l: t_('wsWarm')});
   if (q.R) f.push({i: 'maat', w: keer(q.R), l: t_('wsBreed')}); if (q.L) f.push({i: 'zon', w: keer(q.L), l: t_('wsLicht')});
   if (o.lj) { const j = new Date().getFullYear() - round(o.lj); f.push({i: 'klok', w: j > 0 ? String(j) : `${1 - j} ${t_('wsVC')}`, l: t_('wsJaar')}); }
-  if (q.leef) f.push({i: 'jaar', w: q.leef >= 1000 ? getal(q.leef / 1000, 'wuMljd') : t_('wuMln', {n: nl(q.leef)}), l: t_('wsLeef')}); else if (o.lj) f.push({i: 'schip', w: jaren(km(p) / 61000 / 8766), l: t_('wsVoy')});
+  if (q.leef) f.push({i: 'jaar', w: q.leef >= 1000 ? getal(q.leef / 1000, 'wuMljd') : t_('wuMln', {n: nl(q.leef)}), l: t_('wsLeef')}); else if (o.lj) f.push({i: 'schip', ...inJaren(km(p) / 61000 / 8766, 'wsVoy')});
   if (f.length < 4) f.push({i: 'oog', w: nl(o.m, 1), l: t_('wsM')}, {i: 'ster', w: k, l: t_('wsKl')}, {i: 'ver', w: '?', l: t_('wsVer')});
   const z = eigen ? L(eigen.z) : !o.lj ? t_('wsZ0', {k}) : q.R >= 1.5 ? t_('wsZ2', {k, r: nl(rond2(q.R), q.R < 10 ? 1 : 0)}) : t_('wsZ', {k, n: nl(rond2(o.lj), o.lj < 20 ? 1 : 0)});
   return {k: `${k} ${t_('wsk_' + soort)}`.replace(/^./, c => c.toUpperCase()), z, f: f.slice(0, 6), s: t_('wsS', {k}), v: t_('wsV'), r: null, x: o.lj ? t_('wtVoy', {n: jaren(km(p) / 61000 / 8766)}) : '', ster: q};
@@ -48,7 +50,7 @@ function ster(p) {
 const bron_ = p => p.gas ? WEET_W[p.gas] : p.alarm ? WEET_A[p.alarm.i] : WEET_W[p.wereld] || WEET_W[p.bron];
 function van(p) {
   const w = bron_(p); if (!w) return ster(p); const a = p.alarm ? WEET_AS : w;
-  const f = w.f.map(q => q === 'S' ? {i: 'sprong', w: hoog(p.g || WERELD[p.wereld]?.g || 9.81), l: t_('wtSprong')} : q === 'L' ? {i: 'licht', w: duur(km(p) / C), l: t_('wtLicht')} : {i: q[0], w: q[1 + TL()], l: q[3 + TL()]});
+  const f = w.f.map(q => q === 'S' ? {i: 'sprong', w: hoog(p.g || WERELD[p.wereld]?.g || 9.81), l: t_('wtSprong')} : q === 'L' ? inLicht(p) : {i: q[0], w: q[1 + TL()], l: q[3 + TL()]});
   return {k: L(w.k), z: L(w.z), f, s: L(a.s), v: L(a.v), r: w.r?.map(q => [q[0], q[1 + TL()]]), x: L(w.x)};
 }
 const naam = p => { const w = bron_(p), n = BT.en && w?.n || p.naam; return n.replace(/ \(.*/, '').replace(/^(Planetoïde|Dwergplaneet|Komeet) /, ''); };
@@ -58,7 +60,7 @@ function soort(p) { if (p.gas) return null; try { const q = typeof Jagers !== 'u
 const punten = (k, n) => `<span class="wp" aria-label="${t_(k)} ${t_('wtVan5', {n})}"><small>${t_(k)}</small><i>${[1, 2, 3, 4, 5].map(i => `<u class="${i <= n ? 'ja' : ''}"></u>`).join('')}</i></span>`;
 const insigne = p => { const q = soort(p); return q ? `<div class="ws ${q.k}"><b>${t_('wtS_' + q.k)}</b>${punten('wtGevaar', q.sterren)}${punten('wtBuit', q.buit)}</div>` : ''; };
 // ---- de rij weetjes
-const strook = p => `<button class="wf" data-tab="2" aria-label="${t_('wtAlles', {n: esc(naam(p))})}">${van(p).f.map(q => `<span${q.w.length > 9 ? ' class="lang"' : ''}><b>${teken(q.i)}${q.w}</b><small>${q.l}</small></span>`).join('')}</button>`;
+const strook = p => { const f = van(p).f; return `<div class="wf n${f.length}">${f.map(q => `<button data-tab="2"${q.w.length > 9 ? ' class="lang"' : ''}><b>${teken(q.i)}${q.w}</b><small>${q.l}</small></button>`).join('')}</div>`; };
 
 // ---- de kaarten
 const BRONBEELD = new Set(['vesta', 'halley', 'arrokoth', 'eris', 'proxima', 'trappist', 'siriusb', 'pulsar']), MET_TEX = {Moon: 'moon', Mercury: 'mercury', Venus: 'venus', Mars: 'mars', Io: 'io', Europa: 'europa', Ganymede: 'ganymede', Callisto: 'callisto', Titan: 'titan', Pluto: 'pluto', Jupiter: 'jupiter', Saturn: 'saturn', Uranus: 'uranus', Neptune: 'neptune'};
@@ -69,7 +71,7 @@ function buit(p, w, b, uniek) {
   return `<p>${Tocht.reden(p)}</p><ul class="wb">${l.map(i => { const q = Mineralen.L[i], r = Mineralen.raar(i), ken = Smid.ken(i), nd = q.s ? Rugzak.nodig(q.s).slice(0, 2) : []; return `<li class="${ken ? '' : 'on'}" style="--r:${Mineralen.RKL[r]}">${ken && b ? `<img src="${Mineralen.plaatje(b, i)}" alt="">` : '<em>?</em>'}<span><b>${steen(i)}</b><small><i>${t_('r_' + r)}</i>${ken ? '' : ` ${t_('wtOnb').toLowerCase()}`}</small><small>${q.s ? `<img src="ic/${q.s}.webp" alt=""> ${t_(q.s)}${nd.length && !BT.en ? `. ${t_('wtVoor', {x: nd.join(', ').toLowerCase()})}` : ''}` : t_('wtVerzam')}</small></span></li>`; }).join('')}</ul>${uniek}`;
 }
 const jr = j => j < 0 ? `${-j} ${t_('wsVC')}` : j;
-const wie = (p, w) => w.r?.length ? `<ol class="wr">${w.r.map(([j, q]) => `<li><b>${jr(j)}</b><span>${q}</span></li>`).join('')}</ol>${p.o?.lj || p.alarm ? '' : ''}` : `<p>${t_('wtNiemand')}</p>${w.x ? `<p>${w.x}</p>` : ''}`;
+const wie = (p, w) => w.r?.length ? `<ol class="wr ${w.r.some(q => q[0] < 0) ? 'vc' : ''}">${w.r.map(([j, q]) => `<li><b>${jr(j)}</b><span>${q}</span></li>`).join('')}</ol>` : `<p>${t_('wtNiemand')}</p>${w.x ? `<p>${w.x}</p>` : ''}`;
 const tijd = t => t < 60 ? t_('uSec', {n: round(t)}) : t_('uMin', {n: floor(t / 60), s: String(round(t % 60)).padStart(2, '0')});
 const log = p => { const q = Smid.s.wr?.[Uitrusting.sleutel(p)], b = +Avond.log?.bez?.['v:' + p.id] || 0; return {n: max(+q?.n || 0, b), l: +q?.l || 0, d: q?.d}; };
 function jij(p) {
