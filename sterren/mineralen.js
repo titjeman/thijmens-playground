@@ -2,6 +2,7 @@
 // s = de grondstof die het oplevert (null: alleen voor je verzameling), v = vorm, k = kleuren, t = uitleg.
 const Mineralen = (() => {
 const L = {
+  klokijs:     {n: 'Klokijs', s: 'kristal', v: 'kristal', k: [0xd8f4ff, 0x8a7ae0], r: .04, g: .5, t: 'IJs dat zo zuiver bevroor dat het klinkt als je ertegen tikt. Het ligt alleen onder de torens van Callisto, en alleen voor wie ze laat zingen. Verzonnen, maar ijs dat bij wrijving en barsten geluid maakt, bestaat echt.'},
   grotkristal: {n: 'Grotkristal', s: 'kristal', v: 'kristal', k: [0xffd98a, 0xc9781a], r: .08, g: .35, t: 'Kristallen worden reusachtig als er heel lang niets verandert. In een grot bij Naica in Mexico zijn ze 12 meter lang en honderdduizenden jaren oud. Jij slijpt er vizieren en isolatie van voor een beter ruimtepak.'},
   // maan
   maanbasalt:  {n: 'Maanbasalt', s: 'ijzer', v: 'bel', k: [0x2d2c2e, 0x4b4a4c], t: 'Gestolde lava van ruim drie miljard jaar oud. De donkere vlekken die je vanaf de aarde op de maan ziet, zijn hiervan gemaakt.'},
@@ -95,7 +96,7 @@ const GROOT = {Mercury: 'grafiet', Europa: 'co2ijs', Ganymede: 'zuurstofijs', Ca
 const zeldzaam = p => { const g = GROOT[p.wereld] || GROOT[p.bron]; if (g) return g; const l = lijst(p), m = Object.keys(l).filter(i => L[i].s); return m.sort((a, b) => l[a] - l[b])[0]; };
 // zeldzaamheid: 0 gewoon, 1 ongewoon, 2 zeldzaam, 3 episch, 4 legendarisch. Dezelfde schaal in labels, rugzak, boek en kennis
 const RAAR = {oranjeglas: 1, maanijs: 1, gips: 1, olivijn: 1, meteorijzer: 1, anhydriet: 1, so2rijp: 1, co2ijs: 1, peroxide: 1, soda: 1, magnetiet: 1, methaanijs: 1, kwarts: 1,
-  ilmeniet: 2, opaal: 2, zwavel: 2, lavaglas: 2, zeezout: 2, silica: 2, zuurstofijs: 2, stikstofijs: 2, pallasiet: 2, sic: 2, marsilmeniet: 3, ventitaan: 3, korund: 3, amethist: 3, rutiel: 3, grotkristal: 3, goudader: 3, diamant: 4};
+  ilmeniet: 2, opaal: 2, zwavel: 2, lavaglas: 2, zeezout: 2, silica: 2, zuurstofijs: 2, stikstofijs: 2, pallasiet: 2, sic: 2, marsilmeniet: 3, ventitaan: 3, korund: 3, amethist: 3, rutiel: 3, grotkristal: 3, goudader: 3, diamant: 4, klokijs: 4};
 const raar = id => RAAR[id] || 0, RKL = ['#c4d0cc', '#7fd98a', '#6fb6ff', '#c98aff', '#ffb52e'], AANTAL = [1, .9, .75, .55, .4];
 const KG = {kristal: .5, ijzer: 1.4, goud: 1.4, titaan: 1.1};
 const kg = id => KG[L[id]?.s] || .9;

@@ -76,7 +76,7 @@ function pad(s, q) { if (!q) return; const a = atan2(q.x, q.z), d = hypot(q.x, q
 
 // ---------------------------------------------------------------- elke tel
 const gehaald = s => { const o = s.opd, m = Mineralen.naarStof(s.tas); return (s.ruim[o.s] || 0) + (m[o.s] || 0); };
-function af(s, k = 'tcKlaar') { const o = s.opd; if (o.klaar) return; o.klaar = 1; Klank.klaar(); navigator.vibrate?.([30, 50, 90]); s.meldw(t_(k), 5200); }
+function af(s, k = 'tcKlaar') { const o = s.opd; if (o.klaar) return; o.klaar = 1; Klank.klaar(); navigator.vibrate?.([30, 50, 90]); const w = o.w || o.k, P = o.w === 'meten' ? o.m : o.w === 'zetten' ? {x: o.doel[0], z: o.doel[1]} : null; if (w !== 'eerste') Afloop.klaar(s, w, P?.x, P?.z); s.meldw(t_(k), 5200); }
 const lawaai = (s, r) => s.ex.J && Jagers.hoor(s.ex, s.x, s.z, r, 1);
 function tik(s, dt, n) {
   const o = s.opd; if (!o || s.af) return; if (s.glim) { const d = hypot(s.site.x - s.x, s.site.z - s.z); s.glim.material.opacity = max(0, sin(n / 620)) ** 6 * min(1, max(0, (d - 14) / 20)); }
@@ -114,7 +114,7 @@ function zet(s) { const o = s.opd, q = s.ex.accu; s.ex.accu = null; s.zwaar = 0;
 // iets zwaars bij de lander afgeven (klussen.js roept dit aan)
 function binnen(s) { const q = s.ex.accu; if (!q?.tc || q.id === 'baken') return false; s.ik.remove(q.g); s.ex.accu = null; s.zwaar = 0; af(s, 'tcIn'); Klank.binnen(2); return true; }
 // er is een foto gemaakt (foto.js). Staat de plek erop?
-function foto(s, cam) { const o = s.opd; if (o?.w !== 'foto' || o.klaar || !s.site) return false; const q = s.site, d = hypot(q.x - s.x, q.z - s.z), v = new T.Vector3(q.x, s.H(q.x, q.z) + 1.4, q.z).project(cam); if (d > 48 || v.z > 1 || abs(v.x) > .9 || abs(v.y) > .95) return false; o.q.weg = true; o.klaar = 1; return true; }
+function foto(s, cam) { const o = s.opd; if (o?.w !== 'foto' || o.klaar || !s.site) return false; const q = s.site, d = hypot(q.x - s.x, q.z - s.z), v = new T.Vector3(q.x, s.H(q.x, q.z) + 1.4, q.z).project(cam); if (d > 48 || v.z > 1 || abs(v.x) > .9 || abs(v.y) > .95) return false; o.q.weg = true; o.klaar = 1; setTimeout(() => Veld.v === s && !s.af && Afloop.klaar(s, 'foto', q.x, q.z), 900); return true; }
 // de plek zelf bekijken. De eerste keer op de maan kies je daar hoe je verdergaat
 function bekijk(s, q) {
   if (q !== s.site) return false; { const l = Smid.s.plk && typeof Smid.s.plk === 'object' ? Smid.s.plk : (Smid.s.plk = {}); l[sleutel(s.p)] = 1; Smid.bewaar(); } if (s.tocht !== 'eerste' || s.opd.keus) return false; s.opd.keus = 1; q.weg = true; s.wk.push(q.q.n); Klank.klaar(); const Tn = s.dk.find(o => o.s === 'keus' && o.q.tunnel), schim = () => setTimeout(() => Veld.v === s && !s.af && Jagers.schim(s), 7000);

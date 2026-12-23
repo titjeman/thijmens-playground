@@ -25,7 +25,7 @@ function begin(s, e, T_) {
   T = T_; const A0 = AANTAL[e.z]; if (!A0) return;
   // elke tocht een andere mix: de grot is er altijd (daar ligt de diepe kern), daarnaast twee of drie van de vijf soorten
   const V = ['post', 'palen', 'boor', 'inslag', 'wrak'].sort(() => random() - .5).slice(0, 2 + (e.z === 2)), A = {...A0, accu: V.includes('post') ? A0.accu : 0, paal: V.includes('palen') ? A0.paal : 0};
-  const R = s.rand, K = e.K = {V, A, accu: 0, palen: 0, kris: 0, schub: e.z === 2 ? 0 : 1, klaar: 0}, zet = (id, x, z, g, o = {}) => { g.position.set(x, s.H(x, z), z); s.S.add(g); const q = {s: 'exp', kl: 1, id, x, z, g, ver: 1.6, ...o}; s.dk.push(q); return q; };
+  const R = s.rand, K = e.K = {V, A, accu: 0, palen: 0, kris: 0, schub: e.z === 2 && !e.lief ? 0 : 1, klaar: 0}, zet = (id, x, z, g, o = {}) => { g.position.set(x, s.H(x, z), z); s.S.add(g); const q = {s: 'exp', kl: 1, id, x, z, g, ver: 1.6, ...o}; s.dk.push(q); return q; };
   if (A.accu) { const [x, z] = vak(s, R * .3, R * .46, 7), g = station(A.accu); g.rotation.y = random() * 6; K.st = zet('station', x, z, g, {ver: 4.6}); s.blok.push([x, z, 3.2, 1]); K.li = new T.PointLight(0xfff0d0, 0, 46, 1.25); K.li.position.set(x, s.H(x, z) + 7, z); s.S.add(K.li); }
   for (let i = 0; i < A.accu; i++) { const a0 = atan2(K.st.z, K.st.x) + (i + .5) / A.accu * 2 * PI, r = R * (.38 + .12 * (i % 3)), p = [0, 1, 2, 3, 4, 5].map(k => vak(s, r * .9, r * 1.1, 2.5)).sort((p, q) => hypot(p[0] - cos(a0) * r, p[1] - sin(a0) * r) - hypot(q[0] - cos(a0) * r, q[1] - sin(a0) * r))[0], g = accu(); const q = zet('accu', ...p, g); g.position.y += .3; g.rotation.z = 1.2; const wr = new T.Mesh(Vulling.VORM.wrak([], i), K.wm ??= new T.MeshStandardMaterial({vertexColors: true, roughness: .5, metalness: .3, side: 2})); wr.position.set(p[0] + 1.6, s.H(p[0] + 1.6, p[1] + .8), p[1] + .8); wr.scale.setScalar(1.8); wr.castShadow = true; s.S.add(wr); }
   // een kern uit het ijs of de bodem boren: twintig tellen in de buurt blijven, en het boren is te horen
@@ -51,7 +51,7 @@ function tik(s, e, dt) { const K = e.K; if (!K || s.af) return;
 }
 const zet_ = (s, id, x, z, g, o) => { g.position.set(x, s.H(x, z), z); s.S.add(g); const q = {s: 'exp', kl: 1, id, x, z, g, ver: 1.6, ...o}; s.dk.push(q); return q; };
 const naam = q => t_('k_' + (q.id === 'doosL' ? 'wrak' : q.id)), knop = (q, s) => { const K = s.ex.K; return t_(q.id === 'doosL' ? 'kb_wrak' : q.id === 'station' ? s.ex.accu ? 'kb_accuIn' : K.aan ? 'kb_rust' : 'kb_station' : 'kb_' + q.id); };
-function loon(s, kr, r, t) { s.ov.kennis += 2; Smid.s.kr = (+Smid.s.kr || 0) + kr; for (const k in r || {}) Smid.geef(k, r[k]); Smid.bewaar(); Klank.klaar(); navigator.vibrate?.([30, 40, 80]); s.meldw(t_(t, {n: kr}), 5200); }
+function loon(s, kr, r, t) { s.ov.kennis += 2; Smid.s.kr = (+Smid.s.kr || 0) + kr; for (const k in r || {}) Smid.geef(k, r[k]); Smid.bewaar(); Klank.klaar(); navigator.vibrate?.([30, 40, 80]); const K = s.ex.K, w = {stationAan: 'station', palenKlaar: 'palen', boorKlaar: 'boor', inslagOp: 'inslag', doosIn: 'doos', grotKlaar: 'grot', schubOp: 'schub', allesKlaar: 'alles'}[t], P = t === 'stationAan' ? K.st : t === 'boorKlaar' ? K.boor : null; Afloop.klaar(s, w, P?.x, P?.z); s.meldw(t_(t, {n: kr}), 5200); }
 function doe(s, q) {
   const e = s.ex, K = e.K, z = e.z; switch (q.id) {
     case 'accu': if (s.zwaar) return s.meldw(t_('handenVol'), 3000); q.weg = true; if (q.straal) q.straal.visible = false; s.S.remove(q.g); e.accu = q; s.zwaar = 1; q.g.position.set(0, 1.6, -.44); q.g.rotation.set(0, 0, PI / 2); s.ik.add(q.g); K.st.zicht = true; Klank.bouw(); s.meldw(t_('accuOp'), 4200); lawaai(s, 40); break;
@@ -79,16 +79,11 @@ const veilig = s => { const K = s.ex?.K; return !!K?.aan && !!K.st && !s.tun && 
 // ---------------------------------------------------------------- de regie: kleine dingen die niet kloppen. Vaker naarmate je langer blijft
 function regie(s, e, dt, n, sn) {
   const K = e.K; if (!K) return; if (K.pg) for (const g of K.pg) { g.kop.rotation.y += dt * .8; g.la.color.set(n % 1400 < 120 ? 0xffffff : 0x2a6a58); }
-  K.t = (K.t || 0) + dt; if (K.aan && e.z === 2) K.li.intensity = 260 * (e.j?.d < 24 && random() < .2 ? .25 : 1);
-  if (e.z < 1 || e.j?.st === 'jaagt' || veilig(s)) return; K.rt = (K.rt ?? 35) - dt;
-  // stappen die nog even doorlopen als jij al stilstaat
-  if (K.liep > 4 && sn < .3 && e.z === 2 && random() < .35) { const a = s.yaw + PI + (random() - .5), p = random() < .5 ? -.8 : .8; for (let i = 0; i < 3; i++) setTimeout(() => Veld.v === s && Klank.opzij(p, () => Klank.stap(.55 - i * .14)), 260 + i * 430); } K.liep = sn > 2 ? (K.liep || 0) + dt : 0;
-  if (K.geest) { const g = K.geest, d = hypot(g.x - s.x, g.z - s.z), kijkt = abs(atan2(sin(atan2(g.x - s.x, g.z - s.z) - s.yaw), cos(atan2(g.x - s.x, g.z - s.z) - s.yaw))) < .45; if (kijkt) g.k += dt; g.t -= dt; if (d < 19 || g.k > 2.6 || g.t < 0 || s.tun) { s.S.remove(g.g); K.geest = null; if (kijkt) { Klank.kraak(.5); s.flik = .8; } } }
-  s.flik = max(0, (s.flik || 0) - dt); if (K.rt > 0) return; K.rt = (e.z === 2 ? 26 : 55) + random() * 40; const w = random();
-  if (w < .34 && e.z === 2 && !s.tun && e.donker > .3) { const a = s.yaw + (random() - .5) * 1.1, d = 34, x = s.x + sin(a) * d, z = s.z + cos(a) * d; if (hypot(x, z) < s.rand - 6 && hypot(x, z) > 14) { const g = K.gm ??= (() => { const g = Reiziger.maak(T, {schild: 0, ruim: 0, motor: 0}, s.grond || 0x555555); g.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.color?.multiplyScalar(.35); o.castShadow = false; } }); return g; })(); g.position.set(x, s.H(x, z), z); g.rotation.y = atan2(s.x - x, s.z - z); s.S.add(g); K.geest = {g, x, z, k: 0, t: 14}; } }
-  else if (w < .6) { const p = random() < .5 ? -.9 : .9; Klank.opzij(p, () => Klank.ver()); }
-  else if (w < .8 && e.donker > .4) { s.flik = 1.4; Klank.klik(.25); }
-  else Klank.kraak(.35);
+  K.t = (K.t || 0) + dt; if (K.aan && e.z === 2) K.li.intensity = 260 * (e.j?.d < 24 ? .55 : 1);
+  if (e.z < 1 || e.lief || e.j?.st === 'jaagt' || veilig(s)) return; K.rt = (K.rt ?? 35) - dt;
+  if (K.geest) { const g = K.geest, d = hypot(g.x - s.x, g.z - s.z), kijkt = abs(atan2(sin(atan2(g.x - s.x, g.z - s.z) - s.yaw), cos(atan2(g.x - s.x, g.z - s.z) - s.yaw))) < .45; if (kijkt) g.k += dt; g.t -= dt; if (d < 19 || g.k > 2.6 || g.t < 0 || s.tun) { s.S.remove(g.g); K.geest = null; } }
+  if (K.rt > 0) return; K.rt = (e.z === 2 ? 26 : 55) + random() * 40; const w = random();
+  if (w < .2 && Soorten.meester(s.p) && e.z === 2 && !s.tun && e.donker > .3) { const a = s.yaw + (random() - .5) * 1.1, d = 34, x = s.x + sin(a) * d, z = s.z + cos(a) * d; if (hypot(x, z) < s.rand - 6 && hypot(x, z) > 14) { const g = K.gm ??= (() => { const g = Reiziger.maak(T, {schild: 0, ruim: 0, motor: 0}, s.grond || 0x555555); g.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.color?.multiplyScalar(.35); o.castShadow = false; } }); return g; })(); g.position.set(x, s.H(x, z), z); g.rotation.y = atan2(s.x - x, s.z - z); s.S.add(g); K.geest = {g, x, z, k: 0, t: 14}; } }
 }
 return {tik, lander, begin, naam, knop, doe, veilig, laatvallen, regie, klaar, AANTAL};
 })();
