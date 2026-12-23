@@ -5,7 +5,7 @@ const tijd = t => t < 60 ? t_('uSec', {n: round(t)}) : t_('uMin', {n: floor(t / 
 const ding = (b, id, n, weg) => { const M = Mineralen.L[id]; return `<div class="ud ${weg ? 'weg' : ''}"><img src="${Mineralen.plaatje(b, id)}" alt=""><b data-n="${n}">${n}×</b><span>${M.n}</span></div>`; };
 const stof = (k, n) => `<div class="ud"><img src="ic/${k}.webp" alt=""><b data-n="${n}">${n}</b><span>${BT.t(k)}</span></div>`;
 // de ervaring van deze tocht, bij elkaar geteld terwijl je weg was, en je buit voor het binnenvliegen op de basis
-let erv = 0, buit_ = {}; addEventListener('ervaring', e => { if (!document.getElementById('veld').hidden) erv += +e.detail?.p || 0; });
+let erv = 0, buit_ = {}; addEventListener('ervaring', e => { if (!document.getElementById('veld').hidden || !document.getElementById('reus').hidden) erv += +e.detail?.p || 0; });
 const mee = () => { const u = buit_; buit_ = {}; return u; };
 function niveau() { if (!window.Niveau || Proef.aan || !(erv > 0)) return ''; const q = Niveau.balk(), van = q.nodig ? max(0, (q.heb - erv) / q.nodig) : 1; return `<div class="uerv" data-van="${van}" data-tot="${q.f}"><b>${q.n}</b><div><span><em>${t_('tuNiv', {n: q.n})}</em> <strong>${t_('tuErv', {n: erv})}</strong></span><i><u style="width:${q.f * 100}%"></u></i></div></div>`; }
 // waar het aan lag, en wat je eraan kunt doen
@@ -33,5 +33,7 @@ function begin(s, goed) {
   if (E && !rust) { const u = E.querySelector('u'); u.style.transition = 'none'; u.style.width = E.dataset.van * 100 + '%'; setTimeout(() => { if (!hier()) return; u.style.transition = ''; u.style.width = E.dataset.tot * 100 + '%'; E.classList.add('vult'); }, na); }
 }
 function tel(e, n, x, hier) { const t0 = performance.now(), duur = min(700, 160 + n * 40), f = t => { const k = min(1, max(0, (t - t0) / duur)); e.textContent = round(n * k) + x; if (k < 1 && hier()) requestAnimationFrame(f); else e.textContent = n + x; }; requestAnimationFrame(f); }
-return {html, begin, mee};
+// voor Wolkenvaart: dezelfde ervaringsbalk, en de buit die straks op je basis naar de silo vliegt
+const reus = u => { const h = niveau(); erv = 0; buit_ = {...u}; return h; };
+return {html, begin, mee, reus, tel, stof};
 })();

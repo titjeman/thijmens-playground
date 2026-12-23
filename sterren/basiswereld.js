@@ -4,7 +4,7 @@ const BasisWereld = (() => {
 const {min, max, sin, cos, PI, random, hypot, exp, atan2, abs, floor, sqrt} = Math, G2 = 2 * PI;
 // waar alles staat: x, z, straal en hoogte van het tikvlak, en draai. Smal en diep, want de meeste mensen houden hun telefoon rechtop
 const PLAATS = {koepel: [0, -1.5, 4.2, 4.6, 0], kas: [-7.2, 6.6, 3.5, 1.6, 0], silo: [7.6, 5.4, 2.8, 4.2, -.25], bord: [.6, 10.4, 2.3, 3.2, 0], smelter: [8.3, -3.6, 2.9, 4.8, -.35], keuken: [-8.5, -3.4, 2.8, 3.4, .3], ijsput: [.2, -10.4, 2.1, 3.8, .2], werkplaats: [-8, -12.6, 3, 3.4, .25], lab: [8, -12.8, 2.8, 4.6, -.2],
-  zon: [0, -18.6, 3.4, 2, 0], garage: [-8.6, -21.6, 2.7, 2.6, .4], museum: [8, -21.6, 3.2, 3.8, -.3], telescoop: [-4.3, -28.2, 2.5, 3.8, .2], antenne: [4.8, -28.2, 2, 4.6, -.2], schip: [7.6, 15.2, 3, 6, .2], vracht: [-7.4, 16.6, 3, 5.4, .3], sonde: [.4, 19.4, 1.6, 2, 0], gast: [.7, 15, 1.5, 3, -.2]};
+  zon: [0, -18.6, 3.4, 2, 0], garage: [-8.6, -21.6, 2.7, 2.6, .4], museum: [8, -21.6, 3.2, 3.8, -.3], telescoop: [-4.3, -28.2, 2.5, 3.8, .2], antenne: [4.8, -28.2, 2, 4.6, -.2], schip: [7.6, 15.2, 3, 6, .2], vracht: [-7.4, 16.6, 3, 5.4, .3], sonde: [.4, 19.4, 1.6, 2, 0], gastank: [5.6, 21.4, 2, 3.6, -.3], gast: [.7, 15, 1.5, 3, -.2]};
 const NIV = ['koepel', 'kas', 'silo', 'smelter', 'keuken', 'werkplaats', 'lab', 'zon'];
 let T = null, b = null, ren = null, sc = null, cam = null, groep = null, bouw = {}, state = {}, tikkers = [], kratertjes = [];
 const hs = (x, z) => { const s = sin(x * 127.1 + z * 311.7) * 43758.5453; return s - floor(s); };
@@ -47,7 +47,7 @@ const o_ = () => o_.o ??= new T.Object3D, k_ = () => k_.k ??= new T.Color;
 
 // ---- paden en kleur van de grond. Opnieuw als er een gebouw of stuk terrein bij komt
 const PUNT = [[-2.9, 6.4], [3.8, 6.6], [-3, 13.4], [4, 13.2], [-4.9, 1.7], [5, 1.5], [-5, -7.6], [4.9, -7.8], [-3.7, -14], [3.9, -14.1], [-4.7, -19.4], [4.4, -19.2], [0, -24.2], [-3, 17.2], [3.7, 17.2]], LIJN = [[0, 1], [0, 2], [1, 3], [2, 3], [0, 4], [1, 5], [4, 6], [5, 7], [6, 7], [6, 8], [7, 9], [8, 9], [8, 10], [9, 11], [10, 12], [11, 12], [2, 13], [3, 14], [13, 14]];
-const DEUR = {koepel: 0, kas: 0, silo: 1, bord: 2, keuken: 4, smelter: 5, ijsput: 6, werkplaats: 8, lab: 9, zon: 8, garage: 10, museum: 11, telescoop: 12, antenne: 12, schip: 3, vracht: 2, sonde: 13};
+const DEUR = {koepel: 0, kas: 0, silo: 1, bord: 2, keuken: 4, smelter: 5, ijsput: 6, werkplaats: 8, lab: 9, zon: 8, garage: 10, museum: 11, telescoop: 12, antenne: 12, schip: 3, vracht: 2, sonde: 13, gastank: 14};
 const deel = (x, z, a, c) => { const dx = c[0] - a[0], dz = c[1] - a[1], f = max(0, min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return hypot(x - a[0] - dx * f, z - a[1] - dz * f); };
 function kleurGrond() {
   const er = Object.keys(PLAATS).filter(k => staat(k)), kn = new Set(er.map(k => DEUR[k])), aan = LIJN.filter(([a, c]) => { const v = [a, c].map(i => kn.has(i)); return v[0] && v[1] || a < 6 && c < 6; }), L = aan.map(([a, c]) => [PUNT[a], PUNT[c]]);
@@ -61,7 +61,7 @@ function kleurGrond() {
 }
 
 // ---- gebouwen
-const VAST = ['koepel', 'silo', 'bord', 'ijsput', 'schip', 'sonde'], staat = k => VAST.includes(k) || (k === 'vracht' ? Klanten.vrachtOpen() : k === 'gast' ? false : Smid.geb(k));
+const VAST = ['koepel', 'silo', 'bord', 'ijsput', 'schip', 'sonde'], staat = k => VAST.includes(k) || (k === 'vracht' ? Klanten.vrachtOpen() : k === 'gast' ? false : k === 'gastank' ? Reuzen.ballonnen().length > 0 : Smid.geb(k));
 const bouwt = k => Werf.bezig(k), magNu = k => Smid.BOUW[k] && !Smid.BOUW[k].op && !Smid.geb(k) && Niveau.vrij(Smid.BOUW[k]);
 function weg(g) { sc.remove(g); g.traverse(o => { if (o.isMesh && !o.userData.deel) o.geometry.dispose(); }); }
 function zet(k, x, z, ry, n, extra) { const g = Gebouwen.maak(k, n, extra); g.position.set(x, 0, z); g.rotation.y = ry || 0; groep.add(g); if (g.tik) tikkers.push(g); return g; }
@@ -149,7 +149,7 @@ let stof = []; const wolk = (x, z, s = 1) => { for (let i = 0; i < 7; i++) stof.
 let bt = 0, pop = null; const poef = k => { const g = bouw[k]; if (g) pop = {g, t: 0, s: g.scale.x}; };
 function tik(t, dt, rust) {
   window.HemelBasis?.tik(t, dt, rust);
-  const S = state; bt += dt; if (bt > .4) { bt = 0; beddenBij(); for (const w of Productie.WERK) S[w] = !!(bouw[w] && Productie.voortgang(w)); bouw.silo?.vul?.(Productie.inhoud() / Productie.cap()); bouw.ijsput?.vul?.(Productie.put() / Productie.putMax()); mensen(); if (bouw.vrachtraket) bouw.vrachtraket.visible = !Smid.s.vr?.weg || vluchten.some(v => v.g === bouw.vrachtraket); }
+  const S = state; bt += dt; if (bt > .4) { bt = 0; beddenBij(); for (const w of Productie.WERK) S[w] = !!(bouw[w] && Productie.voortgang(w)); bouw.silo?.vul?.(Productie.inhoud() / Productie.cap()); bouw.ijsput?.vul?.(Productie.put() / Productie.putMax()); bouw.gastank?.vul?.(Reuzen.inhoud().w / max(1, Reuzen.grens())); mensen(); if (bouw.vrachtraket) bouw.vrachtraket.visible = !Smid.s.vr?.weg || vluchten.some(v => v.g === bouw.vrachtraket); }
   if (!rust) for (const g of tikkers) g.tik(t, dt, S); for (const g of sierLos) g.tik(t, dt); aarde.rotation.y += dt * .02; { const p = cam.position, d = 250, h = (p.y + 2) / (p.z + 44); aarde.position.set(p.x * .55 + 26 * min(1.6, max(.8, cam.aspect * 1.7)), p.y - d * h + 17, p.z - d); aarde.l.position.copy(aarde.position); }
   for (let i = 0; i < bed.length; i++) { const q = bed[i]; if (!q.m.visible) continue; q.p = max(0, q.p - dt * 2.4); const st = +q.s.at(-1), groei = st === 3 ? 1 : st === 0 ? .7 + q.f * 1.6 : st === 1 ? .9 + (q.f - .18) * .5 : .92 + (q.f - .55) * .22; q.m.scale.setScalar(groei * (1 + .35 * sin(q.p * PI))); if (q.rijp) { q.m.rotation.z = sin(t / 260 + i * 1.7) * .075; q.m.position.y = .63 + abs(sin(t / 330 + i)) * .1; } else { q.m.rotation.z = 0; q.m.position.y = .63; } }
   if (pop) { pop.t += dt; const e = min(1, pop.t / .8); pop.g.scale.setScalar(max(.02, e < 1 ? pop.s * (1 + .24 * sin(e * PI) - (1 - e) ** 3) : pop.s)); if (e >= 1) { pop = null; schaduwAan(); } }

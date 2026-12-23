@@ -1,0 +1,201 @@
+{
+ "uitleg": "gemeten met sterren-dev/reusbot.js (10 vluchten per speler per reus, zonder browser) en sterren-dev/bot30.js (14 begingetallen)",
+ "vluchten": {
+  "Jupiter": {
+   "voorzichtig": {
+    "vluchten": 10,
+    "thuis": 10,
+    "tijd": 104.8,
+    "gas_mee": 21.9,
+    "diamant_mee": 0,
+    "diepst": 0.37,
+    "romp_thuis": 0.7,
+    "dier": 0
+   },
+   "gewoon": {
+    "vluchten": 10,
+    "thuis": 10,
+    "tijd": 124.2,
+    "gas_mee": 38.1,
+    "diamant_mee": 0,
+    "diepst": 0.57,
+    "romp_thuis": 0.48,
+    "dier": 0
+   },
+   "hebberig": {
+    "vluchten": 10,
+    "thuis": 2,
+    "tijd": 107.5,
+    "gas_mee": 46,
+    "diamant_mee": 0,
+    "diepst": 0.87,
+    "romp_thuis": 0.01,
+    "dier": 8
+   }
+  },
+  "Saturn": {
+   "voorzichtig": {
+    "vluchten": 10,
+    "thuis": 10,
+    "tijd": 108.3,
+    "gas_mee": 18,
+    "diamant_mee": 0,
+    "diepst": 0.34,
+    "romp_thuis": 0.89,
+    "dier": 0
+   },
+   "gewoon": {
+    "vluchten": 10,
+    "thuis": 10,
+    "tijd": 154.5,
+    "gas_mee": 40.2,
+    "diamant_mee": 0,
+    "diepst": 0.61,
+    "romp_thuis": 0.53,
+    "dier": 0
+   },
+   "hebberig": {
+    "vluchten": 10,
+    "thuis": 2,
+    "tijd": 130.6,
+    "gas_mee": 54,
+    "diamant_mee": 0,
+    "diepst": 0.86,
+    "romp_thuis": 0.13,
+    "dier": 8
+   }
+  },
+  "Uranus": {
+   "voorzichtig": {
+    "vluchten": 10,
+    "thuis": 10,
+    "tijd": 116.9,
+    "gas_mee": 22.7,
+    "diamant_mee": 0,
+    "diepst": 0.38,
+    "romp_thuis": 0.89,
+    "dier": 0
+   },
+   "gewoon": {
+    "vluchten": 10,
+    "thuis": 10,
+    "tijd": 148.5,
+    "gas_mee": 29.5,
+    "diamant_mee": 3.1,
+    "diepst": 0.66,
+    "romp_thuis": 0.46,
+    "dier": 2
+   },
+   "hebberig": {
+    "vluchten": 10,
+    "thuis": 0,
+    "tijd": 84.6,
+    "gas_mee": 0,
+    "diamant_mee": 0,
+    "diepst": 0.96,
+    "romp_thuis": 0,
+    "dier": 8
+   }
+  },
+  "Neptune": {
+   "voorzichtig": {
+    "vluchten": 10,
+    "thuis": 10,
+    "tijd": 110.4,
+    "gas_mee": 19.9,
+    "diamant_mee": 0,
+    "diepst": 0.37,
+    "romp_thuis": 0.87,
+    "dier": 0
+   },
+   "gewoon": {
+    "vluchten": 10,
+    "thuis": 10,
+    "tijd": 138.1,
+    "gas_mee": 30.8,
+    "diamant_mee": 2.6,
+    "diepst": 0.65,
+    "romp_thuis": 0.44,
+    "dier": 1
+   },
+   "hebberig": {
+    "vluchten": 10,
+    "thuis": 1,
+    "tijd": 86,
+    "gas_mee": 53,
+    "diamant_mee": 2,
+    "diepst": 0.9,
+    "romp_thuis": 0.13,
+    "dier": 8
+   }
+  }
+ },
+ "economie": {
+  "zonder reuzen": {
+   "krediet_dag30": [
+    590,
+    644,
+    808,
+    907,
+    1001,
+    1088,
+    1525,
+    1782,
+    1864,
+    2008,
+    2063,
+    2317,
+    2405,
+    2581
+   ],
+   "mediaan": 1653,
+   "verdiend_gemiddeld": 32073,
+   "niveau_gemiddeld": 25.2,
+   "waterstof_uit_ballonnen_gemiddeld": 0
+  },
+  "wel vliegen, geen ballonnen": {
+   "krediet_dag30": [
+    695,
+    724,
+    941,
+    1061,
+    1301,
+    1314,
+    1329,
+    1332,
+    1352,
+    1566,
+    1568,
+    1920,
+    2456,
+    2845
+   ],
+   "mediaan": 1330,
+   "verdiend_gemiddeld": 31094,
+   "niveau_gemiddeld": 25.8,
+   "waterstof_uit_ballonnen_gemiddeld": 0
+  },
+  "vliegen met ballonnen": {
+   "krediet_dag30": [
+    709,
+    753,
+    859,
+    993,
+    1473,
+    1490,
+    1551,
+    1633,
+    1700,
+    1743,
+    2089,
+    2118,
+    2492,
+    3083
+   ],
+   "mediaan": 1592,
+   "verdiend_gemiddeld": 35668,
+   "niveau_gemiddeld": 26.0,
+   "waterstof_uit_ballonnen_gemiddeld": 490
+  }
+ }
+}

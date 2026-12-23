@@ -2,7 +2,7 @@
 // Wat je waar vindt, klopt met hoe de natuur het maakt. Het scheppen zelf is spel.
 const Smid=(()=>{
 const $=i=>document.getElementById(i),{min,max,random,floor,round,sin,cos,PI}=Math,KEY='sterren.smid';
-const STOF={ijzer:{n:'IJzer',k:'#b9c0c8'},ijs:{n:'Water',k:'#8fd3ff'},koolstof:{n:'Koolstof',k:'#8d8f99'},zuurstof:{n:'Zuurstof',k:'#7fa8ff'},silicium:{n:'Silicium',k:'#c79bff'},titaan:{n:'Titanium',k:'#7fe0c4'},goud:{n:'Goud',k:'#ffd04a'},licht:{n:'Sterrenlicht',k:'#fff3c4'},kristal:{n:'Grotkristal',k:'#ffb24a'},zwavel:{n:'Zwavel',k:'#f2d21b'},vluchtig:{n:'Vluchtig ijs',k:'#d4e4ee'},zout:{n:'Zeezout',k:'#f0dfa8'},stikstof:{n:'Stikstofijs',k:'#d4e4ee'}};
+const STOF={ijzer:{n:'IJzer',k:'#b9c0c8'},ijs:{n:'Water',k:'#8fd3ff'},koolstof:{n:'Koolstof',k:'#8d8f99'},zuurstof:{n:'Zuurstof',k:'#7fa8ff'},silicium:{n:'Silicium',k:'#c79bff'},titaan:{n:'Titanium',k:'#7fe0c4'},goud:{n:'Goud',k:'#ffd04a'},waterstof:{n:'Waterstof',k:'#ffe2a0'},diamant:{n:'Diamant',k:'#bdf0ff'},licht:{n:'Sterrenlicht',k:'#fff3c4'},kristal:{n:'Grotkristal',k:'#ffb24a'},zwavel:{n:'Zwavel',k:'#f2d21b'},vluchtig:{n:'Vluchtig ijs',k:'#d4e4ee'},zout:{n:'Zeezout',k:'#f0dfa8'},stikstof:{n:'Stikstofijs',k:'#d4e4ee'}};
 // hitte per seconde laden, verdeling van de buit, waarom
 const PLEK={
 rots:{n:'Rotswereld',h:.08,b:{ijzer:.84,silicium:.12,titaan:.04},w:'In de grond van rotswerelden zit veel ijzer. Op Mars is het verroest, en daarom is hij rood.'},
@@ -69,11 +69,11 @@ const heb=k=>+s.m[k]||0,lvl=k=>k==='schild'?PAK.reduce((a,q)=>a+lvl(q),0)/PAK.le
 function vers(){const d=Avond.dag();if(s.dag===d)return;s.dag=d;s.op=0;s.klaar={};bewaar()}
 // ---- brandstof: waterstof en zuurstof, gemaakt van water. Zonnepanelen vullen langzaam bij, ook als de app dicht is.
 const PERWATER=4,ruimte=()=>geb('mkoepel')||Werf.kop()>=4?150:100,perUur=()=>Werf.werkt('zon')?(50+25*Werf.niveau('zon'))*(window.Hemel?.paneel()??1):25;
-const VLUCHT={Moon:8,Mars:15,Venus:16,Mercury:20,Io:34,Europa:34,Ganymede:34,Callisto:34,Titan:42,enceladus:42,ceres:24,Pluto:58,puin:22,rots:20,ijs:50,ster:45,rood:55,blauw:60,nevel:60,rest:65,wit:65,kilo:65};
+const VLUCHT={Jupiter:34,Saturn:42,Uranus:50,Neptune:55,Moon:8,Mars:15,Venus:16,Mercury:20,Io:34,Europa:34,Ganymede:34,Callisto:34,Titan:42,enceladus:42,ceres:24,Pluto:58,puin:22,rots:20,ijs:50,ster:45,rood:55,blauw:60,nevel:60,rest:65,wit:65,kilo:65};
 // alleen om de lijst te ordenen. Besluit Thijmen 19 dec: elke plek is vanaf het begin bereikbaar, niets zit op slot.
 const RING={Moon:0,Mars:0,Venus:0,Mercury:0,Io:1,Europa:1,Ganymede:1,Callisto:1,Titan:1,enceladus:1,ceres:1,bennu:0,Pluto:3,puin:1,ijs:3,rots:1},ring=p=>RING[p.wereld]??RING[p.bron]??RING[p.k]??3;
 function tank(){const n=Date.now();if(typeof s.tk!=='number'||!(s.tk>=0)){s.tk=ruimte();s.tkt=n}if(!(s.tkt<=n))s.tkt=n;const bij=(n-s.tkt)/36e5*perUur();if(bij>=.25){s.tk=min(ruimte(),max(s.tk,0)+bij);s.tkt=n;bewaar()}return s.tk}
-const vlucht=p=>Math.ceil((VLUCHT[p.wereld]||VLUCHT[p.bron]||VLUCHT[p.k]||30)*(1-.08*lvl('motor'))*(geb('raket')?.5:1));
+const vlucht=p=>Math.ceil((VLUCHT[p.wereld||p.gas]||VLUCHT[p.bron]||VLUCHT[p.k]||30)*(1-.08*lvl('motor'))*(geb('raket')?.5:1));
 // hoeveel water er nog bij moet om er te komen (0: de tank is vol genoeg). De maan haal je altijd.
 const water=p=>{const t=vlucht(p)-tank();return t<=0?0:Math.ceil(t/PERWATER)},haalt=p=>p.wereld==='Moon'||water(p)<=heb('ijs');
 const zonTijd=p=>Math.ceil((vlucht(p)-tank()-heb('ijs')*PERWATER)/perUur()*60);
