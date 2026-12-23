@@ -25,7 +25,7 @@ function muziek(a){if(!a){if(mz){const m=mz;mz=null;clearInterval(m.k);m.g.gain.
 let hol_=null;function hol(a){if(!a){if(hol_){const h=hol_;hol_=null;clearInterval(h)}return}if(hol_||!op())return;const h=()=>{ruis(620,210,1,.085);ruis(260,700,.9,.06,1.5)};h();hol_=setInterval(h,3100)}
 // de wind langs je toestel: v = hoe hard je gaat (0 tot 1), d = hoe diep. Een toon eronder zwelt aan als je dieper komt
 let wn=null;function wind(v,d=0){if(v==null){if(wn){const w=wn;wn=null;w.forEach(q=>q.g.gain.setTargetAtTime(0,ac.currentTime,.35));setTimeout(()=>w.forEach(q=>q.s.stop()),2200)}return}if(!op())return;wn??=[lus_(700,.0001,.5),lus_(90,.0001,.8)];const n=ac.currentTime;wn[0].g.gain.setTargetAtTime(.03+v*v*.3*(1-d*.45),n,.25);wn[0].b?.frequency.setTargetAtTime(420+v*1500-d*380,n,.3);wn[1].g.gain.setTargetAtTime(.04+d*.42,n,.6)}
-return{muziek,hol,wind,
+return{muziek,hol,wind,kern:()=>op()&&!stil_?{ac,uit:hoofd}:null,
 // het gezang van iets heel groots, ver weg (0) of vlak onder je (1)
 zang:v=>{const h=v?1:.72;noot(82*h,0,3.4,.2+.25*v,'sine',49*h);noot(123*h,.5,3,.1+.12*v,'triangle',74*h);noot(55*h,2.4,3.6,.2+.25*v,'sine',98*h);if(v)ruis(180,60,3.2,.3)},
 // hij is je kwijt: een zoekend, dalend geluid dat wegsterft
