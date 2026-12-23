@@ -28,6 +28,10 @@ def vergelijk(g,naam,lat,lon,wat):
    d=boog(r[k],e[k]);erg=max(erg,d)
    if u==0:print(f"      {naam:9} {k:19} app az {r[k][0]:6.1f} h {r[k][1]:6.1f}   ephem az {e[k][0]:6.1f} h {e[k][1]:6.1f}   verschil {d:.3f}°")
  ok(f'{naam}, {wat}: Jupiter, Sirius en Orion binnen 1 graad (4 tijdstippen)',erg<1,f'grootste verschil {erg:.3f}°');g.evaluate("__sterren.App.zetTijd(0)")
+def wacht(g,js):
+ # hooguit 15 tellen langer op een trage machine; komt het niet, dan zegt de test daarna gewoon MIS
+ try:g.wait_for_function(js,timeout=15000)
+ except Exception:pass
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--use-fake-device-for-media-stream'])
@@ -82,7 +86,7 @@ try:
   for q,w in W.items():
    g.fill('#q',q);t=g.evaluate("[...document.querySelectorAll('#rijen button div')].slice(0,4).map(d=>d.firstChild.textContent)");ok(f'zoeken: {q}',w in t,t[:4])
   g.fill('#q','qzxwvk');ok('zoeken: onzin geeft uitleg','Niets gevonden' in g.inner_text('#rijen'));g.fill('#q','iss');g.tap('#rijen button');g.wait_for_timeout(900);t=g.inner_text('#info');ok('ISS zonder verbinding: pagina met laatste ophaaltijd','Ruimtestation ISS' in t and 'Nog nooit opgehaald' in t);g.screenshot(path=U+'/iss.png');g.evaluate("__sterren.App.sluit()");g.wait_for_timeout(300)
-  g.tap('#zoek');g.fill('#q','vallende sterren');g.tap('#rijen button');g.wait_for_timeout(1500);ok('vallende sterren opent de kalender op de goede plek',g.evaluate("kalender.classList.contains('open')&&!!document.querySelector('#kalin .hier')&&(r=>r.top>0&&r.bottom<innerHeight+40)(document.querySelector('#kalin .hier').getBoundingClientRect())"));g.screenshot(path=U+'/zwerm.png');g.evaluate("__sterren.App.sluit()");g.wait_for_timeout(300)
+  g.tap('#zoek');g.fill('#q','vallende sterren');g.tap('#rijen button');g.wait_for_timeout(1500);wacht(g,"kalender.classList.contains('open')&&!!document.querySelector('#kalin .hier')&&(r=>r.top>0&&r.bottom<innerHeight+40)(document.querySelector('#kalin .hier').getBoundingClientRect())");ok('vallende sterren opent de kalender op de goede plek',g.evaluate("kalender.classList.contains('open')&&!!document.querySelector('#kalin .hier')&&(r=>r.top>0&&r.bottom<innerHeight+40)(document.querySelector('#kalin .hier').getBoundingClientRect())"));g.screenshot(path=U+'/zwerm.png');g.evaluate("__sterren.App.sluit()");g.wait_for_timeout(300)
   for q in('noorderlicht','melkweg','ufo','komeet'):
    g.tap('#zoek');g.fill('#q',q);g.tap('#rijen button[data-o]');g.wait_for_timeout(450);t=g.inner_text('#ondin');ok('pagina '+q,g.evaluate("ondv.classList.contains('open')") and len(t)>250 and not re.search(r'\{|undefined|\b[a-z]{2}K?\d\b',t));g.screenshot(path=f'{U}/o_{q}.png');g.evaluate("__sterren.App.sluit()");g.wait_for_timeout(300)
   # 8. sterrenbeelden

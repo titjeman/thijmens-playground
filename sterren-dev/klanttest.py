@@ -24,7 +24,8 @@ with sync_playwright() as p:
   def t(s,x,y,i=0):s.cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':i}]});s.cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
   def mid(s,q):return s.e("q=>{const e=typeof q==='string'?document.querySelector(q):q,r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}",q)
   def tik(s,q,keer=1,ms=60):
-   x,y=s.mid(q)
+   # een trage machine zet een scherm later neer: tik pas als de knop er echt staat
+   s.g.wait_for_function("q=>{const e=typeof q==='string'?document.querySelector(q):q,r=e?.getBoundingClientRect();return!!r&&r.width>0&&r.height>0}",arg=q,timeout=30000);x,y=s.mid(q)
    for i in range(keer):
     if i:time.sleep(ms/1000)
     s.t(x,y)
@@ -68,7 +69,8 @@ with sync_playwright() as p:
   # en gewone snelle tikken worden niet trager
   s=S(extra={'nv':{'koepel':5,'silo':5},'sch':{'schild':2,'ruim':5}}).basis();s.e("Basis.paneel('pad')");s.w(700);s.tik('#bplan [data-tab="1"]');s.w(700);a=s.e("Uitrusting.vol()");x=s.mid('#bplan .pzi [data-plus]');[(s.t(*x),time.sleep(.09)) for _ in range(3)];s.w(500);ok('5b','drie snelle tikken op + tellen alle drie',s.e("Uitrusting.vol()")==a+3,[a,s.e("Uitrusting.vol()")]);s.dicht()
   s=S().basis();s.land('p:Moon');s.weg();s.w(500);x=s.mid('#vscan');s.t(*x);s.w(120);ok('5b','scannen reageert meteen',s.e("Veld.v.scan>0"));s.e("(()=>{const s=Veld.v;s.ken0.add('maanbasalt');Smid.s.min={maanbasalt:1};for(const q of s.dk)if(q.s==='stof')q.weg=true;for(let i=0;i<3;i++){const q=s.erts('maanbasalt',2,40+i*.8,30);q.ader=0}s.x=40.8;s.z=31.6;s.wx=s.wz=0})()");s.w(900);n=0
-  for _ in range(3):s.doe('pakken');s.w(260)
+  for _ in range(3):
+   if s.e("Veld.v.dk.some(q=>q.s==='stof'&&!q.weg)"):s.doe('pakken');s.w(260)
   s.w(600);ok('5b','drie vondsten achter elkaar pakken gaat in één tempo door',s.e("Veld.v.dk.filter(q=>q.s==='stof'&&!q.weg).length===0"),s.e("Veld.v.dk.filter(q=>q.s==='stof'&&!q.weg).length"));s.dicht()
  def t6():
   s=S().basis();s.land('p:Mars','ontdek');s.weg();s.e("Smid.s.min={...Smid.s.min,hematiet:1};Veld.v.ken0.add('hematiet');Veld.v.opd.klaar=1;Veld.v.x=0;Veld.v.z=4.5;Veld.v.wx=Veld.v.wz=0");s.w(700);a=s.e("Smid.s.erv");s.doe('vertrek');s.w(600);s.tik('#vkaart .vk button');s.w(1500);goed=s.e("Smid.s.erv")-a;bar=s.e("Niveau.balk().nodig");s.foto('6_goed');s.dicht()
