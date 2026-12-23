@@ -73,7 +73,7 @@ try:
   def over():return g.evaluate("""()=>{const m=melding.getBoundingClientRect();if(melding.hidden)return'verborgen';return[...document.querySelectorAll('button,a,input')].filter(b=>{const r=b.getBoundingClientRect();if(!r.width||getComputedStyle(b).visibility==='hidden')return 0;const x=Math.max(m.left,r.left),X=Math.min(m.right,r.right),y=Math.max(m.top,r.top),Y=Math.min(m.bottom,r.bottom);if(X-x<=1||Y-y<=1)return 0;const e=document.elementsFromPoint((x+X)/2,(y+Y)/2).filter(e=>e.id!=='melding');return e[0]===b||b.contains(e[0])}).map(b=>b.id||b.textContent)}""")
   L='Venus staat nu onder de horizon. Komt op om 05:12 (morgen). Kijk dan laag in het zuidoosten, vlak voor de zon opkomt.'
   for maat in((390,844),(375,667),(844,390)):
-   g.set_viewport_size({'width':maat[0],'height':maat[1]});g.wait_for_timeout(250);g.evaluate("t=>__sterren.App.meld(t)",L);g.wait_for_timeout(300);ok(f'melding bedekt geen knop {maat}',over()==[],over())
+   g.set_viewport_size({'width':maat[0],'height':maat[1]});g.wait_for_timeout(250);g.evaluate("t=>__sterren.App.meld(t)",L);g.wait_for_timeout(300);g.wait_for_function("!melding.getAnimations().length",timeout=4000);ov=over();ok(f'melding bedekt geen knop {maat}',ov==[],ov)
    for v in("__sterren.open(__sterren.obj['b:Ori'])","zoek.click()","menuknop.click()"):
     g.evaluate(v);g.wait_for_timeout(450);g.evaluate("t=>__sterren.App.meld(t)",L);g.wait_for_timeout(450);ok('   ook niet bij '+v[:22],over()==[],over());g.evaluate("__sterren.App.sluit()");g.wait_for_timeout(300)
   g.set_viewport_size({'width':390,'height':844})
