@@ -42,7 +42,7 @@ function vanavond() { return onthoud('v' + (+Smid.s.vl || 0), () => { const l = 
 
 // ---- bestellingen: staat hun wereld boven jouw huis, dan betalen ze een kwart meer. Staat er niemand, dan geeft iedereen een tiende extra
 const CREW = {Europa: 'Jupiter', Io: 'Jupiter', Ganymedes: 'Jupiter', Titan: 'Saturn', Mars: 'Mars', Pluto: 'Pluto'}, thuisOp = w => !!(App && CREW[w] && boven(App.obj['p:' + CREW[w]])?.kan);
-const rustig = () => !!App && !Klanten.ploeg().some(thuisOp), factor = w => !App ? 1 : thuisOp(w) ? 1.25 : rustig() ? 1.1 : 1;
+const thuisNu = w => thuisOp(w) && !!boven(App.obj['p:' + CREW[w]])?.nu, rustig = () => !!App && !Klanten.ploeg().some(thuisOp), factor = w => !App ? 1 : thuisOp(w) ? 1.25 : rustig() ? 1.1 : 1;
 
 // ---- zelf gezien: één keer per ding per avond. De eerste vijf van een avond geven sterrenlicht, een stempel krijg je altijd
 const MAXL = 5, PLANEET = {Moon: 'h_maan', Venus: 'h_venus', Mars: 'h_mars', Jupiter: 'h_jupiter', Saturn: 'h_saturnus', Mercury: 'h_mercurius'}, IN = {M45: 'Tau', Hyaden: 'Tau', M42: 'Ori', M31: 'And', M44: 'Cnc', M13: 'Her', 'h+chi': 'Per', M33: 'Tri', M8: 'Sgr'};
@@ -106,7 +106,7 @@ const jaar = {}; function piek(n) { const k = n + floor(Date.now() / DAG); retur
 function gebeurtenis() {
   return onthoud('g', () => { const d = dag(), nu = Date.now(), e = maanV(nu); if (dag(+e.peak.date) === d) return {s: 'maanv', k: e.kind === 'total' ? 'totaal' : 'deel', t: +e.peak.date, boven: stand(App.obj['p:Moon'], +e.peak.date).alt > 0, kleur: 'ijzer'};
     try { const z = A.SearchLocalSolarEclipse(A.MakeTime(new Date(nu - 12 * UUR)), kijker()); if (dag(+z.peak.time.date) === d && z.obscuration > .02 && z.peak.altitude > 0) return {s: 'zonv', k: 'zon', t: +z.peak.time.date, deel: z.obscuration, boven: true, kleur: 'zuurstof'}; } catch {}
-    for (const n in ZWERM) { const t = piek(n); if (t && abs(dag(t) - d) <= 1) return {s: 'zwerm', n, k: ZWERM[n][3], t, hoog: hoogst(n, plek().lat), boven: hoogst(n, plek().lat) > 5, kleur: 'koolstof'}; }
+    for (const n in ZWERM) { const t = piek(n); if (t && abs(dag(t) - d) <= 1) return {s: 'zwerm', n, k: ZWERM[n][3], t, hoog: hoogst(n, plek().lat), vol: A.Illumination('Moon', A.MakeTime(new Date(max(nu, t)))).phase_fraction > .7, boven: hoogst(n, plek().lat) > 5, kleur: 'koolstof'}; }
     const v = A.SearchMoonPhase(180, A.MakeTime(new Date(nu - 2 * DAG)), 5); if (v && abs(dag(+v.date) - d) <= 1) { const km = A.GeoVector('Moon', v, false).Length() * 149597870.7; if (km < 361e3) return {s: 'super', k: 'super', t: +v.date, km, boven: true, kleur: 'silicium'}; } return null; });
 }
 // de eerstvolgende uit de hemelkalender die ook in je basis iets doet
@@ -130,6 +130,6 @@ let bez = null, bezK = ''; function bezocht() { const k = Object.keys(Avond.log.
 function stempels(o) { const p = landing(o), zon = o.b === 'Sun', kan = zon ? null : o.soort === 'diep' && o.m > 6.1 || ['Neptune', 'Pluto', 'Uranus'].includes(o.b) ? null : gezien(o) ? 1 : 0; return [kan, bezocht().has(o.id) || p && (erGeweest(p) || Object.keys(ob(Smid.s.graf)).includes(Uitrusting.sleutel(p))) ? 1 : 0, p ? erGeweest(p) ? 1 : 0 : S().gl[o.id] ? 1 : 0]; }
 function gelezen(o) { if (!App || !o || landing(o) || S().gl[o.id] || !Object.values(GROEP).some(f => f().includes(o))) return false; S().gl[o.id] = 1; Smid.bewaar(); return true; }
 const telling = () => { const n = [0, 0, 0]; for (const g in GROEP) for (const o of GROEP[g]()) stempels(o).forEach((v, i) => { if (v) n[i]++; }); return n; }, aantal = () => Object.values(GROEP).reduce((a, f) => a + f().length, 0);
-return {begin(a) { App = a; }, get App() { return App; }, S, stand, zonH, echt, boven, ding, dubbel, vanavond, thuisOp, rustig, factor, vond, ongedaan, inhalen, gezien, beeldVan, loonVan, heeft, ontgrendel, binnen, binnenRaak, binnenAf, kijkbeurt, kijkLicht, kijk, maanzon, aardeOp, wissel, paneel, schaduw, maanV, ZWERM, hoogst, gebeurtenis, telt, straks, stof, raap, STOF, GROEP, landing, stempels, gelezen, telling, aantal, MAXL, BASIS, vergeet() { mem.clear(); vm = wis = null; }};
+return {begin(a) { App = a; }, get App() { return App; }, S, stand, zonH, echt, boven, ding, dubbel, vanavond, thuisOp, thuisNu, achter, rustig, factor, vond, ongedaan, inhalen, gezien, beeldVan, loonVan, heeft, ontgrendel, binnen, binnenRaak, binnenAf, kijkbeurt, kijkLicht, kijk, maanzon, aardeOp, wissel, paneel, schaduw, maanV, ZWERM, hoogst, gebeurtenis, telt, straks, stof, raap, STOF, GROEP, landing, stempels, gelezen, telling, aantal, MAXL, BASIS, vergeet() { mem.clear(); vm = wis = null; }};
 })();
 window.Hemel = Hemel;

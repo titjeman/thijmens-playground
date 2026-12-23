@@ -5,6 +5,9 @@ const Klanten = (() => {
 const {min, max, floor, round, random} = Math, S = () => Smid.s, P = () => Productie, UUR = 36e5;
 // lv = vanaf wanneer je ze leert kennen, wil = waar ze graag om vragen, c = kleur van hun pak
 const WIE = {Europa: {p: 'otto', lv: 1, c: 0x5fb4e8, wil: ['zuurstof', 'soep', 'lamp', 'filter', 'waterstof']}, Mars: {p: 'mila', lv: 1, c: 0xf08a4a, wil: ['sla', 'aardappel', 'brood', 'maaltijd', 'katoen']}, Titan: {p: 'yara', lv: 4, c: 0xf2b84a, wil: ['kabel', 'zonnecel', 'staal', 'soep', 'brandstofcel']}, Ceres: {p: 'kofi', lv: 6, c: 0x9ac07a, wil: ['plaat', 'staal', 'legering', 'brood', 'diamantboor']}, Io: {p: 'ines', lv: 9, c: 0xe2604a, wil: ['glas', 'filter', 'legering', 'aardbei']}, Ganymedes: {p: 'tove', lv: 12, c: 0x8fe3cb, wil: ['kabel', 'lamp', 'chip', 'lens', 'taart']}, Pluto: {p: 'lin', lv: 16, c: 0xb79bff, wil: ['monster', 'lens', 'gegevens', 'sterkaart', 'taart']}};
+// wat iemand schrijft, past altijd bij wat hij vraagt. Achter elke eigen zin staat bij welk product hij hoort; de rest past overal
+const ETEN = ['sla', 'aardappel', 'aardbei', 'soep', 'brood', 'maaltijd', 'taart'], BIJ = {otto: {0: ['zuurstof'], 2: ETEN, 3: ['lamp']}, mila: {0: ['sla'], 1: ['sla', 'katoen'], 3: ['soep'], 4: ['taart', 'maaltijd', 'aardbei']}, yara: {2: ['staal', 'plaat', 'legering', 'kabel']}, kofi: {0: ['staal', 'legering', 'plaat'], 3: ETEN}, ines: {2: ['filter']}, tove: {2: ['taart']}, lin: {0: ['lens'], 2: ['soep', 'maaltijd', 'sla']}};
+function zin(o) { const p = WIE[o.w].p, ks = Object.keys(o.v || {}), B = BIJ[p] || {}, eigen = [], vrij = []; for (let i = 0; i < 5; i++) if (!B[i]) vrij.push(`or_${p}${i}`); else if (ks.some(k => B[i].includes(k))) eigen.push(`or_${p}${i}`); const l = [...eigen, ...ks.map(k => 'op_' + k).filter(k => BT.N[k])]; for (let i = 0; i < vrij.length && l.length < 5; i++) l.push(vrij[(i + (+o.z || 0)) % vrij.length]); return BT.t(l[(+o.z || 0) % l.length]); }
 const ZINNEN = 4, kent = w => WIE[w] && Niveau.vrij(WIE[w]), ploeg = () => Object.keys(WIE).filter(kent);
 const vakken = () => 3 + Niveau.tel('x_bord');
 // wat iemand nu kan vragen: alles wat jij kunt maken, met voorkeur voor wat je pas kunt
@@ -55,5 +58,5 @@ function gast() {
 }
 function gastJa() { const q = S().gast; if (!q) return null; if (q.s === 'geef') { P().geef(q.k, q.n); Niveau.geef('bezoek', 6); } else { if (P().heb(q.k) < q.n) return null; P().betaal({[q.k]: q.n}); P().geef('kr', q.kr); Niveau.geef('bezoek', q.e); } S().gast = null; S().gt = Date.now(); Smid.bewaar(); return q; }
 function gastNee() { S().gast = null; S().gt = Date.now(); Smid.bewaar(); }
-return {loon, VRIEND, vriend, WIE, ZINNEN, kent, ploeg, vakken, lijst, anders, lever, teLeveren, vracht, vrachtOpen, vrachtBonus, laadKist, vrachtKan, gast, gastJa, gastNee, maakbaar, waarde};
+return {zin, loon, VRIEND, vriend, WIE, ZINNEN, kent, ploeg, vakken, lijst, anders, lever, teLeveren, vracht, vrachtOpen, vrachtBonus, laadKist, vrachtKan, gast, gastJa, gastNee, maakbaar, waarde};
 })();

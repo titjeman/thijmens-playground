@@ -34,7 +34,7 @@ function berg(o) { const i = staat().indexOf(o); if (i < 0) return; staat().spli
 function koopTerrein(k) { const q = TERREIN[k]; if (!q || stuk(k) || !Niveau.vrij(q) || Productie.heb('kr') < q.p) return false; Productie.geef('kr', -q.p); (S().tr ??= {})[k] = 1; Smid.bewaar(); return true; }
 const teKoop = () => Object.keys(TERREIN).filter(k => !stuk(k) && Niveau.vrij(TERREIN[k]));
 // een vrije plek zoeken, het liefst dicht bij waar je kijkt
-function plek(k, x0 = 0, z0 = 6) { for (let r = 0; r < 26; r += .5) for (let i = 0; i < max(1, r * 6); i++) { const a = i / max(1, r * 6) * 6.283 + 1.2, x = round((x0 + Math.cos(a) * r) * 2) / 2, z = round((z0 + Math.sin(a) * r) * 2) / 2; if (past(k, x, z)) return [x, z]; } return null; }
+function plek(k, x0 = 0, z0 = 6, goed) { for (let r = 0; r < 26; r += .5) for (let i = 0; i < max(1, r * 6); i++) { const a = i / max(1, r * 6) * 6.283 + 1.2, x = round((x0 + Math.cos(a) * r) * 2) / 2, z = round((z0 + Math.sin(a) * r) * 2) / 2; if (past(k, x, z) && (!goed || goed(x, z))) return [x, z]; } return null; }
 // oude opslag: vijf versieringen op een vaste plek. Ze staan er nog, en vanaf nu kun je ze verplaatsen
 function oud() { const de = S().de; if (!de) return; const P = {kei: [-3.5, 13.5, 0], boom: [3.5, 14, 0], bank: [11.5, 1.5, 6], veld: [-4, -30, 0], slinger: [3.5, 5, 0]}; for (const k in P) if (de[k]) { (S().mk ??= {})[k] = 1; const p = past(k, P[k][0], P[k][1]) ? P[k] : plek(k); if (p) staat().push({k, x: p[0], z: p[1], d: p[2] || 0, c: 0}); else berging()[k] = 1; } delete S().de; }
 return {L, SOORT, KLEUR, MIDDEN, TERREIN, MAX, staat, berging, stuk, open, gebruik, past, heeft, prijs, vrij, kanKopen, zet, verplaats, berg, koopTerrein, teKoop, plek, oud};
