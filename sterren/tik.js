@@ -24,15 +24,15 @@ const erAl = k => !!k && (vorig.om.has(k) || !naam(k).endsWith('#') && vorig.om.
 const dichtbij = p => !!vorig && Math.hypot(p.x - vorig.x, p.y - vorig.y) < BIJ;
 // telt deze tik niet? p = {x, y, t, k}: plek, tijd en knop
 function vers(p) {
-  kijk(O.takeRecords()); if (!vorig || p.t - vorig.t > KORT) return false; const bij = dichtbij(p); let open = -1e9, bij_ = -1e9; for (let e = p.k || p.doel; e; e = e.parentElement) { const q = nieuw.get(e); if (q?.open) open = Math.max(open, q.t); else if (q) bij_ = Math.max(bij_, q.t); }
+  kijk(O.takeRecords()); if (!vorig || p.t - vorig.af > KORT) return false; const bij = dichtbij(p); let open = -1e9, bij_ = -1e9; for (let e = p.k || p.doel; e; e = e.parentElement) { const q = nieuw.get(e); if (q?.open) open = Math.max(open, q.t); else if (q) bij_ = Math.max(bij_, q.t); }
   if (p.t - open < (bij ? DICHT : VER)) return true; if (!bij || erAl(p.k)) return false;
   return p.t - weg < DICHT || !!p.k && p.t - bij_ < DICHT;
 }
 // een trage telefoon verwerkt twee snelle tikken pas na elkaar: ging er tussen het neerzetten van je vinger en nu een scherm open of dicht, dan was deze tik voor het vorige scherm bedoeld
-const tussen = p => { kijk(O.takeRecords()); return !!vorig && p !== vorig && p.t - vorig.t < KORT && dichtbij(p) && om_ > p.t; };
+const tussen = p => { kijk(O.takeRecords()); return !!vorig && p !== vorig && p.t - vorig.af < KORT && dichtbij(p) && om_ > p.t; };
 const punt = e => ({x: e.clientX, y: e.clientY, t: Math.min(performance.now(), e.timeStamp || 1e15), k: e.target.closest?.(KNOP), doel: e.target});
 addEventListener('pointerdown', e => { neer = e.isTrusted ? punt(e) : null; if (vingers.size > 9) vingers.clear(); if (neer) { vingers.set(e.pointerId, neer); neer.nee = vers(neer); if (!neer.nee) neer.om = rond(neer); } }, true);
-addEventListener('click', e => { const p = vingers.get(e.pointerId) || neer; if (!e.isTrusted || !p || !e.detail) return; vingers.delete(e.pointerId); if (p.nee || tussen(p)) { e.stopImmediatePropagation(); e.preventDefault(); return; } vorig = p; }, true);
+addEventListener('click', e => { const p = vingers.get(e.pointerId) || neer; if (!e.isTrusted || !p || !e.detail) return; vingers.delete(e.pointerId); if (p.nee || tussen(p)) { e.stopImmediatePropagation(); e.preventDefault(); return; } vorig = p; p.af = performance.now(); }, true);
 // voor vlakken die zelf op vingers letten (de basis en de hemel): mag deze tik iets kiezen?
 return {mag: () => !neer?.nee, vers};
 })();
