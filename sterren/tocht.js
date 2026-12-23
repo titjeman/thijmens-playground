@@ -24,8 +24,8 @@ const opdracht = (p, vl = (+Smid.s.vl || 0) + 1) => DL[(getal(sleutel(p)) + vl) 
 const aantal = z => [12, 15, 18][z];
 function doelTekst(p, k) { const pl = t_('tp_' + sleutel(p)); if (k === 'verzamel') { const q = nodig(p); return q ? t_(q.be ? 'tdVerzB' : 'tdVerz', {n: aantal(Expeditie.zwaarte(p)), s: t_(q.k).toLowerCase()}) : t_('tk_verzamel'); } if (k === 'ontdek') return t_('td_' + opdracht(p), {p: pl}); return t_(k === 'eerste' ? 'tdEerste' : 'tdExp'); }
 const reden = p => t_('tr_' + sleutel(p));
-// hoe lang zo'n tocht echt duurt: het gemiddelde van jouw eigen tochten, en tot je er een deed wat we met de speelrobot maten
-const DUUR = {verzamel: 150, ontdek: 130, expeditie: 480}, minuten = k => max(1, round((+Smid.s.tdr?.[k] || DUUR[k]) / 60));
+// hoe lang zo'n tocht echt duurt: het gemiddelde van jouw eigen tochten. Tot je er een deed een schatting (de klantronde deed er op Mars 1:10 over)
+const DUUR = {verzamel: 100, ontdek: 100, expeditie: 420}, minuten = k => max(1, round((+Smid.s.tdr?.[k] || DUUR[k]) / 60));
 function gemeten(s) { const k = s.tocht, t = s.duurt; if (!DUUR[k] || !(t > 20)) return; const o = Smid.s.tdr && typeof Smid.s.tdr === 'object' ? Smid.s.tdr : (Smid.s.tdr = {}); o[k] = round(o[k] ? o[k] * .6 + t * .4 : (DUUR[k] + t) / 2); }
 
 // ---------------------------------------------------------------- begin van een landing (veld.js)
