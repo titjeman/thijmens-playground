@@ -290,3 +290,11 @@ Blok 2 t/m 7 gebouwd door zes bouwers naast elkaar. Per deel technische notities
 - Wat een gebouw klaarmeldt loopt via `Werf.gereed()`, niet `Werf.check()`, anders ziet de basis het soms niet.
 - Panelen in de basis worden bijgewerkt met `ververs()`: bestaande knoppen blijven staan, zodat een tik of sleep nooit verloren gaat.
 - `Scherm.recht(true)` luistert naar de keuze "Basis plat" (`sterren.instel.plat`).
+
+## Stand 23 december 2026, versie 51
+- **Wolkenvaart** vervangt de schuifbalk op de vier gasreuzen. Notities en draaiknoppen: `game-design/rework/reuzen.md`.
+- **Klantronde**: 25 bevindingen met wat eraan gedaan is in `game-design/rework/klant.md` en `herstel.md`. `tik.js` vangt dubbele tikken op, `Smid` legt voor elke landing alles vast zodat herladen niets kost.
+- **Tests op GitHub hebben geen grafische kaart** (2 tot 6 beelden per tel). Daarom maakt `zonderbeeld.py` voor gedragstests een kopie die niet tekent. Tests die naar het beeld kijken, tekenen wel. Een rode test krijgt daar een herkansing, en in `klanttest.py` elk deel ook.
+- Laat tests nooit van de datum van vandaag afhangen: op een echte sterrenregendag komt er een feestkaart over de knoppen.
+- Lokaal testen: `python3 sterren-dev/tiktest.py sterren` tikt op alle knoppen van tien schermen.
+- **Open:** beeldsnelheid op een echte iPhone (vooral de wolken), hoe het vliegen aanvoelt, het mailadres in `fouten.js`.
