@@ -4,7 +4,7 @@ import subprocess,time,sys,os,shutil,json,re
 from playwright.sync_api import sync_playwright
 D=sys.argv[1];P='8577';K='/tmp/crawlapp';shutil.rmtree(K,ignore_errors=True);shutil.copytree(D,K)
 f=K+'/basistekst.js';t=open(f).read()
-a="const t = (k, o = {}) => (N[k]?.[taal] ?? k)"
+a="const t = (k, o = {}) => (N[k]?.[taal] ?? geen(String(k)))"
 assert a in t
 t=t.replace(a,"const t = (k, o = {}) => ((N[k]?.[taal] ?? ((window.__mis ??= new Set).add(k), k)))");open(f,'w').write(t)
 srv=subprocess.Popen(['python3','-m','http.server',P,'-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)

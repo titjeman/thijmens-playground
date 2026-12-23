@@ -3,7 +3,7 @@
 // eerste: de allereerste keer op de maan. Nieuwe willekeur loopt via s.toeval (vast begingetal), zodat een landing na te spelen is.
 const Tocht = (() => {
 const {sin, cos, PI, min, max, hypot, atan2, floor, round, abs, exp} = Math, t_ = BT.t; let T = null, gekozen = null;
-const SOORT = ['verzamel', 'ontdek', 'expeditie'], sleutel = p => p.wereld || p.bron || (p.hip ? p.k : p.k === 'puin' ? 'bennu' : p.k);
+const SOORT = ['verzamel', 'ontdek', 'expeditie'], sleutel = p => { const s = p.wereld || p.bron || p.k; return BT.N['tp_' + s] ? s : p.k === 'puin' ? 'bennu' : BT.N['tp_' + p.k] ? p.k : 'rest'; }; // een plek zonder eigen naam (zoals Sirius B) krijgt de naam van zijn soort
 // ---- toeval met een vast begingetal
 const getal = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const bron = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

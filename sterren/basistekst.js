@@ -94,6 +94,8 @@ const N = {
   Europa: ['Europa', 'Europa'], Mars: ['Mars', 'Mars'], Titan: ['Titan', 'Titan'], Io: ['Io', 'Io'], Ceres: ['Ceres', 'Ceres'], Pluto: ['Pluto', 'Pluto'], Ganymedes: ['Ganymedes', 'Ganymede'],
 };
 let taal = 0; try { taal = localStorage.getItem('sterren.taal') === 'en' ? 1 : 0; } catch {}
-const t = (k, o = {}) => (N[k]?.[taal] ?? k).replace(/\{(\w+)\}/g, (_, q) => o[q] ?? '');
-return {t, N, zet(e) { taal = e ? 1 : 0; }, get en() { return !!taal; }};
+// een tekst die niet bestaat zou als code in beeld komen (zoals tp_siriusb). Onthoud hem, dan vindt de test hem en staat hij in de foutmelding
+const mist = new Set, geen = k => { if (/^[a-z]+_?[a-zA-Z0-9]*$/.test(k) && !mist.has(k)) { mist.add(k); typeof Fouten !== 'undefined' && Fouten.zet('tekst ontbreekt: ' + k); } return k; };
+const t = (k, o = {}) => (N[k]?.[taal] ?? geen(String(k))).replace(/\{(\w+)\}/g, (_, q) => o[q] ?? '');
+return {t, N, mist, zet(e) { taal = e ? 1 : 0; }, get en() { return !!taal; }};
 })();
