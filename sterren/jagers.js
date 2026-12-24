@@ -188,7 +188,7 @@ function schim(s) { const o = s.sch_; if (!o || o.t != null) return; const j = o
 function schimTik(s, dt, n) { const o = s.sch_; if (o?.wil && (o.w -= dt) < 0) schim(s); if (!o || o.t == null || o.t > 9) return; o.t += dt; const j = o.j, h = o.a + PI / 2; j.h = h; j.v = 4.6; j.x += sin(h) * 4.6 * dt; j.z += cos(h) * 4.6 * dt; j.d = 70; o.g.visible = o.t < 8.2; o.g.tik(s, j, dt, n, 70); if (o.t > 8 && !o.uit) { o.uit = 1; Geluid.demp?.(1); } }
 
 function tik(s, e, dt, n, sn, klap) {
-  const q = e.soort; if (!q || s.schrik) return; if (!(e.fz >= 3)) { opbouw(s, e, q, dt, n); if (e.fz < 3) { e.koel = 0; document.getElementById('vrand').style.opacity = 0; Klank.sfeer(0); return; } } const ge = s.tun?.grot; if (s.tun && !ge) return; e.koel = sn < .4 ? (e.koel || 0) + dt : 0; if (s.scan > 3.8 && e.k - (e.pk || -9) > 1) { e.pk = e.k; e.ping = 7; } e.ping = max(0, (e.ping || 0) - dt); if (q.zin === 'radio' && e.ping > 0 && !e.pv) { e.px = s.x; e.pz = s.z; } e.pv = e.ping > 0;
+  const q = e.soort; if (!q || s.schrik) return; if (!(e.fz >= 3)) { opbouw(s, e, q, dt, n); if (e.fz < 3) { e.koel = 0; document.getElementById('vrand').style.opacity = 0; Klank.sfeer(0); return; } } const ge = s.tun?.grot; if (s.tun && (!ge || q.sc > 2)) return; e.koel = sn < .4 ? (e.koel || 0) + dt : 0; if (s.scan > 3.8 && e.k - (e.pk || -9) > 1) { e.pk = e.k; e.ping = 7; } e.ping = max(0, (e.ping || 0) - dt); if (q.zin === 'radio' && e.ping > 0 && !e.pv) { e.px = s.x; e.pz = s.z; } e.pv = e.ping > 0;
   TIJD.value = n / 1000; Schaal.stofTik(s, dt); sluip(s, e, dt, n, sn); puls(s, e, q, dt, n, sn); let dichtst = null; for (const j of e.J) { een(s, e, j, q, dt, n, sn, klap); if (!dichtst || j.d < dichtst.d) dichtst = j; } e.j = dichtst;
   rand(s, e, dichtst, n, dt); Klank.sfeer(dichtst.st === 'jaagt' ? .2 + .5 * (1 - min(1, dichtst.d / 40)) : 0); golf(s, e, dt); e.hg = (e.hg || 0) - dt; if (e.z && (s.lucht_ ?? 1) < .6 && e.hg < 0) { e.hg = .95; Klank.hijg(1 - s.lucht_); }
   if (dichtst.d < 40 && !e.gemeld && e.k > (e.kr3 || 0) + 6) { e.gemeld = 1; stem(s, e, 'ver', dichtst); navigator.vibrate?.([200, 80, 200]); }
@@ -296,7 +296,8 @@ function schrik(s, dt, n) {
   if (q.t <= 0) { if (l) l.intensity = 0; s.schrik = null; document.getElementById('veld').classList.remove('schrikt'); s.ik.visible = true; Expeditie.gepakt(s, s.ex, j); }
 }
 // mee de grot in, en er weer uit
-function grotIn(s, e, G) { if (!e.J) return; if (!(e.fz >= 3)) vrijlaten(s, e); const q = G.P.Z[G.P.diep]; e.J.forEach((j, i) => { j.bx = j.x; j.bz = j.z; j.x = q.x + i; j.z = q.z; j.st = 'ver'; j.al = 0; j.sl = 0; j.moe = 14; j.wp = null; j.lucht = j.lt = j.klaar = 0; patrouille(s, e, j); j.g.zet(s, j); }); e.sl = 0; e.slw = e.z === 2 ? 34 : 60; }
+function grotIn(s, e, G) { if (!e.J) return; if (e.soort.sc > 2) { for (const j of e.J) j.g.visible = false; return; } // een reus past niet door de ingang
+  if (!(e.fz >= 3)) vrijlaten(s, e); const q = G.P.Z[G.P.diep]; e.J.forEach((j, i) => { j.bx = j.x; j.bz = j.z; j.x = q.x + i; j.z = q.z; j.st = 'ver'; j.al = 0; j.sl = 0; j.moe = 14; j.wp = null; j.lucht = j.lt = j.klaar = 0; patrouille(s, e, j); j.g.zet(s, j); }); e.sl = 0; e.slw = e.z === 2 ? 34 : 60; }
 function grotUit(s, e) { if (!e.J) return; weg(s, e, null, 9); }
 // je nam iets uit zijn nest
 function woest(s, e) { if (e.J && !(e.fz >= 3)) vrijlaten(s, e); for (const j of e.J || []) { meldt(s, e, j); j.jw = e.k; j.st = 'jaagt'; j.al = 1.6; j.t = 6; j.woest = 1; j.tx = s.x; j.tz = s.z; } stem(s, e, 'jaagt', e.J[0], true); s.beef = .4; }
