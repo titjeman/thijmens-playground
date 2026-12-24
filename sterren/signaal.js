@@ -39,11 +39,11 @@ function svg(vol) {
   return `<svg class="sgk" viewBox="0 0 100 100" aria-hidden="true">${u}</svg>`;
 }
 // dezelfde kaart als ding van licht in de wereld. zet(lijst van gevonden, volgende). lijn loopt van 0 naar 1 en tekent de weg naar het volgende punt
-function kaart3(T, b, r = 1) {
+function kaart3(T, b, r = 1, bord = 0) {
   const g = new T.Group(), add = {transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false}, bol = new T.InstancedMesh(new T.IcosahedronGeometry(.055 * r, 2), new T.MeshBasicMaterial({fog: false}), N), o = new T.Object3D, c = new T.Color, V = PUNT.map(([x, y]) => new T.Vector3(x * r, y * r, 0));
   const lp = new Float32Array(N * 6), lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(lp, 3)); const l = new T.LineSegments(lg, new T.LineBasicMaterial({color: KLEUR, opacity: .75, ...add})), weg = new T.Mesh(new T.CylinderGeometry(.013 * r, .013 * r, 1, 6).rotateZ(PI / 2).translate(.5, 0, 0), new T.MeshBasicMaterial({color: KLEUR, opacity: .95, ...add})), nu = b.gloed(KLEUR, .6 * r), gl = b.gloed(KLEUR, .1); for (const m of [bol, l]) m.frustumCulled = false;
-  g.add(bol, l, weg, nu, gl); g.bol = bol; nu.visible = weg.visible = false; let v = -1, van = 0;
-  g.zet = (h, volg = -1) => { let k = 0, laatst = 0; for (let i = 0; i < N; i++) { const s = h[i] ? 1 : i === volg ? .9 : 0; if (h[i]) laatst = i; o.position.copy(V[i]); o.scale.setScalar(s || 1e-4); o.updateMatrix(); bol.setMatrixAt(i, o.matrix); bol.setColorAt(i, c.set(h[i] ? Nest.ZIEN[LIED[i]][0] : KLEUR)); const j = (i + 1) % N; if (h[i] && h[j]) { V[i].toArray(lp, k); V[j].toArray(lp, k + 3); k += 6; } } bol.instanceMatrix.needsUpdate = true; if (bol.instanceColor) bol.instanceColor.needsUpdate = true; lg.setDrawRange(0, k / 3); lg.attributes.position.needsUpdate = true; v = volg; van = volg > 0 && h[volg - 1] ? volg - 1 : laatst; nu.visible = weg.visible = v >= 0; if (v >= 0) nu.position.copy(V[v]); g.lijn(1); };
+  if (bord) { const d = new T.Mesh(new T.CircleGeometry(1.32 * r, 56), new T.MeshBasicMaterial({color: 0x0a2226, transparent: true, opacity: .86, depthWrite: false, side: 2, fog: false})), e = new T.Mesh(new T.RingGeometry(1.3 * r, 1.36 * r, 56), new T.MeshBasicMaterial({color: KLEUR, side: 2, fog: false})); d.position.z = e.position.z = -.06 * r; d.renderOrder = 1; e.renderOrder = 2; for (const m of [bol, l, weg, nu, gl]) m.renderOrder = 3; g.add(d, e); } g.add(bol, l, weg, nu, gl); g.bol = bol; nu.visible = weg.visible = false; let v = -1, van = 0;
+  g.zet = (h, volg = -1) => { let k = 0, laatst = 0; for (let i = 0; i < N; i++) { const s = h[i] ? 1.15 : i === volg ? 1 : bord ? .42 : 0; if (h[i]) laatst = i; o.position.copy(V[i]); o.scale.setScalar(s || 1e-4); o.updateMatrix(); bol.setMatrixAt(i, o.matrix); bol.setColorAt(i, c.set(h[i] ? Nest.ZIEN[LIED[i]][0] : i === volg ? KLEUR : 0x4d7f7a)); const j = (i + 1) % N; if (h[i] && h[j]) { V[i].toArray(lp, k); V[j].toArray(lp, k + 3); k += 6; } } bol.instanceMatrix.needsUpdate = true; if (bol.instanceColor) bol.instanceColor.needsUpdate = true; lg.setDrawRange(0, k / 3); lg.attributes.position.needsUpdate = true; v = volg; van = volg > 0 && h[volg - 1] ? volg - 1 : laatst; nu.visible = weg.visible = v >= 0; if (v >= 0) nu.position.copy(V[v]); g.lijn(1); };
   g.lijn = f => { if (v < 0) return; const a = V[van], q = V[v]; weg.position.copy(a); weg.scale.set(max(1e-4, a.distanceTo(q) * f), 1, 1); weg.rotation.z = atan2(q.y - a.y, q.x - a.x); nu.material.opacity = f >= 1 ? 1 : 0; };
   g.flits = i => { gl.position.copy(V[i]); gl.t = 1; }; g.V = V;
   g.tik = (n, dt) => { if (v >= 0 && nu.material.opacity > 0) { const p = .55 + .45 * sin(n / 300); nu.material.opacity = max(.05, p); nu.scale.setScalar(r * (.45 + .3 * p)); } gl.t = max(0, (gl.t || 0) - dt * 1.3); gl.material.opacity = gl.t; gl.scale.setScalar(r * (.2 + .9 * gl.t)); };
@@ -62,7 +62,7 @@ function zoek(s) {
   return best;
 }
 function verschijn(s) {
-  const o = s.sg, p = zoek(s); if (!p) return false; const [x, z] = p, g = new T.Group(), ding = Nest.model(T, o.k); g.add(ding); g.ding = ding; const gl = o.gl = s.b.gloed(KLEUR, 5); gl.position.y = 1.6; g.add(gl); g.position.set(x, s.H(x, z), z); s.S.add(g); s.land.vrij(x, z, 2);
+  const o = s.sg, p = zoek(s); if (!p) return false; const [x, z] = p, g = new T.Group(), ding = Nest.model(T, o.k); g.add(ding); g.ding = ding; ding.scale.setScalar(1.35); const gl = o.gl = s.b.gloed(KLEUR, 5); gl.position.y = 1.6; g.add(gl); g.position.set(x, s.H(x, z), z); s.S.add(g); s.land.vrij(x, z, 2);
   const q = o.q = {s: 'exp', sg: 1, id: 'toon', x, z, g, ver: 1.7, zicht: true, doel: 0}; s.dk.push(q); Veld.baken(q); q.straal?.material.color.set(KLEUR);
   // twee goede vondsten ernaast: een omweg levert altijd iets op
   for (const h of [1, 3.6]) s.erts(Mineralen.zeldzaam(s.p), 4 + (s.ex?.z || 0), x + cos(h) * 3.2, z + sin(h) * 3.2, {vast: 1}).zicht = true;
@@ -78,7 +78,7 @@ function tik(s, dt, n) {
 }
 // oppakken: de kaart van licht laat zien waar de volgende ligt
 function doe(s, q) {
-  const o = s.sg; q.weg = true; if (q.straal) q.straal.visible = false; s.S.remove(o.pad); q.g.visible = false; s.relik = o.k; s.ov.kennis += 8; s.buk = 1; o.st = 2; o.t = 0; const h = LIED.map((k, i) => heeft(k) || i === o.i), v = h.findIndex((x, i) => !x && plekVan(LIED[i])); o.k3 = kaart3(T, s.b, 1.25); o.k3.position.set(q.x, s.H(q.x, q.z) + 2.9, q.z); o.k3.zet(h, v); o.k3.lijn(0); s.S.add(o.k3); Klank.binnen(2); navigator.vibrate?.([20, 50, 40]); lied(i => o.k3.flits(i), {wat: h}); s.meldw(t_('sgThuis', {n: t_('rel_' + o.k)}), 5600); s.bij = null; Veld.knop();
+  const o = s.sg; q.weg = true; if (q.straal) q.straal.visible = false; s.S.remove(o.pad); q.g.visible = false; s.relik = o.k; s.ov.kennis += 8; s.buk = 1; o.st = 2; o.t = 0; const h = LIED.map((k, i) => heeft(k) || i === o.i), v = h.findIndex((x, i) => !x && plekVan(LIED[i])); o.k3 = kaart3(T, s.b, 1.5, 1); o.k3.position.set(q.x, s.H(q.x, q.z) + 3.3, q.z); o.k3.zet(h, v); o.k3.lijn(0); s.S.add(o.k3); Klank.binnen(2); navigator.vibrate?.([20, 50, 40]); lied(i => o.k3.flits(i), {wat: h}); s.meldw(t_('sgThuis', {n: t_('rel_' + o.k)}), 5600); s.bij = null; Veld.knop();
 }
 return {LIED, N, KLEUR, PUNT, heeft, aantal, fase, volgende, plekVan, naam, toon, lied, stil, hoogte, svg, kaart3, begin, tik, doe, naamQ: () => '?', knop: () => t_('sgPak')};
 })();

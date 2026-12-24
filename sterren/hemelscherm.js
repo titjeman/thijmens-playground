@@ -62,11 +62,11 @@ function binnen(z) { const nu = H.stand(z), q = H.boven(z), top = nu.alt > 20 &&
 const chip = () => terugNaar && !inBasis() ? `<button data-t="basis" class="tourk hterug"><b>${t_('heTerug')}</b><span>${t_('heTerug2')}</span></button>` : '';
 // de basis is klaar met openen
 function basisOpen() {
-  H.inhalen(); naPlan(); const t = terugNaar; terugNaar = null; App.klaar(); if (t && !Plan.aan) { Object.assign(Basis.C, t.C); if (t.k && !t.tab) Basis.kies(t.k); } HemelBasis.licht(); HemelBasis.stof(); BasisWereld.schaduwAan();
+  H.inhalen(); naPlan(); const t = terugNaar; terugNaar = null; App.klaar(); if (t && !Plan.aan) { Object.assign(Basis.C, t.C); if (t.k && !t.tab) Basis.kies(t.k); } HemelBasis.licht(); if (!Smid.s.op1 || Smid.s.vl > 2) HemelBasis.stof(); BasisWereld.schaduwAan();
 }
 // ---- op de basis: wat is er nieuw? Eerst je nieuwe versiering, dan één keer per avond het bericht bij iets bijzonders
 function feest() {
-  const h = H.S(), nu = Date.now(); if (nu - les < 3800) return les > 0 && nu - les < 3000; if ((Smid.s.les2 | 0) < 4) return false;
+  const h = H.S(), nu = Date.now(); if (nu - les < 3800) return les > 0 && nu - les < 3000; if ((Smid.s.les2 | 0) < 4 || Smid.s.op1 && Smid.s.vl < 3) return false;
   if (h.nw.length) { const k = h.nw.shift(); Smid.bewaar(); if (!Mooi.L[k]) return true; les = nu; const q = Mooi.staat().find(o => o.k === k); if (q) { BasisWereld.versier(); Basis.kijk(q.x, q.z, 30); BasisWereld.wolk(q.x, q.z, 1); BasisWereld.juich(); } Basis.g.zeg(t_(q ? 'heErbij' : 'heBerg', {n: mNaam(k)}), 'licht', 3600); Klank.binnen(2); return true; }
   const g = H.gebeurtenis(), gk = g && g.k + '|' + floorJ(g.t); if (g && h.gvk !== gk && (Smid.s.les2 | 0) >= 9) { h.gvk = gk; Smid.bewaar(); les = nu; Klank.klaar(); Basis.g.kaart(`<div class="hgeb ${g.s}"><i></i><h2>${gKop(g)}</h2>${gTekst(g)}</div><button class="vol breed" data-hm="1">${t_('heStof')}</button>`, () => { Basis.g.kaartDicht(); doe('stof'); }); Basis.g.sluitbaar(); return true; } return false;
 }

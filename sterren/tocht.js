@@ -52,7 +52,7 @@ const MODEL = {
   maat() { const g = new T.Group(), w = mt(0xe9e4d8), o = mt(0xe07a3a), d = mt(0x2c3034, {roughness: .8}); g.add(ms(new T.BoxGeometry(.62, .34, .84), w, 0, .5), ms(new T.BoxGeometry(.66, .08, .4), o, 0, .7, -.18)); g.w = []; for (const x of [-.4, .4]) for (const z of [-.32, 0, .32]) { const q = ms(new T.CylinderGeometry(.17, .17, .15, 14).rotateZ(PI / 2), d, x, .17, z); g.add(q); g.w.push(q); } const k = g.kop = new T.Group(); k.position.set(0, .72, .3); k.add(ms(new T.CylinderGeometry(.045, .06, .34, 10), d, 0, .16), ms(new T.BoxGeometry(.44, .24, .26), w, 0, .42)); g.la = ms(new T.SphereGeometry(.065, 12, 10), new T.MeshBasicMaterial({color: 0x3a5a5a}), -.11, .43, .13); const o2 = g.la.clone(); o2.position.x = .11; k.add(g.la, o2); g.add(k); return g; }};
 function begin(s, T_) {
   T = T_; const e = s.ex, k = s.tocht, p = s.p, z = e.z; let q = s.dk.find(o => o.s === 'plaats' && o.eerst); if (!q && k !== 'eerste') q = boog(s); s.site = q; const o = s.opd = {k, w: '', klaar: 0, f: 0};
-  if (k !== 'expeditie') { e.fase = 9; if (q) { e.x = q.x; e.y = q.z; } }
+  if (k === 'ontdek' && e.J) e.v0 = 60; if (k !== 'expeditie') { e.fase = 9; if (q) { e.x = q.x; e.y = q.z; } }
   if (q && (k === 'ontdek' || k === 'eerste')) { q.zicht = true; q.doel = 1; Veld.baken(q); if (q.straal) { q.straal.scale.set(2.2, 2.4, 2.2); q.straal.position.y += 11; } }
   else if (q) { q.zicht = true; Veld.baken(q); }
   if (k === 'verzamel') spoor(s, o); if (k === 'eerste') pad(s, q); if (k !== 'ontdek' || !q) return;
@@ -76,7 +76,12 @@ function pad(s, q) { if (!q) return; const a = atan2(q.x, q.z), d = hypot(q.x, q
 
 // ---------------------------------------------------------------- elke tel
 const gehaald = s => { const o = s.opd, m = Mineralen.naarStof(s.tas); return (s.ruim[o.s] || 0) + (m[o.s] || 0); };
-function af(s, k = 'tcKlaar') { const o = s.opd; if (o.klaar) return; o.klaar = 1; Klank.klaar(); navigator.vibrate?.([30, 50, 90]); const w = o.w || o.k, P = o.w === 'meten' ? o.m : o.w === 'zetten' ? {x: o.doel[0], z: o.doel[1]} : null; if (w !== 'eerste') Afloop.klaar(s, w, P?.x, P?.z); }
+// je doel is gehaald: deze plek heb je gezien, en vanaf nu wordt de terugweg spannend
+function bereikt(s) { if (s.tocht === 'ontdek') { const l = Smid.s.plk && typeof Smid.s.plk === 'object' ? Smid.s.plk : (Smid.s.plk = {}); l[sleutel(s.p)] = 1; Smid.bewaar(); } wek(s); }
+const wek = s => { const e = s.ex; if (e?.J && !(e.fz > 0) && s.tocht !== 'expeditie') e.v0 = min(e.v0 ?? 99, (e.k || 0) + 3); };
+// je staat na de landing naast je lander, met vrij zicht op waar je heen gaat
+function opstelling(s) { const q = s.site; if (!q || s.tocht !== 'ontdek' && s.tocht !== 'eerste') return; const a = atan2(q.x, q.z), P = [-1, 1].map(k => [sin(a) * -4.4 + cos(a) * 5.4 * k, cos(a) * -4.4 - sin(a) * 5.4 * k]), vrij = ([x, z]) => s.blok.every(c => hypot(c[0] - x, c[1] - z) > c[2] + 1) && !(s.wagen && hypot(s.wagen.x - x, s.wagen.z - z) < 3), p = P.find(vrij); if (!p) return; s.x = p[0]; s.z = p[1]; s.y = s.cy = s.H(s.x, s.z); s.yaw = s.draai = atan2(q.x - s.x, q.z - s.z); }
+function af(s, k = 'tcKlaar') { const o = s.opd; if (o.klaar) return; o.klaar = 1; bereikt(s); Klank.klaar(); navigator.vibrate?.([30, 50, 90]); const w = o.w || o.k, P = o.w === 'meten' ? o.m : o.w === 'zetten' ? {x: o.doel[0], z: o.doel[1]} : null; if (w !== 'eerste') Afloop.klaar(s, w, P?.x, P?.z); }
 const lawaai = (s, r) => s.ex.J && Jagers.hoor(s.ex, s.x, s.z, r, 1);
 function tik(s, dt, n) {
   const o = s.opd; if (!o || s.af) return; if (s.glim) { const d = hypot(s.site.x - s.x, s.site.z - s.z); s.glim.material.opacity = max(0, sin(n / 620)) ** 6 * min(1, max(0, (d - 14) / 20)); }
@@ -106,15 +111,15 @@ function doe(s, q) {
   const o = s.opd, weg = () => { q.weg = true; if (q.straal) q.straal.visible = false; }; s.bij = null;
   if (q.id === 'foto') return Foto.open(s); s.buk = 1;
   if (q.id === 'meter') { weg(); s.S.remove(q.g); const g = MODEL.meter(); g.position.set(q.x, s.H(q.x, q.z), q.z); s.S.add(g); o.m = {x: q.x, z: q.z, g}; Klank.bouw(); }
-  if (q.id === 'capsule' || q.id === 'baken') { if (s.zwaar) return s.meldw(t_('handenVol'), 3000); rug(s, q); if (q.straal) q.straal.visible = false; Klank.bouw(); if (q.id === 'baken' && o.doel) Afloop.lijn(s, q, {x: o.doel[0], z: o.doel[1]}, 0xffd890, 2.4); else Afloop.lijn(s, q, {x: 0, z: 3}, 0xffb46a, 2.4); lawaai(s, 30); }
-  if (q.id === 'maat') { weg(); q.weg = true; o.maat = q; q.g.rotation.set(0, q.h, 0); Afloop.stapGoed(s, q, {x: 0, z: 3}, 0x8fe8d0, 0); lawaai(s, 34); }
+  if (q.id === 'capsule' || q.id === 'baken') { if (s.zwaar) return s.meldw(t_('handenVol'), 3000); rug(s, q); if (q.straal) q.straal.visible = false; Klank.bouw(); if (q.id === 'capsule') wek(s); if (q.id === 'baken' && o.doel) Afloop.lijn(s, q, {x: o.doel[0], z: o.doel[1]}, 0xffd890, 2.4); else Afloop.lijn(s, q, {x: 0, z: 3}, 0xffb46a, 2.4); lawaai(s, 30); }
+  if (q.id === 'maat') { weg(); q.weg = true; o.maat = q; wek(s); q.g.rotation.set(0, q.h, 0); Afloop.stapGoed(s, q, {x: 0, z: 3}, 0x8fe8d0, 0); lawaai(s, 34); }
 }
 // het baken neerzetten: het licht laat zien wat er om je heen ligt, en het is van ver te zien
 function zet(s) { const o = s.opd, q = s.ex.accu; s.ex.accu = null; s.zwaar = 0; s.ik.remove(q.g); const [x, z] = o.doel, g = q.g; g.scale.setScalar(1.25); g.position.set(x, s.H(x, z), z); g.rotation.set(0, 0, 0); g.la.material.color.set(0xffd890); s.S.add(g); if (o.ring) o.ring.visible = false; if (s.ex.bl) { s.ex.bl.position.set(x, g.position.y + 2.8, z); s.ex.bl.color.set(0xffd890); s.ex.bl.intensity = 60; } for (const d of s.dk) if (!d.weg && !d.zicht && hypot(d.x - x, d.z - z) < 90) { d.zicht = true; Veld.baken(d); } Klank.bouw(); lawaai(s, 60); s.buk = 1; af(s, 'tcBaken'); }
 // iets zwaars bij de lander afgeven (klussen.js roept dit aan)
 function binnen(s) { const q = s.ex.accu; if (!q?.tc || q.id === 'baken') return false; s.ik.remove(q.g); s.ex.accu = null; s.zwaar = 0; af(s, 'tcIn'); Klank.binnen(2); return true; }
 // er is een foto gemaakt (foto.js). Staat de plek erop?
-function foto(s, cam) { const o = s.opd; if (o?.w !== 'foto' || o.klaar || !s.site) return false; const q = s.site, d = hypot(q.x - s.x, q.z - s.z), v = new T.Vector3(q.x, s.H(q.x, q.z) + 1.4, q.z).project(cam); if (d > 48 || v.z > 1 || abs(v.x) > .9 || abs(v.y) > .95) return false; o.q.weg = true; o.klaar = 1; setTimeout(() => Veld.v === s && !s.af && Afloop.klaar(s, 'foto', q.x, q.z), 900); return true; }
+function foto(s, cam) { const o = s.opd; if (o?.w !== 'foto' || o.klaar || !s.site) return false; const q = s.site, d = hypot(q.x - s.x, q.z - s.z), v = new T.Vector3(q.x, s.H(q.x, q.z) + 1.4, q.z).project(cam); if (d > 48 || v.z > 1 || abs(v.x) > .9 || abs(v.y) > .95) return false; o.q.weg = true; o.klaar = 1; bereikt(s); setTimeout(() => Veld.v === s && !s.af && Afloop.klaar(s, 'foto', q.x, q.z), 900); return true; }
 // de plek zelf bekijken. De eerste keer op de maan kies je daar hoe je verdergaat
 function bekijk(s, q) {
   if (q !== s.site) return false; { const l = Smid.s.plk && typeof Smid.s.plk === 'object' ? Smid.s.plk : (Smid.s.plk = {}); l[sleutel(s.p)] = 1; Smid.bewaar(); } if (s.tocht !== 'eerste' || s.opd.keus) return false; s.opd.keus = 1; q.weg = true; s.wk.push(q.q.n); Klank.klaar(); const Tn = s.dk.find(o => o.s === 'keus' && o.q.tunnel), schim = () => setTimeout(() => Veld.v === s && !s.af && Jagers.schim(s), 7000);
@@ -128,7 +133,7 @@ const bezig = s => { const o = s.opd; return !o || o.klaar ? 0 : o.w === 'meten'
 // levend terug: wat de opdracht oplevert
 function thuis(s) { gemeten(s); const o = s.opd, z = s.ex?.z || 0; if (!o || !o.klaar || o.betaald) return; o.betaald = 1; const kr = {verzamel: 25, ontdek: 45, eerste: 30}[o.k] * (z + 1) || 0; if (kr) { Smid.s.kr = (+Smid.s.kr || 0) + kr; if (s.ov) s.ov.kennis += o.k === 'ontdek' ? 4 + 2 * z : 1; const q = Smid.s.tcht && typeof Smid.s.tcht === 'object' ? Smid.s.tcht : (Smid.s.tcht = {}); q[o.w || o.k] = (+q[o.w || o.k] || 0) + 1; Smid.bewaar(); } }
 const gedaan = s => { const o = s.opd; return o?.klaar ? t_('tu_' + (o.w || o.k), {p: t_('tp_' + sleutel(s.p)), n: o.n, s: o.s ? t_(o.s).toLowerCase() : ''}) : ''; };
-return {minuten, SOORT, sleutel, bron, kies, get gekozen() { return gekozen; }, eerste, raad, nodig, opdracht, doelTekst, reden, voor, plek, minder, begin, tik, naam, knop, doe, zet, opPlek, binnen, foto, bekijk, doelNu, regel, bezig, thuis, gedaan, gehaald, MODEL};
+return {minuten, SOORT, sleutel, bron, kies, get gekozen() { return gekozen; }, eerste, raad, nodig, opdracht, doelTekst, reden, voor, plek, minder, begin, tik, naam, knop, doe, zet, opPlek, binnen, foto, bekijk, opstelling, doelNu, regel, bezig, thuis, gedaan, gehaald, MODEL};
 })();
 // De kaart als je net staat: drie getallen en één doel. De rest zit achter een tik.
 const Aankomst = (() => {

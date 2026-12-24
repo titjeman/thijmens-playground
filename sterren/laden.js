@@ -6,7 +6,7 @@ const tel = () => new Promise(r => { let k = 0; const ok = () => k++ || r(); req
 const tips = [1, 2, 3, 4, 5, 6, 7, 8].map(i => 'ldt' + i);
 // de tip gaat over het ergste gevaar daar. Is je pak er tegen bestand, dan een algemene
 function tip(p) {
-  if (p && !(+Smid.s.vl > 1)) return t_('ldSchrik');
+  if (p && !(+Smid.s.vl > (Smid.s.op1 ? 2 : 1))) return t_('ldSchrik');
   if (p) try { const g = Overleven.gevaren(p).sort((a, b) => b.o - a.o)[0]; if (g?.o > 0 && BT.N['ldg_' + g.h]) return t_('ldg_' + g.h); } catch {}
   const i = (+Smid.s.tipnr || 0) % tips.length; Smid.s.tipnr = i + 1; return t_(tips[i]);
 }
