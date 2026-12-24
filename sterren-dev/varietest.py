@@ -1,8 +1,8 @@
 # Variatie: wisselende bewoners, één vast landschap met vier landingsplekken, wat je achterliet, ander gevaar, keuzes en zeldzame dingen. Zonder te tekenen.
-# python3 varietest.py [app] [uitmap] [deel,deel]   delen: rij bewoner plek laat dreig keus zelden oud
+# python3 varietest.py [app] [uitmap] [deel,deel]   delen: rij bewoner plek vrij laat dreig keus zelden oud. vrij=alle: alle vier de plekken van 105 werelden (kwartier), vrij=van-tot: een stuk daarvan
 import subprocess,time,sys,os,json,shutil
 from playwright.sync_api import sync_playwright
-H=os.path.dirname(os.path.abspath(__file__));D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/varie';os.makedirs(U,exist_ok=True);DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else 'rij bewoner plek laat dreig keus zelden oud'.split()
+H=os.path.dirname(os.path.abspath(__file__));D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/varie';os.makedirs(U,exist_ok=True);DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else 'rij bewoner plek vrij laat dreig keus zelden oud'.split()
 K=f'/tmp/va{os.getpid()}';shutil.copytree(D,K);t=open(K+'/veld.js').read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
 open(K+'/veld.js','w').write(t.replace('ren.render(s.S,s.cam)}','0}').replace(a,'window.__stap=n=>lus(n);function lus(n){if(!v)return;'))
 if 'ZONDERBEELD' not in open(K+'/index.html').read():subprocess.run(['python3',H+'/zonderbeeld.py',K],check=True,stdout=subprocess.DEVNULL)
@@ -13,6 +13,16 @@ def ok(n,v,x=''):
 PL="const pl=w=>{const o=__sterren.App.obj[w];return w[0]=='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o})};"
 OPEN="([w,vl,soort,o])=>{"+PL+"Smid.s.tk=150;Smid.s.vl=vl;Smid.s.leer=9;Smid.s.uitl={lucht:1,warmte:1,hitte:1,stroom:1,ader:1};Tocht.kies(soort);__sterren.App.veld(pl(w),o||{})}"
 HULP="""()=>{const s=Veld.v;window.N=s.t;s.komt=0;window.leef=()=>{s.o2=1;s.ov.cond=1;s.ov.ti=21;s.ov.dosis=0;s.ov.lek=0;s.ov.e=1};window.st=(k,f)=>{for(let i=0;i<k&&!s.af;i++){leef();f?.(s);__stap(N+=1000/60)}};window.naar=(x,z,v=1)=>{s.houd=true;s.yaw=Math.atan2(x-s.x,z-s.z);s.jx=0;s.jy=v};window.sta=()=>{s.jy=0;s.jx=0};window.zet=(x,z)=>{s.x=x;s.z=z;s.y=s.cy=s.H(x,z);s.op=true;s.vy=0;s.wx=s.wz=0}}"""
+VRIJ="""()=>{const s=Veld.v,T=Veld.T,F=[],h=Math.hypot,B=s.blok,R0=q=>q[2]+(q[2]<2.9?.25:0);
+const raak=(x,z,m)=>B.filter(q=>h(q[0]-x,q[1]-z)<R0(q)+m&&(q[3]||q[2]>=1));if(raak(0,0,1.6).length)F.push(['lander in steen',raak(0,0,1.6)[0]]);if(raak(s.x,s.z,.3).length)F.push(['astronaut in steen',raak(s.x,s.z,.3)[0]]);
+const hel=(x,z)=>h(s.H(x+.35,z)-s.H(x-.35,z),s.H(x,z+.35)-s.H(x,z-.35))/.7;if(hel(s.x,s.z)>.9)F.push(['steile start',+hel(s.x,s.z).toFixed(2)]);
+// wat ziet de camera: stralen door de bovenste helft, zonder de astronaut. Dichtbij mag bijna niets staan
+const beeld=n=>{st(30,sta);s.S.updateMatrixWorld(true);const c=s.cam;c.updateMatrixWorld(true);const rc=new T.Raycaster;rc.far=4;let k=0,g='';const L=[];s.S.traverseVisible(o=>{let p=o;while(p){if(p===s.ik||p===s.hemel||p===s.la)return;p=p.parent}if(o.isMesh&&o.geometry.attributes.position&&!o.material.transparent)L.push(o)});let t=0;for(const x of[-.8,-.4,0,.4,.8])for(const y of[.1,.35,.6,.85]){rc.setFromCamera(new T.Vector2(x,y),c);let H=[];try{H=rc.intersectObjects(L,false)}catch{}t++;if(H.length){k++;g=(H[0].object.naam||H[0].object.name||H[0].object.geometry.type)+' '+H[0].distance.toFixed(1)}}if(k/t>.2)F.push([n,k+'/'+t,g]);if(c.position.y<s.H(c.position.x,c.position.z)+.2)F.push([n+' onder de grond'])};
+const x0=s.x,z0=s.z;s.ex.v0=1e9;beeld('camera bij landing in steen');
+// looproute over een raster van 1,5 meter, met dezelfde botsing en helling als lopen
+const c=1.5,m=s.decor.meer,dicht=new Map,vast=(i,j)=>{const k=i+','+j;if(dicht.has(k))return dicht.get(k);const x=x0+i*c,z=z0+j*c,v=h(x,z)>s.rand-2||h(x,z)<2.2||m&&h(x-m[0],z-m[1])<m[2]-3||B.some(q=>(q[3]||q[2]>=1)&&h(q[0]-x,q[1]-z)<R0(q)+.1);dicht.set(k,v);return v},Q=[[0,0]],van=new Map([['0,0',null]]);for(let a=0;a<Q.length&&a<260000;a++){const[i,j]=Q[a],y=s.H(x0+i*c,z0+j*c);for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const k=(i+p)+','+(j+q);if(van.has(k)||vast(i+p,j+q))continue;if((s.H(x0+(i+p)*c,z0+(j+q)*c)-y)/(c*h(p,q))>1.05)continue;van.set(k,[i,j]);Q.push([i+p,j+q])}}
+const bij=(q,r)=>Q.find(([i,j])=>h(x0+i*c-q.x,z0+j*c-q.z)<r+1.3),pl=s.dk.find(q=>q.s==='plaats'),D=s.dk.filter(q=>q===pl||q.s==='exp'&&(q.tc||q.ei||q.kl)&&!q.weg&&q.id!=='rijp'&&!q.hoog);for(const q of D)if(!bij(q,(q.ver||1.6)+(q===pl?.6:0)))F.push(['niet te bereiken',q.id||q.q?.n,Math.round(q.x),Math.round(q.z)]);
+if(pl){let e=bij(pl,(pl.ver||3)+.6),l=0;while(e&&l<9){const v=van.get(e+'');if(!v)break;l+=c;e=v}if(e){zet(x0+e[0]*c,z0+e[1]*c);s.yaw=s.draai=Math.atan2(pl.x-s.x,pl.z-s.z);beeld('camera bij de plek in steen')}}return F.length?F:null}"""
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
@@ -44,6 +54,16 @@ try:
     else:ok(f'{w}: de bijzondere plek staat vast op de wereld',all(abs(x['pl'][1]-r[0]['pl'][1])<7 and abs(x['pl'][2]-r[0]['pl'][2])<7 and x['pl'][0]==r[0]['pl'][0] for x in r),[x['pl'] for x in r])
     # Venus: de drie toppen voor de ballon komen bovenop het landschap
     ok(f'{w}: zelfde heuvels (verschil {ver:.2f} m), {deel:.0%} van de grote rotsen terug',(ver<.3 or w=='p:Venus') and (deel>.3 or len(r[0]['R'])<8),[x['h'] for x in r]);ok(f'{w}: vier plekken, andere kijkrichting en zon',len({x['nr'] for x in r})==4 and len({round(x['yaw']%6.283,1) for x in r})>=3 and len({x['zon'] for x in r})>=2 and all(a['zon']!=c['zon'] for a,c in zip(r,r[1:])),[[x['nr'],x['yaw'],x['zon']] for x in r]);ok(f'{w}: je ziet de plek meteen en staat vrij',all(x['kijk']<.75 and not x['vast'] for x in r) and r[2]['d']>60,[[x['kijk'],x['vast'],x['d']] for x in r]);g.context.close()
+  VR=next((d for d in DEEL if d.startswith('vrij')),None)
+  if VR:
+   # elke landingsplek: lander, astronaut en camera vrij van steen, de helling te lopen, en een looproute naar de bijzondere plek en de opdracht
+   g=app();W=g.evaluate("(()=>{const A=__sterren.App,u=['Moon','Mercury','Venus','Mars','Pluto'].map(k=>'p:'+k).concat(['Io','Europa','Ganymede','Callisto','Titan'].map(k=>'m:'+k));for(const q of Onderweg.L)if(Smid.plek({bron:q.id,n:q.n}))u.push('x:'+q.id);let n=0;for(const o of A.sterren)if(n<72&&Smid.plek({n:o.naam,ster:o,o})){u.push(o.id);n++}return u})()");a=VR.partition('=')[2]
+   W=W if a=='alle' else W[int(a.split('-')[0]):int(a.split('-')[1])] if a else ['p:Moon','m:Titan','p:Venus','m:Callisto','x:vesta','s:65474','s:21421','s:71683'];mis=[];n=0
+   for i,w in enumerate(W):
+    if i%10==0 and i:g.context.close();g=app()
+    for nr in range(4):
+     g.evaluate("nr=>{Wereldplek.dwing={nr,dag:nr}}",nr);land(g,w,12+n%9,'expeditie' if nr!=2 else 'ontdek');n+=1;r=g.evaluate(VRIJ);r and mis.append([w,nr,r]);weg(g)
+   ok(f'{n} landingsplekken op {len(W)} werelden: vrij, loopbaar en doel bereikbaar',not mis,len(mis));[print('    ',m,flush=True) for m in mis];g.context.close()
   if 'laat' in DEEL:
    g=app();land(g,'s:21421',12,'expeditie');r=g.evaluate("""()=>{const s=Veld.v,o=s.vast.off;Wereldplek.laat(s,'baken',30,20);Wereldplek.laat(s,'paal',-25,40);Wereldplek.laat(s,'post',45,-30);Wereldplek.laat(s,'klus',20,-40,0xff8a5a);Wereldplek.laat(s,'nest',-40,-20);for(let i=0;i<9;i++)Wereldplek.laat(s,'paal',60+i*7,10);return JSON.parse(JSON.stringify(Smid.s.wld.h21421.z))}""");ok('niet meer dan zes palen',sum(q[0]=='paal' for q in r)==6,r);weg(g);g.reload();g.wait_for_selector('#start:not([hidden])');g.evaluate("Hemel.gebeurtenis=()=>null;document.getElementById('zonder').click()");m=set();goed=[]
    for i in range(4):
