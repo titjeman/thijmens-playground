@@ -6,7 +6,7 @@ const $ = i => document.getElementById(i), {sin, cos, PI, min, max, hypot, atan2
 const GAT = [.9, 14.5], LAN = [-5.4, 9.6], L = 42, KNOOP = L + 4.5, gl = q => q * q * (3 - 2 * q), kl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, stap = (a, b, x) => gl(kl((x - a) / (b - a)));
 let App = null, T = null, b = null, v = null, raf = 0, her = false, nr = 0;
 // alleen voor wie echt nog niets deed
-const nodig = () => { const S = Smid.s; return !S.op1 && !(+S.vl > 0) && !(S.les2 > 0) && !S.open && !Object.keys(S.rel || {}).length && !(+S.erv > 0); };
+const nodig = () => { const S = Smid.s; return !S.op1 && !(+S.vl > 0) && !(S.les2 > 0) && !S.open && !Object.keys(S.rel || {}).length && !(+S.erv > 0) && !['m', 'sch', 'geb', 'klaar'].some(k => Object.keys(S[k] || {}).length); };
 function klaar() { const S = Smid.s; if (S.op1) return; S.op1 = 1; S.rel = {...(S.rel || {}), Moon: 1}; if (!(+S.vl > 0)) S.vl = 1; Smid.bewaar(); }
 // alvast ophalen terwijl het startscherm er nog staat
 const vast = () => { if (nodig()) Reis.doos().catch(() => 0); };

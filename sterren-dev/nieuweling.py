@@ -1,10 +1,11 @@
 # Bot zonder kennis: loopt rechtuit van vondst naar vondst en reageert niet op de jager. python3 nieuweling.py [app] [werelden] [vluchten vooraf] [kijkt]
 # Verder: snel (30 beelden per tel, half zo lang rekenen), vaardig (kent patroon en zwakte), n=10 (tochten per wereld), soort=verzamel|ontdek|expeditie (anders om de beurt), json=pad (cijfers per wereld samengevat).
+# wie=klemspin zet een vaste bewoner neer (bewoner.js).
 # vluchten vooraf: 0 = allereerste landing (zonder jager), 2 = met jager. Meet hoe lang hij leeft en hoeveel seconden tussen jacht en greep zitten.
 import subprocess,time,sys,shutil,json,re
 from playwright.sync_api import sync_playwright
 D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren');WL=(sys.argv[2] if len(sys.argv)>2 else 'p:Moon,p:Mars,m:Europa,m:Titan').split(',');VL=int(sys.argv[3]) if len(sys.argv)>3 else 2
-arg=lambda k,d:next((a[len(k)+1:] for a in sys.argv if a.startswith(k+'=')),d);N=int(arg('n','1'));SRT=arg('soort','');JS=arg('json','')
+arg=lambda k,d:next((a[len(k)+1:] for a in sys.argv if a.startswith(k+'=')),d);N=int(arg('n','1'));SRT=arg('soort','');WIE=arg('wie','');JS=arg('json','')
 VAARDIG='vaardig' in sys.argv # kent het patroon en de zwakte van elke jager, en gaat op tijd terug
 KIJKT='kijkt' in sys.argv or VAARDIG # met 'kijkt' gaat hij terug naar de lander als zijn pak waarschuwt voor kou of hitte
 K='/tmp/nieuweling%d'%__import__('os').getpid();shutil.rmtree(K,ignore_errors=True);shutil.copytree(D,K);f=K+'/veld.js';t=open(f).read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
@@ -36,6 +37,7 @@ try:
     c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.goto('http://localhost:%d/'%(8100+__import__('os').getpid()%80));g.wait_for_selector('#start:not([hidden])')
     k=SRT or('verzamel','ontdek','expeditie')[i%3] if N>1 or SRT else 'expeditie'
     g.evaluate(f"Smid.s.welkom=1;Smid.s.vl={VL};Smid.s.leer=5;Smid.s.uitl={{}};document.getElementById('zonder').click()")
+    if WIE: g.evaluate("w=>{Bewoner.dwing={wie:w,dreig:null}}",WIE)
     g.evaluate("([w,k])=>{const A=__sterren.App,o=A.obj[w];window.Tocht_?.kies?.(k);try{Tocht.kies(k)}catch{}A.veld(w[0]==='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort==='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{zaad:Math.random()*1e9|0})}",[w,k]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden",timeout=120000)
     r=g.evaluate(BOT.replace('SNEL','true' if 'snel' in sys.argv else 'false').replace('VAARDIG','true' if VAARDIG else 'false').replace('KIJKT','true' if KIJKT else 'false'),[600]);r.pop('meld',0);R.append(r);print(w,json.dumps(r,ensure_ascii=False),flush=True);c.close()
    gr=[r['greep'] for r in R if r['greep'] is not None];UIT[w]={'tochten':len(R),'overleefd':sum(r['thuis'] for r in R),'duur_gemiddeld':round(sum(r['t'] for r in R)/len(R)),'kortste_dood':min([r['t'] for r in R if r['dood']],default=None),'ontkomen':sum(r['ontkomen'] for r in R),'gegrepen':sum(r['gepakt'] for r in R),'jachten':sum(1 for r in R if r['jachten']),'kortste_jacht_tot_greep':min(gr,default=None),'gezien_voor_de_jacht':sum(r['gezien'] is not None for r in R),'redenen':[r['reden'] for r in R if r['dood']]}
