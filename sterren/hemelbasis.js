@@ -51,7 +51,7 @@ function licht(nu = Date.now()) {
   if (!W) return; laatste = performance.now(); const z = Hemel.maanzon(nu), a = Hemel.aardeOp(nu), sch = z.dag ? Hemel.schaduw(nu) : 0, dag = z.dag && sch < 1; st = {dag: z.dag, sch, alt: z.alt};
   // schijngestalte van de aarde: de zon in het stelsel waarin de aarde recht voor je staat
   const A3 = q => new T.Vector3(-q.noord, q.op, -q.oost).normalize(), ea = A3(a), so = A3(z), re = new T.Vector3().crossVectors(ea, new T.Vector3(0, 1, 0)).normalize(), bo = new T.Vector3().crossVectors(re, ea); uSun.value.set(so.dot(re), so.dot(bo), -so.dot(ea)).normalize();
-  const r = z.dag ? richt(z, 27) : richt(a, 34), tegen = max(0, -r.z); W.zon.position.copy(r).multiplyScalar(56).add(new T.Vector3(0, 0, -4)); W.zon.target.position.set(0, 0, -4);
+  const r = z.dag ? richt(z, 40) : richt(a, 34), tegen = max(0, -r.z); W.zon.position.copy(r).multiplyScalar(56).add(new T.Vector3(0, 0, -4)); W.zon.target.position.set(0, 0, -4);
   if (z.dag) { const s = 1 - sch * .82; W.zon.intensity = 3.1 * s; W.zon.color.set(0xffe3bd).lerp(new T.Color(0xff4a20), min(1, sch * 1.1)); W.hemi.intensity = (.85 + tegen * .75) * (1 - sch * .35); W.hemi.color.set(0xa9c4ff).lerp(new T.Color(0xff7a50), sch * .7); W.hemi.groundColor.set(0xc08a62); W.sc.environmentIntensity = (.55 + tegen * .3) * (1 - sch * .4); }
   else { W.zon.intensity = 1.05; W.zon.color.set(0xa8c8ff); W.hemi.intensity = 1.15; W.hemi.color.set(0x7f9be6); W.hemi.groundColor.set(0x4c4668); W.sc.environmentIntensity = .34; }
   W.nacht(dag ? 0 : z.dag ? sch : 1);
