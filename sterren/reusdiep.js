@@ -27,9 +27,9 @@ function groep(s, d) {
   const b = s.b, r = rnd(s), n = 1 + floor(rnd(s) * (1 + d * 3.6)), tel = k => s.hin.reduce((a, o) => a + (o.k === k ? 1 : 0), 0);
   if (d > .13 && r < .15) { const m = 3 + floor(rnd(s) * 3), a = (rnd(s) - .5) * 30, w = rnd(s) < .5 ? 0 : 1; for (let i = 0; i < m; i++) hang(s, 'kwal', VER - 20 + i * 7, a + (w ? (i - m / 2) * 26 : sin(i * 2) * 8), w ? sin(i) * 9 : (i - m / 2) * 24, 6.5 + 2.5 * rnd(s)); return; }
   if (b === 'Jupiter') { if (d > .5) los(s, min(3, n), 'cel', 12, 16 + 8 * d, .8); if (tel('wervel') < 2) hang(s, 'wervel', VER + 20, (rnd(s) - .5) * 70, 0, 13 + 5 * d); return; }
-  if (b === 'Saturn') { if (d > .46 && r < .5 && !tel('muur')) return muur(s); return los(s, n, 'ijs', 13, 21 + 10 * d, .85); }
+  if (b === 'Saturn') { if (d > .42 && r < .62 && !tel('muur')) return muur(s); return los(s, n, 'ijs', 13, 21 + 10 * d, .85); }
   if (b === 'Uranus') return los(s, n + (d > .6 ? 1 : 0), 'kristal', 11, 15 + 7 * d, 1.75);
-  if (d > .42) los(s, d > 1.04 ? 2 + floor(rnd(s) * 2) : 1, 'dbrok', 11, 15 + 7 * d, 1.1); if ((r < .55 || d < .36) && !tel('muur')) return muur(s); los(s, n, 'dbrok', 11, 15 + 8 * d, 1.1);
+  if (d > .42) los(s, d > 1.04 ? 3 + floor(rnd(s) * 2) : 1, 'dbrok', 11, 15 + 7 * d, 1.1); if ((r < .55 || d < .36) && !tel('muur')) return muur(s); los(s, n, 'dbrok', 11, 15 + 8 * d, 1.1);
 }
 // een ader van het element van deze laag, een stukje naast je lijn. Dieper staan er wachters naast
 function ader(s, d) {
