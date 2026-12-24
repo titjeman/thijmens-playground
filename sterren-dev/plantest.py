@@ -1,5 +1,5 @@
 # Het planscherm, de draai-aanwijzing en thuiskomen, met echte tikken. python3 plantest.py [app] [uitmap] [maat,maat] [kort]
-# Per maat: eerste tocht, gewone wereld, vegen, drie tochten, inpakken, meer, gevaarlijk, lege tank, gasreus, route, alarm, oude opslag, en vertrekken tot en met de landing en thuiskomst (vol, leeg, opgehaald, dood).
+# Per maat: eerste tocht, gewone wereld, vegen, drie tochten, inpakken, meer, gevaarlijk, lege tank, gasreus, bijzondere plek, alarm, oude opslag, en vertrekken tot en met de landing en thuiskomst (vol, leeg, opgehaald, dood).
 import subprocess,time,sys,os,json
 from playwright.sync_api import sync_playwright
 from PIL import Image
@@ -40,15 +40,15 @@ try:
     v=naam(g);g.evaluate("()=>{const e=bplan.querySelector('.pk'),P=(t,x)=>e.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x,clientY:120,pointerId:1}));P('pointerdown',300);P('pointerup',120)}");g.wait_for_timeout(500);ok('vegen naar de volgende',naam(g)!=v,naam(g));kies(g,'Mars')
    g.locator('#bplan [data-tab="1"]').tap();kijk(g,'3inpakken');n=g.evaluate("Uitrusting.vol()");g.locator('#bplan .pz [data-plus=fles]').tap();ok('fles erin',g.evaluate("Uitrusting.vol()")==n+1);g.locator('#bplan .pzi [data-min]').tap();ok('fles eruit',g.evaluate("Uitrusting.vol()")==n)
    if R:g.evaluate("history.back()");g.wait_for_timeout(400);ok('terugknop gaat eerst naar de tocht',g.evaluate("Plan.aan&&!!bplan.querySelector('[data-tocht]')"))
-   g.locator('#bplan [data-tab="2"]').tap();kijk(g,'4meer');g.locator('#bplan [data-tab="0"]').tap()
+   g.locator('#bplan [data-tab="2"]').first.tap();kijk(g,'4meer');g.locator('#bplan [data-tab="0"]').tap()
    # elke wereld in de lijst moet kloppen
    mis=g.evaluate("(K)=>{const f=eval(K),u=[];for(let i=0;i<Plan.lijst.length;i++){bplan.querySelector(`[data-i=\"${i}\"]`).click();const r=f();if(r.length)u.push(Plan.lijst[i].naam+': '+r.join(', '))}return u}",KIJK);ok('alle werelden netjes',not mis,' | '.join(mis[:5]))
    g.evaluate("Smid.s.tk=150");kies(g,'Venus');kijk(g,'5gevaarlijk',900);ok('waarschuwing',g.evaluate("!!bplan.querySelector('.pwaar [data-pak]')&&bplan.querySelector('.pga').classList.contains('zw')"))
    g.evaluate("Smid.s.tk=2;Smid.s.m.ijs=0;Smid.s.tkt=Date.now();Plan.kies('Io')");kijk(g,'6tankleeg',900);g.locator('#bplan .pga').tap();g.wait_for_timeout(300);ok('knop brengt je naar de maan',g.evaluate("Plan.aan&&!!bplan.querySelector('[data-ga]')") and 'Maan' in naam(g),naam(g))
    g.evaluate("Smid.s.tk=60;Smid.s.m.ijs=20;Plan.teken()");g.locator('#bplan [data-tank]').tap();ok('tank vullen',g.evaluate("Smid.tank()>60"))
    for q in('Jupiter','Saturnus','Uranus','Neptunus'):kies(g,q);kijk(g,'7'+q,900)
-   g.locator('#bplan .pl [data-i]').last.tap();kijk(g,'8route',900)
-   g.evaluate("(()=>{const a=Smid.alarm;let d=0;while(!a(d)&&d<900)d++;const q=a(d);Smid.alarm=()=>q;Plan.teken()})()");g.locator('#bplan .pl [data-i]').first.tap();kijk(g,'9alarm',900);g.locator('#bplan .pga').tap();g.wait_for_timeout(1500);ok('alarm vertrekt',g.evaluate("!reis.hidden"));c.close()
+   g.locator('#bplan .pl [data-i]').last.tap();kijk(g,'8laatste',900);ok('geen lange route meer',g.evaluate("!/lange route/i.test(bplan.innerText)&&!Plan.lijst.some(p=>p.route)"));kies(g,'Vesta');kijk(g,'8bijzonder',900)
+   g.evaluate("(()=>{const a=Smid.alarm;let d=0;while(!a(d)&&d<900)d++;const q=a(d);const p=Smid.plek({n:q.n,o:Smid.alarmDoel(q)});p.alarm=q;Smid.alarmPlek=()=>p;Smid.s.tk=100;Plan.teken()})()");g.locator('#bplan .pl [data-i]').first.tap();kijk(g,'9alarm',900);g.locator('#bplan .pga').tap();g.wait_for_timeout(1500);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");ok('alarm landt rechtstreeks',g.evaluate("!!Veld.v.p.alarm&&reis.hidden"));c.close()
    c,g=nieuw(dict(OUD,graf={'Mars':{'tas':{'hematiet':3}}}),'en');g.locator('#bpad').tap();kijk(g,'10engels',800)
    if KORT:c.close();continue
    # beide aanwijzingen los bekijken, met de beweging halverwege stilgezet

@@ -111,12 +111,14 @@ $('info').addEventListener('scroll', () => { const e = $('info'); if (!App || !e
 // ---- kleine haken voor andere schermen
 // planscherm: ster bij wat vanavond dubbel is, de reden erbij en een knop naar het echte verhaal
 function planBij(e, l, k) {
-  if (!App) return; e.querySelectorAll('.hplan').forEach(q => q.remove()); e.querySelectorAll('[data-i]').forEach(b => { const p = l[+b.dataset.i]; if (!b.querySelector('.hster') && p && !p.gas && !p.route && H.dubbel(p)) { const s = document.createElement('span'); s.className = 'hster'; s.title = t_('heDubbel'); s.innerHTML = ic('ster'); b.append(s); } });
-  const p = l[k], in_ = e.querySelector('.pinf'); if (!p || !in_ || p.alarm || +e.querySelector('.pin')?.dataset.t > 0) return; const d = document.createElement('div'); d.className = 'hplan'; d.onclick = klik; const o = p.gas ? voor('p:' + p.gas) : p.route || H.ding(p), q = o && H.boven(o), dub = !p.gas && !p.route && H.dubbel(p), pl = p.gas || p.route ? `<button data-hm="info:${o.id}">${t_('heEcht', {n: esc(naam(o))})}</button>` : echtKnop(p, '');
-  d.innerHTML = (dub ? `<p>${ic('ster')}<span>${t_(q.nu ? 'hePlanNu' : 'hePlanVan', {o: naam(o), t: klok(q.van)})}</span></p>` : ''); if (pl) { const v = document.createElement('div'); v.className = 'hplan'; v.onclick = klik; v.innerHTML = pl; in_.append(v); } if (!dub) return; const s = in_.querySelector('.smal,.pt'), t = in_.querySelector('.ptab'); s && s.classList.contains('smal') ? s.after(d) : t ? t.after(d) : in_.prepend(d);
+  if (!App) return; e.querySelectorAll('.hplan').forEach(q => q.remove()); e.querySelectorAll('[data-i]').forEach(b => { const p = l[+b.dataset.i]; if (!b.querySelector('.hster') && p && !p.gas && H.dubbel(p)) { const s = document.createElement('span'); s.className = 'hster'; s.title = t_('heDubbel'); s.innerHTML = ic('ster'); b.append(s); } });
+  // één kort label bovenin het beeld. Het verhaal van die planeet zit achter Meer
+  const p = l[k], in_ = e.querySelector('.pin'); if (!p || !in_ || p.alarm || p.gas || +in_.dataset.t > 0 || !H.dubbel(p)) return; const d = document.createElement('div'); d.className = 'hplan'; d.innerHTML = ic('ster') + t_('hePlanK'); in_.append(d);
 }
+// waarom het vandaag dubbel is: één zin bovenaan de kaart Buit (weet.js)
+const dubReden = p => { if (!App || !p || p.gas || p.alarm || !H.dubbel(p)) return ''; const o = H.ding(p), q = o && H.boven(o); return q ? `<p class="wdub">${ic('ster')}<span>${t_(q.nu ? 'hePlanNu' : 'hePlanVan', {o: naam(o), t: klok(q.van)})}</span></p>` : ''; };
 const klant = w => H.thuisOp(w) ? `<p class="hkl">${ic('ster')}${t_(H.thuisNu(w) ? 'heKlantNu' : 'heKlant')}</p>` : H.factor(w) > 1 ? `<p class="hkl">${ic('ster')}${t_('heKlantR')}</p>` : '';
 const kalRegel = q => H.telt(q) ? `<p class="hkalr">${ic('licht')}<span>${t_('heKal')}</span></p>` : '', hint = k => t_('hv_' + k);
-return {begin(a) { App = a; H.begin(a); }, info, gescand, doe, klik, chip, terug, basisOpen, feest, naPlan, tikGrond, tikMooi, telescoop, echtKnop, paneelHemel, avondBlok, binnenKnop, boek, tekenBoek, planBij, klant, kalRegel, hint, naarHemel, kopT, get terugNaar() { return terugNaar; }};
+return {begin(a) { App = a; H.begin(a); }, info, gescand, doe, klik, chip, terug, basisOpen, feest, naPlan, tikGrond, tikMooi, telescoop, echtKnop, paneelHemel, avondBlok, binnenKnop, boek, tekenBoek, planBij, dubReden, klant, kalRegel, hint, naarHemel, kopT, get terugNaar() { return terugNaar; }};
 })();
 window.HemelScherm = HemelScherm;

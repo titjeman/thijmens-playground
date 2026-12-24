@@ -174,7 +174,7 @@ function paneel(k) {
 }
 function teken() { if (!tab) return; const punt = {taak: Smid.takenOpen() || Doelen.klaar().length, lab: Eigen.open() || Uitrusting.open() || Nest.open()}; $('bkop').innerHTML = ['hemel', 'boek'].includes(tab) ? HemelScherm.kopT(tab) : BOEK.includes(tab) ? BOEK.map(q => `<button data-tab="${q}" aria-pressed="${q === tab}" class="${punt[q] ? 'punt' : ''}">${t_({verz: 'vondsten', lab: 'uitvK', taak: 'doelen'}[q])}</button>`).join('') : `<h2>${P.titel(tab)}</h2>`; P.st.b = b; P.st.App = App; $('binh').innerHTML = tekst[tab](); hud(); }
 // waarheen: het planscherm is van plan.js
-const ACTIES = {pak: () => paneel('schip'), ga: p => ga(p), gas: g => gaGas(g), route: () => weg(() => App.reis(Avond.bestemming(Avond.dag()), {vanavond: Avond.dag(), spel: 1})), alarm: () => weg(() => App.reis(Smid.alarmDoel(Smid.alarm()), {spel: 1}))};
+const ACTIES = {pak: () => paneel('schip'), ga: p => ga(p), gas: g => gaGas(g)};
 function eind() { Smid.s.eind = 1; Smid.bewaar(); const e = $('beind'), S = Smid.s; e.innerHTML = `<div><h2>${t_('eindK')}</h2><p>${t_('eindT')}</p><dl>${[[S.vl || 0, 'eindL'], [S.dn || 0, 'eindD'], [S.kernen || 0, 'eindC'], [Object.keys(S.min || {}).length, 'eindM']].map(([n, k]) => `<div><dt>${n}</dt><dd>${t_(k)}</dd></div>`).join('')}</dl><p>${t_('zwaarT')}</p><div class="kn_"><button class="vol" data-e="z">${t_('eindZ')}</button><button class="leeg" data-e="v">${t_('eindV')}</button></div></div>`; e.hidden = false; Klank.klaar(); }
 $('beind').onclick = e => { const k = e.target.closest('button')?.dataset.e; if (!k) return; if (k === 'z') Doelen.zetZwaar(true); $('beind').hidden = true; teken(); };
 $('binh').onclick = e => {
@@ -193,7 +193,7 @@ $('binh').onclick = e => {
   if (q.s && Smid.verbeter(q.s)) { Klank.bouw(); zeg(t_('wfPakStart', {t: tijd(Werf.rest(Werf.pw))}), 'helm'); teken(); return; }
   if (q.v && Smid.stuur(q.v)) { Klank.start(); st.buit = null; paneel(''); const g = W.bouw.sondeZelf; if (g) { naarGebouw('sonde'); W.vlieg(g, 1); } tril([30, 40, 200]); return; }
   if (q.i != null) { st.win = Smid.innen(+q.i); if (st.win) { feest_(); teken(); $('binh').scrollTop = 0; } return; }
-  if (q.ga) { const o = App.obj[q.ga], p = Smid.bekend().find(x => x.o === o); return p ? ga(p) : weg(() => App.reis(o, {spel: 1})); } if (q.plan) { paneel('pad'); Plan.kies(q.plan); return; }
+  if (q.ga) { const o = App.obj[q.ga], p = Smid.bekend().find(x => o ? x.o === o : x.bron === q.ga); return p ? ga(p) : paneel('pad'); } if (q.plan) { paneel('pad'); Plan.kies(q.plan); return; }
   if (q.h) { Klank.binnen(2); st.buit = Smid.haalSonde(); teken(); if (sc) { W.opbouw(); merken(); } return; } if (q.tab) paneel(q.tab);
 };
 $('bkop').onclick = e => { const k = e.target.closest('button')?.dataset.tab; if (k) { P.st.wk = null; paneel(k); } };

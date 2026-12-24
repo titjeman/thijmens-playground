@@ -28,6 +28,7 @@ function html(s, b, {goed, op, reden, r, tas}) {
 // warme muziek, en alles komt één voor één uit de lander en telt op. Daarna schuift je ervaring vol
 const rustig = () => Instel.S.rust || matchMedia('(prefers-reduced-motion:reduce)').matches;
 function begin(s, goed) {
+  Weet.bij(s, goed);
   const V = document.getElementById('vuit'), hier = () => Veld.v === s && !V.hidden, E = V.querySelector('.uerv'), l = [...V.querySelectorAll('.ud:not(.weg)')], rust = rustig(); let na = 500 + min(14, l.length) * 160;
   if (goed) { setTimeout(() => { if (Veld.v === s) Klank.muziek(1); }, 900); l.forEach((e, i) => { const q = e.querySelector('b'), n = +q.dataset.n, x = q.textContent.slice(String(n).length); if (!rust) q.textContent = '0' + x; if (i < 14) setTimeout(() => { if (!hier()) return; Klank.stap(.8); if (!rust) tel(q, n, x, hier); }, 560 + i * 160); else q.textContent = n + x; }); } else na = 700;
   if (E && !rust) { const u = E.querySelector('u'); u.style.transition = 'none'; u.style.width = E.dataset.van * 100 + '%'; setTimeout(() => { if (!hier()) return; u.style.transition = ''; u.style.width = E.dataset.tot * 100 + '%'; E.classList.add('vult'); }, na); }
