@@ -12,7 +12,7 @@ try:
   def nieuw(op,w=390,h=844):
    c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=1,has_touch=True,is_mobile=True,locale='nl-NL',timezone_id='Europe/Amsterdam',service_workers='block');g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:(F.append(1),print('FOUT',(e.stack or str(e))[:500])));g.on('console',lambda m:(F.append(1),print('W',m.text[:300])) if m.type=='warning' and any(k in m.text for k in('basis','plaatje','vitrine','omgeving')) else 0)
    if op:g.add_init_script("if(!localStorage.getItem('sterren.smid'))localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(op)))
-   g.goto('http://localhost:8184/');g.wait_for_selector('#start:not([hidden])');g.evaluate("metbasis.click()");g.wait_for_function("laad.hidden&&!!Basis.sc");g.wait_for_timeout(1500);return g
+   g.goto('http://localhost:8184/');g.wait_for_selector('#start:not([hidden])');g.evaluate("Opening.nodig=()=>false;metbasis.click()");g.wait_for_function("laad.hidden&&!!Basis.sc");g.wait_for_timeout(1500);return g
   sh=lambda g,n:g.screenshot(path=f'{U}/{n}.png')
   ok=lambda n,v,x='':print(('ok  ' if v else 'MIS '),n,x if not v else '',flush=True) or (0 if v else F.append(1))
   def veeg(g,pt):
