@@ -81,7 +81,7 @@ with sync_playwright() as p:
   for i,b in enumerate(('Jupiter','Mars')):
    if nu[i][1] and not nu[i][0]:r=[x for x in t if ('Otto' if i==0 else 'Mila') in x][0];ok(7,f'{b} is overdag niet te zien: er staat vanavond',('vanavond' in r) and 'nu boven' not in r,r)
   # 8
-  s.e("Basis.kies('');Basis.paneel('pad');Plan.kies('Mars')");s.w(900);t=s.e("bplan.innerText");s.foto('8');ok(8,'planscherm: vandaag dubbele buit, want straks boven je huis','andaag' in t and 'dubbele buit' in t,t[:300]);ok(8,'en dat klopt met de regels',s.e("Smid.bekend().find(p=>p.wereld==='Mars').x2"));s.dicht()
+  s.e("Basis.kies('');Basis.paneel('pad');Plan.kies('Mars')");s.w(900);t=s.e("bplan.innerText");s.foto('8');ok(8,'planscherm: vandaag dubbele buit, want straks boven je huis','Dubbele buit vandaag' in t and s.e("/Mars staat/.test(HemelScherm.dubReden(Smid.bekend().find(p=>p.wereld==='Mars')))"),t[:300]);ok(8,'en dat klopt met de regels',s.e("Smid.bekend().find(p=>p.wereld==='Mars').x2"));s.dicht()
  def t9():
   s=S().basis();ok(9,'vooraf niet bezocht',s.e("Hemel.stempels(__sterren.App.obj['p:Mars'])[1]")==0);s.land('p:Mars','ontdek');s.weg();s.e("Veld.v.x=0;Veld.v.z=4.5");s.w(700);s.doe('vertrek');s.w(600);s.tik('#vkaart .vk button');s.w(1200);s.tik('#vuit [data-u=basis]');s.w(2500);ok(9,'na een landing is Mars bezocht',s.e("Hemel.stempels(__sterren.App.obj['p:Mars'])[1]")==1);s.dicht()
  def t10():
