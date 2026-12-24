@@ -51,7 +51,7 @@ const MODEL = {
   klus(k) { const g = new T.Group, I = new T.InstancedMesh(new T.OctahedronGeometry(.2, 0).scale(1, 3.2, 1).translate(0, .42, 0), mt(k || 0xbfe8ff, {emissive: k || 0xbfe8ff, emissiveIntensity: .45, roughness: .2, flatShading: true}), 26), o = new T.Object3D; for (let i = 0; i < 26; i++) { const a = i * 2.4, q = .8 + sqrt(i) * .62; o.position.set(cos(a) * q, 0, sin(a) * q); o.rotation.set(.35 * sin(i * 3), i, .35 * cos(i * 2)); o.scale.setScalar(.6 + .7 * abs(sin(i * 7.1))); o.updateMatrix(); I.setMatrixAt(i, o.matrix); } g.add(I); g.volg = 1; return g; }};
 // neerzetten wat er van vorige keren nog staat
 function terug(s, T_) {
-  T = T_; if (!s.vast?.vast || s.tocht === 'eerste') return; s.oudwerk = [];
+  T = T_; if (!s.vast?.vast || s.tocht === 'eerste') return; s.oudwerk = []; Jagers.zetT(T); Tocht.zetT(T);
   for (const [soort, X, Z, ex] of van(s.p).z) { const x = X - s.vast.off[0], z = Z - s.vast.off[1], d = hypot(x, z); if (!MODEL[soort] || d > s.rand - 5 || d < (soort === 'post' ? 15 : 6) || s.decor.meer && hypot(x - s.decor.meer[0], z - s.decor.meer[1]) < s.decor.meer[2] + 1) continue;
     let g; try { g = MODEL[soort](ex); } catch (e) { console.warn('wereldplek', soort, e?.message); continue; } g.position.set(x, s.H(x, z), z); if (soort !== 'klus') g.rotation.y = (X * 7 + Z) % 6; s.S.add(g); s.land.vrij(x, z, soort === 'post' ? 5 : 2); if (soort !== 'post') Bundel.pas(T, g, []); else s.blok.push([x, z, 3.2, 1]);
     s.oudwerk.push({s: soort, x, z, g}); }

@@ -128,7 +128,7 @@ const bezig = s => { const o = s.opd; return !o || o.klaar ? 0 : o.w === 'meten'
 // levend terug: wat de opdracht oplevert
 function thuis(s) { gemeten(s); const o = s.opd, z = s.ex?.z || 0; if (!o || !o.klaar || o.betaald) return; o.betaald = 1; const kr = {verzamel: 25, ontdek: 45, eerste: 30}[o.k] * (z + 1) || 0; if (kr) { Smid.s.kr = (+Smid.s.kr || 0) + kr; if (s.ov) s.ov.kennis += o.k === 'ontdek' ? 4 + 2 * z : 1; const q = Smid.s.tcht && typeof Smid.s.tcht === 'object' ? Smid.s.tcht : (Smid.s.tcht = {}); q[o.w || o.k] = (+q[o.w || o.k] || 0) + 1; Smid.bewaar(); } }
 const gedaan = s => { const o = s.opd; return o?.klaar ? t_('tu_' + (o.w || o.k), {p: plekNaam(s.p), n: o.n, s: o.s ? t_(o.s).toLowerCase() : ''}) : ''; };
-return {minuten, SOORT, sleutel, bron, kies, get gekozen() { return gekozen; }, eerste, raad, nodig, opdracht, doelTekst, reden, voor, plek, minder, begin, tik, naam, knop, doe, zet, opPlek, binnen, foto, bekijk, doelNu, regel, bezig, thuis, gedaan, gehaald, MODEL};
+return {zetT: q => { T = q; }, minuten, SOORT, sleutel, bron, kies, get gekozen() { return gekozen; }, eerste, raad, nodig, opdracht, doelTekst, reden, voor, plek, minder, begin, tik, naam, knop, doe, zet, opPlek, binnen, foto, bekijk, doelNu, regel, bezig, thuis, gedaan, gehaald, MODEL};
 })();
 // De kaart als je net staat: drie getallen en één doel. De rest zit achter een tik.
 const Aankomst = (() => {

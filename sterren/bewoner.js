@@ -1,7 +1,7 @@
 // Bewoner: wie er deze landing rondloopt. Elke wereld heeft drie of vier bewoners die er passen; de bekende komt de eerste keer, daarna nooit twee keer dezelfde.
 // Elk dier en elke jager is ook een persoon: eigen grootte, kleur, kenmerk en karakter. Op spannende werelden is er soms geen jager, maar gevaar uit de lucht of de grond.
 // Het planscherm weet hier niets van (B7): soort, sterren en buit horen bij de wereld en komen uit Soorten.rij.
-// Opslag: Smid.s.bwn[wereld] = {n: aantal landingen, w: wie er laatst was, g: landingen sinds het laatste andere gevaar}
+// Opslag: Smid.s.bwn[wereld] = {n: aantal landingen, w: wie er al was, de laatste achteraan, g: landingen sinds het laatste andere gevaar}
 const Bewoner = (() => {
 const {sin, cos, PI, min, max, hypot, atan2, abs, floor, round, random} = Math; let T = null;
 // binnen één wereld altijd verschillende lijven. Echte reuzen staan alleen in het rijtje van hun eigen wereld
@@ -44,11 +44,11 @@ const DREIG = p => { const w = p.wereld || p.bron; return w === 'Mars' ? ['storm
 let dwing = null; // alleen voor tests: {wie, dreig, ind}
 function kies(s, p) {
   delete p.bew; s.bew = null; if (s.tocht === 'eerste' || (+Smid.s.vl || 0) < 2) return; const ob = x => x && typeof x === 'object' && !Array.isArray(x), B = ob(Smid.s.bwn) ? Smid.s.bwn : (Smid.s.bwn = {}), k = Uitrusting.sleutel(p), q = ob(B[k]) ? B[k] : (B[k] = {}); q.n = +q.n || 0; q.g = +q.g || 0;
-  const r = Wereldplek.bron(Wereldplek.getal(k + ':' + q.n + ':' + s.zaad)), L = lijst(p), kan = L.filter(i => i !== q.w), soort_ = Soorten.rij(p)[0]; let wie = q.n ? kan[floor(r() * kan.length)] || L[0] : L[0], ind = individu(r, !q.n), dreig = null;
+  const r = Wereldplek.bron(Wereldplek.getal(k + ':' + q.n + ':' + s.zaad)), L = lijst(p), l0 = (Array.isArray(q.w) ? q.w : q.w ? [q.w] : []).filter(i => L.includes(i)), vers = L.filter(i => !l0.includes(i)), kan = vers.length ? vers : L.filter(i => !l0.slice(-(L.length > 3 ? 2 : 1)).includes(i)), soort_ = Soorten.rij(p)[0]; let wie = q.n ? kan[floor(r() * kan.length)] || L[0] : L[0], ind = individu(r, !q.n), dreig = null;
   // ongeveer één op de vier, nooit de eerste keer en nooit twee keer achter elkaar
   if (soort_ === 'spannend' && !p.alarm && q.n && q.g >= 1 && r() < (q.g >= 5 ? 1 : .32)) { const l = DREIG(p); dreig = l[floor(r() * l.length)]; }
   if (dwing) { wie = dwing.wie || wie; dreig = dwing.dreig !== undefined ? dwing.dreig : null; ind = dwing.ind || ind; }
-  q.g = dreig ? 0 : q.g + 1; if (!dreig) q.w = wie; q.n++; s.bew = p.bew = {wie, ind, dreig}; Smid.bewaar();
+  q.g = dreig ? 0 : q.g + 1; if (!dreig) q.w = [...l0.filter(i => i !== wie), wie]; q.n++; s.bew = p.bew = {wie, ind, dreig}; Smid.bewaar();
 }
 // karakter, elke tel (jagers.js). Schuw: kijk je hem aan, dan gaat hij ervandoor. Nieuwsgierig: sta je stil, dan komt hij kijken en houdt afstand
 function aard(s, e, dt, sn, ziet) {
