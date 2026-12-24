@@ -2,7 +2,7 @@
 
 ## Bestanden
 - `jagersoort.js` (`Soorten`): welke wereld lief, spannend of meester is, welke jager of welk dier er hoort, waar planten kunnen groeien (`groen`), en het meebewegen (`nu`, `stand`, `klaar`). Het planscherm gebruikt alleen `Jagers.soort(p)` -> `{k, sterren, buit, naam, tekst}`. Over de jager zelf zegt dat niets (B7).
-- `jageraanloop.js` (`Aanloop`): veertien plus een manieren waarop je merkt dat er iets is. `WIE` geeft elke jager een eigen stijl en een reserve; `Smid.s.aanl` onthoudt de vorige, dus nooit twee keer hetzelfde achter elkaar.
+- `jageraanloop.js` (`Aanloop`): vijftien manieren waarop je merkt dat er iets is. `WIE` geeft elke jager een eigen stijl en een reserve; `Smid.s.aanl` onthoudt de vorige, dus nooit twee keer hetzelfde achter elkaar.
 - `schaal.js` (`Schaal`): `om()` maakt van een gewoon model een reus zonder extra driehoeken. Ook de Wolkhals en de Steltlopers.
 - `dieren.js` (`Dieren`): vijf lieve dieren en de zwerm pluisjes. Wat ze willen zie je in een denkwolkje, zonder tekst.
 - `afloop.js` (`Afloop`): alles wat je ziet na een goede stap, een foute stap en een opgeloste puzzel.
@@ -56,5 +56,5 @@ Elke goede stap: het lichtje op de plek blijft staan, een draad van licht loopt 
 - `jagersoorttest.py [app] [uitmap] [delen]`: soorten, elk dier, elke aanloop, de luistergolf, elke puzzel, meebewegen, oude opslag, tekstblokken.
 - `klanktest.py`: rekent elke klank uit, bewaart wav en spectrogram, meet piek, hoog, aanzet, luidheid en onderling verschil.
 - `soortkijk.py`: beelden (dieren, aanloop, toon, puls, groot). `schaal.py`: alles op ware grootte naast de astronaut.
-- `nieuweling.py ... vaardig snel n=10`: de vaardige speler. Cijfers in `jager.json`.
+- `nieuweling.py ... vaardig snel n=10`: de vaardige speler. Cijfers in `jager.json`: een kleine steekproef, de volle 10 per wereld moet nog. Mars is voor de kale bot te makkelijk (nog nooit dood), Europa met 2 van 5 iets te zwaar. Regelaar: het vijfde getal in `L` van jagersoort.js.
 - Niemand heeft de klanken nog gehoord. Ze zijn alleen gemeten.

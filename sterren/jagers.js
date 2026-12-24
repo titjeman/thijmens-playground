@@ -12,7 +12,7 @@ const LIJST = {
   drukkrab: {sc: 2.4, r1: 4.6, n: ['Drukkrab', 'Pressure crab'], lijf: 'krab', zin: 'beweging', v: 4.7, r: 26, k: [0x4a2a1a, 0xff7a2a], m: 1},
   klemspin: {sc: 1.3, n: ['Klemspin', 'Clamp spider'], lijf: 'spin', zin: 'trilling', gang: 'spring', v: 3.6, r: .8, k: [0x8d9399, 0xe9582c], m: 1},
   zwavelgloeier: {sc: 10, r1: 13, onder: 5, n: ['Zwavelgloeier', 'Sulfur ember'], lijf: 'gloeier', zin: 'warmte', v: 6.1, r: 32, k: [0x1c1512, 0xff5a14]},
-  ijsduiker: {sc: 2.6, r1: 3.8, n: ['IJsduiker', 'Ice diver'], lijf: 'worm', zin: 'beweging', gang: 'graaf', v: 6.5, r: 28, k: [0x8fc4d8, 0x1d4a66]},
+  ijsduiker: {sc: 2.6, r1: 3, n: ['IJsduiker', 'Ice diver'], lijf: 'worm', zin: 'beweging', gang: 'graaf', v: 6.5, r: 28, k: [0x8fc4d8, 0x1d4a66]},
   lichtkwal: {sc: 3, r1: 3.6, n: ['Poollichtkwal', 'Aurora jelly'], lijf: 'kwal', zin: 'lamp', gang: 'zweef', v: 6.2, r: 62, k: [0x58e0b8, 0x6a7cff], donker: .62},
   wachter: {sc: 3.6, r1: 4.4, loopt: 1, n: ['Kraterwachter', 'Crater watcher'], lijf: 'beeld', zin: 'kijk', v: 6.8, r: 58, k: [0x2a2420, 0xbfd4dc]},
   nevelrog: {sc: 2.2, r1: 3.6, n: ['Nevelrog', 'Haze ray'], lijf: 'rog', zin: 'trilling', gang: 'zweef', v: 6, r: .92, k: [0x7a4a1c, 0xf0b060]},

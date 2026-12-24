@@ -8,11 +8,11 @@ Object.assign(BT.N, {
   jst_lief: ['Hier jaagt niets op je. Er leeft iets dat je graag leert kennen.', 'Nothing hunts you here. Something lives here that would like to meet you.'],
   jst_spannend: ['Je bent hier niet alleen. Let op, en je komt goed terug.', 'You are not alone here. Pay attention and you will make it back.'],
   jst_meester: ['Hier ligt heel veel, en veel zeldzaams. Alleen een goed pak is niet genoeg: kijk, luister en kies je moment.', 'There is a lot here, much of it rare. A good suit alone is not enough: watch, listen and pick your moment.']});
-// [soort, sterren, buit, jager of dier]. Gekozen op wat we van de echte plek weten: leven is het best denkbaar waar warm water of dikke lucht is,
+// [soort, sterren, buit, jager of dier, eigen gevaar (gemeten met nieuweling.py)]. Gekozen op wat we van de echte plek weten: leven is het best denkbaar waar warm water of dikke lucht is,
 // en de zwaarste plekken zijn ook echt de zwaarste: Io (straling), Psyche (metaal), Pluto (kou), pulsars en jonge reuzensterren
 const L = {
   Moon: ['lief', 1, 1, 'stofpluis'], Titan: ['lief', 1, 2, 'dobber'], ceres: ['lief', 1, 2, 'krukel'], enceladus: ['lief', 2, 2, 'sneeuwneus'],
-  Mars: ['spannend', 2, 2, 'snuffel'], Mercury: ['spannend', 2, 2, 'zonnerad'], bennu: ['spannend', 2, 2, 'klemspin'], Ganymede: ['spannend', 2, 3, 'lichtkwal'], Venus: ['spannend', 3, 3, 'drukkrab'], Europa: ['spannend', 3, 3, 'ijsduiker'], Callisto: ['spannend', 3, 3, 'wachter'],
+  Mars: ['spannend', 2, 2, 'snuffel', 1.02], Mercury: ['spannend', 2, 2, 'zonnerad'], bennu: ['spannend', 2, 2, 'klemspin'], Ganymede: ['spannend', 2, 3, 'lichtkwal'], Venus: ['spannend', 3, 3, 'drukkrab'], Europa: ['spannend', 3, 3, 'ijsduiker', .8], Callisto: ['spannend', 3, 3, 'wachter'],
   Io: ['meester', 4, 4, 'zwavelgloeier'], psyche: ['meester', 4, 5, 'scherfzwerm'], Pluto: ['meester', 5, 5, 'vorstganger'],
   91262: ['spannend', 3, 3, 'trilloper'], 32349: ['spannend', 3, 3, 'sprinkhaak'], 21421: ['spannend', 3, 3, 'roodmantel'], 27989: ['meester', 5, 5, 'roedel'], 65474: ['meester', 5, 5, 'spiegelman'], 24436: ['meester', 4, 5, 'stormrog'],
   siriusb: ['spannend', 3, 3, 'maaiwagen'], proxima: ['spannend', 3, 3, 'maaiwagen'], barnard: ['spannend', 3, 3, 'zonnerad'], trappist: ['spannend', 3, 3, 'maaiwagen'], zwerver: ['meester', 4, 4, 'vorstganger'], pulsar: ['meester', 5, 5, 'scherfzwerm'], krab: ['meester', 5, 5, 'scherfzwerm']};
@@ -36,8 +36,8 @@ const pak = () => min(1, ((+Smid.lvl('schild') || 0) + ['warm', 'koel', 'zuursto
 // hoe een landing afliep: 'goed' zelf opgestegen, 'dood', of 'op' opgehaald (telt niet mee)
 function klaar(p, hoe, buiten = 99) { if (hoe === 'op' || hoe === 'goed' && buiten < 45) return; const B = boek(), k = sl(p), q = B[k] = {m: +B[k]?.m || 0, g: +B[k]?.g || 0, d: +B[k]?.d || 0}, [a, b] = GRENS[rij(p)[0]]; if (hoe === 'goed') { q.g++; q.m = min(b, q.m + .3); } else { q.d++; q.m = max(a, q.m - .7); } q.m = round(q.m * 100) / 100; }
 // gevaar en buit voor deze landing. gv 1 is gewoon spannend. De buit groeit altijd mee met het gevaar
-function nu(p) { const [k, st] = rij(p), m = stand(p), v = pak(); if (k === 'lief') return {k, gv: 0, buit: 1 + .12 * m + .2 * v, m};
-  const basis = k === 'meester' ? 1.15 + .1 * (st - 3) : [.8, .8, .9, 1.02][st], gv = basis + .07 * m + .12 * v; return k === 'meester' ? {k, gv: max(1.2, min(1.65, gv)), buit: 2 + .3 * (st - 3) + .25 * m + .5 * v, m} : {k, gv: max(.65, min(1.15, gv)), buit: 1 + .12 * (st - 2) + .16 * m + .3 * v, m}; }
+function nu(p) { const [k, st, , , eig] = rij(p), m = stand(p), v = pak(); if (k === 'lief') return {k, gv: 0, buit: 1 + .12 * m + .2 * v, m};
+  const basis = k === 'meester' ? 1.15 + .1 * (st - 3) : eig ?? [.8, .8, .88, .94][st], gv = basis + .07 * m + .12 * v; return k === 'meester' ? {k, gv: max(1.2, min(1.65, gv)), buit: 2 + .3 * (st - 3) + .25 * m + .5 * v, m} : {k, gv: max(.65, min(1.15, gv)), buit: 1 + .12 * (st - 2) + .16 * m + .3 * v, m}; }
 // wat het planscherm mag laten zien. Zakt een wereld omdat het tegenzat, dan staat dat hier niet
 function soort(p) { const [k, st, b] = rij(p), m = max(0, stand(p)), hoog = k === 'spannend' ? 3 : k === 'lief' ? 2 : 5; return {k, sterren: min(hoog, st + (m >= 2 ? 1 : 0)), buit: min(5, b + (m >= 1.5 ? 1 : 0)), naam: t_('js_' + k), tekst: t_('jst_' + k)}; }
 return {soort, rij, lief, meester, wie, groen, stand, nu, klaar, L};
