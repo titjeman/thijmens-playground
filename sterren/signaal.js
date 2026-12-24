@@ -67,7 +67,7 @@ const klaar = s => s.tocht === 'expeditie' ? (s.ex?.nr || 0) > 0 || s.ex?.fase =
 function zoek(s) {
   const L = hypot(s.x, s.z), dicht = L < 28, a0 = atan2(s.x, s.z); let best = null, bs = 1e9;
   for (let i = 0; i < 60; i++) { let x, z; if (dicht) { const a = s.yaw + (Math.random() - .5) * 2.4, r = 34 + Math.random() * 12; x = s.x + sin(a) * r; z = s.z + cos(a) * r; } else { const f = L * (.42 + Math.random() * .22), a = a0 + (i % 2 ? 1 : -1) * (18 + Math.random() * 14) / f; x = sin(a) * f; z = cos(a) * f; }
-    if (hypot(x, z) > s.rand - 12 || hypot(x, z) < 14) continue; let q = 0; for (let k = 0; k < 6; k++) q += abs(s.H(x + cos(k) * 3, z + sin(k) * 3) - s.H(x, z)); for (const b of s.blok) if (hypot(b[0] - x, b[1] - z) < b[2] + 2.6) q += 25; for (const d of s.dk) if (!d.weg && hypot(d.x - x, d.z - z) < 6) q += 20; const m = s.decor?.meer; if (m && hypot(m[0] - x, m[1] - z) < m[2] + 4) q += 300; if (q < bs) { bs = q; best = [x, z]; } }
+    if (hypot(x, z) > s.rand - 12 || hypot(x, z) < 14) continue; let q = 0; for (let k = 0; k < 6; k++) q += abs(s.H(x + cos(k) * 3, z + sin(k) * 3) - s.H(x, z)); for (const b of s.blok) if (hypot(b[0] - x, b[1] - z) < b[2] + 2.6) q += 25; for (const d of s.dk) if (!d.weg && hypot(d.x - x, d.z - z) < 6 + (d.ver > 3 ? min(9, d.ver) : 0)) q += 20; const m = s.decor?.meer; if (m && hypot(m[0] - x, m[1] - z) < m[2] + 4) q += 300; if (q < bs) { bs = q; best = [x, z]; } }
   return best;
 }
 function verschijn(s) {
