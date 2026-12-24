@@ -49,7 +49,7 @@ try:
    g.evaluate("window.JS_=Jagers.soort;Jagers.soort=p=>({k:p.wereld==='Mars'?'lief':p.wereld==='Io'?'spannend':'meester',sterren:p.wereld==='Mars'?1:5,buit:p.wereld==='Mars'?2:5});0")
    for w in('Mars','Io','Venus'):
     g.evaluate("w=>Plan.kies(Smid.bekend().find(p=>p.wereld===w).naam)",w);r=g.evaluate(KIJK);ok(f'{mt} {w} met lief/spannend/meester past',not r and g.evaluate("!!bplan.querySelector('.ws')"),r);sh('soort-'+w)
-   g.evaluate("Jagers.soort=JS_")
+   g.evaluate("Jagers.soort=JS_;0")
    # de lange route is weg, de bijzondere plekken staan erin, met slot en brandstof
    r=g.evaluate("()=>{const B=Plan.lijst.filter(p=>p.bron&&!Smid.BRONNEN.includes(p.bron));return{n:B.map(p=>p.bron),slot:B.filter(p=>p.slot).length,kost:B.map(p=>Smid.vlucht(p)),route:Plan.lijst.some(p=>p.route)||/lange route/i.test(bplan.innerText),app:!!Smid.DOE.keus||!!Smid.DOE.nieuw}}");ok(mt+' acht bijzondere plekken, geen lange route',len(r['n'])==8 and r['slot']==7 and all(20<k<101 for k in r['kost']) and not r['route'] and not r['app'],r)
    g.evaluate("Plan.kies(Onderweg.bij('halley').n)");sh('slot');ok(mt+' op slot: geen vertrek, wel een uitweg en weetjes',g.evaluate("!bplan.querySelector('[data-ga]')&&!!bplan.querySelector('.pslot')&&!!bplan.querySelector('.wf')"));g.locator('#bplan .pga').tap();g.wait_for_timeout(300);ok(mt+' de knop kiest Mars',g.evaluate("bplan.querySelector('[data-i][aria-selected=true]').innerText.includes('Mars')"))
