@@ -93,7 +93,7 @@ function lus(n) {
   s.buk = max(0, (s.buk || 0) - dt * 1.2); Reiziger.houding(s.ik, dt, {fase: s.stap * 1.9, sn, op: true, hoog: 0, vy: 0, g: s.g, buk: s.buk, sprint: 0, dr: 0, n}); s.ik.position.set(s.x, s.y, s.z); s.ik.rotation.y = s.draai;
   // de pulsen komen sneller naarmate je dichterbij bent
   if (s.fase === 'boven') { const d = hypot(s.x - GAT[0], s.z - GAT[1]); if (s.pt > 1.5 + min(.9, d * .06)) puls(s, 0, .12 + .14 * (1 - min(1, d / 15))); knop(d < 5 ? 'opGat' : '', DOE.gat); }
-  if (on) { const d = KNOOP - s.z; if (s.pt > .75 + min(1.4, d * .036)) puls(s, 0, .12 + .16 * (1 - min(1, d / KNOOP))); knop(d < 3.4 ? 'opPak' : '', DOE.pak); }
+  if (on) { const d = KNOOP - s.z; s.lamp.intensity = 95 * (.16 + .84 * stap(2.5, 13, d)); if (s.pt > .75 + min(1.4, d * .036)) puls(s, 0, .12 + .16 * (1 - min(1, d / KNOOP))); knop(d < 3.4 ? 'opPak' : '', DOE.pak); }
   const fel = exp(-s.pt * 2.1) * min(1, s.pt * 14); if (s.S === s.A.S) s.A.licht(s.fase === 'weg' ? .15 : fel, s.fase === 'weg' ? 9 : s.pt); else diep(s, dt, n, fel); if (s.fase === 'weg') vertrek(s, dt);
   vinger(s, n); camera(s, dt); s.A.land.volg(s.x, s.z, s.cam, 1, s.S !== s.A.S); s.ren.render(s.S, s.cam);
   // hapert het, dan iets minder scherp
@@ -104,7 +104,7 @@ function diep(s, dt, n, fel) {
   const O = s.O, k = s.k, los = s.fase === 'los'; O.kn.rotation.y += dt * (los ? 1.6 : .5); O.kn.rotation.x = .3 * sin(n / 1900); O.uz.t.value = s.pt; O.uz.f.value = los ? max(0, 1 - k * 2.2) + .5 * stap(2.4, 5, k) : 1;
   if (!los) { O.kn.position.y = 1.95 + .09 * sin(n / 900); O.km.emissiveIntensity = .1 + .45 * fel; O.kgl.material.opacity = .1 + .32 * fel; O.kgl.position.copy(O.kn.position); O.li.intensity = 7 + 34 * fel; return; }
   // 0 tot 1,6: alles valt stil en donker. Daarna gaat de knoop los en tekent hij
-  const uit = 1 - stap(.1, .55, k), aan = stap(1.6, 2.4, k); s.lamp.intensity = 95 * uit + 26 * stap(3, 5, k); O.hemi.intensity = .32 * (uit * .8 + .2) + .25 * aan; O.li.intensity = 20 * uit + 24 * aan; O.kgl.material.opacity = uit * .3 + aan * .3; O.km.emissiveIntensity = .2 * uit + .7 * aan; const y = 1.95 + .6 * stap(.6, 2.6, k); O.kn.position.y = y; O.kgl.position.y = y; 
+  const uit = 1 - stap(.1, .55, k), aan = stap(1.6, 2.4, k); s.lamp.intensity = 18 * uit + 26 * stap(3, 5, k); O.hemi.intensity = .32 * (uit * .8 + .2) + .25 * aan; O.li.intensity = 20 * uit + 24 * aan; O.kgl.material.opacity = uit * .3 + aan * .3; O.km.emissiveIntensity = .2 * uit + .7 * aan; const y = 1.95 + .6 * stap(.6, 2.6, k); O.kn.position.y = y; O.kgl.position.y = y; 
   const op = 1 - stap(2, 4, k); O.kg.setDrawRange(0, 3 * floor(O.nI / 3 * op)); O.kgl.scale.setScalar(3.4 * (1 - .5 * stap(3, 4, k)));
   if (k > 1.7 && !s.t1) { s.t1 = 1; O.kaart.visible = true; O.kaart.zet(Signaal.LIED.map((_, i) => i === 0), 1); O.kaart.lijn(0); Signaal.toon(0, {v: .3, lang: 3.4}); navigator.vibrate?.(25); O.kaart.flits(0); }
   if (O.kaart.visible) { const q = .3 + .7 * stap(1.7, 3, k); O.kaart.scale.setScalar(q); O.kaart.position.set(O.kx + O.kaart.hart.x * q, 2.75 - O.kaart.hart.y * q, KNOOP - .3); O.kaart.lijn(stap(2.6, 4, k)); O.kaart.tik(n, dt); }

@@ -8,7 +8,7 @@ KNOP="""()=>{const u=[];document.querySelectorAll('button,[role=button],summary'
 # wat open is, moet ook bovenop liggen
 BOVEN="""()=>{const u=[];for(const e of document.querySelectorAll('.vel.open,#menu.open,#bpan:not([hidden]),#bplan:not([hidden]),#bkaart:not([hidden]),#pauze:not([hidden])')){if(!e.getClientRects().length||getComputedStyle(e).visibility==='hidden')continue;const r=e.getBoundingClientRect(),l=Math.max(0,r.left),t=Math.max(0,r.top),R=Math.min(innerWidth,r.right),B=Math.min(innerHeight,r.bottom);if(R-l<20||B-t<20)continue;let g=0,m=0,w='';for(const fx of[.15,.5,.85])for(const fy of[.12,.4,.7,.92]){const q=document.elementFromPoint(l+(R-l)*fx,t+(B-t)*fy);m++;if(q&&(e.contains(q)||q.closest('.vel.open,#laad,#bkaart,#pauze,#melding,#bplan')))g++;else w=q?.id||q?.className||q?.tagName}if(g/m<.6)u.push('#'+e.id+' ligt achter '+w)}return u}"""
 SAVE={'m':{'ijzer':60,'ijs':50,'koolstof':30,'silicium':30,'titaan':12},'geb':{k:1 for k in'zon kas garage haven smelter telescoop'.split()},'klaar':{},'begonnen':20400,'vl':9,'kr':900,'bh':1,'welkom':1,'leer':9}
-BS="__sterren.App.basis()"
+BS="(Opening.nodig=()=>false,__sterren.App).basis()"
 SCHERM={'start':None,'hemel':"zonder.click()",'menu':"zonder.click();App_sl();menuknop.click()",'basis':BS,'plan':BS+";Basis.paneel('pad')",'winkel':BS+";Basis.paneel('winkel')",'boek':BS+";Basis.paneel('verz')",'silo':BS+";Basis.paneel('silo')",'lucht':BS+";Basis.paneel('hemel')"}
 try:
  with sync_playwright() as p:

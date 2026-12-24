@@ -3,7 +3,7 @@
 // Opslag in Smid.s: sg (hoogste moment dat je zag), sga (hoeveel tonen de basis al liet horen).
 const SignaalBasis = (() => {
 const $ = i => document.getElementById(i), {sin, cos, PI, min, max, hypot, atan2, abs, exp, floor} = Math, t_ = BT.t, G = Signaal, N = G.N, gl = q => q * q * (3 - 2 * q), kl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, stap = (a, b, x) => gl(kl((x - a) / (b - a)));
-let b = null, T = null, W = null, sc = null, g = null, kn = null, kaart = null, gloed = null, ring = null, licht = null, lijn = null, golf = null, plek = [3.4, 12.3], m = null, op_ = 0, stand = '';
+let b = null, T = null, W = null, sc = null, g = null, kn = null, kaart = null, gloed = null, ring = null, licht = null, lijn = null, golf = null, plek = [3.4, 12.3], m = null, op_ = 0, stand = '', uit = 0;
 const heb = () => G.LIED.map(G.heeft), nr = () => G.LIED.indexOf(G.volgende());
 // 19 plekken in een wijde kring om alles heen
 const STEEN = G.LIED.map((_, i) => { const a = -PI / 2 + .5 + i / N * 2 * PI, x = cos(a) * 28.6, z = -4.6 - sin(a) * 31.4; return [x, z]; });
@@ -13,7 +13,7 @@ function bouw() {
   if (g) { sc.remove(g); g.traverse(o => { o.geometry?.dispose?.(); }); } g = new T.Group(); g.name = 'signaal'; sc.add(g); plek = kiesPlek(); const mt = (c, o = {}) => new T.MeshStandardMaterial({color: c, roughness: .7, ...o}), voet = new T.Mesh(new T.LatheGeometry([[0, .34], [.86, .34], [.95, .28], [.95, .2], [1.12, .16], [1.2, 0]].map(q => new T.Vector2(...q)), 28), mt(0xe9e1d2)); voet.position.set(plek[0], .05, plek[1]); voet.castShadow = voet.receiveShadow = true; g.add(voet);
   ring = new T.Mesh(new T.TorusGeometry(.72, .045, 8, 40).rotateX(PI / 2), new T.MeshBasicMaterial({color: G.KLEUR})); ring.position.set(plek[0], .4, plek[1]); g.add(ring);
   kn = Nest.model(T, 'Moon'); kn.q.position.y = 0; kn.position.set(plek[0], 1.5, plek[1]); kn.scale.setScalar(1.2); kn.q.material.emissiveIntensity = .12; kn.q.material.color.set(0xd9b25a); kn.visible = G.aantal() > 0; g.add(kn); gloed = b.gloed(G.KLEUR, 3.4); gloed.position.copy(kn.position); g.add(gloed);
-  kaart = G.kaart3(T, b, 1.5, 1); kaart.position.set(plek[0], 3.5, plek[1] - .6); kaart.scale.setScalar(.72); kaart.rotation.x = -.62; kaart.zet(heb(), nr()); g.add(kaart);
+  kaart = G.kaart3(T, b, 1.25, 1); kaart.position.set(plek[0] + (plek[0] > 0 ? .8 : -.8), 1.5, plek[1] + 2.9); kaart.scale.setScalar(1e-3); kaart.rotation.x = -.72; kaart.zet(heb(), nr()); g.add(kaart);
   // de stenen: één vorm, één opdracht. Het lichtje bovenop is de tweede
   const v = new T.CylinderGeometry(.34, .62, 3, 6); v.translate(0, 1.5, 0); const S = g.stenen = new T.InstancedMesh(v, mt(0x6f6a76, {flatShading: true}), N), L = licht = new T.InstancedMesh(new T.OctahedronGeometry(.42, 0), new T.MeshBasicMaterial(), N); S.castShadow = true; S.frustumCulled = L.frustumCulled = false; g.add(S, L);
   const lp = new Float32Array(N * 12), lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(lp, 3)); lijn = new T.LineSegments(lg, new T.LineBasicMaterial({color: G.KLEUR, transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false})); lijn.frustumCulled = false; g.add(lijn);
@@ -30,7 +30,7 @@ function zet(b_, W_) { b = b_; T = b.T; W = W_; sc = W.sc; bouw(); }
 
 // ---------------------------------------------------------------- wat er te laten zien is als je binnenkomt
 function komt() {
-  if (!g || m) return !!m; const S = Smid.s, n = G.aantal(), f = G.fase(n); if (n <= (+S.sga || 0) && f <= (+S.sg || 0)) return false; m = {f: f > (+S.sg || 0) ? f : 0, k: 0, h: heb(), n}; S.sga = n; S.sg = max(f, +S.sg || 0); if (S.op1 === 1) { S.op1 = 2; m.eerst = 1; } Smid.bewaar(); $('basis').classList.add('moment'); if (stand !== heb().join()) bouw(); if (m.f === 1) stenen(0, -1); if (m.f) Basis.kijk(0, m.f > 1 ? -4 : -1, 99); else Basis.kijk(plek[0], plek[1] - 1.7, 22); kaart.lijn(0); return true;
+  if (!g || m) return !!m; const S = Smid.s, n = G.aantal(), f = G.fase(n); if (n <= (+S.sga || 0) && f <= (+S.sg || 0)) return false; m = {f: f > (+S.sg || 0) ? f : 0, k: 0, h: heb(), n}; S.sga = n; S.sg = max(f, +S.sg || 0); if (S.op1 === 1) { S.op1 = 2; m.eerst = 1; } Smid.bewaar(); $('basis').classList.add('moment'); if (stand !== heb().join()) bouw(); if (m.f === 1) stenen(0, -1); if (m.f) Basis.kijk(0, m.f > 1 ? -4 : -1, 99); else Basis.kijk(plek[0] + .4, plek[1] + 1.4, 22); kaart.lijn(0); return true;
 }
 function klaar() { if (!m) return; const f = m.f, eerst = m.eerst; m = null; $('basis').classList.remove('moment'); $('bmoment').hidden = true; golf.visible = false; G.stil(); stenen(G.fase() ? 1 : 0, 9); kaart.lijn(1); if (eerst && (Smid.s.les2 | 0) < 2) Basis.kijk(W.PLAATS.kas[0], W.PLAATS.kas[1], 32); else if (f) Basis.kijk(0, -2.6, 60); if (f === 3) open(); }
 const zin = k => { const e = $('bmoment'); e.textContent = t_(k); e.hidden = false; };
@@ -46,9 +46,11 @@ function verloop(dt) {
   if (k > DUUR[m.f]) klaar();
 }
 function tik(n, dt) {
-  if (!g) return; if (stand !== heb().join() && !m) bouw(); kn.rotation.y += dt * .6; kn.position.y = 1.5 + .08 * sin(n / 800); const p = .5 + .5 * sin(n / 900); gloed.material.opacity = kn.visible ? .08 + .1 * p : .05; kaart.tik(n, dt); lijn.material.opacity = .45 + .3 * p; const wil = m && !m.f ? 1.05 : .72; kaart.scale.setScalar(kaart.scale.x + (wil - kaart.scale.x) * min(1, dt * 4)); kaart.position.y = 2.7 + 1.15 * kaart.scale.x; { const R = Basis.ren, wil = m?.f ? .42 : 1.12, e = R.toneMappingExposure; if (abs(e - wil) > .004) R.toneMappingExposure = e + (wil - e) * min(1, dt * 1.6); } if (m) verloop(dt); // bij een groot moment wordt het even schemerig, zodat het licht telt
+  if (!g) return; if (stand !== heb().join() && !m) bouw(); kn.rotation.y += dt * .6; kn.position.y = 1.5 + .08 * sin(n / 800); const p = .5 + .5 * sin(n / 900); gloed.material.opacity = kn.visible ? .08 + .1 * p : .05; kaart.tik(n, dt); lijn.material.opacity = .45 + .3 * p; uit = max(0, uit - dt); const wil = m && !m.f || uit > 0 ? 1 : 0; /* dicht, tot er iets te zien is of je erop tikt */ kaart.scale.setScalar(max(1e-3, kaart.scale.x + (wil - kaart.scale.x) * min(1, dt * 6))); kaart.visible = kaart.scale.x > .02; { const R = Basis.ren, wil = m?.f ? .42 : 1.12, e = R.toneMappingExposure; if (abs(e - wil) > .004) R.toneMappingExposure = e + (wil - e) * min(1, dt * 1.6); } if (m) verloop(dt); // bij een groot moment wordt het even schemerig, zodat het licht telt
 }
-const raak = p => !!p && !!g && hypot(p[0] - plek[0], p[1] - plek[1]) < 2.1;
+const raak = p => !!p && !!g && (hypot(p[0] - plek[0], p[1] - plek[1]) < 2.1 || kaart.visible && hypot(p[0] - kaart.position.x, p[1] - kaart.position.z) < 1.9);
+// eerste tik: de schijf gaat even open en het lied klinkt. Nog een tik: het hele lied op een kaart
+function tikOp() { if (uit > 0 || !G.aantal()) { uit = 0; return open(); } uit = 6.5; Basis.kijk(plek[0], plek[1] + 1.2, 26); kaart.lijn(1); G.lied(i => kaart.flits(i)); }
 // de kaart van het lied: hoeveel je hebt, waar de volgende ligt, en dat het verzonnen is
 function open() {
   const n = G.aantal(), v = G.volgende(), p = v && G.plekVan(v); Basis.g.kaart(`<div class="sgb">${G.svg(1)}<h2>${t_('sgK')}</h2><p>${n >= N ? t_('sgAf') : n ? t_('sgN', {n, m: N}) : t_('sgLeeg')}</p>${p ? `<p class="sgv">${t_('dlToon', {n: G.naam(v)})}</p>` : ''}<small>${t_('sgVerz')}</small></div><div class="tw_">${n ? `<button class="leeg" data-hoor="1">${t_('sgHoor')}</button>` : ''}<button class="vol" data-ga="${p ? 1 : ''}">${t_(p ? 'sgGa' : 'dicht')}</button></div>`, (d, el) => { if (d.hoor) { const s = $('bkaart').querySelector('.sgk'); G.lied(i => { const c = s?.querySelector(`[data-n="${i}"]`); c?.classList.remove('flits'); void c?.getBBox?.(); c?.classList.add('flits'); }); return; } G.stil(); Basis.g.kaartDicht(); if (d.ga) naar(v); }); Basis.g.sluitbaar();
@@ -60,5 +62,5 @@ function doel(bouwbaar) {
   const S = Smid.s, l = S.les2 | 0; if (S.op1 && l === 0) return {s: 'ic', k: 'zuurstof', t: t_('dlOogst'), doe: () => Basis.kijk(W.PLAATS.kas[0], W.PLAATS.kas[1], 32)}; if (S.op1 && l === 1) return {s: 'ic', k: 'zuurstof', t: t_('dlPlant'), doe: () => Basis.kies('kas')}; if (l === 2 || l === 3) return {s: 'ic', k: 'pakket', t: t_('dlLever'), doe: () => Basis.kies('bord')}; if (!S.op1 && l < 4) return null;
   if (bouwbaar && S.vl > 1) return {s: 'g', k: bouwbaar, t: t_('dlBouw', {n: BasisPaneel.bNaam(bouwbaar)}), doe: () => Basis.kies(bouwbaar)}; const v = G.volgende(), p = v && G.plekVan(v); if (!p) return null; return {s: 'w', k: v, p, t: t_('dlToon', {n: G.naam(v)}), doe: () => S.op1 && S.vl === 1 ? $('bpad').click() : naar(v)};
 }
-return {zet, tik, komt, klaar, raak, open, doel, get bezig() { return !!m; }, get m() { return m; }, get plek() { return plek; }};
+return {zet, tik, komt, klaar, raak, tikOp, open, get uit() { return uit; }, doel, get bezig() { return !!m; }, get m() { return m; }, get plek() { return plek; }};
 })();

@@ -9,7 +9,7 @@ try:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
   for n in ST:
    for m in MA:
-    w,h=map(int,m.split('x'));c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,service_workers='block',locale='nl-NL',timezone_id='Europe/Amsterdam');T.zet(c,n,PR);g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:print('FOUT',str(e)[:300]));g.goto('http://localhost:8302/');g.wait_for_selector('#start:not([hidden])');g.evaluate(T.START);g.evaluate("metbasis.click()");g.wait_for_function("laad.hidden&&!!Basis.sc");g.wait_for_timeout(2600);g.evaluate("bkaart.hidden||bkaart.querySelector('[data-ok]')?.click()");g.wait_for_timeout(900);g.screenshot(path=f'{U}/{n}_{w}.png')
+    w,h=map(int,m.split('x'));c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,service_workers='block',locale='nl-NL',timezone_id='Europe/Amsterdam');T.zet(c,n,PR);g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:print('FOUT',str(e)[:300]));g.goto('http://localhost:8302/');g.wait_for_selector('#start:not([hidden])');g.evaluate(T.START);g.evaluate("Opening.nodig=()=>false;metbasis.click()");g.wait_for_function("laad.hidden&&!!Basis.sc");g.wait_for_timeout(2600);g.evaluate("bkaart.hidden||bkaart.querySelector('[data-ok]')?.click()");g.wait_for_timeout(900);g.screenshot(path=f'{U}/{n}_{w}.png')
     c.close()
   b.close()
 finally:srv.kill()
