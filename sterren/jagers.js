@@ -155,7 +155,7 @@ const bijRots = (s, m) => s.blok.some(q => q[2] >= 1.1 && hypot(q[0] - s.x, q[1]
 
 // merkt hij je op?
 function voelt(s, e, j, q, sn, klap, d) {
-  const hijg = 1 - (s.lucht_ ?? 1), r = q.r * (e.z ? 1 + .06 * voort(s, e) : .7) * (1 + .07 * (e.lok || 0)) * (.55 + .45 * e.gv) * (e.mee.k === 'meester' && j.st !== 'jaagt' ? .45 : 1), stil = 1.2 + (e.z ? 11 * max(0, hijg - .25) : 0), lawaai = s.sprint > .5 ? 44 : s.rijdt ? 42 : klap > 0 ? 32 : sn > 4.7 ? 30 : sn > 2.6 ? 13 : sn > .4 ? max(5, stil) : stil;
+  const hijg = 1 - (s.lucht_ ?? 1), r = q.r * (e.z ? 1 + .06 * voort(s, e) : .95) * (1 + .07 * (e.lok || 0)) * (.55 + .45 * e.gv) * (e.mee.k === 'meester' && j.st !== 'jaagt' ? .45 : 1), stil = 1.2 + (e.z ? 11 * max(0, hijg - .25) : 0), lawaai = s.sprint > .5 ? 44 : s.rijdt ? 42 : klap > 0 ? 32 : sn > 4.7 ? 30 : sn > 2.6 ? 13 : sn > .4 ? max(5, stil) : stil;
   if (s.tun?.grot?.spleet(s.x, s.z)) return false; if (q.gang === 'graaf' && !s.tun && bijRots(s, 1.7)) return false;
   switch (q.zin) {
     case 'trilling': return d < lawaai * r * (Eigen.heeft('zolen') ? .68 : 1) * (s.zwaar ? 1.2 : 1);

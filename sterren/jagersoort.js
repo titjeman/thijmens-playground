@@ -37,7 +37,7 @@ const pak = () => min(1, ((+Smid.lvl('schild') || 0) + ['warm', 'koel', 'zuursto
 function klaar(p, hoe, buiten = 99) { if (hoe === 'op' || hoe === 'goed' && buiten < 45) return; const B = boek(), k = sl(p), q = B[k] = {m: +B[k]?.m || 0, g: +B[k]?.g || 0, d: +B[k]?.d || 0}, [a, b] = GRENS[rij(p)[0]]; if (hoe === 'goed') { q.g++; q.m = min(b, q.m + .3); } else { q.d++; q.m = max(a, q.m - .7); } q.m = round(q.m * 100) / 100; }
 // gevaar en buit voor deze landing. gv 1 is gewoon spannend. De buit groeit altijd mee met het gevaar
 function nu(p) { const [k, st] = rij(p), m = stand(p), v = pak(); if (k === 'lief') return {k, gv: 0, buit: 1 + .12 * m + .2 * v, m};
-  const basis = k === 'meester' ? 1.15 + .1 * (st - 3) : [.8, .8, .8, 1][st], gv = basis + .07 * m + .12 * v; return k === 'meester' ? {k, gv: max(1.2, min(1.65, gv)), buit: 2 + .3 * (st - 3) + .25 * m + .5 * v, m} : {k, gv: max(.65, min(1.15, gv)), buit: 1 + .12 * (st - 2) + .16 * m + .3 * v, m}; }
+  const basis = k === 'meester' ? 1.15 + .1 * (st - 3) : [.8, .8, .9, 1.02][st], gv = basis + .07 * m + .12 * v; return k === 'meester' ? {k, gv: max(1.2, min(1.65, gv)), buit: 2 + .3 * (st - 3) + .25 * m + .5 * v, m} : {k, gv: max(.65, min(1.15, gv)), buit: 1 + .12 * (st - 2) + .16 * m + .3 * v, m}; }
 // wat het planscherm mag laten zien. Zakt een wereld omdat het tegenzat, dan staat dat hier niet
 function soort(p) { const [k, st, b] = rij(p), m = max(0, stand(p)), hoog = k === 'spannend' ? 3 : k === 'lief' ? 2 : 5; return {k, sterren: min(hoog, st + (m >= 2 ? 1 : 0)), buit: min(5, b + (m >= 1.5 ? 1 : 0)), naam: t_('js_' + k), tekst: t_('jst_' + k)}; }
 return {soort, rij, lief, meester, wie, groen, stand, nu, klaar, L};
