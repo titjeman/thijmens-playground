@@ -290,7 +290,7 @@ function meld(t){if(!$('tipje').hidden)tipWeg();$('melding').textContent=t;$('me
 
 // ---- achtergrond: alles stil, en bij terugkomst de camera weer aan
 $('info').addEventListener('scroll',()=>$('info').classList.toggle('dicht',$('info').scrollTop>$('beeld').clientHeight-70),{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){Geluid.stop();try{speechSynthesis.cancel()}catch{}const l=document.querySelector('.luister');if(l){l.setAttribute('aria-pressed',false);l.textContent='Luister hier'}if($('lees')&&$('lees').textContent==='Stop')$('lees').click()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!Klank.plaats)Geluid.stop();try{speechSynthesis.cancel()}catch{}const l=document.querySelector('.luister');if(l){l.setAttribute('aria-pressed',false);l.textContent='Luister hier'}if($('lees')&&$('lees').textContent==='Stop')$('lees').click()}
  else if(mode==='ar'){navigator.wakeLock?.request('screen').catch(()=>{});if($('oCam').checked&&$('film').srcObject?.getVideoTracks()[0]?.readyState!=='live')startCam().catch(()=>{})}});
 // ---- starten
 const ingebed=(()=>{try{return self!==top}catch{return true}})();
@@ -317,7 +317,7 @@ async function metCamera(){
  $('plat').hidden=false;platTel=0;fout=null;const i=setInterval(()=>{if(ori){$('plat').style.setProperty('--x',max(-60,min(60,ori.g*1.4))+'px');$('plat').style.setProperty('--y',max(-60,min(60,ori.b*1.1))+'px')}
   if(platTel>45){clearInterval(i);navigator.vibrate?.(40);naarAR();meld('Noorden gevonden. Richt op de hemel en tik op een ster.')}},60);
  $('platover').onclick=()=>{clearInterval(i);naarAR();meld(BT.t('kpHint'))}}
-$('metcam').onclick=metCamera;$('metreis').onclick=()=>{vrij();Avond.reis()};$('metbasis').onclick=()=>{vrij();App.basis()};
+$('metcam').onclick=metCamera;$('metreis').onclick=()=>{vrij();Avond.reis()};$('metbasis').onclick=()=>{vrij();Klank.motief();App.basis()};
 // zonder camera: eerst vragen waar je bent, want zonder plek is het de verkeerde hemel
 const mag=async()=>{try{return(await navigator.permissions.query({name:'geolocation'})).state==='granted'}catch{return false}};
 $('zonder').onclick=async()=>{rond();if(plek.bron==='stad'||plek.bron==='zelf')return;if(await mag())return gps();if(plek.bron==='zone'&&!lees('gevraagd',0)&&!velOpen()&&!lagen.length){bewaar('gevraagd',1);Plek.toon('eerst')}};

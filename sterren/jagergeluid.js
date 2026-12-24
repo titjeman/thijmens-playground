@@ -5,19 +5,19 @@ const Roep = (() => {
 const {min, max, sin, PI, abs, exp, pow} = Math;
 // vast toeval: dezelfde klank klinkt elke keer bijna hetzelfde, zodat je hem leert kennen
 const dobbel = z => () => (z = z * 16807 % 2147483647) / 2147483647;
-let IR = new WeakMap, RU = new WeakMap;
-const ruisB = ac => { if (!RU.has(ac)) { const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0), r = dobbel(77); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; RU.set(ac, b); } return RU.get(ac); };
+let IR = new WeakMap, RUIS = null;
+const ruisB = ac => { if (!RUIS) { const b = ac.createBuffer(1, 64000, 32000), d = b.getChannelData(0), r = dobbel(77); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; RUIS = b; } return RUIS; }; // één ruis voor alles
 // galm: ruis die uitsterft, zonder hoog
 const galm = ac => { if (!IR.has(ac)) { const n = ac.sampleRate * 2.1 | 0, b = ac.createBuffer(2, n, ac.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k), r = dobbel(91 + k * 13); let l = 0, e = 0; for (let i = 0; i < n; i++) { const t = i / ac.sampleRate; l += (r() * 2 - 1 - l) * (.32 * exp(-t * 1.5) + .04); d[i] = l * exp(-t * 2.5) * min(1, t * 60); e += d[i] * d[i]; } e = 1 / Math.sqrt(e || 1); for (let i = 0; i < n; i++) d[i] *= e; } IR.set(ac, b); } return IR.get(ac); };
 // de gereedschapskist voor één klank: begint op t0, alles naar 'uit'
-function kist(ac, uit, t0, zaad = 5) {
+function kist(ac, uit, t0, zaad = 5, eind = 12) {
   const r = dobbel(zaad * 131 + 7);
   // elke laag zwelt aan (nooit korter dan 20 ms) en sterft uit
   const env = (t, a, h, d, v) => { const g = ac.createGain(), p = g.gain; a = max(.02, a); p.setValueAtTime(0, t0 + t); p.linearRampToValueAtTime(v, t0 + t + a); p.setValueAtTime(v, t0 + t + a + h); p.setTargetAtTime(0, t0 + t + a + h, d / 4); return g; };
   const af = (f, type, q = .7) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
   const glij = (p, l, t, duur) => { p.setValueAtTime(l[0], t0 + t); l.slice(1).forEach((f, i) => p.exponentialRampToValueAtTime(max(.01, f), t0 + t + duur * (i + 1) / (l.length - 1))); };
-  const bibber = (doel, hz, diep) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = hz; g.gain.value = diep; o.connect(g).connect(doel); o.start(t0); o.stop(t0 + 12); };
-  const slaap = (g, hz, diep, vorm = 'sine') => { const k = ac.createGain(), o = ac.createOscillator(), q = ac.createGain(); k.gain.value = 1 - diep / 2; o.type = vorm; o.frequency.value = hz; q.gain.value = diep / 2; o.connect(q).connect(k.gain); o.start(t0); o.stop(t0 + 12); g.connect(k); return k; };
+  const bibber = (doel, hz, diep) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = hz; g.gain.value = diep; o.connect(g).connect(doel); o.start(t0); o.stop(t0 + eind); };
+  const slaap = (g, hz, diep, vorm = 'sine') => { const k = ac.createGain(), o = ac.createOscillator(), q = ac.createGain(); k.gain.value = 1 - diep / 2; o.type = vorm; o.frequency.value = hz; q.gain.value = diep / 2; o.connect(q).connect(k.gain); o.start(t0); o.stop(t0 + eind); g.connect(k); return k; };
   const K = {r, env, af,
     // f: vaste hoogte of lijst waar de toon langs glijdt. lp: doffer maken. tr: [snelheid, diepte] van een trilling, am: idem voor de sterkte
     toon({t = 0, f = 100, vorm = 'sine', a = .08, h = .2, d = .6, v = .3, lp, tr, am, naar = uit, vast}) { const l = [].concat(f), duur = a + h + d * .7; if (l[0] < 105 && naar === uit && !vast) { K.toon({t, f: l.map(q => q * 3), vorm: 'triangle', a, h, d: d * .8, v: v * .3, am, lp: 900, vast: 1}); v *= .5; } const o = ac.createOscillator(); o.type = vorm; glij(o.frequency, l.length > 1 ? l : [l[0], l[0]], t, duur); if (tr) bibber(o.frequency, tr[0], l[0] * tr[1]); let g = o; if (lp) { const q = af(lp, 'lowpass', .6); g.connect(q); g = q; } if (am) g = slaap(g, ...am); const e = env(t, a, h, d, v); g.connect(e); e.connect(naar); o.start(t0 + t); o.stop(t0 + t + a + h + d * 1.6); },
@@ -127,5 +127,5 @@ function roep(s, id, m, j, moet) { if (!mag(m, moet)) return false; log.push([m,
 function klink(s, id, m, plek, {v = 1, pauze = 1.2} = {}) { const nu = performance.now() / 1000; if (nu - (per[id] ?? -99) < pauze) return false; per[id] = nu; const d = plek ? Math.hypot(plek.x - s.x, plek.z - s.z) : 0; if (d > 90) return false; return speel(id, m, {d: d * .8, pan: plek && d > 1.5 ? richting(s, plek.x, plek.z) : 0, v}); }
 // uitrekenen zonder luidspreker
 async function reken(id, m, o = {}, duur = 5, sr = 32000) { const ac = new (self.OfflineAudioContext || self.webkitOfflineAudioContext)(2, duur * sr, sr), g = ac.createGain(); g.gain.value = .5 * .8; const c = ac.createDynamicsCompressor(); g.connect(c).connect(ac.destination); maak(ac, ruimte(ac, g, {...o, v: (o.v ?? 1) * (HARD[id] || 1)}), .03, id, m); return ac.startRendering(); }
-return {roep, klink, speel, nieuw, reken, HARD, JAGER, DIER, DING, MOMENT, log, get teller() { return teller; }};
+return {kist, roep, klink, speel, nieuw, reken, HARD, JAGER, DIER, DING, MOMENT, log, get teller() { return teller; }};
 })();

@@ -67,7 +67,7 @@ function scan(s) {
   if (e.peil.some(q => hypot(q.x - s.x, q.z - s.z) < 18)) { s.meldw(t_('peilDicht')); return true; }
   const f = 1 + (random() - .5) * [.04, .07, .1][e.z]; e.peil.push({x: s.x, z: s.z, d: d * f}); if (e.peil.length > 4) e.peil.shift(); s.meldw(t_('peilD', {n: round(d * f)}), 4600); Klank.dreun(.5); return true;
 }
-function vind(s) { const e = s.ex; e.fase = 1; const g = new T.Group(), r = new T.Mesh(new T.RingGeometry(1.5, 1.75, 48).rotateX(-PI / 2), new T.MeshBasicMaterial({color: 0xc9a6ff, transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, side: 2})); r.position.y = .14; g.add(r); g.position.set(e.x, s.H(e.x, e.y), e.y); s.S.add(g); e.q = {s: 'exp', id: 'plek', x: e.x, z: e.y, g, zicht: true, ver: 1.6}; s.dk.push(e.q); s.meldw(t_('gevonden'), 4200); Klank.klaar(); navigator.vibrate?.([20, 40, 60]); }
+function vind(s) { const e = s.ex; e.fase = 1; const g = new T.Group(), r = new T.Mesh(new T.RingGeometry(1.5, 1.75, 48).rotateX(-PI / 2), new T.MeshBasicMaterial({color: 0xc9a6ff, transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, side: 2})); r.position.y = .14; g.add(r); g.position.set(e.x, s.H(e.x, e.y), e.y); s.S.add(g); e.q = {s: 'exp', id: 'plek', x: e.x, z: e.y, g, zicht: true, ver: 1.6}; s.dk.push(e.q); s.meldw(t_('gevonden'), 4200); Klank.klaar('vondst'); navigator.vibrate?.([20, 40, 60]); }
 const knop = q => { const e = q.e; return q.ze ? Zelden.knop(q) : q.dr ? Dieren.knop(q) : q.tc ? Tocht.knop(q) : q.ov ? Uitrusting.knop(q) : q.ei ? Eigen.knop(q) : q.kl ? Klussen.knop(q, Veld.v) : q.id === 'post' ? t_('postPak') : q.id === 'plek' ? t_('boorNeer') : q.id === 'kern' || e?.fase === 3 ? t_('kernPak') : e?.vastNu ? t_('boorLos') : t_(e?.aan ? 'boorUit' : 'boorAan'); };
 const naamQ = q => q.ze ? Zelden.naam(q) : q.dr ? Dieren.naam(q) : q.tc ? Tocht.naam(q) : q.ov ? Uitrusting.naam(q) : q.ei ? Eigen.naam(q) : q.kl ? Klussen.naam(q) : t_(q.id === 'post' ? 'post' : q.id === 'plek' ? 'plek' : q.id === 'kern' ? 'kern' : q.e?.vastNu ? 'boorVast' : 'boor');
 function doe(s, q) {
@@ -119,7 +119,7 @@ function storm(s, e, dt, n) {
     if (n - (q.lt || 0) > 4000) { q.lt = n; Klank.let(); } let m = null, md = 1e9; for (const k of s.blok) if (k[2] >= 1.2) { const c = hypot(k[0] - s.x, k[1] - s.z); if (c < md) { md = c; m = k; } } const l = hypot(s.zd.x, s.zd.z) || 1; e.dek = m && md < hypot(s.x, s.z) ? [m[0] - s.zd.x / l * (m[2] + .9), m[1] - s.zd.z / l * (m[2] + .9)] : [0, 4];
     if (q.t <= 0) { q.f = 1; q.t = 10; Klank.barst(); navigator.vibrate?.([200, 60, 200]); $('vstorm').hidden = false; } return; }
   // in de storm: geladen deeltjes geven witte flitsjes in je camera, net als bij echte ruimtesondes
-  spikkels(d ? .25 : 1); if (random() < dt * (d ? 6 : 26)) Klank.geiger(d ? .25 : .8); Overleven.storm(s, dt, d); if (!d) { q.raak += dt; s.beef = max(s.beef || 0, .04); }
+  spikkels(d ? .25 : 1); Klank.straling(d ? .3 : 1); Overleven.storm(s, dt, d); if (!d) { q.raak += dt; s.beef = max(s.beef || 0, .04); }
   if (q.t <= 0) { $('vstorm').hidden = w.hidden = true; e.dek = null; if (q.raak < 2) { Smid.s.kr = (+Smid.s.kr || 0) + 10; Smid.bewaar(); s.meldw(t_('stormUit'), 4200); Klank.klaar(); } else s.meldw(t_('stormRaak'), 4600); e.storm = null; }
 }
 function spikkels(k) { const c = $('vstorm'), x = c.getContext('2d'); if (c.width !== 211) { c.width = 211; c.height = 98; } x.clearRect(0, 0, 211, 98); for (let i = 0; i < 70 * k; i++) { x.fillStyle = `rgba(255,255,255,${.35 + random() * .65})`; const l = random() < .12 ? 2 + random() * 7 : 1; x.fillRect(random() * 211, random() * 98, l, 1); } }
@@ -173,6 +173,6 @@ function scherm(s) {
   x.lineWidth = 5; x.strokeStyle = '#c9a6ffcc'; for (const q of e.peil) { x.beginPath(); x.arc(q.x * sc, q.z * sc, q.d * sc, 0, 7); x.stroke(); } if (Eigen.heeft('kompas')) { x.strokeStyle = '#8fe8d0'; for (const q of e.peil) { const a = atan2(e.x - q.x, e.y - q.z); x.beginPath(); x.moveTo(q.x * sc, q.z * sc); x.lineTo((q.x + sin(a) * q.d) * sc, (q.z + cos(a) * q.d) * sc); x.stroke(); } } x.fillStyle = '#fff6e688'; for (const q of e.peil) { x.beginPath(); x.arc(q.x * sc, q.z * sc, 4, 0, 7); x.fill(); }
   x.fillStyle = '#ff7a52'; x.fillRect(-6, -6, 12, 12); x.save(); x.translate(s.x * sc, s.z * sc); x.rotate(-s.draai); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, 13); x.lineTo(8, -8); x.lineTo(-8, -8); x.fill(); x.restore(); x.restore();
 }
-$('vlamp').onclick = () => { const e = Veld.v?.ex; if (!e) return; e.lampAan = !e.lampAan; $('vlamp').textContent = t_(e.lampAan ? 'lampUit' : 'lampAan'); Klank.stap(.3); }; $('vlamp').textContent = t_('lampUit');
+$('vlamp').onclick = () => { const e = Veld.v?.ex; if (!e) return; e.lampAan = !e.lampAan; $('vlamp').textContent = t_(e.lampAan ? 'lampUit' : 'lampAan'); Klank.klik(.4); }; $('vlamp').textContent = t_('lampUit');
 return {begStorm, spikkels, vraagStart, begin, tik, scan, knop, naamQ, doe, tekst, waarschuw, wis, label, zwaarte, gepakt, stop, dekking, vind, ZWAAR};
 })();

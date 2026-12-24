@@ -135,7 +135,7 @@ function tik(s, dt, n, sn, j, klap) {
   o.e = klem(o.e + dt * (laad + licht + (zonL - (v ? 0 : rust + stook_() * (min(k, cW) + min(h, cK)) * (1 - .05 * L('energie')) + (s.ex?.lampAan && (s.ex.donker > .4 || s.tun?.grot) && !Bezig.heeft('keten') ? .0006 : 0))) / o.cap));
   // straling. Een grote rots houdt ongeveer de helft tegen, een grot alles
   const dek = s.tun ? 0 : v ? 0 : (cab ? .35 : 1) * (n - (o.rt || 0) > 300 ? (o.rt = n, o.bij = bijRots(s)) : o.bij) ? .5 : 1; o.str = P.str * kan.straal() * (s.tun || v ? 0 : dek * (cab ? .35 : 1)) + (s.W?.binnen ? .004 * kan.straal() : 0); o.dosis = klem(o.dosis + dt * (o.str - (v ? .022 : s.tun ? .008 : 0)));
-  if (o.str > .0015 && random() < dt * o.str * 700) Klank.geiger(.18); if (o.dosis > .62 && !(storm_ && !storm_.stof)) { const c = $('vstorm'); c.hidden = false; if (n - (o.sp || 0) > 70) { o.sp = n; Expeditie.spikkels((o.dosis - .6) * .9); } } else if (!(storm_?.f && !storm_.stof)) $('vstorm').hidden = true;
+  if (!s.ex?.storm?.f || s.ex.storm.stof) Klank.straling(o.str * 120); if (o.dosis > .62 && !(storm_ && !storm_.stof)) { const c = $('vstorm'); c.hidden = false; if (n - (o.sp || 0) > 70) { o.sp = n; Expeditie.spikkels((o.dosis - .6) * .9); } } else if (!(storm_?.f && !storm_.stof)) $('vstorm').hidden = true;
   // pak: druk en bijtende lucht vreten er langzaam aan
   if (P.tast && !v && !s.tun && !cab) slijt(s, dt * tast_(P), P.gif ? 'lucht' : 'druk'); if (o.heel < 1 && v && Uitrusting.heeft('autofix')) o.heel = min(1, o.heel + dt * .02);
   if (o.lek && L('pantser') >= 3 && !o.tape) { o.lekT += dt; if (o.lekT > 22) { o.lek--; o.lekT = 0; s.meldw(t_('lekZelf'), 2600); } }
@@ -185,7 +185,7 @@ function nood(s) {
 }
 function doe(s, wat) {
   const o = s?.ov, v = o?.v; if (!o || s.af) return; if (o.werk) return;
-  if (WERK[wat]) { if (wat === 'kit' && !v.kit) return; o.werk = {w: wat, t: 0, d: WERK[wat] * (Uitrusting.heeft('autofix') ? .5 : 1), x: s.x, z: s.z}; s.meldw(t_('stilstaan'), 2200); Klank.stap(.3); return hud(s); }
+  if (WERK[wat]) { if (wat === 'kit' && !v.kit) return; o.werk = {w: wat, t: 0, d: WERK[wat] * (Uitrusting.heeft('autofix') ? .5 : 1), x: s.x, z: s.z}; s.meldw(t_('stilstaan'), 2200); Klank.knop(.7); return hud(s); }
   if (!v[wat]) return; v[wat]--; if (wat === 'fles') { s.o2 = 1; s.waar = 0; Klank.adem(); } if (wat === 'cel') { o.e = min(1, o.e + .7 / o.cap); Klank.binnen(1); } if (wat === 'warmte') { o.pw = Bezig.heeft('lava') ? 100 : 50; o.ti = max(o.ti, 12); Klank.binnen(0); } if (wat === 'koelte') { o.pk = Bezig.heeft('lava') ? 100 : 50; o.ti = min(o.ti, 30); Klank.binnen(0); } if (wat === 'pil') { o.dosis = max(0, o.dosis - .5); Klank.binnen(0); }
   if (wat === 'kist') Uitrusting.zetKist(s, T); navigator.vibrate?.(30); if (wat !== 'kist') s.meldw(t_('vr_' + wat + '_ok'), 3000); hud(s);
 }
