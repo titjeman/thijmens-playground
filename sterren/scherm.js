@@ -26,5 +26,5 @@ const slot = async () => { try { if (op) screen.orientation.unlock(); else if (s
 const plat = () => { try { return !!JSON.parse(localStorage.getItem('sterren.instel') || '{}').plat; } catch { return false; } };
 function recht(a) { a = !!a && !plat(); if (op === a) return; op = a; zet(); slot(); dispatchEvent(new Event('resize')); }
 function uit() { if (!spel) return; spel = false; op = false; zet(); try { screen.orientation.unlock(); } catch {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} dispatchEvent(new Event('resize')); }
-return {aan, uit, recht, draai, W, H, xy, kantel, get spel() { return spel; }, get op() { return op; }};
+return {aan, uit, recht, draai, weg, W, H, xy, kantel, get spel() { return spel; }, get op() { return op; }};
 })();

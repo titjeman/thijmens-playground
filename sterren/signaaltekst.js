@@ -1,0 +1,14 @@
+// Teksten van de opening en van het signaal. Zo weinig mogelijk: het beeld en de tonen vertellen het.
+Object.assign(BT.N, {
+  // de eerste minuut: samen hooguit 15 woorden, sterren-dev/openingtest.py telt ze
+  opOver: ['Overslaan', 'Skip'], opGat: ['Klim naar beneden', 'Climb down'], opPak: ['Pakken', 'Pick up'], opNog: ['Er is er nog een', 'There is another'], opOp: ['Naar boven', 'Climb up'], opLucht: ['Zuurstof', 'Oxygen'], opPauze: ['Pauze', 'Pause'],
+  inOpen: ['Opening opnieuw spelen', 'Replay the opening'], opSpeel: ['Speel', 'Play'], inOpenT: ['Je spel verandert niet', 'Your game stays as it is'],
+  // het lied op de basis
+  sgK: ['Het lied', 'The song'], sgN: ['{n} van {m} tonen', '{n} of {m} tones'], sgVerz: ['Dit lied is verzonnen. De werelden zijn echt.', 'This song is made up. The worlds are real.'], sgHoor: ['Speel het lied', 'Play the song'], sgGa: ['Ga erheen', 'Go there'], sgOp: ['Op pad', 'Set out'],
+  sgLeeg: ['Op 19 werelden ligt een ding dat zingt.', 'On 19 worlds lies a thing that sings.'], sgAf: ['Het lied is af.', 'The song is complete.'],
+  sgM1: ['Ze stonden er al.', 'They were already here.'], sgM2: ['Alles wijst naar binnen.', 'Everything points inward.'], sgM3: ['Jij was het midden.', 'You were the centre.'],
+  // één volgend doel, onderin je basis
+  dlOogst: ['Oogst zuurstof voor je vlucht', 'Harvest oxygen for your flight'], dlPlant: ['Plant nieuwe zuurstof', 'Plant new oxygen'], dlToon: ['Volgende toon: {n}', 'Next tone: {n}'], dlBouw: ['Bouw: {n}', 'Build: {n}'], dlLever: ['Lever je bestelling', 'Deliver your order'], dlFles: ['Extra fles zuurstof mee', 'Extra oxygen bottle packed'],
+  // op een landing
+  sgNaam: ['Onbekende toon', 'Unknown tone'], sgPak: ['Pakken', 'Pick up'], sgVolg: ['Hoor je dat? Volg de lichtjes.', 'Hear that? Follow the lights.'], sgThuis: ['{n}. Breng hem levend thuis.', '{n}. Bring it home alive.'], rel_Moon: ['Stille knoop', 'Silent knot']
+});
