@@ -46,7 +46,7 @@ function begin(s, T_, b_) {
 // Meer gevaar is meer buit, en het beste ligt niet naast je lander. Op een meesterwereld ligt er veel, en altijd ook iets zeldzaams.
 function extraBuit(s, e, kl) {
   if ((Smid.s.vl || 0) < 2 || s.tocht === 'eerste') return; const M = Soorten.nu(s.p), mees = M.k === 'meester', n = mees ? round(3 + M.buit * 2) : round((M.buit - 1) * 5), top = Object.keys(Mineralen.lijst(s.p)).filter(i => Mineralen.L[i].s).sort((a, b) => Mineralen.raar(b) - Mineralen.raar(a)); e.extra = [];
-  for (let i = 0; i < n; i++) { const [x, y] = s.plek(s.rand * (.28 + .06 * (i % 6)), s.rand * (.5 + .06 * (i % 6))), id = mees && i % 2 === 0 ? top[0] : top[min(top.length - 1, 1 + i % 2)]; e.extra.push(s.erts(id, Mineralen.raar(id) > 2 ? 3 : mees ? 6 : 4, x, y, {ader: 1, vast: mees ? 1 : 0, hak: 2, groot: mees ? 1.3 : 1.1})); }
+  for (let i = 0; i < n; i++) { const [x, y] = s.plek(s.rand * (.28 + .06 * (i % 6)), s.rand * (.5 + .06 * (i % 6))), id = mees && i < 2 ? top[0] : top[min(top.length - 1, 1 + i % 2)]; e.extra.push(s.erts(id, Mineralen.raar(id) > 2 ? 3 : mees ? 6 : 4, x, y, {ader: 1, vast: mees && i < 2 ? 1 : 0, hak: 2, groot: mees ? 1.3 : 1.1})); }
 }
 // een nieuwe plek voor de kern, ver van de vorige
 function plaats(s) {

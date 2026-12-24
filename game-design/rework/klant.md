@@ -82,7 +82,7 @@ Alles hieronder zit in branch `rework-herstel`. Test: `beurt python3 sterren-dev
 | 19 | Namen bij alle prijzen, bij de vakken van Inpakken en bij de tekens tijdens een landing. Op schermen smaller dan 800 punten vallen die laatste woorden weg zodra er meer dan drie tekens staan |
 | 20 | Brandstof is een getal van je tank (100 van 150) in plaats van procenten. Sterrenlicht, glinsters, de sonde en het onderzoek van een wereld worden uitgelegd waar ze staan |
 | 21 | Dagdoelen groeien mee: meer grondstof, krediet (op niveau 17: 56) en 2% van je balk. Alle drie af geeft vanaf niveau 10 titanium en goud |
-| 22 | Hooguit één epische of legendarische plek per landing, en nog een als je heel lang blijft. Alleen bij een sterrenalarm ligt er meer |
+| 22 | Hooguit één epische of legendarische plek per landing, en nog een als je heel lang blijft. Alleen bij een sterrenalarm ligt er meer, en op een meesterwereld hooguit drie (v53) |
 | 23 | Garage en antenne vertellen iets wat je kunt gebruiken en hebben werkende, oranje knoppen |
 | 24 | Het verhaal van een zwerm komt één keer. Daarna staat er alleen nog wat je vanavond buiten ziet, met de maan erbij als die fel schijnt |
 | 25 | Wie nog nooit landde, begint altijd op de maan met uitleg, langs welke weg je ook komt |

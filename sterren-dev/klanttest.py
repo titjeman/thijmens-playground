@@ -132,7 +132,7 @@ with sync_playwright() as p:
  def t21():
   s=S().basis();r=s.e("()=>{const t=Smid.taken()[0];const l=Smid.loon(t),a=Smid.s.erv;t.n=9;Smid.innen(0);return[l.kr||0,Smid.s.erv-a,Niveau.balk().nodig]}");ok(21,'dagdoel op niveau 17 levert zichtbaar iets op',r[0]>=50 and r[1]>=.015*r[2],r);s.dicht()
  def t22():
-  s=S().basis();s.land('s:27989');n=s.e("Veld.v.dk.filter(q=>q.s==='stof'&&Mineralen.raar(q.m)>2).length");ok(22,f'epische vondsten bij Betelgeuze: {n}',n<=1,n);s.dicht()
+  s=S().basis();s.land('s:27989');n=s.e("Veld.v.dk.filter(q=>q.s==='stof'&&Mineralen.raar(q.m)>2).length");ok(22,f'epische vondsten bij Betelgeuze: {n}',n<=3,n);s.dicht();s=S().basis();s.land('p:Mars');n=s.e("Veld.v.dk.filter(q=>q.s==='stof'&&Mineralen.raar(q.m)>2).length");ok(22,f'epische vondsten op Mars: {n}',n<=1,n);s.dicht()
  def t23():
   s=S().basis()
   for k in('garage','antenne'):s.e("k=>Basis.kies(k)",k);s.w(800);s.foto('23_'+k);ok(23,f'{k} heeft iets te doen',s.e("!!bdok.querySelector('button.vol')"),s.e("bdok.innerText"))
