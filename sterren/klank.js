@@ -59,7 +59,9 @@ const warm = l => { for (const [id, p = 0] of l) for (let z = 0; z < Klanken.KL[
 
 // ---------------------------------------------------------------- waar ben je
 function opzij(p, f) { const o = pan; pan = klem(p, -1, 1); try { f(); } finally { pan = o; } }
-function wereld(p) { if (!p) { W = null; plaats = ''; lucht_(1); Geluid.stop(); return; } W = {...Klanken.plek(p)}; plaats = 'veld'; lucht_(W.lucht); warm([['stap_' + W.bodem], ['neer'], ['scan'], ['hak_steen'], ['zak'], ['landen'], ['vind', 1]]); Geluid.start(W.achter); return W; }
+function wereld(p) { if (!p) { W = null; plaats = ''; lucht_(1); Geluid.stop(); return; } W = {...Klanken.plek(p)}; plaats = 'veld'; lucht_(W.lucht); klaarzet(p); Geluid.start(W.achter); return W; }
+// tijdens het laadscherm: alles wat in een gewone landing klinkt alvast uitrekenen, dan hapert er later niets
+function klaarzet(p) { const q = Klanken.plek(p), h = ['steen', 'ijs', 'metaal', 'glas'].flatMap(k => [['hak_' + k], ['hak_' + k, 1]]); haal('a_' + q.achter).catch(() => 0); warm([['landen'], ['stap_' + q.bodem], ['neer'], ['scan'], ...h, ['vind', 0], ['vind', 1], ['vind', 2], ['vind', 3], ['vind', 4], ['vondst'], ['let'], ['dreun'], ['kraak'], ['adem'], ['opdracht'], ['berg', 1], ['stralen'], ['stralen', 1], ['sis'], ['barst'], ['mis'], ['start'], ...[0, 1, 2, 3].map(i => ['gruis', i])]); }
 function reus(b) { W = null; plaats = b ? 'reus' : ''; lucht_(1); b ? Geluid.start(b) : Geluid.stop(); }
 function basis(a) { if (!a && plaats !== 'basis') return; W = null; plaats = a ? 'basis' : ''; lucht_(1); if (a) { warm([['tik'], ['stap_vloer']]); Geluid.start('basis'); } else if (Geluid.nu === 'basis') Geluid.stop(); }
 
@@ -86,7 +88,7 @@ let zk = -1, zt = -1e9; // metaalzoeker: een stap dichterbij of verder weg
 function zoeker(x) { const k = klem(x * 7 | 0, 0, 6); if (k === zk || nu() >= zt && nu() - zt < 7000 && !(k > zk && k > 4 && nu() - zt > 1500)) return; const dichter = k > zk; zk = k; zt = nu(); speel('zoek', {p: k, v: dichter ? 1 : .45}); }
 
 const SOORT = ['vondst', 'opdracht', 'bestelling', 'niveau', 'dier', 'ster'];
-return {speel, reken, haal, warm, eind, LUCHT, opzij, wereld, reus, basis, sfeer, hol, wind, muziek, straling, zoeker, teller, wek,
+return {speel, reken, haal, warm, eind, LUCHT, opzij, wereld, klaarzet, reus, basis, sfeer, hol, wind, muziek, straling, zoeker, teller, wek,
   kern: () => op() ? {ac, uit: buiten} : null, kanaal: () => kern_() && {ac, hoofd, buiten, eigen: !!W}, get toestand() { return ac?.state || 'geen'; }, get W() { return W; }, get plaats() { return plaats; }, get rekent() { return rekent; }, get bewaard() { let n = 0; for (const x of la.values()) n += x.length; return [la.size, n * 4]; },
   vol(x) { vol_ = x; if (hoofd) hoofd.gain.value = .5 * x * aan; }, stilte(a) { stil_ = a; if (ac) a ? ac.suspend() : wek(); },
   zet(a) { aan = !!a; try { localStorage.setItem('sterren.klank', a ? '1' : '0'); } catch {} if (hoofd) hoofd.gain.value = .5 * vol_ * aan; if (ac) aan ? wek() : ac.suspend(); }, get aan() { return aan; },
