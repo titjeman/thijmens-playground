@@ -7,7 +7,7 @@ function stop() { if (ik) B.sc.remove(ik); ik = s = null; bij = ''; }
 // waar je niet doorheen kunt
 function blokken() { if (!s) return; s.blok = [[0, 4.2, 1.3]]; for (const k in B.bouw) { const q = B.PLAATS[k]; if (q && B.bouw[k].naam) s.blok.push([q[0], q[1], q[2] * (k === 'kas' ? .95 : k === 'schip' ? .55 : k === 'sonde' ? .6 : .86)]); } for (const o of Mooi.staat()) if (Mooi.L[o.k].s !== 'pad') s.blok.push([o.x, o.z, Mooi.L[o.k].r * .85]); }
 function tik(dt) {
-  const open = h.open(), {sn, gr, klap} = Stappen.tik(s, dt, {jx: open ? 0 : s.jx, jy: open ? 0 : s.jy, motor: 0, bocht: () => 0}); s.x = max(-32, min(32, s.x)); s.z = max(-37, min(30, s.z)); if (klap > 0) Klank.stap(1); if (s.op && sn > .4 && s.stap - s.spoor > 1.65) { s.spoor = s.stap; Klank.stap(.4); }
+  const open = h.open(), {sn, gr, klap} = Stappen.tik(s, dt, {jx: open ? 0 : s.jx, jy: open ? 0 : s.jy, motor: 0, bocht: () => 0}); s.x = max(-32, min(32, s.x)); s.z = max(-37, min(30, s.z)); if (klap > 0) Klank.loop(1); if (s.op && sn > .4 && s.stap - s.spoor > 1.65) { s.spoor = s.stap; Klank.loop(.4); }
   const gaat = sn > .4 && (s.op || s.hop), zw = sin(s.stap * 1.9) * (gaat ? .62 * min(1, sn / 4) : 0), lucht = s.op || s.hop ? 0 : min(1, (s.y - gr) * 1.4);
   ik.been[0].rotation.x = zw - lucht * .35; ik.been[1].rotation.x = -zw - lucht * .12; ik.arm[0].rotation.x = -zw * .8 - lucht * .7; ik.arm[1].rotation.x = zw * .8 - lucht * .7; ik.arm[0].rotation.z = -.13; ik.arm[1].rotation.z = .13; Reiziger.buig(ik, zw, lucht, 0); ik.lf.rotation.x = gaat ? .07 * sn / 4 : 0; ik.lf.position.y = gaat ? abs(cos(s.stap * 1.9)) * .045 : sin(performance.now() / 900) * .008;
   ik.position.set(s.x, s.y + .04, s.z); ik.rotation.y = s.draai; B.schaduwAan();

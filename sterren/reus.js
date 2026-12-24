@@ -18,10 +18,10 @@ async function open(app, reus) {
   begin();
 }
 function bouw() { ruim(); const q = Reuzen.van(b); s = V.nieuw(b, {zaad: 1 + q.n * 7 + floor(random() * 5), romp: Reuzen.romp(), deel: Reuzen.delen(), eerst: !Reuzen.gevlogen(), ballon: q.b?.d || 0}); w = ReusWereld.bouw(T, s); w.kwal = min(DP, Instel.S.px || DP); }
-function begin() { $('whud').hidden = false; hudBegin(); les = {}; Klank.start(); Klank.wind(.3, 0); vt = performance.now(); stap_ = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(lus); const zeg_ = () => { if (!s || uit) return; const e = $('draai'); if (e && !e.hidden) return setTimeout(zeg_, 300); zegt(s.fase === 'ring' ? 'rwRing' : matchMedia('(pointer:coarse)').matches ? 'rwStuur' : 'rwStuurP', 5200, 'stuur'); }; zeg_(); }
+function begin() { $('whud').hidden = false; hudBegin(); les = {}; Klank.reus(b); Klank.start(); Klank.wind(.3, 0); vt = performance.now(); stap_ = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(lus); const zeg_ = () => { if (!s || uit) return; const e = $('draai'); if (e && !e.hidden) return setTimeout(zeg_, 300); zegt(s.fase === 'ring' ? 'rwRing' : matchMedia('(pointer:coarse)').matches ? 'rwStuur' : 'rwStuurP', 5200, 'stuur'); }; zeg_(); }
 function maat() { if (!ren || !w) return; const W = Scherm.W(), H = Scherm.H(); ren.setPixelRatio(min(devicePixelRatio || 1, w.kwal || DP)); ren.setSize(W, H, false); w.cam.aspect = W / H; w.cam.updateProjectionMatrix(); barsten(); hudMaat(); } addEventListener('resize', () => { if (!$('reus').hidden) maat(); });
 function ruim() { cancelAnimationFrame(raf); if (w) { ReusWereld.ruim(w); w = null; } s = null; if (ren) { ren.renderLists?.dispose(); ren.info.reset(); } }
-function dicht() { Laden.stop(); Instel.dicht(); Klank.wind(null); Klank.sfeer(0); Klank.muziek(0); if (s && s.fase !== 'klaar' && !uit) { if (boven()) Reuzen.klaar(b, {...oogst_(), goed: true}); else if (s.t > 1) Reuzen.klaar(b, {...oogst_(), goed: false}); } uit = null; ruim(); if (ren) { ren.setPixelRatio(1); ren.setSize(2, 2, false); } $('reus').hidden = true; los_(); }
+function dicht() { Laden.stop(); Instel.dicht(); Klank.wind(null); if (Klank.plaats === 'reus') Klank.reus(null); Klank.sfeer(0); Klank.muziek(0); if (s && s.fase !== 'klaar' && !uit) { if (boven()) Reuzen.klaar(b, {...oogst_(), goed: true}); else if (s.t > 1) Reuzen.klaar(b, {...oogst_(), goed: false}); } uit = null; ruim(); if (ren) { ren.setPixelRatio(1); ren.setSize(2, 2, false); } $('reus').hidden = true; los_(); }
 
 // ---- elk beeld
 function lus(n) {
