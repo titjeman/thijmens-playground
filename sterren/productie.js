@@ -13,7 +13,7 @@ const RECEPT = {
   lamp: {w: 'werkplaats', in: {glas: 1, plaat: 1}, uit: 1, d: 15 * MIN, lv: 7}, kabel: {w: 'werkplaats', in: {plaat: 1, katoen: 1}, uit: 2, d: 50 * MIN, lv: 9}, brandstofcel: {w: 'werkplaats', in: {waterstof: 3, zuurstof: 2}, uit: 1, d: 100 * MIN, lv: 10, x: 1}, filter: {w: 'werkplaats', in: {koolstof: 3, katoen: 1}, uit: 1, d: 2 * UUR, lv: 11}, zonnecel: {w: 'werkplaats', in: {glas: 2, kabel: 1}, uit: 1, d: 5 * UUR, lv: 13},
   monster: {w: 'lab', in: {glas: 1, silicium: 2}, uit: 1, d: 25 * MIN, lv: 11}, lens: {w: 'lab', in: {glas: 3}, uit: 1, d: 3 * UUR, lv: 12}, diamantboor: {w: 'lab', in: {diamant: 2, staal: 1}, uit: 1, d: 5 * UUR, lv: 14, x: 1}, chip: {w: 'lab', in: {glas: 1, goud: 1}, uit: 2, d: 6 * UUR, lv: 17}, gegevens: {w: 'lab', in: {monster: 2, lens: 1}, uit: 1, d: 7 * UUR, lv: 18}, sterkaart: {w: 'lab', in: {gegevens: 1, licht: 1}, uit: 1, d: 8 * UUR, lv: 20}};
 // wat iets ongeveer waard is in krediet, en hoeveel ervaring je krijgt als je het binnenhaalt
-const WAARDE = {ijzer: 2, ijs: 2, koolstof: 4, zuurstof: 3, silicium: 3, titaan: 6, goud: 14, zwavel: 5, vluchtig: 5, kristal: 12, licht: 25, waterstof: 5, diamant: 30, brandstofcel: 34, diamantboor: 105, sla: 5, aardappel: 9, katoen: 13, aardbei: 16, plaat: 5, glas: 6, staal: 15, legering: 50, soep: 18, brood: 32, maaltijd: 64, taart: 100, lamp: 22, kabel: 18, filter: 42, zonnecel: 64, monster: 26, lens: 50, chip: 44, gegevens: 140, sterkaart: 240};
+const WAARDE = {ijzer: 2, ijs: 2, koolstof: 4, zuurstof: 3, silicium: 3, titaan: 6, goud: 14, zwavel: 5, vluchtig: 5, kristal: 12, licht: 25, waterstof: 5, diamant: 30, ammoniakijs: 5, methaanijs: 6, zwavelijs: 9, helium3: 22, kernvonk: 45, brandstofcel: 34, diamantboor: 105, sla: 5, aardappel: 9, katoen: 13, aardbei: 16, plaat: 5, glas: 6, staal: 15, legering: 50, soep: 18, brood: 32, maaltijd: 64, taart: 100, lamp: 22, kabel: 18, filter: 42, zonnecel: 64, monster: 26, lens: 50, chip: 44, gegevens: 140, sterkaart: 240};
 const ERV = r => max(1, round(WAARDE[uitVan(r)] * RECEPT[r].uit / 7));
 const WERK = ['kas', 'keuken', 'smelter', 'werkplaats', 'lab'], SPUL = ['sla', 'aardappel', 'katoen', 'aardbei', 'plaat', 'glas', 'staal', 'legering', 'soep', 'brood', 'maaltijd', 'taart', 'lamp', 'kabel', 'filter', 'brandstofcel', 'zonnecel', 'monster', 'lens', 'diamantboor', 'chip', 'gegevens', 'sterkaart'];
 const S = () => Smid.s, ob = k => (S()[k] && typeof S()[k] === 'object' && !Array.isArray(S()[k]) ? S()[k] : (S()[k] = {}));
@@ -21,7 +21,8 @@ const uitVan = r => RECEPT[r]?.s || r, isSpul = k => SPUL.includes(k), heb = k =
 
 // ---- de silo: één grens voor alles samen. Er bederft niets. Wat niet past, wacht ernaast tot er plek is
 const CAP = [0, 150, 240, 360, 520, 750], cap = () => Proef.aan ? 1e6 : CAP[max(1, min(5, niveau('silo')))] + (+S().sx || 0); // sx: extra ruimte voor wie bij de omzetting al meer had dan de grootste silo
-const telt = k => k !== 'licht' && k !== 'kr', inhoud = () => { let n = 0; for (const k in S().m) if (telt(k)) n += +S().m[k] || 0; for (const k of SPUL) n += +ob('sp')[k] || 0; return round(n); };
+const DIEP = ['ammoniakijs', 'methaanijs', 'zwavelijs', 'helium3', 'kernvonk'], telt = k => k !== 'licht' && k !== 'kr' && !DIEP.includes(k), // wat je diep uit een gasreus haalt neemt geen plek in de silo in
+  inhoud = () => { let n = 0; for (const k in S().m) if (telt(k)) n += +S().m[k] || 0; for (const k of SPUL) n += +ob('sp')[k] || 0; return round(n); };
 const plek = () => max(0, cap() - inhoud()), wachtend = () => Object.values(ob('wacht')).reduce((a, n) => a + (+n || 0), 0);
 const erin = (k, n) => { if (isSpul(k)) ob('sp')[k] = (+ob('sp')[k] || 0) + n; else S().m[k] = (+S().m[k] || 0) + n; };
 // alles wat binnenkomt loopt hierlangs, ook wat je lander meebrengt (Smid.geef roept dit aan)
@@ -30,7 +31,7 @@ function schuif() { const w = ob('wacht'); let p = plek(), n = 0; for (const k i
 const geef = (k, n) => { if (k === 'kr') S().kr = heb(k) + n; else bij(k, n); };
 const kan = l => Object.entries(l).every(([k, n]) => heb(k) >= n), betaal = l => { for (const k in l) geef(k, -l[k]); schuif(); };
 // verkopen: minder dan een bestelling oplevert. Zo loop je nooit vast met een volle silo
-const verkoopprijs = (k, n = 5) => max(1, floor(WAARDE[k] * n * .4)); function verkoop(k, n = 5) { n = min(n, heb(k)); if (n < 1 || !telt(k)) return 0; const p = verkoopprijs(k, n); geef(k, -n); geef('kr', p); schuif(); Smid.bewaar(); return p; }
+const verkoopprijs = (k, n = 5) => max(1, floor(WAARDE[k] * n * .4)); function verkoop(k, n = 5) { n = min(n, heb(k)); if (n < 1 || k === 'licht' || k === 'kr') return 0; const p = verkoopprijs(k, n); geef(k, -n); geef('kr', p); schuif(); Smid.bewaar(); return p; }
 
 // ---- gebouwen
 const niveau = w => max(1, Werf.niveau(w)), plekken = w => w === 'kas' ? bedden() : 1 + niveau(w), bedden = () => min(9, 2 + niveau('kas') + Niveau.tel('x_bed'));

@@ -1,10 +1,10 @@
 // De gasreuzen als onderdeel van het spel: wat je er haalde, hoe diep je was, je oogstballonnen en de romp van je toestel.
 // Geen beeld hier, dus de bot van 30 dagen gebruikt dezelfde regels. Het vliegen zelf staat in reusvlucht.js en reus.js.
-// Opslag in Smid.s.rz: per reus {n: vluchten, g: geslaagd, d: diepste (0 tot 1,2), b: {d: diepte van de ballon, t en td: tot waar gas en diamant al zijn uitbetaald}}, en Smid.s.rzr: versterkte romp 0 t/m 3
+// Opslag in Smid.s.rz: per reus {n: vluchten, g: geslaagd, d: diepste (0 tot 1,2), b: {d: diepte van de ballon, t en td: tot waar gas en diamant al zijn uitbetaald}}, Smid.s.rzr: versterkte romp 0 t/m 4, en Smid.s.rzo: {vleugel, magneet, schild, kern}. Per reus ook e: {element: hoeveel je er ooit vond}
 const Reuzen = (() => {
 const {min, max, floor, round, ceil} = Math, S = () => Smid.s, L = ['Jupiter', 'Saturn', 'Uranus', 'Neptune'], DAG = 864e5, VOL = 3, PERGAS = 6, DIAM = {Uranus: 1, Neptune: 1};
 const ob = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, getal = x => +x > 0 && isFinite(x) ? +x : 0;
-function van(b) { const r = S().rz = ob(S().rz), q = r[b] = ob(r[b]); q.n = getal(q.n); q.g = getal(q.g); q.d = min(1.3, getal(q.d)); if (q.b) { q.b = ob(q.b); if (!getal(q.b.d)) q.b = null; else for (const k of ['t', 'td']) if (!(q.b[k] > 0 && q.b[k] <= Date.now())) q.b[k] = k === 'td' && q.b.t ? q.b.t : Date.now(); } return q; }
+function van(b) { const r = S().rz = ob(S().rz), q = r[b] = ob(r[b]); q.n = getal(q.n); q.g = getal(q.g); q.d = min(1.45, getal(q.d)); { const e = ob(q.e); q.e = {}; for (const k of ReusDiep.E[b]) if (getal(e[k])) q.e[k] = floor(getal(e[k])); } if (q.b) { q.b = ob(q.b); if (!getal(q.b.d)) q.b = null; else for (const k of ['t', 'td']) if (!(q.b[k] > 0 && q.b[k] <= Date.now())) q.b[k] = k === 'td' && q.b.t ? q.b.t : Date.now(); } return q; }
 const gevlogen = () => L.some(b => ob(ob(S().rz)[b]).g > 0), ballonnen = () => L.filter(b => ob(ob(S().rz)[b]).b);
 // trede 1 t/m 5: elke 200 meter dieper is een trede. Een diepere ballon levert meer
 const trede = d => 1 + min(4, floor(max(0, d) * 5)), perDag = d => 1 + trede(d), diaPerDag = (b, d) => DIAM[b] && trede(d) >= 4 ? .5 : 0;
@@ -29,23 +29,48 @@ function terugboeken() { if (!voor) return; S().tk = voor[0]; S().m.ijs = voor[1
 const kanTanken = () => max(0, min(Smid.heb('waterstof'), ceil((Smid.ruimte() - Smid.tank()) / PERGAS)));
 function tanken() { const n = kanTanken(); if (n < 1) return 0; Productie.betaal({waterstof: n}); S().tk = min(Smid.ruimte(), S().tk + n * PERGAS); Smid.bewaar(); return n; }
 // ---- thuis of niet. Mislukt: de lading van deze vlucht is weg, en verder niets
-function klaar(b, v) { const q = van(b); q.n++; voor = null; const rec = v.goed && v.d > q.d + .005, eerst = v.goed && !q.g, u = {}; if (v.goed) { q.g++; q.d = max(q.d, round(v.d * 100) / 100); if (v.gas) u.waterstof = v.gas; if (v.dia) u.diamant = v.dia; for (const k in u) Productie.geef(k, u[k]); Productie.ronde?.(); Avond.zie('r:' + b); if (v.dia) Avond.zie('r:dia'); } if (v.gezien) Avond.zie('r:dier'); if (v.goed || !v.kort) Niveau.geef('land', v.goed ? .8 + min(1, v.d) * 1.1 : .3); Smid.bewaar(); return {u, rec, eerst, beter: v.goed && v.d >= .06 && beter(b, v.d)}; }
+function klaar(b, v) { const q = van(b); q.n++; voor = null; const rec = v.goed && v.d > q.d + .005, eerst = v.goed && !q.g, u = {}, nw = []; if (v.goed) { q.g++; q.d = max(q.d, round(v.d * 100) / 100); if (v.gas) u.waterstof = v.gas; if (v.dia) u.diamant = v.dia; const e = ob(v.e); for (const k in e) if (ReusDiep.NIEUW.includes(k) && getal(e[k])) u[k] = e[k]; for (const k in u) Productie.geef(k, u[k]); Productie.ronde?.(); Avond.zie('r:' + b); if (v.dia) Avond.zie('r:dia'); for (const k of ReusDiep.E[b]) if (u[k]) { if (!q.e[k]) nw.push(k); q.e[k] = (q.e[k] || 0) + u[k]; Avond.zie('r:e_' + k); } } if (v.school) Avond.zie('r:school'); if (v.kwal) Avond.zie('r:kwal'); if (v.gezien) Avond.zie('r:dier'); if (v.goed || !v.kort) Niveau.geef('land', v.goed ? .8 + min(1, v.d) * 1.1 : .3); Smid.bewaar(); return {u, nw, rec, eerst, beter: v.goed && v.d >= .06 && beter(b, v.d)}; }
 
-// ---- de romp van je toestel: dieper voor hij kraakt, en hij slijt trager
-const ROMP = [{plaat: 6, waterstof: 15}, {staal: 5, waterstof: 30, diamant: 2}, {legering: 3, waterstof: 45, diamant: 6}], romp = () => min(3, floor(getal(S().rzr))), kostRomp = () => ROMP[romp()] || null, kanRomp = () => !!kostRomp() && Productie.kan(kostRomp());
-function sterker() { if (!kanRomp()) return false; Productie.betaal(kostRomp()); S().rzr = romp() + 1; Niveau.geef('bouw', 20 * romp()); Smid.bewaar(); return true; }
+// ---- je toestel verbeteren. Elke stap vraagt het element van de laag die je nu net haalt, en opent zo de volgende
+// romp: dieper voor hij kraakt. vleugel: krapper draaien en sneller klimmen. magneet: gas en elementen komen naar je toe. schild: vangt een klap op en laadt weer bij. kern: stoot die bijna meteen weer klaar is
+const DEEL = {
+  romp: [{plaat: 6, ammoniakijs: 6}, {staal: 5, zwavelijs: 8}, {legering: 3, helium3: 5}, {legering: 5, helium3: 8, diamant: 6}],
+  vleugel: [{plaat: 5, methaanijs: 6}, {staal: 5, helium3: 4}], magneet: [{plaat: 4, waterstof: 25, zwavelijs: 5}, {kabel: 4, diamant: 5}], schild: [{glas: 6, zwavelijs: 6}, {lens: 1, helium3: 5}], kern: [{staal: 4, kernvonk: 6}]};
+const romp = () => min(DEEL.romp.length, floor(getal(S().rzr))), trap = k => k === 'romp' ? romp() : min(DEEL[k].length, floor(getal(ob(S().rzo)[k]))), kostDeel = k => DEEL[k][trap(k)] || null, kanDeel = k => !!kostDeel(k) && Productie.kan(kostDeel(k)), delen = () => ({vleugel: trap('vleugel'), magneet: trap('magneet'), schild: trap('schild'), kern: trap('kern')});
+function koopDeel(k) { if (!DEEL[k] || !kanDeel(k)) return false; Productie.betaal(kostDeel(k)); if (k === 'romp') S().rzr = romp() + 1; else { const n = trap(k) + 1; (S().rzo = ob(S().rzo))[k] = n; } Niveau.geef('bouw', 20 * trap(k)); Smid.bewaar(); return true; }
+const ROMP = DEEL.romp, kostRomp = () => kostDeel('romp'), kanRomp = () => kanDeel('romp'), sterker = () => koopDeel('romp');
+// vier versieringen die je nergens koopt: je maakt ze van wat je beneden vond. Ze komen klaar te liggen bij Versieren
+const MOOI = {zeslamp: {plaat: 4, ammoniakijs: 8}, stormglas: {glas: 5, zwavelijs: 8}, kristaltuin: {glas: 4, methaanijs: 8}, kernster: {staal: 4, kernvonk: 3}};
+const kanMooi = k => !!MOOI[k] && Productie.kan(MOOI[k]); function maakMooi(k) { if (!kanMooi(k)) return false; Productie.betaal(MOOI[k]); const m = Mooi.berging(); m[k] = (m[k] || 0) + 1; (S().mk ??= {})[k] = 1; Niveau.geef('bouw', 25); Smid.bewaar(); return true; }
+const kent = k => L.some(b => ob(ob(ob(S().rz)[b]).e)[k] > 0) || k === 'diamant' && Avond.heeft('r:dia'); // al eens gevonden, waar dan ook
 
 // ---- wat er in het planscherm staat
-const I = (k, n, t) => `<span class="rzg"><img src="ic/${k}.webp" alt="">${n}<small>${t}</small></span>`;
+// de vier lagen onder elkaar, zoals je er doorheen valt. Wat je nog niet vond is een vraagteken, en een slotje zegt hoe sterk je romp daar moet zijn
+const NODIG = [0, 1, 2, 4], KLEUR = {Jupiter: ['#d9a26c', '#a8643a', '#5b5670', '#4a1712'], Saturn: ['#e2c17f', '#b48a4c', '#7a5a34', '#42280e'], Uranus: ['#93d3d2', '#4f9fa2', '#226870', '#0b3c40'], Neptune: ['#5c8df0', '#2c58bf', '#173585', '#0b1d58']};
+const pijl = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+const stip = (n, m) => `<i class="rzst">${Array.from({length: m}, (_, i) => `<b${i < n ? ' class="aan"' : ''}></b>`).join('')}</i>`;
+const kost = k => Object.entries(k).map(([a, n]) => `<span class="${Productie.heb(a) >= n ? 'ja' : ''}"><img src="ic/${a}.webp" alt="${BT.t(a)}">${min(Productie.heb(a), n)}/${n}</span>`).join('');
+// per laag wat er te halen is: ook voor andere schermen
+const lagen = b => ReusDiep.E[b].map((k, i) => ({k, i, van: ReusDiep.TOP[i], tot: ReusDiep.TOP[i + 1] || ReusDiep.BODEM, bekend: (van(b).e[k] || 0) > 0 || kent(k), hier: van(b).e[k] || 0, romp: NODIG[i], open: romp() >= NODIG[i]}));
 function plan(b, taal = BT.t) {
-  const q = van(b), B = d => ReusVlucht.bar(b, -d * 1000), bar = d => taal('rzBar', {n: B(d) < 10 ? B(d).toFixed(1).replace('.', BT.en ? '.' : ',') : round(B(d))}), k = kostRomp(), i = inBallon(b);
-  return `<div class="rzp"><h4>${taal('rzHaal')}</h4><div class="rzh">${I('waterstof', taal('waterstof'), taal('rzHw'))}${DIAM[b] ? I('diamant', taal('diamant'), taal('rzHd')) : ''}</div>
+  const q = van(b), B = d => ReusVlucht.bar(b, -d * 1000), bar = d => taal('rzBar', {n: B(d) < 10 ? B(d).toFixed(1).replace('.', BT.en ? '.' : ',') : round(B(d))}), i = inBallon(b);
+  const rij = lagen(b).map(l => `<li style="--k:${KLEUR[b][l.i]}" class="${l.open ? '' : 'opslot'}">${l.bekend ? `<img src="ic/${l.k}.webp" alt="">` : '<u>?</u>'}<div><b>${l.bekend ? taal(l.k) : '???'}</b><small>${bar(l.van)}</small></div><i class="rzw" aria-hidden="true">${'<b></b>'.repeat(l.i + 1)}</i>${l.open ? l.hier ? `<em>${l.hier}×</em>` : '<em></em>' : `<em class="slot">${pijl}${stip(l.romp, l.romp)}</em>`}</li>`).join('');
+  const deel = Object.keys(DEEL).map(k => { const c = kostDeel(k), t = trap(k); return `<button data-rzd="${k}" ${c ? '' : 'disabled'} class="${c && !kanDeel(k) ? 'dicht_' : ''}"><img class="rzi" src="ic/d_${k}.webp" alt=""><b>${taal('rzd_' + k)}</b>${stip(t, DEEL[k].length)}<small>${taal('rzdt_' + k)}</small>${c ? `<div class="rzk">${kost(c)}</div>` : ''}</button>`; }).join('');
+  const mooi = Object.keys(MOOI).map(k => `<button data-rzm="${k}" class="${kanMooi(k) ? '' : 'dicht_'}"><b>${taal('m_' + k)}</b><div class="rzk">${kost(MOOI[k])}</div></button>`).join('');
+  return `<div class="rzp" data-reus="${b}"><h4>${taal('rzLagen')}<span class="ov"><img src="ic/waterstof.webp" alt="">${taal('waterstof')}: ${taal('rzOveral')}</span></h4><ol class="rzl">${rij}${q.d ? `<li class="punt" style="top:${(diepPlek(q.d) * 100).toFixed(1)}%"></li>` : ''}</ol>
 <div class="rzs"><div><small>${taal('rzDiepst')}</small><b>${q.d ? bar(q.d) : taal('rzNooit')}</b></div><div><small>${taal('rzBallon')}</small><b>${q.b ? taal('rzHangt', {b: bar(q.b.d)}) : taal('rzGeen')}</b>${q.b ? `<small>${taal('rzDag', {n: perDag(q.b.d)})}${i.w ? `, ${taal('rzIn', {n: i.w})}` : ''}</small>` : ''}</div></div>
-<h4>${taal('rzRomp')}<em>${romp()}/3</em></h4><div class="rzr"><p>${taal(k ? 'rzRompT' : 'rzRompAf')}</p>${k ? `<button data-romp="1" class="${kanRomp() ? '' : 'dicht_'}">${taal('rzSterker')}<span>${Object.entries(k).map(([a, n]) => `<img src="ic/${a}.webp" alt="${taal(a)}">${min(Productie.heb(a), n)}/${n}`).join(' ')}</span></button>` : ''}</div></div>`;
+<h4>${taal('rzToestel')}</h4><div class="rzd">${deel}</div><h4>${taal('rzMooi')}</h4><div class="rzd mooi">${mooi}</div></div>`;
 }
+// waar een diepte op de vier even hoge rijen valt (0 tot 1)
+const diepPlek = d => { const T = [...ReusDiep.TOP, ReusDiep.BODEM]; let i = 0; while (i < 3 && d >= T[i + 1]) i++; return (i + min(1, max(0, (d - T[i]) / (T[i + 1] - T[i])))) / 4; };
+// de knoppen van het planscherm voor de onderdelen en de versieringen (het scherm zelf staat in plan.js)
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+  const q = e.target.closest?.('.rzp [data-rzd],.rzp [data-rzm]'); if (!q) return; const p = q.closest('.rzp'), k = q.dataset.rzd || q.dataset.rzm, ok = q.dataset.rzd ? koopDeel(k) : maakMooi(k); if (!ok) { Klank.stap?.(.2); q.classList.remove('nee'); void q.offsetWidth; q.classList.add('nee'); return; }
+  Klank.bouw(); navigator.vibrate?.([20, 40, 30]); const n = document.createElement('div'); n.innerHTML = plan(p.dataset.reus); const v = n.firstElementChild; p.replaceWith(v); v.querySelector(`[data-rzd="${k}"],[data-rzm="${k}"]`)?.classList.add('ja_');
+});
 // ---- het logboek. Wat verzonnen is, staat er zo
-const ALLES = [...L, 'dier', 'dia'];
-function boek() { const t = BT.t, l = ALLES.filter(k => Avond.heeft('r:' + k)); return l.length ? `<h3>${t('rzBoek')}<span>${l.length} ${t('rzVan')} ${ALLES.length}</span></h3><div class="vondst">${l.map(k => `<details><summary>${t('rzk_' + k)}${k === 'dier' ? `<em>${t('rzVerz')}</em>` : k === 'dia' ? `<em>${t('rzTheo')}</em>` : ''}</summary><p>${t('rzt_' + k)}</p></details>`).join('')}</div>` : ''; }
-return {L, van, gevlogen, ballonnen, trede, perDag, diaPerDag, inBallon, inhoud, grens, leeg, hang, beter, start, terugboeken, kanTanken, tanken, PERGAS, klaar, ROMP, romp, kostRomp, kanRomp, sterker, plan, boek};
+const ALLES = [...L, 'e_ammoniakijs', 'e_methaanijs', 'e_zwavelijs', 'e_helium3', 'dia', 'e_kernvonk', 'dier', 'kwal', 'school'], VERZ = ['dier', 'kwal', 'school', 'e_kernvonk'];
+function boek() { const t = BT.t, l = ALLES.filter(k => Avond.heeft('r:' + k)); return l.length ? `<h3>${t('rzBoek')}<span>${l.length} ${t('rzVan')} ${ALLES.length}</span></h3><div class="vondst">${l.map(k => `<details><summary>${k.startsWith('e_') || k === 'dia' ? `<img src="ic/${k === 'dia' ? 'diamant' : k.slice(2)}.webp" alt="" width="30" height="30" style="vertical-align:middle;margin-right:8px">` : ''}${t(k.startsWith('e_') ? k.slice(2) : 'rzk_' + k)}${VERZ.includes(k) ? `<em>${t('rzVerz')}</em>` : k === 'dia' ? `<em>${t('rzTheo')}</em>` : ''}</summary><p>${t('rzt_' + k)}</p></details>`).join('')}</div>` : ''; }
+return {L, DEEL, MOOI, NODIG, trap, delen, kostDeel, kanDeel, koopDeel, kanMooi, maakMooi, kent, lagen, van, gevlogen, ballonnen, trede, perDag, diaPerDag, inBallon, inhoud, grens, leeg, hang, beter, start, terugboeken, kanTanken, tanken, PERGAS, klaar, ROMP, romp, kostRomp, kanRomp, sterker, plan, boek};
 })();
 window.Reuzen = Reuzen;

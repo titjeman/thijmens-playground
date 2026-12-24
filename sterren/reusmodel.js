@@ -7,28 +7,42 @@ const cil = (T, a, b, h, n = 12, o) => new T.CylinderGeometry(a, b, h, n, 1, !!o
 function vleugel(T, L, k) { const P = [], I = [], n = L.length; for (const [x, v, a, y, d] of L) P.push(x * k, y, v, x * k, y + d, v * .55 + a * .45, x * k, y + d * .5, a, x * k, y - d * .45, v * .5 + a * .5); for (let i = 0; i < n - 1; i++) for (let j = 0; j < 4; j++) { const p = i * 4 + j, q = i * 4 + (j + 1) % 4, r = p + 4, t = q + 4; k > 0 ? I.push(p, q, r, q, t, r) : I.push(p, r, q, q, r, t); } const e = (n - 1) * 4; k > 0 ? I.push(e, e + 1, e + 2, e, e + 2, e + 3) : I.push(e, e + 2, e + 1, e, e + 3, e + 2); let g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g = g.toNonIndexed(); g.computeVertexNormals(); return g; }
 
 // ---- je toestel: een korte romp met een koepel van glas, een lange geknikte vleugel, een V-staart en twee gastanks in goudfolie. Neus naar +z
-function toestel(T) {
-  const g = new T.Group(), s = Bundel.stapel(T), li = Bundel.stapel(T), lo = (L, n = 20) => Bundel.loft(T, L, n).rotateX(PI / 2); // loft staat rechtop: draai hem met de neus naar voren
+// D = onderdelen: romp 0 t/m 4, vleugel, magneet en schild 0 t/m 2, kern 0 of 1. Alles wat je koopt zie je terug
+function toestel(T, D = {}) {
+  const {romp = 0, vleugel: vg = 0, magneet: mg = 0, schild: sc = 0, kern = 0} = D, g = new T.Group(), s = Bundel.stapel(T), li = Bundel.stapel(T), lo = (L, n = 20) => Bundel.loft(T, L, n).rotateX(PI / 2); // loft staat rechtop: draai hem met de neus naar voren
   // romp
   s.bij(lo([[-3.1, .1, .1, 0, 2], [-3, .26, .24, 0, 2], [-2, .46, .42, 0, 2.2], [-.6, .68, .6, 0, 2.4], [.7, .7, .6, 0, 2.4], [1.9, .52, .44, 0, 2.2], [2.7, .28, .22, 0, 2], [2.98, .06, .05, 0, 2]], 22), (x, y, z, q) => { q.set(z > 2.25 ? OR : W); const n = abs(((z * 1.4) % 1 + 1) % 1 - .5) > .47 ? .78 : 1; q.multiplyScalar(n * (y < -.18 ? .72 : 1)); }, WIT);
   s.bij(lo([[-1.42, .628, .555, 0, 2.4], [-1.4, .65, .58, 0, 2.4], [-1.05, .69, .615, 0, 2.4], [-1.03, .66, .585, 0, 2.4]], 22), OR, WIT);
   // glazen koepel met warm licht erin
   { const k = new T.SphereGeometry(.44, 18, 9, 0, 2 * PI, 0, PI / 2).scale(1, 1.05, 2.05); s.bij(k, (x, y, z, q) => q.set(0x1b2b3a).lerp(new T.Color(0x6fa3c4), max(0, y - .5) * 1.2), [.08, .3, 0], {p: [0, .34, .95]}); s.bij(new T.TorusGeometry(.45, .04, 6, 26).rotateX(PI / 2).scale(1, 1, 2.03), GR, STAAL, {p: [0, .36, .95]}); s.bij(new T.TorusGeometry(.45, .022, 5, 18, PI).scale(1, 1.05, 1), W, WIT, {p: [0, .35, .9]}); li.bij(new T.CircleGeometry(.13, 12), 0xffd79a, WIT, {p: [0, .5, .02], r: [0, PI, 0]}); }
   // vleugels: geknikt, met een oranje punt en een donkere bovenkant van zonnecellen
-  const V = [[.45, .95, -1.15, -.05, .2], [1.7, .62, -1.05, .22, .16], [3.6, .02, -1.12, .34, .1], [5.6, -.78, -1.36, .3, .06], [6.1, -1.06, -1.42, .42, .04]];
-  for (const k of [-1, 1]) { s.bij(vleugel(T, V, k), (x, y, z, q) => { const a = abs(x); q.set(a > 5.2 ? OR : W); if (y < .1 && a < 5) q.multiplyScalar(.86); }, WIT);
+  const ex = vg * 1.25, tip = 6.1 + ex, V = [[.45, .95 + vg * .15, -1.15, -.05, .2], [1.7, .62 + vg * .1, -1.05, .22, .16], [3.6 + ex * .5, .02, -1.12 - vg * .08, .34, .1], [5.6 + ex, -.78, -1.36 - vg * .12, .3 + vg * .1, .06], [tip, -1.06, -1.42 - vg * .14, .42 + vg * .1, .04]]; g.punt = tip;
+  for (const k of [-1, 1]) { s.bij(vleugel(T, V, k), (x, y, z, q) => { const a = abs(x); q.set(a > 5.2 + ex ? OR : W); if (y < .1 && a < 5) q.multiplyScalar(.86); }, WIT);
     for (let i = 0; i < 5; i++) { const x = 1.95 + i * .56, y = .325 + i * .018, z = -.32 - i * .13; s.bij(doos(T, .5, .02, .78 - i * .05), i % 2 ? 0x1d3574 : 0x182c62, [.2, .5, 0], {p: [x * k, y + .02, z - .12], r: [0, 0, k * .05]}); }
     s.bij(doos(T, 1.5, .03, .16), GR, DOF, {p: [k * 4.35, .345, -1.2], r: [0, k * .12, 0]});
     // staartvinnen
     s.bij(vleugel(T, [[0, .5, -.55, 0, .1], [1.15, -.25, -.72, 0, .05]], k), (x, y, z, q) => q.set(abs(x) > .85 ? OR : W), WIT, {p: [k * .22, .16, -2.5], r: [0, 0, k * .72]});
     // gastank onder de vleugelwortel, met inlaat
     s.bij(new T.CapsuleGeometry(.27, 1.35, 6, 14).rotateX(PI / 2), (x, y, z, q) => q.set(GOUD).multiplyScalar(.8 + .2 * sin(z * 11 + x * 5)), FOLIE, {p: [k * 1.02, -.3, -.2]}); for (const z of [-.7, .3]) s.bij(new T.TorusGeometry(.285, .025, 5, 16), DO, DOF, {p: [k * 1.02, -.3, z]}); s.bij(cil(T, .16, .23, .34, 14, 1).rotateX(PI / 2), GR, STAAL, {p: [k * 1.02, -.3, .92]}); s.bij(new T.CircleGeometry(.17, 14), DO, DOF, {p: [k * 1.02, -.3, .86]});
-    li.bij(new T.SphereGeometry(.075, 8, 6), k > 0 ? 0xff6a5a : 0x6fffc0, WIT, {p: [k * 6.12, .42, -1.22]}); }
+    li.bij(new T.SphereGeometry(.075, 8, 6), k > 0 ? 0xff6a5a : 0x6fffc0, WIT, {p: [k * (tip + .02), .42 + vg * .1, -1.22]}); }
+  // vleugels: opstaande punten en een klein extra vleugeltje bij de neus
+  if (vg) for (const k of [-1, 1]) { s.bij(vleugel(T, [[0, .42, -.5, 0, .07], [.55 + vg * .3, -.12, -.6, 0, .04]], k), (x, y, z, q) => q.set(abs(x) > .5 ? OR : W), WIT, {p: [k * tip, .42 + vg * .1, -1.1], r: [0, 0, k * 1.25]}); if (vg > 1) s.bij(vleugel(T, [[.2, .4, -.3, 0, .08], [1.7, -.15, -.45, .06, .04]], k), (x, y, z, q) => q.set(abs(x) > 1.3 ? OR : W), WIT, {p: [k * .2, .02, 2.05]}); }
+  // romp: stalen banden, en verderop platen op de flank en een kap over de neus
+  for (let i = 0; i < min(4, romp); i++) { const z = [-1.9, .15, -.45, 1.75][i], f = [.5, .725, .715, .575][i]; s.bij(new T.TorusGeometry(f, .085, 6, 26).scale(1, .88, 1.9), i % 2 ? 0x5d6870 : 0x76828a, STAAL, {p: [0, 0, z]}); }
+  if (romp > 1) for (const k of [-1, 1]) for (let i = 0; i < 3; i++) s.bij(doos(T, .1, .46, .78), i % 2 ? 0x7a868e : 0x68747c, STAAL, {p: [k * (.62 - abs(i - 1.2) * .07), .12, -1.25 + i * .85], r: [0, k * (.06 - i * .05), k * -.12]});
+  if (romp > 2) s.bij(lo([[2.05, .5, .43, 0, 2], [2.1, .52, .45, 0, 2], [2.75, .32, .26, 0, 2], [3.12, .07, .06, 0, 2]], 18), 0x59646c, STAAL);
+  if (romp > 3) for (const k of [-1, 1]) { s.bij(doos(T, 1.9, .07, .5), 0x59646c, STAAL, {p: [k * 1.75, .42, .28], r: [0, k * .17, k * -.14]}); s.bij(doos(T, .12, .1, 3.4), GOUD, FOLIE, {p: [k * .5, .42, -.9]}); }
+  // magneet: koperen spoelen om de tanks, en bij de tweede een grote ring onder de neus
+  if (mg) for (const k of [-1, 1]) for (let i = 0; i < 3 + mg * 2; i++) s.bij(new T.TorusGeometry(.33, .05, 6, 18), 0xd0602a, FOLIE, {p: [k * 1.02, -.3, -.75 + i * (.34 - mg * .04)]});
+  if (mg > 1) { s.bij(new T.TorusGeometry(.52, .1, 8, 24, PI * 1.5), 0xe2402c, WIT, {p: [0, -.62, 1.5], r: [0, 0, -PI * .25 + PI]}); for (const k of [-1, 1]) li.bij(new T.SphereGeometry(.1, 8, 6), 0xffd27a, WIT, {p: [k * .37, -.24, 1.5]}); }
+  // schild: blauwe staven die gloeien
+  if (sc) for (const k of [-1, 1]) for (let i = 0; i < sc; i++) { li.bij(new T.CapsuleGeometry(.055, 1.1, 4, 8).rotateX(PI / 2), 0x6fc0ff, WIT, {p: [k * (.3 + i * 2.2), .74 - i * .16, -1.45 + i * .75]}); s.bij(doos(T, .1, .22, .14), DO, DOF, {p: [k * (.3 + i * 2.2), .6 - i * .16, -1.45 + i * .75]}); }
+  if (kern) { li.bij(new T.TorusGeometry(.42, .06, 6, 22), 0xb48aff, WIT, {p: [0, 0, -3.1]}); li.bij(new T.OctahedronGeometry(.17), 0xd8b8ff, WIT, {p: [0, .8, -2.1]}); }
   // motor
   s.bij(cil(T, .34, .25, .5, 18, 1).rotateX(-PI / 2), 0x5a5f63, STAAL, {p: [0, 0, -3.15]}); s.bij(new T.TorusGeometry(.335, .035, 6, 20), DO, DOF, {p: [0, 0, -3.4]}); s.bij(new T.CircleGeometry(.24, 16).rotateY(PI), DO, DOF, {p: [0, 0, -3.02]});
   s.bij(cil(T, .012, .02, .7, 5), DO, DOF, {p: [0, .72, -1.1], r: [-.4, 0, 0]}); g.add(s.klaar(2), li.lamp()); g.children[0].castShadow = false;
   // vlam: twee kegels, de kleur en lengte regelt de wereld
-  const vl = new T.Mesh(new T.ConeGeometry(.24, 2.2, 12, 1, true).translate(0, 1.1, 0).rotateX(-PI / 2), new T.MeshBasicMaterial({color: 0x9fe4ff, transparent: true, opacity: .75, blending: T.AdditiveBlending, depthWrite: false, fog: false})); vl.position.z = -3.35; g.add(vl); g.vlam = vl; return g;
+  const vl = new T.Mesh(new T.ConeGeometry(.24, 2.2, 12, 1, true).translate(0, 1.1, 0).rotateX(-PI / 2), new T.MeshBasicMaterial({color: kern ? 0xb48aff : 0x9fe4ff, transparent: true, opacity: .75, blending: T.AdditiveBlending, depthWrite: false, fog: false})); vl.position.z = -3.35; g.add(vl); g.vlam = vl; return g;
 }
 
 // ---- het moederschip: een lange romp met een ring van gastanks, zonnepanelen en een open dok eronder dat warm verlicht is
