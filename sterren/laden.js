@@ -6,12 +6,12 @@ const tel = () => new Promise(r => { let k = 0; const ok = () => k++ || r(); req
 const tips = [1, 2, 3, 4, 5, 6, 7, 8].map(i => 'ldt' + i);
 // de tip gaat over het ergste gevaar daar. Is je pak er tegen bestand, dan een algemene
 function tip(p) {
-  if (p && !(+Smid.s.vl > 1)) return t_('ldSchrik');
+  if (p && !(+Smid.s.vl > (Smid.s.op1 ? 2 : 1))) return t_('ldSchrik');
   if (p) try { const g = Overleven.gevaren(p).sort((a, b) => b.o - a.o)[0]; if (g?.o > 0 && BT.N['ldg_' + g.h]) return t_('ldg_' + g.h); } catch {}
   const i = (+Smid.s.tipnr || 0) % tips.length; Smid.s.tipnr = i + 1; return t_(tips[i]);
 }
 async function open(naam, beeld, p, w = p) {
-  const ik = ++nr, e = $('laad'); t0 = performance.now(); f = 0; e.classList.remove('weg'); e.style.backgroundImage = `url(${beeld})`;
+  const ik = ++nr, e = $('laad'); t0 = performance.now(); f = 0; e.classList.remove('weg'); e.classList.toggle('stil_', !p && Smid.s.op1 === 1); e.style.backgroundImage = `url(${beeld})`;
   $('ldnaam').textContent = p ? Weet.naam(p) : naam; $('ldtip').textContent = tip(p); $('ldweet').innerHTML = w ? Weet.laad(w) : ''; $('ldbalk').style.transform = 'scaleX(0)'; $('ldstap').textContent = ''; e.hidden = false; await tel(); return ik;
 }
 async function stap(x, k) { f = Math.max(f, x); $('ldbalk').style.transform = `scaleX(${f})`; if (k) $('ldstap').textContent = t_(k); await tel(); }

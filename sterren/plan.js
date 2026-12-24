@@ -11,7 +11,7 @@ const naam = p => Weet.naam(p);
 // alles waar je heen kunt, in groepen
 function lijst() {
   const w = Smid.bekend(), eigen = p => !p.bron || Smid.BRONNEN.includes(p.bron), gr = n => w.filter(p => eigen(p) && Smid.ring(p) === n), a = Smid.alarmPlek(), g = [];
-  if (a) g.push(['plAlarm', [a]]); const vl = +Smid.s.vl || 0, top = w.find(p => p.wereld === (vl ? 'Mars' : 'Moon')); if (top) g.push([vl > 9 ? 'plRaadK' : 'plBegin', [top]]); g.push(['plG0', gr(0).filter(p => p !== top)], ['plG1', gr(1)], ['plG2', GAS.map(i => ({gas: i, naam: App.obj['p:' + i].naam}))], ['plBijz', [...w.filter(p => !eigen(p)), ...Smid.bijzonder()]], ['plG3', gr(3)]); l = g.flatMap(q => q[1]); return g;
+  if (a) g.push(['plAlarm', [a]]); const vl = +Smid.s.vl || 0, sv = vl > 1 ? Signaal.volgende() : vl ? 'Mars' : 'Moon', top = w.find(p => Uitrusting.sleutel(p) === sv) || w.find(p => p.wereld === (vl ? 'Mars' : 'Moon')); if (top) g.push([!vl || sv === 'Mars' ? 'plBegin' : sv ? 'sgK' : 'plRaadK', [top]]); if (Smid.s.op1 && vl < 4) { g.push(['plG0', ['Moon', 'Mars', 'Mercury'].map(n => w.find(p => p.wereld === n)).filter(p => p && p !== top).slice(0, 2)]); l = g.flatMap(q => q[1]); return g; } g.push(['plG0', gr(0).filter(p => p !== top)], ['plG1', gr(1)], ['plG2', GAS.map(i => ({gas: i, naam: App.obj['p:' + i].naam}))], ['plBijz', [...w.filter(p => !eigen(p)), ...Smid.bijzonder()]], ['plG3', gr(3)]); l = g.flatMap(q => q[1]); return g;
 }
 // wat je er kunt doen, zonder te verklappen wat er rondloopt
 function doen(p) { const u = [], z = Expeditie.zwaarte(p), w = p.wereld || p.bron; if (Eigen.soort(p)) u.push(t_('ue_' + Eigen.soort(p))); if (w === 'Titan') u.push(t_('d_vlieg')); if (w === 'Europa') u.push(t_('d_geiser')); u.push(t_('d_kern')); return u; }
@@ -80,7 +80,9 @@ function teken(scr) {
   window.HemelScherm?.planBij(e, l, k);
   if (scr) { D('.pinf').scrollTop = 0; const q = D(`[data-i="${k}"]`), P = D('.pl'); if (q) { const a = q.getBoundingClientRect(), o = P.getBoundingClientRect(); if (R) P.scrollTo({left: P.scrollLeft + a.left - o.left - (o.width - a.width) / 2, behavior: scr === 1 || Instel.S.rust ? 'auto' : 'smooth'}); else if (a.top < o.top + 30 || a.bottom > o.bottom - 10) P.scrollTop += a.top - o.top - 60; } }
 }
-function open(app, doos, o) { App = app; b = doos; acties = o; gekozen = melding = ''; tab = 0; getal = -1; tochtK = null; lijst(); const w = Smid.s.lw && (+Smid.s.vl || 0) > 1 ? l.findIndex(p => p.naam === Smid.s.lw) : -1; k = w >= 0 ? w : max(0, l.findIndex(p => p.wereld === ((+Smid.s.vl || 0) ? 'Mars' : 'Moon'))); $('bplan').hidden = false; $('basis').classList.add('metplan'); teken(1); }
+// wat je lied nodig heeft staat vooraan, tenzij je je vorige wereld nog niet af hebt
+const a_ = () => l[0]?.alarm && l.length > 1 ? 1 : 0;
+function open(app, doos, o) { App = app; b = doos; acties = o; gekozen = melding = ''; tab = 0; getal = -1; tochtK = null; lijst(); const w = Smid.s.lw && (+Smid.s.vl || 0) > 1 ? l.findIndex(p => p.naam === Smid.s.lw) : -1; k = w >= 0 && !(Signaal.heeft(Uitrusting.sleutel(l[w])) && Signaal.volgende()) ? w : a_(); $('bplan').hidden = false; $('basis').classList.add('metplan'); teken(1); }
 addEventListener('resize', () => { if (!$('bplan').hidden && App) teken(1); });
 const dicht = () => { if ($('bplan').hidden) return false; $('bplan').hidden = true; $('bplan').innerHTML = ''; $('basis').classList.remove('metplan'); return true; };
 // de terugknop van de telefoon: eerst terug naar de tocht, dan pas dicht
@@ -98,5 +100,5 @@ $('bplan').onclick = e => {
   if (q.set) { Uitrusting.draag(q.set); Klank.binnen(0); return teken(); } if (q.tank) { if (Smid.tanken()) Klank.binnen(2); return teken(); } if (q.tankw) { if (Reuzen.tanken()) Klank.binnen(2); return teken(); } if (q.romp) { if (Reuzen.sterker()) { Klank.bouw(); navigator.vibrate?.([20, 40, 30]); } else Klank.stap?.(.2); return teken(); } if (q.pak) { dicht(); return acties.pak(); }
   if (q.ga) { if (p.slot) return; if (!p.alarm) { Smid.s.lw = p.naam; Smid.bewaar(); } dicht(); if (p.gas) return acties.gas(p.gas); Tocht.kies(Tocht.eerste(p) ? null : kiesT(p)); acties.ga(p); }
 };
-return {open, dicht, terug, kies, teken: () => teken(), get aan() { return !$('bplan').hidden; }, get lijst() { return l; }, beeld, BEELD};
+return {open, dicht, terug, kies, teken: () => teken(), get aan() { return !$('bplan').hidden; }, get lijst() { return l; }, beeld, BEELD, globe};
 })();

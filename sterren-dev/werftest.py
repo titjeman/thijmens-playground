@@ -30,7 +30,7 @@ try:
   ok('pak in de werkplaats: één tegelijk, oud niveau tot klaar',r['pak'] and r['lvlMeteen']==0 and r['bank']=='wfBank' and r['lvlNa']==1)
   ok('koepel 2 laat pak tot 3, niveau 3 vraagt staal',r['w2']==2 and r['cap']!='wfKoepel' and 'staal' in r['l3kost'])
   ok('langste bouwtijd is 12 uur',r['langst']==43200,r['langst'])
-  g.evaluate("document.getElementById('zonder').click();__sterren.App.basis()");g.wait_for_function("laad.hidden&&!!Basis.sc",timeout=60000);g.wait_for_timeout(800)
+  g.evaluate("document.getElementById('zonder').click();(Opening.nodig=()=>false,__sterren.App).basis()");g.wait_for_function("laad.hidden&&!!Basis.sc",timeout=60000);g.wait_for_timeout(800)
   g.evaluate("Basis.paneel('winkel')");g.wait_for_timeout(700);g.screenshot(path='/tmp/wf1.png');g.evaluate("Basis.paneel('schip')");g.wait_for_timeout(900);g.screenshot(path='/tmp/wf2.png');g.evaluate("Basis.paneel('');Basis.kies('smelter')");g.wait_for_timeout(900);g.screenshot(path='/tmp/wf3.png')
   g.evaluate("Basis.kies('');Werf.start('kas')||Werf.start('koepel')");g.wait_for_timeout(900);g.screenshot(path='/tmp/wf4.png')
   ok('geen fouten',not fout,fout[:2])

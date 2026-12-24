@@ -31,9 +31,9 @@ try:
   W=lambda g,n:g.wait_for_timeout(n)
   weg=lambda g:g.evaluate("document.querySelector('#vkaart:not([hidden]) .vk button')?.click()")
   # ---- de eerste keer op de maan
-  c,g=nieuw();g.evaluate("Smid.s.welkom=1");g.tap('#metbasis');g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc&&laad.hidden");g.evaluate("Basis.paneel('pad')");W(g,500);kijk(g,'plan0');g.tap('#bplan [data-ga]');g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");W(g,700);kijk(g,'maan1kaart')
+  c,g=nieuw();g.evaluate("Smid.s.welkom=1;Opening.nodig=()=>false");g.tap('#metbasis');g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc&&laad.hidden");g.evaluate("Basis.paneel('pad')");W(g,500);kijk(g,'plan0');g.tap('#bplan [data-ga]');g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");W(g,700);kijk(g,'maan1kaart')
   ok('eerste tocht',g.evaluate("Veld.v.tocht==='eerste'&&!Veld.v.ex.jager"));ok('drie getallen, één doel',g.evaluate("document.querySelectorAll('#vkaart .drie b').length===3&&!!document.querySelector('#vkaart .kdoel')"))
-  g.locator('#vkaart .vk button').nth(1).tap();W(g,300);sh(g,'maan1meer');ok('meer achter een tik',g.evaluate("vkaart.innerText.length>250"));g.tap('#vkaart .vk button');W(g,2600);kijk(g,'maan2start');ok('Apollo ver weg in beeld',g.evaluate("(()=>{const s=Veld.v,q=s.site,d=Math.hypot(q.x,q.z);return d>90&&d<115&&[...vpijl.children].some(e=>/Apollo/.test(e.textContent)&&e.style.display!=='none')})()"))
+  g.locator('#vkaart .vk button').nth(1).tap();W(g,300);sh(g,'maan1meer');ok('meer achter een tik',g.evaluate("vkaart.innerText.length>250"));g.tap('#vkaart .vk button');W(g,2600);kijk(g,'maan2start');ok('Apollo ver weg in beeld',g.evaluate("(()=>{const s=Veld.v,q=s.site,d=Math.hypot(q.x,q.z);return d>90&&d<115&&[...vpijl.children].some(e=>/Apollo|\?/.test(e.textContent)&&e.style.display!=='none')})()"))
   g.tap('#vscan');W(g,2600);kijk(g,'maan3scan');ga(g,"Veld.v.site",9);W(g,1300);kijk(g,'maan4apollo');ga(g,"Veld.v.site",4);W(g,900);g.tap('#vdoe');W(g,500);kijk(g,'maan5keuze');ok('één keuze',g.evaluate("document.querySelectorAll('#vkaart .vk button').length===2"));g.locator('#vkaart .vk button').nth(1).tap();W(g,900);ok('oranje grond mee',g.evaluate("(Veld.v.tas.oranjeglas||0)>=4"));W(g,7000)
   for i in range(9): # op de terugweg, zodra er vrij zicht is
    if g.evaluate("Veld.v.sch_.t>.1"): break

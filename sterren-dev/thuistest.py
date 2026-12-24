@@ -28,7 +28,7 @@ ZIE="""()=>{const {sc,ren,cam}=Basis,W=BasisWereld,G=sc.children.find(o=>o.name=
 srv=subprocess.Popen(['python3','-m','http.server','8305','-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
 def basis(b,n,w,h,proef=False):
  c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,service_workers='block',locale='nl-NL',timezone_id='Europe/Amsterdam');T.zet(c,n,proef);g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:(F.append('fout in de app'),print('FOUT',(e.stack or str(e))[:400])))
- g.goto('http://localhost:8305/');g.wait_for_selector('#start:not([hidden])');g.evaluate(T.START);g.evaluate("metbasis.click()");g.wait_for_function("laad.hidden&&!!Basis.sc");g.wait_for_timeout(1200)
+ g.goto('http://localhost:8305/');g.wait_for_selector('#start:not([hidden])');g.evaluate(T.START);g.evaluate("Opening.nodig=()=>false;metbasis.click()");g.wait_for_function("laad.hidden&&!!Basis.sc");g.wait_for_timeout(1200)
  g.evaluate("import('./three.module.min.js').then(m=>{window.__M={B:m.MeshBasicMaterial,RT:m.WebGLRenderTarget}})");rust(g);return g
 # wachten tot de camera stilstaat en de symbolen op hun plek zijn
 def rust(g):
