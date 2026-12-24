@@ -76,14 +76,14 @@ function pad(s, q) { if (!q) return; const a = atan2(q.x, q.z), d = hypot(q.x, q
 
 // ---------------------------------------------------------------- elke tel
 const gehaald = s => { const o = s.opd, m = Mineralen.naarStof(s.tas); return (s.ruim[o.s] || 0) + (m[o.s] || 0); };
-function af(s, k = 'tcKlaar') { const o = s.opd; if (o.klaar) return; o.klaar = 1; Klank.klaar(); navigator.vibrate?.([30, 50, 90]); s.meldw(t_(k), 5200); }
+function af(s, k = 'tcKlaar') { const o = s.opd; if (o.klaar) return; o.klaar = 1; Klank.klaar(); navigator.vibrate?.([30, 50, 90]); const w = o.w || o.k, P = o.w === 'meten' ? o.m : o.w === 'zetten' ? {x: o.doel[0], z: o.doel[1]} : null; if (w !== 'eerste') Afloop.klaar(s, w, P?.x, P?.z); }
 const lawaai = (s, r) => s.ex.J && Jagers.hoor(s.ex, s.x, s.z, r, 1);
 function tik(s, dt, n) {
   const o = s.opd; if (!o || s.af) return; if (s.glim) { const d = hypot(s.site.x - s.x, s.site.z - s.z); s.glim.material.opacity = max(0, sin(n / 620)) ** 6 * min(1, max(0, (d - 14) / 20)); }
   if (opPlek(s) !== !!o.oud_) { o.oud_ = opPlek(s); Veld.knop(); }
   tips(s, dt); if (s.tun) return;
-  if (o.k === 'verzamel') { for (const [i, q] of o.l.entries()) if (q.weg && !q.nv) { q.nv = 1; const v = o.l[i + 1]; if (v && !v.weg) { v.zicht = true; v.stil_ = 0; Veld.baken(v); Klank.opzij(sin(atan2(v.x - s.x, v.z - s.z) - s.yaw) * -.8, () => Klank.kraak(.5)); } } if (!o.klaar && gehaald(s) >= o.n) af(s, 'tcVol'); o.f = min(1, gehaald(s) / o.n); return; }
-  if (o.w === 'meten' && o.m && !o.klaar) { const d = hypot(o.m.x - s.x, o.m.z - s.z); if (d < 13) { o.f = min(1, o.f + dt / 26); o.pt = (o.pt || 0) - dt; if (o.pt < 0) { o.pt = 1.5 - o.f; Klank.ping(.7 + o.f * .6); lawaai(s, 30 + o.f * 26); } o.m.g.la.visible = n % 500 < 250; if (o.f >= 1) { o.m.g.la.visible = true; af(s, 'tcMeten'); } } else o.f = max(0, o.f - dt * .03); }
+  if (o.k === 'verzamel') { for (const [i, q] of o.l.entries()) if (q.weg && !q.nv) { q.nv = 1; const v = o.l[i + 1]; if (v && !v.weg) { v.zicht = true; v.stil_ = 0; Veld.baken(v); Afloop.stapGoed(s, q, v, 0xffe0a0, 0); } } if (!o.klaar && gehaald(s) >= o.n) af(s, 'tcVol'); o.f = min(1, gehaald(s) / o.n); return; }
+  if (o.w === 'meten' && o.m && !o.klaar) { const d = hypot(o.m.x - s.x, o.m.z - s.z); if (d < 13) { o.f = min(1, o.f + dt / 26); o.pt = (o.pt || 0) - dt; if (o.pt < 0) { o.pt = 1.5 - o.f; Klank.ping(.7 + o.f * .6); lawaai(s, 30 + o.f * 26); } o.m.g.la.visible = n % 500 < 250; Afloop.ringVol(s, o.m, o.f, 3, 0x8fe8d0); if (o.f >= 1) { o.m.g.la.visible = true; o.m.weg = 1; Afloop.ringVol(s, o.m, 1, 3, 0); af(s, 'tcMeten'); } } else o.f = max(0, o.f - dt * .03); }
   if (o.w === 'redden' && o.maat) volg(s, o, dt, n);
 }
 // de verkenner rijdt achter je aan
@@ -105,16 +105,16 @@ const opPlek = s => !!s.opd?.doel && s.ex?.accu?.id === 'baken' && hypot(s.x - s
 function doe(s, q) {
   const o = s.opd, weg = () => { q.weg = true; if (q.straal) q.straal.visible = false; }; s.bij = null;
   if (q.id === 'foto') return Foto.open(s); s.buk = 1;
-  if (q.id === 'meter') { weg(); s.S.remove(q.g); const g = MODEL.meter(); g.position.set(q.x, s.H(q.x, q.z), q.z); s.S.add(g); o.m = {x: q.x, z: q.z, g}; Klank.bouw(); s.meldw(t_('tcMeet0'), 4600); }
-  if (q.id === 'capsule' || q.id === 'baken') { if (s.zwaar) return s.meldw(t_('handenVol'), 3000); rug(s, q); if (q.straal) q.straal.visible = false; Klank.bouw(); s.meldw(t_(q.id === 'baken' ? 'tdZetK' : 'tcDraag'), 4600); lawaai(s, 30); }
-  if (q.id === 'maat') { weg(); q.weg = true; o.maat = q; q.g.rotation.set(0, q.h, 0); Klank.toon(880, .2); Klank.klaar(); s.meldw(t_('tcMaat'), 5200); lawaai(s, 34); }
+  if (q.id === 'meter') { weg(); s.S.remove(q.g); const g = MODEL.meter(); g.position.set(q.x, s.H(q.x, q.z), q.z); s.S.add(g); o.m = {x: q.x, z: q.z, g}; Klank.bouw(); }
+  if (q.id === 'capsule' || q.id === 'baken') { if (s.zwaar) return s.meldw(t_('handenVol'), 3000); rug(s, q); if (q.straal) q.straal.visible = false; Klank.bouw(); if (q.id === 'baken' && o.doel) Afloop.lijn(s, q, {x: o.doel[0], z: o.doel[1]}, 0xffd890, 2.4); else Afloop.lijn(s, q, {x: 0, z: 3}, 0xffb46a, 2.4); lawaai(s, 30); }
+  if (q.id === 'maat') { weg(); q.weg = true; o.maat = q; q.g.rotation.set(0, q.h, 0); Afloop.stapGoed(s, q, {x: 0, z: 3}, 0x8fe8d0, 0); lawaai(s, 34); }
 }
 // het baken neerzetten: het licht laat zien wat er om je heen ligt, en het is van ver te zien
 function zet(s) { const o = s.opd, q = s.ex.accu; s.ex.accu = null; s.zwaar = 0; s.ik.remove(q.g); const [x, z] = o.doel, g = q.g; g.scale.setScalar(1.25); g.position.set(x, s.H(x, z), z); g.rotation.set(0, 0, 0); g.la.material.color.set(0xffd890); s.S.add(g); if (o.ring) o.ring.visible = false; if (s.ex.bl) { s.ex.bl.position.set(x, g.position.y + 2.8, z); s.ex.bl.color.set(0xffd890); s.ex.bl.intensity = 60; } for (const d of s.dk) if (!d.weg && !d.zicht && hypot(d.x - x, d.z - z) < 90) { d.zicht = true; Veld.baken(d); } Klank.bouw(); lawaai(s, 60); s.buk = 1; af(s, 'tcBaken'); }
 // iets zwaars bij de lander afgeven (klussen.js roept dit aan)
 function binnen(s) { const q = s.ex.accu; if (!q?.tc || q.id === 'baken') return false; s.ik.remove(q.g); s.ex.accu = null; s.zwaar = 0; af(s, 'tcIn'); Klank.binnen(2); return true; }
 // er is een foto gemaakt (foto.js). Staat de plek erop?
-function foto(s, cam) { const o = s.opd; if (o?.w !== 'foto' || o.klaar || !s.site) return false; const q = s.site, d = hypot(q.x - s.x, q.z - s.z), v = new T.Vector3(q.x, s.H(q.x, q.z) + 1.4, q.z).project(cam); if (d > 48 || v.z > 1 || abs(v.x) > .9 || abs(v.y) > .95) return false; o.q.weg = true; o.klaar = 1; return true; }
+function foto(s, cam) { const o = s.opd; if (o?.w !== 'foto' || o.klaar || !s.site) return false; const q = s.site, d = hypot(q.x - s.x, q.z - s.z), v = new T.Vector3(q.x, s.H(q.x, q.z) + 1.4, q.z).project(cam); if (d > 48 || v.z > 1 || abs(v.x) > .9 || abs(v.y) > .95) return false; o.q.weg = true; o.klaar = 1; setTimeout(() => Veld.v === s && !s.af && Afloop.klaar(s, 'foto', q.x, q.z), 900); return true; }
 // de plek zelf bekijken. De eerste keer op de maan kies je daar hoe je verdergaat
 function bekijk(s, q) {
   if (q !== s.site) return false; { const l = Smid.s.plk && typeof Smid.s.plk === 'object' ? Smid.s.plk : (Smid.s.plk = {}); l[sleutel(s.p)] = 1; Smid.bewaar(); } if (s.tocht !== 'eerste' || s.opd.keus) return false; s.opd.keus = 1; q.weg = true; s.wk.push(q.q.n); Klank.klaar(); const Tn = s.dk.find(o => o.s === 'keus' && o.q.tunnel), schim = () => setTimeout(() => Veld.v === s && !s.af && Jagers.schim(s), 7000);
