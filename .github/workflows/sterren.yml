@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest, hemeltest, tiktest, reustest, klanttest, meldingtest, standtest, plantest, beeldtest, regels]
+        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest, hemeltest, tiktest, reustest, klanttest, meldingtest, standtest, plantest, planinfotest, thuistest, jagersoorttest, beeldtest, regels]
     steps:
       - uses: actions/checkout@v7
         with:
