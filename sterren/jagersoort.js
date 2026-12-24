@@ -23,7 +23,7 @@ function rustig(p) { if (p.k !== 'ster' || !p.scene) return false; try { return 
 const onthoud = new Map;
 function rij(p) { const s = p.wereld || p.bron || p.hip; if (!p.alarm && L[s]) return L[s]; if (p.alarm) return ['meester', 5, 5, BUITEN.rest[1]]; const sl = p.k + ':' + (s || p.naam); if (onthoud.has(sl)) return onthoud.get(sl);
   const b = BUITEN[p.k] || BUITEN.puin, wie = b[nr(p) % b.length], r = rustig(p) ? ['lief', 2, 3, 'gapper'] : p.k === 'blauw' ? ['meester', 5, 5, wie] : p.k === 'rest' ? ['meester', 5, 5, wie] : p.k === 'puin' ? ['spannend', 2, 2, wie] : ['spannend', 3, 3, wie]; onthoud.set(sl, r); return r; }
-const lief = p => rij(p)[0] === 'lief', meester = p => rij(p)[0] === 'meester', wie = p => rij(p)[3];
+const lief = p => rij(p)[0] === 'lief', meester = p => rij(p)[0] === 'meester', wie = p => p.bew?.wie || rij(p)[3]; // p.bew: wie er deze landing is (bewoner.js)
 // planten en grazers alleen waar lucht en licht is
 const groen = p => !!p.scene && (p.scene.mist || 0) > .002 && ['ster', 'rood', 'blauw'].includes(p.k);
 

@@ -129,7 +129,7 @@ const LIJF = {
 
 // ---------------------------------------------------------------- begin: hij loopt al rond als je landt
 function begin(s, e, T_) {
-  T = T_; const q = van(s.p); if (!q) return; e.mee = Soorten.nu(s.p); e.gv = e.mee.gv; e.soort = q; e.sid = id(s.p); e.J = []; for (let i = 0; i < (q.aantal || 1); i++) { const a = random() * 6.28, r = min(s.rand - 14, 88 + e.z * 14), g = Jagermodel.maak(T, q, LIJF, e.sid), j = {g, i, x: cos(a) * r, z: sin(a) * r, h: random() * 6, v: 0, st: 'ver', tx: 0, tz: 0, al: 0, t: 0, d: 99, lucht: 0, cd: 0}; if (e.J[0]) { j.x = e.J[0].x + 5 * i; j.z = e.J[0].z + 4; } patrouille(s, e, j); s.S.add(g); g.zet(s, j); e.J.push(j); } e.j = e.J[0]; nest(s, e, q); if (e.sid === 'zwavelgloeier') berg(s, e, e.J[0]);
+  T = T_; if (!van(s.p)) return; const q = Bewoner.soort(T, van(s.p), s.bew); e.mee = Soorten.nu(s.p); e.gv = e.mee.gv; e.soort = q; e.sid = id(s.p); e.J = []; for (let i = 0; i < (q.aantal || 1); i++) { const a = random() * 6.28, r = min(s.rand - 14, 88 + e.z * 14), g = Jagermodel.maak(T, q, LIJF, e.sid), j = {g, i, x: cos(a) * r, z: sin(a) * r, h: random() * 6, v: 0, st: 'ver', tx: 0, tz: 0, al: 0, t: 0, d: 99, lucht: 0, cd: 0}; if (e.J[0]) { j.x = e.J[0].x + 5 * i; j.z = e.J[0].z + 4; } patrouille(s, e, j); s.S.add(g); g.zet(s, j); if (s.bew && !i) s.bew.lamp = Bewoner.versier(T, s, g, q, s.bew)?.lamp; e.J.push(j); } e.j = e.J[0]; nest(s, e, q); if (e.sid === 'zwavelgloeier') berg(s, e, e.J[0]);
 }
 // Io: een berg met gloeiende spleten, op looppafstand. Hij ligt er al als je landt, en hij ademt
 function berg(s, e, j) { let b = null, bs = 1e9; for (let i = 0; i < 40; i++) { const a = s.yaw + (random() - .5) * 1.3, r = 72 + random() * 30, x = s.x + sin(a) * r, z = s.z + cos(a) * r; if (hypot(x, z) > s.rand - 16) continue; let f = abs(a - s.yaw - .35) * 8; for (const q of s.dk) if (hypot(q.x - x, q.z - z) < 20) f += 6; if (s.decor.heet && s.decor.heet(x, z) > 0) f += 20; if (f < bs) { bs = f; b = [x, z]; } } e.berg = b || [s.x + 60, s.z + 60]; [j.x, j.z] = e.berg; j.diep = .55; j.staat = 0; j.h = random() * 6; j.g.zet(s, j); j.g.visible = true; }
@@ -189,7 +189,7 @@ function schimTik(s, dt, n) { const o = s.sch_; if (o?.wil && (o.w -= dt) < 0) s
 
 function tik(s, e, dt, n, sn, klap) {
   const q = e.soort; if (!q || s.schrik) return; if (!(e.fz >= 3)) { opbouw(s, e, q, dt, n); if (e.fz < 3) { e.koel = 0; document.getElementById('vrand').style.opacity = 0; Klank.sfeer(0); return; } } const ge = s.tun?.grot; if (s.tun && (!ge || q.sc > 2)) return; e.koel = sn < .4 ? (e.koel || 0) + dt : 0; if (s.scan > 3.8 && e.k - (e.pk || -9) > 1) { e.pk = e.k; e.ping = 7; } e.ping = max(0, (e.ping || 0) - dt); if (q.zin === 'radio' && e.ping > 0 && !e.pv) { e.px = s.x; e.pz = s.z; } e.pv = e.ping > 0;
-  TIJD.value = n / 1000; Schaal.stofTik(s, dt); sluip(s, e, dt, n, sn); puls(s, e, q, dt, n, sn); let dichtst = null; for (const j of e.J) { een(s, e, j, q, dt, n, sn, klap); if (!dichtst || j.d < dichtst.d) dichtst = j; } e.j = dichtst;
+  TIJD.value = n / 1000; Schaal.stofTik(s, dt); sluip(s, e, dt, n, sn); Bewoner.aard(s, e, dt, sn, gezien); puls(s, e, q, dt, n, sn); let dichtst = null; for (const j of e.J) { een(s, e, j, q, dt, n, sn, klap); if (!dichtst || j.d < dichtst.d) dichtst = j; } e.j = dichtst;
   rand(s, e, dichtst, n, dt); Klank.sfeer(dichtst.st === 'jaagt' ? .2 + .5 * (1 - min(1, dichtst.d / 40)) : 0); golf(s, e, dt); e.hg = (e.hg || 0) - dt; if (e.z && (s.lucht_ ?? 1) < .6 && e.hg < 0) { e.hg = .95; Klank.hijg(1 - s.lucht_); }
   if (dichtst.d < 40 && !e.gemeld && e.k > (e.kr3 || 0) + 6) { e.gemeld = 1; stem(s, e, 'ver', dichtst); navigator.vibrate?.([200, 80, 200]); }
 }
@@ -273,7 +273,7 @@ function sluip(s, e, dt, n, sn) {
 // Meesterwereld: hij luistert in golven. Een kring loopt naar je toe, het lichte stuk wijst naar hem. Is de kring bij je, dan let hij op:
 // doe op dat moment niets waar zijn zintuig op let (stilstaan, licht uit, niet scannen, in de schaduw, of hem juist aankijken). Daartussen kun je lopen.
 // Het ritme is per jager anders en blijft gelijk, dus je kunt het leren. De eerste fout is een waarschuwing.
-const RITME = {zwavelgloeier: [8, 8, 5], scherfzwerm: [7, 7, 7, 4], vorstganger: [10, 6, 6], roedel: [6, 6, 10], spiegelman: [9, 5], stormrog: [10, 7], maaiwagen: [8, 8, 6]};
+const RITME = {zwavelgloeier: [8, 8, 5], scherfzwerm: [7, 7, 7, 4], vorstganger: [10, 6, 6], roedel: [6, 6, 10], spiegelman: [9, 5], stormrog: [10, 7], maaiwagen: [8, 8, 6], drukkrab: [7, 10], pluimslang: [6, 9, 9], klemspin: [8, 5, 8], zonnerad: [6, 6, 9], ijsduiker: [9, 7, 5], roodmantel: [7, 8, 10], nevelrog: [10, 8], sprinkhaak: [8, 9, 5]};
 const FOUT = {lamp: (s, e, j, q, sn) => e.lampAan && e.donker > .3 || s.rijdt || sn > 5.6, radio: (s, e, j, q, sn) => e.ping > 0 || (s.sprint || 0) > .5, kijk: (s, e, j) => abs(hoek(atan2(j.x - s.x, j.z - s.z) - s.yaw)) > .85, zon: s => !schaduw(s, s.x, s.z), zicht: (s, e, j, q, sn) => sn > .7 && !bijRots(s, 1.7)};
 function puls(s, e, q, dt, n, sn) {
   if (e.mee.k !== 'meester') return; const o = e.mp ??= {f: 0, t: 5, i: 0, raak: 0, goed: 0}, j = e.J[0], veilig = hypot(s.x, s.z) < 8 || Klussen.veilig(s) || s.tun;

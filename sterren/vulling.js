@@ -1,7 +1,7 @@
 // Vulling: wat er op elke wereld staat tussen de lander en de horizon. Per vak van 80 meter gebundeld, en alleen zichtbaar als je in de buurt bent.
 // Zonnestelsel: dingen die er echt zijn of die onderzoekers er verwachten (zie WAAROM). Bij andere sterren: verzonnen leven, dat in het donker oplicht.
 const Vulling = (() => {
-const {sin, cos, PI, min, max, hypot, floor, round, sqrt, abs, random} = Math; let T = null;
+const {sin, cos, PI, min, max, hypot, floor, round, sqrt, abs} = Math; const random = () => Wereldplek.r(); let T = null;
 const hs = (a, b = 0) => { const q = sin(a * 127.1 + b * 311.7) * 43758.5453; return q - floor(q); };
 const WAAROM = {
   penitent: 'Zonlicht kan ijs wegsmelten tot rijen naalden. In de Andes gebeurt dat, en onderzoekers verwachten ze in 2018 ook op Europa.',
@@ -109,13 +109,13 @@ function maak(T_, s, p, sc) {
   let L = W[Q] || (p.k === 'ijs' ? W.Europa : p.scene ? null : W.Mercury); const gA = sc.gb || [.4, .36, .3], gB = sc.ga || [.2, .18, .15], hex = (a, f) => new T.Color().setRGB(...a.map(x => min(1, x * f))).getHex();
   if (ster) { const V = PAL[p.k] || PAL.ster, k = V[zaad % 2], steen = [hex(gA, 1.1), hex(gB, 1.1), hex(gA, 1.5)]; L = LEVEN[zaad % 6].map(([v, n, a, b, op]) => [v, n, a, b, op.steen ? 'steen' : v === 'ribben' ? 'bot' : 'groei', op.steen ? steen : v === 'ribben' ? [0xe6dcc4, 0x8f8268] : k, op]); L.push(['kristal', 18, .6, 1.8, 'ijs', [k[3], k[0]], {kl: 1}]); } if (!L) return {tik: () => 0};
   mats.bot = new T.MeshStandardMaterial({vertexColors: true, roughness: .8});
-  const meer = s.decor.meer, vrij = (x, z, r) => hypot(x, z) > 15 + r && hypot(x, z) < R + 14 && !(meer && hypot(x - meer[0], z - meer[1]) < meer[2] + r + 1) && !s.dk.some(q => hypot(q.x - x, q.z - z) < (q.q?.open ? 24 : 4) + r * 1.2) && !(s.decor.heet && s.decor.heet(x, z) > 60), steil = (x, z) => hypot(s.H(x + .6, z) - s.H(x - .6, z), s.H(x, z + .6) - s.H(x, z - .6)) / 1.2;
+  const meer = s.decor.meer, vrij = (x, z, r) => hypot(x, z) > 15 + r && hypot(x, z) < R + 14 && !(meer && hypot(x - meer[0], z - meer[1]) < meer[2] + r + 1) && !s.dk.some(q => hypot(q.x - x, q.z - z) < (q.q?.open ? 24 : 4) + r * 1.2) && !s.oudwerk?.some(q => hypot(q.x - x, q.z - z) < (q.s === 'post' ? 8 : 3) + r) && !(s.decor.heet && s.decor.heet(x, z) > 60), steil = (x, z) => hypot(s.H(x + .6, z) - s.H(x - .6, z), s.H(x, z + .6) - s.H(x, z - .6)) / 1.2;
   const opp = M ** 1.75; // een groter land krijgt meer, maar niet evenveel per vierkante meter
   for (const [v, n, a, b, mk, kl, op = {}] of L) {
     const per = new Map, N = round(n * opp * (op.x || (ster ? op.kl ? 3.4 : 2.4 : op.kl ? 2.4 : 1.9))), nv = v === 'wrak' ? 3 : 2, G = [0, 1, 2].slice(0, nv).map(i => (v === 'wrak' ? [0] : [0, 1]).map(d => VORM[v](kl, i + (v === 'wrak' ? 0 : zaad % 9), d)));
     let hx = 0, hz = 0, hr = 1, in_ = 0; for (let i = 0; i < N; i++) {
       if (op.kl && (!in_ || in_-- < 1)) { const r = sqrt(random()) * R, h = random() * 2 * PI; hx = cos(h) * r; hz = sin(h) * r; hr = v === 'gras' ? 8 : op.wijd ? 16 + random() * 18 : 7 + random() * 10; in_ = v === 'gras' ? 46 : 14 + floor(random() * 14); }
-      const maat = a + (b - a) * random() ** (op.kl ? 1.5 : 1.25), h = random() * 2 * PI, r = op.kl ? sqrt(random()) * hr : sqrt(.02 + .98 * random()) * R, x = (op.kl ? hx : 0) + cos(h) * r, z = (op.kl ? hz : 0) + sin(h) * r; if (!vrij(x, z, maat * (op.d || .3)) || steil(x, z) > (v === 'gras' || v === 'varen' ? .9 : .7)) continue; if (op.d > .4 && s.blok.some(q => hypot(q[0] - x, q[1] - z) < q[2] + maat * op.d + 1.3)) continue;
+      const maat = a + (b - a) * random() ** (op.kl ? 1.5 : 1.25), h = random() * 2 * PI, r = op.kl ? sqrt(random()) * hr : sqrt(.02 + .98 * random()) * R, [x, z] = Wereldplek.naar(s.vast, (op.kl ? hx : 0) + cos(h) * r, (op.kl ? hz : 0) + sin(h) * r, R); if (!vrij(x, z, maat * (op.d || .3)) || steil(x, z) > (v === 'gras' || v === 'varen' ? .9 : .7)) continue; if (op.d > .4 && s.blok.some(q => hypot(q[0] - x, q[1] - z) < q[2] + maat * op.d + 1.3)) continue;
       const key = i % nv; if (!per.has(key)) per.set(key, []); per.get(key).push([x, z, maat, h]);
       if (op.d && maat * op.d > .22) s.blok.push([x, z, maat * op.d * (v === 'penitent' ? .9 : 1), op.d < .2 ? 1 : 0]); if (op.poort) for (const k of [-1, 1]) s.blok.push([x + cos(h) * maat * 1.15 * k, z - sin(h) * maat * 1.15 * k, maat * .42, 1]); }
     const klein = v === 'gras' || v === 'varen', ver = r => op.ver || min(230, 48 + r * 46), dicht_ = r => klein ? 16 + r * 6 : 13 + r * 8;

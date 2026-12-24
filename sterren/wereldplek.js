@@ -1,0 +1,60 @@
+// Wereldplek: elke wereld heeft één vast landschap met vier landingsplekken. Heuvels, kraters, rotsen en de bijzondere plek liggen altijd op dezelfde plaats;
+// jij landt er steeds ergens anders, met een andere kijkrichting en een ander dagdeel. Wat je achterliet staat er de volgende keer nog.
+// Alles in het veld rekent vanaf je lander (0, 0). Een plaats op de wereld = plaats bij de lander + v.vast.off.
+// Opslag: Smid.s.wld[wereld] = {n: aantal landingen, d: laatste dagdeel, l: vaste plek van de eerste bijzonderheid, z: [[soort, x, z, extra], ...]}
+const Wereldplek = (() => {
+const {sin, cos, PI, min, max, hypot, atan2, abs, round, sqrt} = Math; let T = null, stroom = null, nu = null;
+const ob = x => x && typeof x === 'object' && !Array.isArray(x), boek = () => ob(Smid.s.wld) ? Smid.s.wld : (Smid.s.wld = {});
+const sl = p => Uitrusting.sleutel(p), van = p => { const B = boek(), k = sl(p), q = ob(B[k]) ? B[k] : (B[k] = {}); q.n = +q.n || 0; if (!Array.isArray(q.z)) q.z = []; q.z = q.z.filter(o => Array.isArray(o) && isFinite(o[1]) && isFinite(o[2])); return q; };
+const getal = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const bron = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// het toeval van grond, vulling en decor. Zonder begingetal gewoon het toeval van altijd (de eerste landing ooit)
+const r = () => stroom ? stroom() : Math.random(), zaai = (v, naam, plaats) => { stroom = v?.vast?.vast ? bron(getal(v.vast.k + ':' + naam + (plaats ? v.vast.nr : ''))) : null; }, klaar = () => { stroom = null; };
+
+// ---------------------------------------------------------------- waar je landt. F(x, z) is de hoogte op de wereld, zonder het vlakke stuk onder de lander
+const PLEKKEN = 4, vlak = (F, x, z) => { let s = 0; const y = F(x, z); for (let i = 0; i < 8; i++) s += abs(F(x + cos(i * PI / 4) * (i % 2 ? 9 : 5), z + sin(i * PI / 4) * (i % 2 ? 9 : 5)) - y); return s; };
+function begin(p, o) {
+  const k = sl(p); if (o.eerste) return nu = {k, nr: 0, off: [0, 0], yaw: .12, dag: 0, h: .12}; const Q = van(p), g = bron(getal(k + ':plek')), F = o.F, D = Q.d; let nr = Q.n % PLEKKEN, dag = Q.n ? [0, 1, 2, 3].filter(i => i !== D)[(getal(k + Q.n) >>> 3) % 3] : 0;
+  if (Wereldplek.dwing) { nr = Wereldplek.dwing.nr ?? nr; dag = Wereldplek.dwing.dag ?? dag; } const zij = g() < .5 ? -1 : 1, h0 = .12 + zij * .3, M = o.M, L = [];
+  // de bijzonderheden van deze wereld, elk op hun eigen vaste plaats
+  const zoek = (r1, r2, h, d, ruim) => { let b = null, bs = 1e9; for (let i = 0; i < 46; i++) { const q = r1 + g() * (r2 - r1), a = h == null ? g() * 2 * PI : h + (g() - .5) * d, x = sin(a) * q, z = cos(a) * q; let s = vlak(F, x, z); for (const l of L) { const e = hypot(l[0] - x, l[1] - z); if (e < ruim) s += 40; } if (o.groot && hypot(o.groot[0] - x, o.groot[1] - z) < 27) s += 60; if (s < bs) { bs = s; b = [x, z]; } } return b; };
+  L.push(Array.isArray(Q.l) && isFinite(Q.l[0]) && isFinite(Q.l[1]) ? Q.l : zoek(40, 58, h0, .34, 36)); for (let i = 1; i < (o.open || []).length; i++) L.push(o.open[i] ? zoek(30 + i * 8 * M, 62 + i * 12 * M, null, 0, 36) : zoek(28 + i * 14 * M * M, 52 + i * 16 * M * M, null, 0, 18));
+  const ver = o.tocht === 'ontdek' ? [min(o.rand * .55, 100), min(o.rand * .66, 118)] : [40, 58], [lx, lz] = L[0], hx = atan2(lx, lz); let off = [0, 0], h = hx;
+  if (o.meer) { // Titan: vier plekken aan de oever van hetzelfde meer
+    const a = nr * PI / 2, a0 = atan2(-o.meer[1], -o.meer[0]); off = [o.meer[0] + cos(a0 + a) * 88, o.meer[1] + sin(a0 + a) * 88]; if (!nr) off = [0, 0]; h = h0 - a; L[0] = null;
+  } else if (nr || ver[0] > 58 || Q.l) { let bs = 1e9; for (let i = 0; i < 26; i++) { const a = hx + nr * PI / 2 + (g() - .5) * .8, d = ver[0] + 4 + g() * (ver[1] - ver[0] - 8), x = lx - sin(a) * d, z = lz - cos(a) * d; let s = vlak(F, x, z) * .4; for (const q of [...L.slice(1), ...Q.z.map(q => [q[1], q[2]])]) if (hypot(q[0] - x, q[1] - z) < 19) s += 60; if (o.groot && hypot(o.groot[0] - x, o.groot[1] - z) < 32) s += 90; for (const q of L.slice(1)) if (hypot(q[0] - x, q[1] - z) > o.rand - 16) s += 30; if (s < bs) { bs = s; off = [x, z]; h = a; } } }
+  Q.n++; Q.d = dag; Smid.bewaar(); return nu = {vast: 1, k, nr, off, dag, h, zij: nr % 2 ? -zij : zij, yaw: h - (nr % 2 ? -zij : zij) * .3, d: L[0] ? hypot(lx - off[0], lz - off[1]) : (ver[0] + ver[1]) / 2, L: L.map(q => q && [q[0] - off[0], q[1] - off[1]]), meer: o.meer && [o.meer[0] - off[0], o.meer[1] - off[1]]};
+}
+// rotsen liggen vast op de wereld. Wat buiten beeld valt, schuift gespiegeld naar het lege stuk aan de andere kant, zodat het nergens kaal is
+const naar = (v, x, z, R) => { const o = v?.off; if (!o || !o[0] && !o[1]) return [x, z]; const X = x - o[0], Z = z - o[1]; return hypot(X, Z) > R && hypot(x, z) <= R ? [-o[0] - X, -o[1] - Z] : [X, Z]; };
+
+// ---------------------------------------------------------------- dagdeel: ochtend, laag licht, middag en avond. Waar lucht is, kleurt die mee
+const meng = (a, b, f) => a.map((x, i) => x + (b[i] - x) * f);
+function licht(sc, dag, p) {
+  if (!dag) return sc; const z = sc.zon || [-.7, .35, .6], a = atan2(z[0], z[2]) + [0, 2.1, .9, -1.9][dag], el = [0, .24, .95, .3][dag], c = cos(el), u = {...sc, zon: [sin(a) * c, sin(el), cos(a) * c]}, som = q => q.reduce((x, y) => x + y, 0), lo = sc.lo || [0, 0, 0], hi = sc.hi || [0, 0, 0];
+  if ((sc.mist || 0) > .002 && p.wereld !== 'Venus' && p.wereld !== 'Titan') { const mars = p.wereld === 'Mars', L = max(...lo, .1), warm = mars ? [.62, .5, .46] : [1, .56, .34]; // op Mars is het bij een lage zon juist blauwig rond de zon
+    if (dag === 2) { u.lo = lo.map(x => min(1, x * 1.1)); u.hi = hi.map(x => min(1, x * 1.18)); } else { const f = dag === 1 ? .3 : .55; u.lo = meng(lo, warm.map(x => x * L), f); u.hi = hi.map(x => x * (dag === 1 ? .85 : .6)); if (som(hi) >= .12 && som(u.hi) < .13) u.hi = u.hi.map(x => x * .13 / som(u.hi)); u.zk = meng(sc.zk || [1, 1, 1], mars ? [.86, .95, 1.1] : [1.25, .8, .52], f); } if (sc.mk) u.mk = meng(sc.mk, u.lo, .5); }
+  return u;
+}
+
+// ---------------------------------------------------------------- wat je achterlaat
+const HOEVEEL = {baken: 3, paal: 6, post: 1, meter: 2, nest: 2, klus: 3};
+function laat(s, soort, x, z, extra) { if (!s.vast?.vast || s.tun || !isFinite(x) || !isFinite(z)) return; const Q = van(s.p), X = round(x + s.vast.off[0]), Z = round(z + s.vast.off[1]); let l = Q.z.filter(q => !(q[0] === soort && hypot(q[1] - X, q[2] - Z) < 5)); l.push(extra == null ? [soort, X, Z] : [soort, X, Z, extra]); const te = l.filter(q => q[0] === soort).length - (HOEVEEL[soort] || 2); let weg = max(0, te); l = l.filter(q => q[0] !== soort || weg-- <= 0); Q.z = l; Smid.bewaar(); }
+const mt = (k, o = {}) => new T.MeshStandardMaterial({color: k, roughness: .7, ...o}), gl = k => new T.MeshBasicMaterial({color: k});
+const MODEL = {
+  baken() { const g = Tocht.MODEL.baken(); g.la.material.color.set(0xffd890); g.scale.setScalar(1.25); return g; },
+  meter() { const g = Tocht.MODEL.meter(); g.la.material.color.set(0x8fe8d0); return g; },
+  paal: () => Klussen.model.paal(), post() { const g = Klussen.model.station(3); for (const l of g.lampen) l.color.set(0xfff4dc); g.raam.color.set(0xffd890); return g; },
+  // een leeg nest: een krans van takken of staven
+  nest(k) { const g = new T.Group, I = new T.InstancedMesh(new T.CylinderGeometry(.03, .08, 1.4, 5), mt(k || 0xb8a88c), 24), o = new T.Object3D; for (let i = 0; i < 24; i++) { const a = i / 24 * 2 * PI, q = 1.6 + .25 * sin(i * 2.3); o.position.set(cos(a) * q, .3, sin(a) * q); o.rotation.set(sin(a) * 1, i, -cos(a) * 1); o.scale.setScalar(.8 + .3 * sin(i * 5)); o.updateMatrix(); I.setMatrixAt(i, o.matrix); } I.castShadow = true; g.add(I); return g; },
+  // hier loste je ooit iets op: kristallen in de kleur van toen
+  klus(k) { const g = new T.Group, I = new T.InstancedMesh(new T.OctahedronGeometry(.2, 0).scale(1, 3.2, 1).translate(0, .42, 0), mt(k || 0xbfe8ff, {emissive: k || 0xbfe8ff, emissiveIntensity: .45, roughness: .2, flatShading: true}), 26), o = new T.Object3D; for (let i = 0; i < 26; i++) { const a = i * 2.4, q = .8 + sqrt(i) * .62; o.position.set(cos(a) * q, 0, sin(a) * q); o.rotation.set(.35 * sin(i * 3), i, .35 * cos(i * 2)); o.scale.setScalar(.6 + .7 * abs(sin(i * 7.1))); o.updateMatrix(); I.setMatrixAt(i, o.matrix); } g.add(I); g.volg = 1; return g; }};
+// neerzetten wat er van vorige keren nog staat
+function terug(s, T_) {
+  T = T_; if (!s.vast?.vast || s.tocht === 'eerste') return; s.oudwerk = [];
+  for (const [soort, X, Z, ex] of van(s.p).z) { const x = X - s.vast.off[0], z = Z - s.vast.off[1], d = hypot(x, z); if (!MODEL[soort] || d > s.rand - 5 || d < (soort === 'post' ? 15 : 6) || s.decor.meer && hypot(x - s.decor.meer[0], z - s.decor.meer[1]) < s.decor.meer[2] + 1) continue;
+    let g; try { g = MODEL[soort](ex); } catch (e) { console.warn('wereldplek', soort, e?.message); continue; } g.position.set(x, s.H(x, z), z); if (soort !== 'klus') g.rotation.y = (X * 7 + Z) % 6; s.S.add(g); s.land.vrij(x, z, soort === 'post' ? 5 : 2); if (soort !== 'post') Bundel.pas(T, g, []); else s.blok.push([x, z, 3.2, 1]);
+    s.oudwerk.push({s: soort, x, z, g}); }
+}
+return {PLEKKEN, begin, naar, licht, laat, terug, r, zaai, klaar, getal, bron, van, get nu() { return nu; }, dwing: null};
+})();
