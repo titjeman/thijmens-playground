@@ -298,3 +298,14 @@ Blok 2 t/m 7 gebouwd door zes bouwers naast elkaar. Per deel technische notities
 - Laat tests nooit van de datum van vandaag afhangen: op een echte sterrenregendag komt er een feestkaart over de knoppen.
 - Lokaal testen: `python3 sterren-dev/tiktest.py sterren` tikt op alle knoppen van tien schermen.
 - **Open:** beeldsnelheid op een echte iPhone (vooral de wolken), hoe het vliegen aanvoelt, het mailadres in `fouten.js`.
+
+## Versie 53 (24 dec 2026)
+Verzoeken van Thijmen van 23 dec. Notities per deel: `game-design/rework/{jager,thuis,info}.md`.
+- **Soorten werelden** (`jagersoort.js`): lief, spannend, meester. Gevaar en buit bewegen mee met je pak en je tochten. Meesterwereld: hooguit drie epische vondsten, elders één.
+- **Reuzen** (`schaal.js`): 12 tot 24 meter, Steltlopers tot 43. Let op: een model in `om()` rekent in kleine maat; de plaats moet terug naar echte meters. `jagersoorttest.py` deel `plek` bewaakt dat.
+- **Puzzels** (`afloop.js`): elke stap en elke oplossing is zichtbaar, zonder tekst. **Geluid** (`jagergeluid.js`): alleen gemeten, niemand heeft het gehoord.
+- **Gasreuzen** (`reusgevaar.js`, `reusdiep.js`): hindernissen, vier lagen met elementen, onderdelen voor het toestel. `reuzen.md` en `reuzen.json` hebben nog de oude cijfers.
+- **Planscherm** (`weet.js`, `weettekst.js`): weetjes, kaarten, soort wereld. Bronnen in `BRONNEN.md`. De lange route is uit het spel.
+- **Basis** (`plattegrond.js`, `basismerk.js`): plein met vier wijken, symbolen wijken uit.
+- Nieuw in de robot: planinfotest, thuistest, jagersoorttest.
+Nog open: Mars is voor de bot te makkelijk en Europa iets te zwaar (kleine steekproef; regelaar is het vijfde getal in `L` van `jagersoort.js`), basis boven het streefgetal van 200k driehoeken, infopagina's alleen Nederlands, niets op een echte iPhone gemeten.
