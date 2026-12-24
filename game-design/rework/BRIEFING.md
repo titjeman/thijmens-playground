@@ -40,3 +40,10 @@ Thijmen speelt nu op zijn iPhone (Safari met balken, ongeveer 393x700) en geeft 
 - Tests zonder tekenen zijn vijf keer zo snel: `cp -r sterren /tmp/<naam>/blind; python3 sterren-dev/zonderbeeld.py /tmp/<naam>/blind` en draai gedragstests daarop. Beelden maken doe je met de echte app.
 - `meldingtest.py` bewaakt eerdere meldingen, `BT.mist` verzamelt teksten die niet bestaan. Laat tests niet van de datum van vandaag afhangen (`Hemel.gebeurtenis=()=>null`).
 - Er is een limiet op ons tegoed: lees gericht, houd uitvoer klein, commit vaak. Wat niet gecommit is, kan verloren gaan.
+
+## Ronde versie 54 (24 december 2026, 19:20)
+Woorden van Thijmen: "Kritische analyse over hoe we het spel nog interessanter kunnen maken. Het spel moet wat meer beginnen met een hook en duidelijkheid, ook moeten alle repetitive dingen eruit bij planeten zoals dezelfde character, en ik weet niet of het eerdere systeem over nieuwe geluiden is toegepast, anders die ook toepassen. Doe eerst een analyse en fix dan de opmerkingen."
+- **Twee stappen.** Eerst alleen analyse: meten en spelen, niets bouwen. Lever je verslag. De hoofdsessie kiest en stuurt je daarna terug om te bouwen.
+- Analyse = bewijs. Noem getallen, bestand en regel, of een beeld. Zet erbij wat gemeten is en wat jouw oordeel is. Hooguit 10 punten, gesorteerd op hoeveel de speler ervan merkt, elk met een voorstel en geschatte omvang (klein, middel, groot).
+- Eerdere wensen blijven gelden: feedback op puzzels zichtbaar en zonder tekst, geen irritante schrikgeluidjes, extreme verschillen in grootte, B7 (het spel vertelt niets over jagers).
+- Processen stoppen: alleen op eigen proces-id, nooit met `pkill -f` op een patroon.
