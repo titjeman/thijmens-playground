@@ -100,7 +100,7 @@ const DING = {
   // alles klinkt samen en stijgt op. m = grondtoon
   akkoord(K, m = 98) { [1, 1.5, 2.25, 3, 3.375, 4.5].forEach((q, i) => { K.toon({t: i * .16, f: m * q, a: .4, h: 1.2, d: 2, v: .26 / (1 + i * .3), tr: [4 + i * .3, .003]}); K.toon({t: i * .16, f: m * q * 1.004, vorm: 'triangle', lp: 900, a: .6, h: 1, d: 1.8, v: .1 / (1 + i * .2)}); }); K.toon({f: m / 2, a: .5, h: 1.6, d: 1.6, v: .3}); },
   // een goede stap: elke volgende een trede hoger. m = welke stap
-  stapje(K, m) { const f = 220 * PENTA[min(7, +m || 0)]; K.slag({f, p: [1, 2, 3.01], d: .7, v: .4, a: .025, lp: 2200}); K.toon({t: .1, f: f * 1.5, a: .05, h: .05, d: .6, v: .16}); },
+  stapje(K, m) { const f = 220 * PENTA[min(7, +m || 0)]; K.slag({f, p: [1, 2, 3.01], d: .7, v: .4, a: .025, lp: 2200}); K.toon({t: .1, f: f * 1.5, vorm: 'triangle', lp: 1600, a: .05, h: .05, d: .6, v: .22}); K.toon({f: f / 2, vorm: 'triangle', lp: 800, a: .03, h: .03, d: .5, v: .2}); K.ruis({f: f * 2, q: 1.1, a: .02, h: .03, d: .3, v: .9}); K.ruis({f: f * 1.4, q: 2, a: .05, h: .08, d: .6, v: .9}); },
   // iets dooft en zakt terug
   dooft(K) { K.toon({f: [196, 110], vorm: 'triangle', lp: 700, a: .04, h: .08, d: .6, v: .35}); K.ruis({f: [420, 140], q: 1, a: .04, h: .05, d: .5, v: .3}); },
   // iets groeit of komt omhoog: zachte glasnoten omhoog

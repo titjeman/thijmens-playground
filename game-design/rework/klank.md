@@ -1,0 +1,14 @@
+# Klank: één kanaal, gelaagde klanken, eigen achtergrond per wereld (24 en 25 december 2026)
+
+- `klanken.js` (`Klanken`): alle recepten. `KL` = losse klanken (`db` hoe hard, `n` uitvoeringen, `j` schommeling van de hoogte, `b` pak of buiten), `A` = achtergronden, `plek(p)` = bodem, achtergrond en lucht van een landing, `stof(m)` = hoe een steen klinkt bij hakken.
+- `klank.js` (`Klank`): het kanaal met begrenzer. Een klank wordt één keer uitgerekend (OfflineAudioContext), even hard gemaakt en daarna alleen afgespeeld. `klaarzet(p)` doet dat tijdens het laadscherm.
+- `geluid.js` (`Geluid`): speelt de achtergrond door hetzelfde kanaal. `S` is alleen nog de tekst bij de knop Luister hier.
+- `jagergeluid.js`: stemmen, ongewijzigd op `stapje` na. `kist` is de gedeelde gereedschapskist.
+
+## Gebruik
+`Klank.klaar(k)`: vondst, opdracht (standaard), bestelling, niveau, dier, ster. `Klank.binnen(n)`: opbergen. `Klank.stap(v)`: voetstap in een landing, elders een zachte knop. `Klank.loop(v)`: lopen in de basis. `Klank.hak(steen, los)`. `Klank.bodem(k)`: andere bodem midden in een landing (poeder, zand, ijs, sneeuw, metaal, glas, slik, korst, zout, mos). `Klank.motief()` en `Klank.signaal(n)`: a c d e g, n = 0 tot 12. `Klank.straling(x)` en `Klank.zoeker(x)` elk beeld aanroepen: ze klinken alleen als de trap verandert.
+Plaats doorgeven: `Klank.wereld(p)`, `Klank.reus(b)`, `Klank.basis(1)`; met null of 0 weer uit.
+
+## Testen
+`klanktest.py [app] [uitmap] alles`, `geluidlooptest.py [app] [uitmap]`, `klankvoorbeeld.py [app] [oude app] [uit.wav]`.
+Niemand heeft deze klanken beoordeeld op gehoor. Ze zijn gemeten.

@@ -74,6 +74,8 @@ los={k:q for k,q in M2.items() if k[:2]!='a_'};mis=lambda D,f:[(k,q) for k,q in 
 for naam,f in[('nergens vervorming (piek onder 0,9)',lambda q:q['piek']<.9),('bijna niets boven 3 kHz (onder 2%)',lambda q:q['hoog']<2),('hoorbaar op een telefoon (meer dan 40% boven 150 Hz)',lambda q:q['tel']>40)]:
  m=mis(M2,f);ok('gewone klanken: '+naam,not m,m)
 m=mis(los,lambda q:q['sterkste']<55 and(q['toon']<85 or q['sterkste']<25));ok('gewone klanken: geen kale toon (sterkste toon onder 55%, en zes tonen samen onder 85% of geen enkele boven 25%)',not m,[(k,q['sterkste'],q['toon']) for k,q in m])
+for k in('stapje','dooft','bloei','golf'):
+ q=meet2(next(a for w,a in W.items() if w[0]==k).mean(1));ok('landschap: '+k+' is geen kale toon',q['sterkste']<55 and(q['toon']<85 or q['sterkste']<25),q)
 VG={k:vinger(a) for k,a in G.items() if k[2]==0}
 def paren(naam,kk,eis):
  l=sorted((round(float(np.linalg.norm(VG[a]-VG[c])),2),a[0],c[0]) for i,a in enumerate(kk) for c in kk[:i]);print('  dichtst bij elkaar,',naam,l[:3]);ok(naam+' klinken hoorbaar anders',l[0][0]>=eis,l[:5])
