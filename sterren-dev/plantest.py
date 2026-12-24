@@ -22,7 +22,7 @@ try:
    BW,BH=map(int,mt.split('x'));R=BH>BW
    def nieuw(oud=None,taal='nl'):
     c=b.new_context(viewport={'width':BW,'height':BH},has_touch=True,is_mobile=True,device_scale_factor=2,locale='nl-NL',timezone_id='Europe/Amsterdam',service_workers='block');g=c.new_page();g.set_default_timeout(60000);g.on('pageerror',lambda e:(F.append(str(e)),print('FOUT',str(e)[:300],(e.stack or '')[:300],flush=True)))
-    g.add_init_script("if(!localStorage.getItem('sterren.smid')&&%s)localStorage.setItem('sterren.smid',JSON.stringify(%s));localStorage.setItem('sterren.taal','%s')"%('true' if oud else 'false',json.dumps(oud or {}),taal));g.goto('http://localhost:8193/');g.wait_for_selector('#start:not([hidden])');g.evaluate("window.Hemel&&(Hemel.gebeurtenis=()=>null);document.getElementById('zonder').click();__sterren.App.basis()");g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc&&laad.hidden");g.evaluate("if(window.bkaart)bkaart.hidden=true");return c,g
+    g.add_init_script("if(!localStorage.getItem('sterren.smid')&&%s)localStorage.setItem('sterren.smid',JSON.stringify(%s));localStorage.setItem('sterren.taal','%s')"%('true' if oud else 'false',json.dumps(oud or {}),taal));g.goto('http://localhost:8193/');g.wait_for_selector('#start:not([hidden])');g.evaluate('Opening.nodig=()=>false;0');g.evaluate("window.Hemel&&(Hemel.gebeurtenis=()=>null);document.getElementById('zonder').click();__sterren.App.basis()");g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc&&laad.hidden");g.evaluate("if(window.bkaart)bkaart.hidden=true");return c,g
    def sh(g,n):
     f=f'{U}/{mt}-{n}.png';g.screenshot(path=f)
     if g.evaluate("document.body.classList.contains('kantel')"):Image.open(f).rotate(90,expand=True).save(f)
@@ -33,7 +33,7 @@ try:
    # eerste keer
    c,g=nieuw();g.evaluate("Basis.paneel('pad')");kijk(g,'1eerste');ok('de maan staat klaar',naam(g)=='Maan' or 'Maan' in naam(g),naam(g));ok('geen drie keuzes bij de eerste keer',g.evaluate("!bplan.querySelector('[data-tocht]')"));c.close()
    # gewoon, met een oude opslag
-   c,g=nieuw(OUD);g.locator('#bpad').tap();kijk(g,'2mars',700);ok('Mars als goed begin',naam(g)=='Mars' and g.evaluate("/Goed begin/.test(bplan.querySelector('.pl section').textContent)"),naam(g))
+   c,g=nieuw(OUD);g.locator('#bpad').tap();kijk(g,'2mars',700);ok('het lied wijst de volgende wereld aan',naam(g)=='Maan' and g.evaluate("/Het lied/.test(bplan.querySelector('.pl section').textContent)"),naam(g));kies(g,'Mars')
    for q in('verzamel','expeditie','ontdek'):g.tap(f'#bplan [data-tocht={q}]');ok('tocht '+q,g.evaluate("q=>bplan.querySelector(`[data-tocht=${q}]`).getAttribute('aria-checked')==='true'",q))
    g.locator('#bplan [data-lv]').first.tap()
    if R:
