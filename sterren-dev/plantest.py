@@ -40,7 +40,7 @@ try:
     v=naam(g);g.evaluate("()=>{const e=bplan.querySelector('.pk'),P=(t,x)=>e.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x,clientY:120,pointerId:1}));P('pointerdown',300);P('pointerup',120)}");g.wait_for_timeout(500);ok('vegen naar de volgende',naam(g)!=v,naam(g));kies(g,'Mars')
    g.locator('#bplan [data-tab="1"]').tap();kijk(g,'3inpakken');n=g.evaluate("Uitrusting.vol()");g.locator('#bplan .pz [data-plus=fles]').tap();ok('fles erin',g.evaluate("Uitrusting.vol()")==n+1);g.locator('#bplan .pzi [data-min]').tap();ok('fles eruit',g.evaluate("Uitrusting.vol()")==n)
    if R:g.evaluate("history.back()");g.wait_for_timeout(400);ok('terugknop gaat eerst naar de tocht',g.evaluate("Plan.aan&&!!bplan.querySelector('[data-tocht]')"))
-   g.locator('#bplan [data-tab="2"]').tap();kijk(g,'4meer');g.locator('#bplan [data-tab="0"]').tap()
+   g.locator('#bplan [data-tab="2"]').first.tap();kijk(g,'4meer');g.locator('#bplan [data-tab="0"]').tap()
    # elke wereld in de lijst moet kloppen
    mis=g.evaluate("(K)=>{const f=eval(K),u=[];for(let i=0;i<Plan.lijst.length;i++){bplan.querySelector(`[data-i=\"${i}\"]`).click();const r=f();if(r.length)u.push(Plan.lijst[i].naam+': '+r.join(', '))}return u}",KIJK);ok('alle werelden netjes',not mis,' | '.join(mis[:5]))
    g.evaluate("Smid.s.tk=150");kies(g,'Venus');kijk(g,'5gevaarlijk',900);ok('waarschuwing',g.evaluate("!!bplan.querySelector('.pwaar [data-pak]')&&bplan.querySelector('.pga').classList.contains('zw')"))

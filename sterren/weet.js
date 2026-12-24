@@ -68,7 +68,7 @@ const verz = v => v ? `<p class="wv"><b>${t_('wtVerz')}</b> ${v}</p>` : '';
 const zien = (p, w) => `<div class="wplaat" style="background-image:url(${Plan.beeld(p)})"></div><p>${w.s}</p>${verz(w.v)}${BT.N['z_' + (p.wereld || p.bron)] ? `<p>${t_('z_' + (p.wereld || p.bron))}</p>` : ''}`;
 function buit(p, w, b, uniek) {
   const l = Object.keys(Mineralen.lijst(p)).sort((a, c) => Mineralen.raar(c) - Mineralen.raar(a));
-  return `<p>${Tocht.reden(p)}</p><ul class="wb">${l.map(i => { const q = Mineralen.L[i], r = Mineralen.raar(i), ken = Smid.ken(i), nd = q.s ? Rugzak.nodig(q.s).slice(0, 2) : []; return `<li class="${ken ? '' : 'on'}" style="--r:${Mineralen.RKL[r]}">${ken && b ? `<img src="${Mineralen.plaatje(b, i)}" alt="">` : '<em>?</em>'}<span><b>${steen(i)}</b><small><i>${t_('r_' + r)}</i>${ken ? '' : ` ${t_('wtOnb').toLowerCase()}`}</small><small>${q.s ? `<img src="ic/${q.s}.webp" alt=""> ${t_(q.s)}${nd.length && !BT.en ? `. ${t_('wtVoor', {x: nd.join(', ').toLowerCase()})}` : ''}` : t_('wtVerzam')}</small></span></li>`; }).join('')}</ul>${uniek}`;
+  return `${window.HemelScherm?.dubReden(p) || ''}<p>${Tocht.reden(p)}</p><ul class="wb">${l.map(i => { const q = Mineralen.L[i], r = Mineralen.raar(i), ken = Smid.ken(i), nd = q.s ? Rugzak.nodig(q.s).slice(0, 2) : []; return `<li class="${ken ? '' : 'on'}" style="--r:${Mineralen.RKL[r]}">${ken && b ? `<img src="${Mineralen.plaatje(b, i)}" alt="">` : '<em>?</em>'}<span><b>${steen(i)}</b><small><i>${t_('r_' + r)}</i>${ken ? '' : ` ${t_('wtOnb').toLowerCase()}`}</small><small>${q.s ? `<img src="ic/${q.s}.webp" alt=""> ${t_(q.s)}${nd.length && !BT.en ? `. ${t_('wtVoor', {x: nd.join(', ').toLowerCase()})}` : ''}` : t_('wtVerzam')}</small></span></li>`; }).join('')}</ul>${uniek}`;
 }
 const jr = j => j < 0 ? `${-j} ${t_('wsVC')}` : j;
 const wie = (p, w) => w.r?.length ? `<ol class="wr ${w.r.some(q => q[0] < 0) ? 'vc' : ''}">${w.r.map(([j, q]) => `<li><b>${jr(j)}</b><span>${q}</span></li>`).join('')}</ol>` : `<p>${t_('wtNiemand')}</p>${w.x ? `<p>${w.x}</p>` : ''}`;
@@ -88,7 +88,7 @@ function bol(p, w) {
 // o.uniek en o.gevaar maakt plan.js, want daar staan de regels over je pak
 function kaarten(p, b, o) {
   const w = van(p), K_ = [w.s && !p.gas && ['zien', zien(p, w)], !p.gas && ['buit', buit(p, w, b, o.uniek)], ['wie', wie(p, w)], !p.gas && ['jij', jij(p)], ['bol', bol(p, w)], !p.gas && ['gevaar', o.gevaar]].filter(Boolean);
-  return `<div class="wk"><nav class="wn_" style="--n:${K_.length}">${K_.map(([k], i) => `<button data-krt="${i}" class="${i ? '' : 'nu'}">${t_('wt_' + k)}</button>`).join('')}</nav><div class="wks">${K_.map(([k, h]) => `<article data-k="${k}"><h3>${t_('wtk_' + k)}</h3>${h}</article>`).join('')}</div></div>`;
+  return `<div class="wkrt"><nav class="wn_" style="--n:${K_.length}">${K_.map(([k], i) => `<button data-krt="${i}" class="${i ? '' : 'nu'}">${t_('wt_' + k)}</button>`).join('')}</nav><div class="wks">${K_.map(([k, h]) => `<article data-k="${k}"><h3>${t_('wtk_' + k)}</h3>${h}</article>`).join('')}</div></div>`;
 }
 // welke kaart staat voor? De wereldbol laadt en draait pas als je hem ziet
 function voor(e) { const q = e.querySelector('.wks'); if (!q) return; const i = round(q.scrollLeft / max(1, q.clientWidth)); e.querySelectorAll('.wn_ button').forEach((b, j) => b.classList.toggle('nu', j === i)); q.querySelectorAll('article').forEach((a, j) => { const g = a.querySelector('.wbol'); if (g) { if (j === i && !g.style.getPropertyValue('--b')) g.style.setProperty('--b', `url(${g.dataset.tex})`); g.classList.toggle('draait', j === i); } }); }

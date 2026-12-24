@@ -115,8 +115,10 @@ function planBij(e, l, k) {
   // één kort label bovenin het beeld. Het verhaal van die planeet zit achter Meer
   const p = l[k], in_ = e.querySelector('.pin'); if (!p || !in_ || p.alarm || p.gas || +in_.dataset.t > 0 || !H.dubbel(p)) return; const d = document.createElement('div'); d.className = 'hplan'; d.innerHTML = ic('ster') + t_('hePlanK'); in_.append(d);
 }
+// waarom het vandaag dubbel is: één zin bovenaan de kaart Buit (weet.js)
+const dubReden = p => { if (!App || !p || p.gas || p.alarm || !H.dubbel(p)) return ''; const o = H.ding(p), q = o && H.boven(o); return q ? `<p class="wdub">${ic('ster')}<span>${t_(q.nu ? 'hePlanNu' : 'hePlanVan', {o: naam(o), t: klok(q.van)})}</span></p>` : ''; };
 const klant = w => H.thuisOp(w) ? `<p class="hkl">${ic('ster')}${t_(H.thuisNu(w) ? 'heKlantNu' : 'heKlant')}</p>` : H.factor(w) > 1 ? `<p class="hkl">${ic('ster')}${t_('heKlantR')}</p>` : '';
 const kalRegel = q => H.telt(q) ? `<p class="hkalr">${ic('licht')}<span>${t_('heKal')}</span></p>` : '', hint = k => t_('hv_' + k);
-return {begin(a) { App = a; H.begin(a); }, info, gescand, doe, klik, chip, terug, basisOpen, feest, naPlan, tikGrond, tikMooi, telescoop, echtKnop, paneelHemel, avondBlok, binnenKnop, boek, tekenBoek, planBij, klant, kalRegel, hint, naarHemel, kopT, get terugNaar() { return terugNaar; }};
+return {begin(a) { App = a; H.begin(a); }, info, gescand, doe, klik, chip, terug, basisOpen, feest, naPlan, tikGrond, tikMooi, telescoop, echtKnop, paneelHemel, avondBlok, binnenKnop, boek, tekenBoek, planBij, dubReden, klant, kalRegel, hint, naarHemel, kopT, get terugNaar() { return terugNaar; }};
 })();
 window.HemelScherm = HemelScherm;
