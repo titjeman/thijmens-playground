@@ -74,7 +74,26 @@ Cet:['Mira betekent ‘de wonderbaarlijke’. De ster sleept een staart van 13 l
 Aqr:['Hier ligt TRAPPIST-1, een kleine rode ster met zeven planeten die ongeveer zo groot zijn als de aarde.'],
 Cnc:['Een van de planeten hier, 55 Cancri e, is zo heet dat zijn oppervlak waarschijnlijk uit lava bestaat.'],
 Psc:['De zon staat aan het begin van de lente in dit beeld.'],Ari:['Vroeger begon hier de lente. Daarom is Ram het eerste teken van de dierenriem.'],Cap:['Neptunus werd in 1846 vlak bij dit beeld ontdekt.'],Lib:['Het enige beeld van de dierenriem dat geen levend wezen is.'],
-Cru:['Het kleinste van alle 88 beelden. Het staat op de vlaggen van onder andere Australië en Nieuw-Zeeland.'],Cen:['Hier staat Proxima Centauri, na de zon de dichtstbijzijnde ster.'],Sct:['Het schild van de Poolse koning Jan Sobieski, die in 1683 Wenen hielp bevrijden.'],Com:['Het afgeknipte haar van koningin Berenice van Egypte, die echt heeft bestaan.']};
+Cru:['Het kleinste van alle 88 beelden. Het staat op de vlaggen van onder andere Australië en Nieuw-Zeeland.'],Cen:['Hier staat Proxima Centauri, na de zon de dichtstbijzijnde ster.'],Sct:['Het schild van de Poolse koning Jan Sobieski, die in 1683 Wenen hielp bevrijden.'],Com:['Het afgeknipte haar van koningin Berenice van Egypte, die echt heeft bestaan.'],
+Cam:['Ruimtesonde Voyager 1 komt over ongeveer 40.000 jaar in de buurt van een zwakke rode ster in dit beeld. Dichterbij dan 1,6 lichtjaar wordt het niet.'],
+CMi:['Procyon is Grieks voor ‘vóór de hond’. In Nederland komt hij namelijk net iets eerder op dan Sirius, de Hondsster.'],
+CVn:['Hier ligt de Draaikolknevel. In 1845 zag Lord Rosse er met zijn reuzentelescoop als eerste een spiraal in. Pas veel later bleek het een ander sterrenstelsel te zijn.'],
+Crv:['Hier botsen twee sterrenstelsels op elkaar. Ze trekken lange slierten sterren uit elkaar los en heten daarom de Antennestelsels.'],
+Del:['Twee sterren heten hier Sualocin en Rotanev. Lees ze achterstevoren en je krijgt Nicolaus Venator: de Latijnse naam van een sterrenkundige die in 1814 meewerkte aan de catalogus waar ze voor het eerst in stonden.'],
+Eri:['In 1960 luisterde Frank Drake naar Epsilon Eridani, een ster op 10,5 lichtjaar. Het was een van de eerste twee sterren waar iemand met een radiotelescoop naar buitenaards leven zocht.'],
+Hya:['Alphard betekent ‘de eenzame’ in het Arabisch. Er staat geen enkele andere heldere ster in de buurt.'],
+Lac:['BL Lacertae leek jarenlang een ster die van helderheid wisselt. Het is het hart van een ver sterrenstelsel, met een zwart gat dat een straal bijna recht op ons richt.'],
+Lep:['Hier staat R Leporis, een van de roodste sterren die we kennen. De ontdekker vond hem in 1845 op een druppel bloed lijken.'],
+LMi:['In 2007 vond de Nederlandse lerares Hanny van Arkel hier, thuis achter haar computer, een enorme groene gaswolk die niemand kende. Sterrenkundigen noemen hem wereldwijd Hanny’s Voorwerp.'],
+Lyn:['Hier staat een van de verste bolhopen van de Melkweg, op bijna 300.000 lichtjaar. Zijn bijnaam is de Intergalactische Zwerver.'],
+Mon:['In 2002 werd een onbekende ster hier opeens honderdduizenden keren feller dan de zon. Jaren later zag Hubble zijn licht nog door het stof eromheen trekken.'],
+Oph:['Hier staat de Ster van Barnard, op 6 lichtjaar. Geen andere ster schuift zo snel langs de hemel: in 180 jaar ongeveer de breedte van de volle maan.'],
+PsA:['In 2008 dachten sterrenkundigen dat ze bij Fomalhaut een planeet op de foto hadden. Jaren later was hij verdwenen. Waarschijnlijk was het de stofwolk van twee grote brokken die op elkaar knalden.'],
+Ser:['Hier ligt het Object van Hoag: een bijna volmaakte ring van blauwe sterren om een gele kern. Hoe die ring is ontstaan, weet niemand zeker.'],
+Sex:['In dit onopvallende beeld ligt een van de best onderzochte stukjes hemel. Hubble en Webb fotografeerden er honderdduizenden sterrenstelsels.'],
+Sge:['Het is op twee na het kleinste beeld van allemaal. Alleen het Zuiderkruis en het Veulen zijn kleiner.'],
+Tri:['Hier ligt het Driehoekstelsel, na Andromeda en onze Melkweg het grootste stelsel in de buurt. Op een heel donkere plek kun je het met het blote oog zien, op bijna 3 miljoen lichtjaar.'],
+Vul:['Hier ligt de Halternevel, de eerste planetaire nevel die ooit is ontdekt, in 1764. Het is het gas dat een stervende ster heeft weggeblazen.']};
 // wie bedacht het beeld?
 const MAKER={};for(const k of'Aps Cha Dor Gru Hyi Ind Mus Pav Phe TrA Tuc Vol'.split(' '))MAKER[k]='Bedacht door Nederlandse zeelieden. Pieter Dirkszoon Keyser en Frederick de Houtman legden deze zuidelijke sterren rond 1596 vast tijdens de eerste Nederlandse reis naar Indië.';
 for(const k of'Cam Mon Col Cru'.split(' '))MAKER[k]='Op de kaart gezet door Petrus Plancius, een dominee en kaartenmaker uit Amsterdam, rond 1600.';

@@ -309,3 +309,6 @@ Verzoeken van Thijmen van 23 dec. Notities per deel: `game-design/rework/{jager,
 - **Basis** (`plattegrond.js`, `basismerk.js`): plein met vier wijken, symbolen wijken uit.
 - Nieuw in de robot: planinfotest, thuistest, jagersoorttest.
 Nog open: Mars is voor de bot te makkelijk en Europa iets te zwaar (kleine steekproef; regelaar is het vijfde getal in `L` van `jagersoort.js`), basis boven het streefgetal van 200k driehoeken, infopagina's alleen Nederlands, niets op een echte iPhone gemeten.
+
+## Versie 54, bijdrage (24 dec 2026)
+- **Weetjes bij sterrenbeelden** (`BEELDWEET` in `extra.js`): 19 beelden die je (deels) vanuit Nederland ziet, hebben nu een eigen weetje onder "Vertel dit door". De avondtour gebruikt ze ook. Bronnen van zes ervan staan in `BRONNEN.md`; de andere zijn nog niet nagezocht. Nog 35 beelden zonder, vooral zuidelijke.

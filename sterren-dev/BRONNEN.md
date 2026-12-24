@@ -41,3 +41,12 @@ Geschreven uit algemene kennis op 19 dec 2026 en nog niet per zin nagezocht. De 
 | Afstand vandaag (licht) | berekend, getest tegen PyEphem |
 
 **Niet nagezocht, uit algemene kennis of uit werelden.js overgenomen:** Ceres (de NASA-pagina was niet te openen: 9 uur, 950 km, −40° in de zon, Piazzi 1801, Dawn 2015), de breedte van Jupiter aan de hemel van zijn manen, de meeste jaartallen van missies, Apophis 340 meter, snelheid en jaartallen van ruimteschroot, Philae 2014, Robert Innes 1915.
+
+## Weetjes bij sterrenbeelden (`BEELDWEET` in `extra.js`, versie 54)
+- Kleine Leeuw, Hanny's Voorwerp: https://science.nasa.gov/image-article/apod-2011-february-10-hannys-voorwerp/
+- Giraffe, Voyager 1 en Gliese 445: https://www.jpl.nasa.gov/interstellarvoyager/
+- Dolfijn, Sualocin en Rotanev: https://legacy.stardate.org/print/16127
+- Zuidervis, Fomalhaut b: https://esahubble.org/news/heic2006/
+- Lynx, NGC 2419: https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-25
+- Sextant, COSMOS-veld: https://science.nasa.gov/asset/webb/the-cosmos-hubble-acs-field/
+- Nog niet nagezocht: de andere 13 (Kleine Hond, Jachthonden, Raaf, Eridanus, Waterslang, Hagedis, Haas, Eenhoorn, Slangendrager, Slang, Pijl, Driehoek, Vosje).
