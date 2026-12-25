@@ -320,3 +320,4 @@ Verzoek: kritische analyse, sterkere opening, herhaling eruit, nieuwe geluiden o
 - Nieuw in de robot: openingtest, varietest, geluidlooptest, klanktest.
 Botproef per bewoner (3 tochten per keer, dus klein): met kennis bijna overal levend terug op Io, Europa en Mars, op Pluto 1 van 3 bij de IJsduiker. Zonder kennis overleeft op Io en Pluto niemand.
 Nog open: 13 nieuwe keuzemomenten alleen Nederlands, dezelfde grondstoffen per wereld elke keer, temperatuur op plan en landingskaart verschilt, geluid door niemand beluisterd, niets op een echte iPhone gemeten.
+Nagelopen op 280 landingsplekken van 70 sterren: 12 minder mooi (4 steile starts: s:71681/3, s:25336/3, s:45556/3 en camera bij de grond op s:15863/1; de rest een grote plant tussen camera en astronaut bij de bijzondere plek). Oplossen: planten tussen camera en astronaut verbergen, en in `wereldplek.js` een steile start opschuiven.
