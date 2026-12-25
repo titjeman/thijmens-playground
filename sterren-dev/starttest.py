@@ -59,7 +59,7 @@ try:
    if 'put' in k and g.evaluate("Smid.heb('ijs')<1"): d='put'
    if 'robot' in k and g.evaluate("Smid.heb('ijzer')<6") and op[-1:]!=['robot']: d='robot' # wie wil bouwen, haalt eerst zijn ijzer op
    op.append(d);os.environ.get('KIJK') and print(round(time.time()-t0),d,g.evaluate("JSON.stringify([Niveau.nu(),Smid.s.erv,Smid.s.m,Productie.beds().map(q=>q&&Math.round((q.e-Date.now())/1000)),Basis.gekozen,Smid.s.les2])"),flush=True)
-   if d=='oogst kas': dicht(g);g.evaluate("Basis.kijk(BasisWereld.PLAATS.kas[0],BasisWereld.PLAATS.kas[1],30)");rust(g);P=g.evaluate("[0,1,2].map(i=>Basis.bedPunt(i).slice(0,2))");veeg(g,cd,P);g.wait_for_timeout(700)
+   if d=='oogst kas': dicht(g);g.evaluate("Basis.kijk(BasisWereld.PLAATS.kas[0],BasisWereld.PLAATS.kas[1],30)");rust(g);P=g.evaluate("Productie.beds().map((q,i)=>i).filter(i=>i<Productie.bedden()).map(i=>Basis.bedPunt(i).slice(0,2))");veeg(g,cd,P);g.wait_for_timeout(700)
    elif d=='maak kas':
     if g.evaluate("Basis.gekozen!=='kas'"): naar('kas')
     kaarten(g);r=g.evaluate("(()=>{const l=[...bdok.querySelectorAll('[data-rec]:not(:disabled):not(.mis_)')].map(e=>e.dataset.rec);return l.sort((a,b)=>Productie.heb(Productie.uitVan(a))-Productie.heb(Productie.uitVan(b)))[0]})()")
