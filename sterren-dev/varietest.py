@@ -82,7 +82,7 @@ try:
    g=app();r=[];grot=0
    for i,w in enumerate(['p:Mars','p:Moon','m:Europa','s:21421','x:apophis','s:91262','p:Mars','x:barnard','s:24436','s:27989','m:Io','p:Mars','s:21421','s:21421','s:91262','x:apophis','p:Pluto','m:Titan','s:24436','x:eris']):
     land(g,w,12+i,'expeditie');u=g.evaluate("[Veld.v.dk.filter(q=>q.s==='keus').map(q=>q.q.n),Veld.v.ex.K?+!!Veld.v.ex.K.in_:null,Veld.v.ex.K?Veld.v.ex.K.V.length:0]");r.append(u);weg(g)
-   dub=[(i,k) for i in range(len(r)) for j in range(max(0,i-4),i) for k in r[i][0] if k in r[j][0]];ok('geen keuzemoment twee keer binnen vijf landingen',not dub,dub);ok('elke landing heeft er minstens een',all(x[0] for x in r),[len(x[0]) for x in r]);k=[x[1] for x in r if x[1] is not None];ok(f'een grot in {sum(k)} van {len(k)} landingen',.15<sum(k)/len(k)<.75,k);ok('zonder grot is er een klus meer',all(x[2]>=2+(not x[1]) for x in r if x[1] is not None),r)
+   ok('geen keuzekaartjes met een kans meer, alleen de tunnel',all(k=='Een gat in de grond' for x in r for k in x[0]),r);k=[x[1] for x in r if x[1] is not None];ok(f'een grot in {sum(k)} van {len(k)} landingen',.15<sum(k)/len(k)<.75,k);ok('zonder grot is er een klus meer',all(x[2]>=2+(not x[1]) for x in r if x[1] is not None),r)
    n=g.evaluate("(()=>{const c={};for(const o of __sterren.App.sterren.slice(0,72)){const p=Smid.plek({n:o.naam,ster:o,o});if(p){const k=Keuzes.plek(p)?.k||'boog';c[k]=(c[k]||0)+1}}return c})()");ok(f'bijzondere plek bij 72 sterren: {n}',len(n)==6 and max(n.values())<30,n);g.context.close()
   if 'zelden' in DEEL:
    for w,k in[('s:71683','kudde'),('p:Mars','donker'),('x:vesta','sonde'),('m:Europa','mens')]:

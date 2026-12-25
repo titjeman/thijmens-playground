@@ -42,6 +42,11 @@ try:
   r=g.evaluate("(()=>{const s=Veld.v,z=s.ov.zones.find(q=>!q.weg);if(!z)return null;zet(z.x-z.r-1,z.z,z.x,z.z);vger.children[1].click();zet(z.x-z.r-14,z.z);const n=s.dk.length;st(4.5);return{weg:!!z.weg,erbij:s.dk.length-n}})()");ok('een lading breekt dun ijs open',r is None or r['weg'] and r['erbij']>=1,r);g.context.close()
   g=app({'vl':6,'grk':['lading','lijn']},'p:Mars','expeditie',4242,False);r=g.evaluate("(()=>{const s=Veld.v,e=s.ex;s.komt=0;s.ov.weer=1e9;s.duur=1e6;e.v0=0;let t=0;while(!(e.fz>=3)&&t++<150)st(1);if(!e.J||!e.J.length)return null;const j=e.J[0];j.st='zoekt';j.t=9;const x=30,z=30;zet(x,z,x+9,z);j.x=x+30;j.z=z+30;vger.children[0].click();const o=s.ger.o[0],X=o.x,Z=o.z;zet(-20,-20);st(3.6);const d0=Math.hypot(j.x-X,j.z-Z);const lok=!!j.lok;st(5);return{fz:e.fz,lok,d0,d1:Math.hypot(j.x-X,j.z-Z)}})()");ok('wat jaagt gaat op de knal af',r is None or r['lok'] and r['d1']<r['d0'],r);g.context.close()
   g=app({'vl':6},'m:Titan','blij');ok('vrolijke wereld houdt zijn eigen spel',g.evaluate("!!Veld.v.bl&&!Veld.v.lees&&vger.hidden"));g.context.close()
+  # ---- niets raakt de twee knoppen, ook op de kleinste telefoon met alles in beeld
+  g=app({'vl':6});
+  for bw,bh in((667,375),(844,390)):
+   g.set_viewport_size({'width':bw,'height':bh});g.wait_for_timeout(300);r=g.evaluate("(()=>{const s=Veld.v;s.ex.v0=1e9;zet(20,20);st(.3);vger.hidden=false;vdoe.hidden=false;vdoe.textContent='Zwaveldioxiderijp loshakken';vlamp.hidden=false;const R=e=>e.getBoundingClientRect(),raak=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2,u=[];for(const k of vger.children)for(const e of[vdoe,vlamp,vscan,vspring,vstok,vnood,vpakk,vtas_])if(e.offsetParent&&raak(R(k),R(e)))u.push(e.id);return u})()");ok(f'knoppen vrij op {bw}',not r,r)
+  g.context.close()
   # ---- oude en rare opslag, alle soorten werelden
   for S in({'vl':9,'prk':[1],'grk':'x','grg':7},{'vl':9,'prk':{'Mars':3,'x':{'w':15}},'grk':['lijn','lijn','weg']}): g=app(S);ok('rare opslag',g.evaluate("Veld.v.pr.l.length===4&&Veld.v.ger.k.length===2&&Veld.v.ger.k[0]!==Veld.v.ger.k[1]"));g.context.close()
   for w in['p:Moon','p:Mercury','p:Venus','m:Io','m:Titan','m:Callisto','p:Pluto','x:enceladus','x:ceres','x:bennu','x:psyche','s:21421','s:65474','s:91262']:

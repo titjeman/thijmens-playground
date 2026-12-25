@@ -87,12 +87,12 @@ const IJS = [0xf2f8fc, 0x86b4cc], W = {
   Pluto: [['lemmet', 80, 1.4, 4.4, 'ijs', [0xf4ecdf, 0x9a7a68], {kl: 1, zelfde: 1, d: .5}], ['zoutberg', 16, 1, 2.8, 'steen', [0x8a3a22, 0x4a1c10]], ['schots', 26, 1.2, 4, 'ijs', [0xe8eef4, 0x8aa0b4], {d: .7}]]
 };
 const LEVEN = [ // zes soorten bossen; welke het wordt hangt van de ster af
-  [['parasol', 40, 3.4, 8.5, {d: .1, kl: 1, wijd: 1}], ['varen', 90, .8, 1.9, {kl: 1}], ['gras', 380, .5, 1.2, {kl: 1, ver: 62}], ['hoed', 22, 1, 2.6, {d: .14}], ['ribben', 3, 2.2, 3.6, {zand: 1}]],
+  [['parasol', 30, 3.4, 8.5, {d: .1, kl: 1, wijd: 1}], ['varen', 90, .8, 1.9, {kl: 1}], ['gras', 380, .5, 1.2, {kl: 1, ver: 62}], ['hoed', 22, 1, 2.6, {d: .14}], ['ribben', 3, 2.2, 3.6, {zand: 1}]],
   [['krul', 46, 2.4, 6.5, {d: .12, kl: 1, wijd: 1}], ['koraal', 60, .9, 2.4, {kl: 1}], ['knol', 60, .8, 1.8, {kl: 1}], ['gras', 240, .4, 1, {kl: 1, ver: 62}], ['ribben', 7, 2, 4.4, {zand: 1}], ['tafel', 12, 1.6, 4.4, {d: .82, steen: 1}], ['hoodoo', 10, 2, 5, {d: .3, kl: 1, steen: 1}]],
   [['hoed', 54, 1.8, 6, {d: .13}], ['krul', 26, 1.4, 3.4, {kl: 1, wijd: 1}], ['varen', 70, .7, 1.6, {kl: 1}], ['gras', 300, .5, 1.1, {kl: 1, ver: 62}], ['boog', 4, 3.4, 6, {poort: 1, steen: 1}]],
   [['waaier', 46, 2.8, 7, {d: .12, kl: 1, wijd: 1}], ['knol', 50, .7, 1.7, {kl: 1}], ['gras', 380, .5, 1.3, {kl: 1, ver: 62}], ['koraal', 30, .8, 2, {}], ['splinter', 16, 1.4, 3.6, {d: .6, steen: 1}]],
   [['koraal', 60, 1.6, 4.6, {kl: 1, d: .1}], ['hoed', 30, 1, 3, {d: .13}], ['varen', 70, .7, 1.6, {kl: 1}], ['gras', 300, .4, 1, {kl: 1, ver: 62}], ['ribben', 3, 2, 4, {zand: 1}]],
-  [['waaier', 24, 2.6, 6, {d: .12, kl: 1, wijd: 1}], ['parasol', 24, 3, 7, {d: .1, kl: 1, wijd: 1}], ['krul', 24, 1.2, 3, {kl: 1, wijd: 1}], ['gras', 340, .5, 1.2, {kl: 1, ver: 62}], ['knol', 40, .7, 1.6, {kl: 1}], ['ribben', 2, 2, 3.4, {zand: 1}]]];
+  [['waaier', 19, 2.6, 6, {d: .12, kl: 1, wijd: 1}], ['parasol', 18, 3, 7, {d: .1, kl: 1, wijd: 1}], ['krul', 24, 1.2, 3, {kl: 1, wijd: 1}], ['gras', 340, .5, 1.2, {kl: 1, ver: 62}], ['knol', 40, .7, 1.6, {kl: 1}], ['ribben', 2, 2, 3.4, {zand: 1}]]];
 const PAL = { // [donker, licht, stam, gloed]: groen bij een gewone ster, bijna zwart bij een koele, roodgeel bij een felle
   ster: [[0x1f4a22, 0x8ab44a, 0x4a3a28, 0x7dffc8], [0x14443f, 0x5cb09a, 0x3c3a34, 0xb8ff7a]], rood: [[0x140c16, 0x5c2a4c, 0x1c1214, 0xff5a7a], [0x100f1c, 0x3a3468, 0x18141c, 0xff9a4a]], blauw: [[0x7a2a1a, 0xe89a3e, 0x4a2a22, 0x6ad8ff], [0x5c1c3a, 0xe0688a, 0x3a2030, 0x9affea]]};
 
