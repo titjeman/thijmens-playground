@@ -57,10 +57,16 @@ function open() {
 }
 function naar(k) { const p = G.plekVan(k); Basis.paneel('pad'); if (p) Plan.kies(p.naam); }
 
+// in het begin: wat er nu op je basis kan, en waarvoor (begin.js). Loopt alles al, dan wijst de balk naar je volgende tocht
+function stapDoel(q) {
+  if (!q) return null; const {naam, cap, bNaam} = BasisPaneel; if (q.d === 'bouw') return {s: 'g', k: q.k, t: t_(Smid.geb(q.k) || Werf.niveau(q.k) ? 'bgVer' : 'dlBouw', {n: bNaam(q.k)}), doe: () => q.k === 'silo' ? Basis.paneel('silo') : Basis.kies(q.k)};
+  const a = q.d === 'lever' ? t_('dlLever') : q.d === 'put' ? t_('bgPut') : t_({oogst: q.w === 'kas' ? 'bgOogst' : 'bgHaal', plant: 'bgPlant', maak: 'bgMaak', bak: 'bgBak', koop: 'bgKoop'}[q.d], {n: naam(q.k)});
+  return {s: 'ic', k: q.k, t: q.voor ? t_('bgVoor', {a, g: bNaam(q.voor).toLowerCase()}) : a, doe: () => q.d === 'koop' ? Basis.paneel('silo') : (Basis.kies(q.d === 'lever' ? 'bord' : q.d === 'put' ? 'ijsput' : q.d === 'bak' ? 'robot' : q.w), q.d === 'plant' && Basis.zaai(q.r))};
+}
 // ---------------------------------------------------------------- één volgend doel, altijd zichtbaar. bouwbaar: het gebouw dat nu kan
 function doel(bouwbaar) {
   const S = Smid.s, l = S.les2 | 0; if (S.op1 && l === 0) return {s: 'ic', k: 'zuurstof', t: t_('dlOogst'), doe: () => Basis.kijk(W.PLAATS.kas[0], W.PLAATS.kas[1], 32)}; if (S.op1 && l === 1) return {s: 'ic', k: 'zuurstof', t: t_('dlPlant'), doe: () => Basis.kies('kas')}; if (l === 2 || l === 3) return {s: 'ic', k: 'pakket', t: t_('dlLever'), doe: () => Basis.kies('bord')}; if (!S.op1 && l < 4) return null;
-  if (bouwbaar && S.vl > 1) return {s: 'g', k: bouwbaar, t: t_('dlBouw', {n: BasisPaneel.bNaam(bouwbaar)}), doe: () => Basis.kies(bouwbaar)}; const v = G.volgende(), p = v && G.plekVan(v); if (!p) return null; return {s: 'w', k: v, p, t: t_('dlToon', {n: G.naam(v)}), doe: () => S.op1 && S.vl === 1 ? $('bpad').click() : naar(v)};
+  if (bouwbaar && S.vl > 1) return {s: 'g', k: bouwbaar, t: t_('dlBouw', {n: BasisPaneel.bNaam(bouwbaar)}), doe: () => Basis.kies(bouwbaar)}; { const q = S.vl > 1 && Begin.vroeg() ? stapDoel(Begin.stap()) : null; if (q) return q; } const v = G.volgende(), p = v && G.plekVan(v); if (!p) return null; return {s: 'w', k: v, p, t: t_('dlToon', {n: G.naam(v)}), doe: () => S.op1 && S.vl === 1 ? $('bpad').click() : naar(v)};
 }
 return {zet, tik, komt, klaar, raak, tikOp, open, get uit() { return uit; }, doel, get bezig() { return !!m; }, get m() { return m; }, get plek() { return plek; }};
 })();

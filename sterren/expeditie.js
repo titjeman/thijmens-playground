@@ -33,7 +33,7 @@ function postmodel() { const g = new T.Group(), zt = (a, m, x, y, z) => { const 
 
 // ---------------------------------------------------------------- begin van een landing
 function begin(s, T_, b_) {
-  T = T_; b = b_; wis(); Bewoner.kies(s, s.p); Zelden.kies(s); const p = s.p, z = zwaarte(p), Z = p.wereld === 'Venus' ? {...ZWAAR[0], van: 34, tot: 46, tijd: 26, fles: 2, post: 2} : ZWAAR[z]; // op Venus gaat je koeling snel op s.ex = null; if ((Smid.s.vl || 0) < 1 && !Smid.s.kern) return null;
+  T = T_; b = b_; wis(); if (s.tocht === 'blij') { Jagers.zetT(T); Afloop.zetT(T); Roep.nieuw(s); const e = s.ex = {z: zwaarte(s.p), Z: ZWAAR[0], x: 0, y: 0, nr: 0, fase: 9, peil: [], nest: [], stormen: [], vast: [], donker: 0, lief: 1, klaarV: 1, eng: 1, k: 0, bl: new T.PointLight(0xffb45a, 0, 20, 1.6)}; s.S.add(e.bl); return e; } Bewoner.kies(s, s.p); Zelden.kies(s); const p = s.p, z = zwaarte(p), Z = p.wereld === 'Venus' ? {...ZWAAR[0], van: 34, tot: 46, tijd: 26, fles: 2, post: 2} : ZWAAR[z]; // op Venus gaat je koeling snel op s.ex = null; if ((Smid.s.vl || 0) < 1 && !Smid.s.kern) return null;
   const e = s.ex = {z, Z, x: 0, y: 0, nr: 0, fase: 0, peil: [], diep: 0, vast: Eigen.heeft('stilleboor') ? [] : [...Z.vast], fles: Z.fles, jager: (Smid.s.vl || 0) > 1 && s.tocht !== 'eerste' && !Soorten.lief(p) && !s.bew?.dreig, lief: Soorten.lief(p) ? 1 : 0, klaarV: Soorten.lief(p) ? 1 : 0, eng: 1, nest: [], donker: 0, storm: null, stormen: z === 0 ? [] : [.22, .6], k: 0};
   if (!(LUCHTLOOS.includes(p.wereld || p.bron) || p.k === 'puin' || STOF.includes(p.wereld))) e.stormen = [];
   if (z === 0 && (Smid.s.kernen || 0) < 1) e.stormen = []; e.stof0 = e.stormen.length > 0; // de allereerste kern is om het te leren
@@ -90,7 +90,7 @@ function binnen(s) {
 
 // ---------------------------------------------------------------- elke tel
 function tik(s, dt, n, dicht, sn, klap) {
-  const e = s.ex; if (!e) return; if (n - (e.ht || 0) > 160) { e.ht = n; scherm(s); } if (dicht || s.af) return; Jagers.schimTik(s, dt, n); Eigen.tik(s, dt, n); s.stelt?.(dt, n); if (!e.jager) Schaal.stofTik(s, dt); Dieren.tik(s, dt, n); Afloop.tik(s, dt, n); Bewoner.tik(s, dt, n, dicht); Zelden.tik(s, dt, n); Dekking.tik(s, dt); s.flik = max(0, (s.flik || 0) - dt); if (e.vertrek > 0) vertrek(s, e, dt); if (e.K) Klussen.regie(s, e, dt, n, sn); Klussen.tik(s, e, dt); if (s.tun) { if (s.tun.grot && e.jager) { e.k += dt; Jagers.tik(s, e, dt, n, sn, klap); grotlamp(s, e, n); } return; }
+  const e = s.ex; if (!e) return; if (s.bl) { if (!dicht && !s.af) { Blij.tik(s, dt, n); Afloop.tik(s, dt, n); } return; } if (n - (e.ht || 0) > 160) { e.ht = n; scherm(s); } if (dicht || s.af) return; Jagers.schimTik(s, dt, n); Eigen.tik(s, dt, n); s.stelt?.(dt, n); if (!e.jager) Schaal.stofTik(s, dt); Dieren.tik(s, dt, n); Afloop.tik(s, dt, n); Bewoner.tik(s, dt, n, dicht); Zelden.tik(s, dt, n); Dekking.tik(s, dt); s.flik = max(0, (s.flik || 0) - dt); if (e.vertrek > 0) vertrek(s, e, dt); if (e.K) Klussen.regie(s, e, dt, n, sn); Klussen.tik(s, e, dt); if (s.tun) { if (s.tun.grot && e.jager) { e.k += dt; Jagers.tik(s, e, dt, n, sn, klap); grotlamp(s, e, n); } return; }
   e.k += dt; langer(s, e); for (const q of e.nest) if (q.weg && !q.ng) { q.ng = 1; if (e.jager && !Bezig.heeft('toon')) { Klank.dreun(.8); Jagers.hoor(e, s.x, s.z, 85); for (const j of e.J) if (e.soort.zin === 'kijk' && j.st === 'rust') j.t = 0; } } const bijB = e.g ? hypot(e.x - s.x, e.y - s.z) : 99, bijL = hypot(s.x, s.z) < 7;
   if (e.g) {
     const g = e.g; if (e.fase === 2 && e.aan) {

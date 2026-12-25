@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest, hemeltest, tiktest, reustest, klanttest, meldingtest, standtest, plantest, planinfotest, thuistest, jagersoorttest, openingtest, varietest, geluidlooptest, klanktest, beeldtest, regels]
+        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest, hemeltest, tiktest, reustest, klanttest, meldingtest, standtest, plantest, planinfotest, thuistest, jagersoorttest, greeptest, beesttest, blijtest, starttest, openingtest, varietest, geluidlooptest, klanktest, beeldtest, regels]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,7 +29,7 @@ jobs:
           cp -r sterren /tmp/app
           if [ "${{ matrix.test }}" != versietest ]; then pip install --quiet --break-system-packages playwright pillow ephem numpy scipy matplotlib; google-chrome --version; fi
           # deze machine heeft geen grafische kaart. Tests die naar het beeld kijken tekenen echt, de rest slaat alleen het tekenen over
-          case "${{ matrix.test }}" in versietest|regels|geluidlooptest|klanktest|beeldtest|rooktest|eerstelandingtest|standtest|fouttest|oudtest) ;; *) python3 sterren-dev/zonderbeeld.py /tmp/app ;; esac
+          case "${{ matrix.test }}" in versietest|regels|beesttest|blijtest|greeptest|geluidlooptest|klanktest|beeldtest|rooktest|eerstelandingtest|standtest|fouttest|oudtest) ;; *) python3 sterren-dev/zonderbeeld.py /tmp/app ;; esac
       - name: Test
         run: |
           draai() {
