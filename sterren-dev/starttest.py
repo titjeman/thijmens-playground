@@ -57,6 +57,7 @@ try:
    if not k: g.wait_for_timeout(500);continue
    d=k[0] if not any(q=='bouw' for q in k) else 'bouw'
    if 'put' in k and g.evaluate("Smid.heb('ijs')<1"): d='put'
+   if 'robot' in k and g.evaluate("Smid.heb('ijzer')<6") and op[-1:]!=['robot']: d='robot' # wie wil bouwen, haalt eerst zijn ijzer op
    op.append(d);os.environ.get('KIJK') and print(round(time.time()-t0),d,g.evaluate("JSON.stringify([Niveau.nu(),Smid.s.erv,Smid.s.m,Productie.beds().map(q=>q&&Math.round((q.e-Date.now())/1000)),Basis.gekozen,Smid.s.les2])"),flush=True)
    if d=='oogst kas': dicht(g);g.evaluate("Basis.kijk(BasisWereld.PLAATS.kas[0],BasisWereld.PLAATS.kas[1],30)");rust(g);P=g.evaluate("[0,1,2].map(i=>Basis.bedPunt(i).slice(0,2))");veeg(g,cd,P);g.wait_for_timeout(700)
    elif d=='maak kas':
@@ -71,10 +72,13 @@ try:
    elif d=='lever': naar('bord');q=g.locator('#bdok [data-lev]:not(:disabled)').first;q.count() and (q.scroll_into_view_if_needed(),q.tap());g.wait_for_timeout(700)
    elif d=='bouw':
     q=g.evaluate("Object.keys(Smid.BOUW).filter(k=>!Smid.geb(k)&&!Smid.BOUW[k].op&&!Werf.waarom(k))[0]");naar(q);e=g.locator(f'#bdok [data-wf={q}]');e.count() and (e.scroll_into_view_if_needed(),e.tap());g.wait_for_timeout(500);dicht(g)
-   elif d=='robot': dicht(g);kaarten(g);q=g.evaluate("(()=>{const r=BasisWereld.robot.position;Basis.kijk(r.x,r.z,34);return 1})()");rust(g);tik(g,g.evaluate("(()=>{const r=BasisWereld.robot.position;return Basis.g.punt(r.x,.9,r.z)})()"));g.wait_for_timeout(600)
+   elif d=='robot':  # hij loopt rond: alleen tikken als hij vrij in beeld staat, anders even wat anders kijken
+    dicht(g);kaarten(g);g.evaluate("(()=>{const r=BasisWereld.robot.position;Basis.kijk(r.x,r.z,34)})()");rust(g);x,y=g.evaluate("(()=>{const r=BasisWereld.robot.position;return Basis.g.punt(r.x,.9,r.z).slice(0,2)})()")
+    if g.evaluate("([x,y])=>document.elementFromPoint(x,y)?.id==='bcv'",[x,y]): tik(g,[x,y])
+    g.wait_for_timeout(600);g.evaluate("Plan.aan") and print('     let op: het plan ging open',flush=True)
    else:
     q=d.split()[1];naar(q)
-    if d.startswith('maak'): e=g.locator('#bdok [data-rec]:not(:disabled)').first;e.count() and (e.scroll_into_view_if_needed(),e.tap());g.wait_for_timeout(300)
+    if d.startswith('maak'): e=g.locator('#bdok [data-rec=plaat]:not(:disabled)') if q=='smelter' and g.evaluate("Productie.heb('plaat')<3") else g.locator('#bdok [data-rec]:not(:disabled)').first;e.count() and (e.scroll_into_view_if_needed(),e.tap());g.wait_for_timeout(300)
    kijkt()
   kijkt();sh(g,'b_derde');ok('het gekozen gebouw staat altijd in beeld',not slecht,str(slecht))
   for k in g.evaluate("['kas','ijsput','bord','koepel',...['smelter','keuken'].filter(k=>Smid.geb(k)&&Werf.werkt(k)&&!Productie.klaar(k).length)]"):
