@@ -12,3 +12,4 @@
 .gerk span{font:600 14px/1.1 "Instrument Sans",sans-serif;hyphens:auto;overflow-wrap:anywhere}.gerk button[aria-pressed=true]{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 17%,#0c1a1e)}
 /* Thuis: de vier vondsten van deze plek, gekleurd of nog een schim */
 .prs{display:flex;align-items:flex-end;justify-content:center;gap:16px;padding:4px 0 12px}.prs .nee{opacity:.55;stroke-dasharray:4 3}.prs .oud{opacity:.4}.prs .ja{filter:drop-shadow(0 0 7px #ffffff66)}
+#vpijl .stip.wijs{width:16px;height:16px;border-width:3px;box-shadow:0 0 12px var(--k)}

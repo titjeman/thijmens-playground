@@ -4,7 +4,7 @@ const {sqrt, hypot, round, max, min, abs} = Math;
 // zon en schaduw in graden, rho = dichtheid van de lucht (kg per m3; op aarde 1,2)
 const M = {
   Moon: [120, -130, 0], Mercury: [430, -170, 0], Venus: [465, 465, 65], Mars: [5, -60, .02], Io: [-145, -165, 0], Europa: [-150, -185, 0],
-  Ganymede: [-120, -170, 0], Callisto: [-115, -175, 0], Titan: [-179, -179, 5.4], Pluto: [-226, -236, 0], enceladus: [-190, -205, 0], ceres: [-40, -120, 0],
+  Ganymede: [-120, -170, 0], Callisto: [-115, -175, 0], Titan: [-179, -179, 5.4], Pluto: [-226, -236, 0], enceladus: [-190, -205, 0], ceres: [-40, -120, 0], miranda: [-190, -213, 0],
   puin: [80, -70, 0], ijs: [-70, -150, 0], ster: [28, 6, 1.2], rood: [74, 38, .9], blauw: [145, 70, .6], rest: [-40, -180, 0], wit: [-40, -180, 0], kilo: [-40, -180, 0], nevel: [-200, -220, 0],
 };
 // bij een verre ster is alles verzonnen, maar elke ster houdt altijd dezelfde waarden

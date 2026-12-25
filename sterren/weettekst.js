@@ -62,6 +62,11 @@ ceres: {n: 'Ceres', k: ['Dwergplaneet tussen Mars en Jupiter', 'Dwarf planet bet
  s: ['De zoutvlek in de krater Occator. Zout water kwam omhoog, verdampte, en liet deze witte korst achter.', 'The salt spot in Occator crater. Salty water welled up, evaporated and left this white crust.'],
  r: [[1801, 'Giuseppe Piazzi ontdekt hem', 'Giuseppe Piazzi discovers it'], [2015, 'Dawn komt aan en blijft voorgoed', 'Dawn arrives and stays for good']],
  x: ['Ceres heette eerst een planeet, toen een planetoïde en nu een dwergplaneet.', 'Ceres was called a planet first, then an asteroid, and now a dwarf planet.']},
+miranda: {n: 'Miranda', k: ['Maan van Uranus', 'Moon of Uranus'], z: ['Hier staat Verona Rupes, een van de hoogste kliffen die we kennen.', 'Home of Verona Rupes, one of the tallest cliffs we know.'],
+ f: [['berg', '5-20 km', '5-20 km', 'hoog, denken we', 'high, we think'], ['klok', '12 min', '12 min', 'duurt een val naar beneden', 'to fall to the bottom'], 'S', ['maat', '470 km', '470 km', 'breed', 'wide'], ['dag', '1,4 dagen', '1.4 days', 'duurt één rondje Uranus', 'to circle Uranus once'], 'L'],
+ s: ['Licht ijs met diepe groeven en een rand die zomaar kilometers omlaag gaat. Uranus hangt er ruim veertig keer zo breed als onze maan.', 'Bright ice with deep grooves and an edge that simply drops for kilometres. Uranus hangs there more than forty times as wide as our Moon.'], v: ['De glijbaan, de bogen en de Glijbuiken zijn verzonnen. Echt val je er veel langzamer.', 'The slide, the arches and the Bellysliders are made up. In reality you would fall far more slowly.'],
+ r: [[1948, 'Gerard Kuiper ontdekt haar', 'Gerard Kuiper discovers it'], [1986, 'Voyager 2 vliegt langs, als enige tot nu toe', 'Voyager 2 flies past, the only visit so far']],
+ x: ['Miranda is genoemd naar een meisje uit een toneelstuk van Shakespeare.', 'Miranda is named after a girl in a play by Shakespeare.']},
 bennu: {n: 'Bennu', k: ['Planetoïde', 'Asteroid'], z: ['Geen rots maar een losse hoop puin, die nauwelijks aan elkaar hangt.', 'Not a rock but a loose pile of rubble that barely holds together.'],
  f: [['sprong', '1 sprong', '1 jump', 'en je vliegt weg', 'and you float away'], ['maat', '500 m', '500 m', 'breed, een klein dorp', 'wide, a small village'], ['dag', '4,3 uur', '4.3 hours', 'duurt hier één dag', 'is one day here'], ['jaar', '1,2 jaar', '1.2 years', 'duurt één rondje zon', 'to circle the Sun once'], ['doos', '122 gram', '122 grams', 'gruis kwam naar de aarde', 'of grit came back to Earth'], 'L'],
  s: ['Rotsblokken zo groot als huizen die los op elkaar liggen. Alleen een klein beetje zwaartekracht houdt ze bij elkaar.', 'Boulders the size of houses, lying loose on top of each other. Only a tiny bit of gravity holds them together.'], v: ['Je pak houdt je met stuurraketjes aan de grond.', 'In the game, small thrusters in your suit keep you on the ground.'],
@@ -178,6 +183,7 @@ Neptune: {n: 'Neptune', k: ['IJsreus', 'Ice giant'], z: ['De verste planeet, met
 };
 // ---- sterren met een eigen verhaal. De getallen van elke ster rekent weet.js uit
 const WEET_S = {
+71683: {z: ['Een ster als de zon, met een tweede zon ernaast. Overal waar je loopt, heb je twee schaduwen.', 'A star like the Sun, with a second sun beside it. Wherever you walk, you cast two shadows.']},
 21421: {z: ['Het rode oog van de Stier: een oude reus, 45 keer zo breed als de zon.', 'The red eye of Taurus: an old giant, 45 times as wide as the Sun.']},
 27989: {z: ['Een superreus die ooit ontploft. Zet hem bij ons neer en hij slokt Mars op.', 'A supergiant that will explode one day. Put it here and it would swallow Mars.']},
 65474: {z: ['Twee hete blauwe sterren die in vier dagen om elkaar heen razen.', 'Two hot blue stars racing around each other in four days.']},

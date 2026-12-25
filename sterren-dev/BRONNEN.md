@@ -41,3 +41,18 @@ Geschreven uit algemene kennis op 19 dec 2026 en nog niet per zin nagezocht. De 
 | Afstand vandaag (licht) | berekend, getest tegen PyEphem |
 
 **Niet nagezocht, uit algemene kennis of uit werelden.js overgenomen:** Ceres (de NASA-pagina was niet te openen: 9 uur, 950 km, −40° in de zon, Piazzi 1801, Dawn 2015), de breedte van Jupiter aan de hemel van zijn manen, de meeste jaartallen van missies, Apophis 340 meter, snelheid en jaartallen van ruimteschroot, Philae 2014, Robert Innes 1915.
+
+## Blije werelden (blij.js, gaven.js, blijwereld.js), opgezocht 25 december 2026
+
+| Wat | Bron |
+|---|---|
+| Titan: met vleugels aan je pak kun je er waarschijnlijk vliegen; zwaartekracht 14%, −179 °C | planetary.org, What would it be like to stand on the surface of Titan |
+| Enceladus: ongeveer 300 liter per seconde, een olympisch zwembad in een paar uur, pluim ruim 9.600 km | science.nasa.gov, Webb maps surprisingly large plume (30 mei 2023) |
+| Ceres: natriumcarbonaat, keukenzout en ammoniumchloride met water erin; vlekken jonger dan 2 miljoen jaar; pekel op 40 km diep | jpl.nasa.gov, Mystery solved: bright areas on Ceres |
+| Miranda: 470 km, 0,076 m/s², 1,41 dagen, gemiddeld 60 K, Kuiper 1948; Verona Rupes 5 tot 20 km, val van een minuut of twaalf, Voyager 2 in januari 1986 | Wikipedia, Miranda (moon) en Verona Rupes. Hoogte is onzeker, daarom staat er een bereik |
+| Uranus vanaf Miranda ruim veertig keer zo breed als onze maan | berekend: 2·asin(25.362/129.390) = 22,6°, onze maan 0,52° |
+| Bennu: losse korrels, alsof je in een ballenbak stapt; krater van 8 meter na een zacht tikje | nasa.gov, Surprise again! Asteroid Bennu reveals its surface is like a plastic ball pit |
+| Alfa Centauri A en B: 4,34 lichtjaar, 1,08 en 0,91 zon, 79,8 jaar, 11 tot 36 keer aarde-zon, 5 à 6 miljard jaar oud; B is er 5,7 tot 8,6 magnituden zwakker dan A | Wikipedia, Alpha Centauri |
+
+**Uit algemene kennis, niet nagezocht:** luchtdichtheid van Titan (ruim vier keer thuis), methaan als raketbrandstof, ammoniumzout als kunstmest, lichtkring door ijskristallen, rots van duizend ton op Bennu (berekend uit 6·10⁻⁵ m/s²: evenveel kracht als 6 kilo thuis).
+**Verzonnen:** alle dieren, de kleuren van geisers, zout en rotsen, de glijbaan en bogen, de ijslens, de zingbloemen en de planeet bij Alfa Centauri. De beweging is sneller dan echt: een val op Miranda of een sprong op Enceladus duurt in het echt veel langer.

@@ -51,6 +51,7 @@ function spring(s) { const h = min(s.tun ? 1.4 : 6, Metingen.sprong(s.g)) * (s.k
 function wil(s) { if (s.op || s.hop) return true; s.wil = .3; return false; }
 
 function tik(s, dt, o) {
+  if (s.bl) { const q = Blij.fys(s, dt, o); if (q) return q; } // blije werelden bewegen op hun eigen manier
   const {jx, jy, motor, bocht} = o, j = min(1, hypot(jx, jy)), vliegt = s.e?.t === 'vlieg' && !s.op;
   s.wx ??= 0; s.wz ??= 0; s.yv ??= 0; s.hop ??= false; s.wil = max(0, (s.wil || 0) - max(0, dt)); // het eerste beeld kan een fractie terug in de tijd liggen: dat telde als een tik op Spring
   const m = s.decor.meer, inMeer = m && hypot(s.x - m[0], s.z - m[1]) < m[2];
