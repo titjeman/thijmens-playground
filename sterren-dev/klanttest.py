@@ -20,7 +20,7 @@ with sync_playwright() as p:
    if sv:g.add_init_script("localStorage.getItem('sterren.smid')||localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(sv)))
    # de testcomputer haalt maar een paar beelden per tel; tijdens een landing tekenen we daarom niet, de spelklok loopt gewoon door
    g.route('**/veld.js*',lambda r:r.fulfill(body=open(D+'/veld.js').read().replace('ren.render(s.S,s.cam)','window.__zie&&ren.render(s.S,s.cam)'),content_type='text/javascript'))
-   g.goto('http://localhost:8231/');g.wait_for_selector('#start:not([hidden])');s.cd=s.c.new_cdp_session(g);s.w=g.wait_for_timeout;s.e=g.evaluate
+   g.goto('http://localhost:8231/');g.wait_for_selector('#start:not([hidden])');g.evaluate('Opening.nodig=()=>false;0');s.cd=s.c.new_cdp_session(g);s.w=g.wait_for_timeout;s.e=g.evaluate
   def t(s,x,y,i=0):s.cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':i}]});s.cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
   def mid(s,q):return s.e("q=>{const e=typeof q==='string'?document.querySelector(q):q,r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}",q)
   def tik(s,q,keer=1,ms=60):
@@ -56,7 +56,7 @@ with sync_playwright() as p:
    s.e("Veld.v.tas={};Veld.v.kg=0;if(vkaart.hidden)history.back()");s.w(700);s.tik('#vkaart .vk button');s.w(500);ok(2,'met een lege rugzak ver weg: ook dan eerst 45 tellen',s.e("!!Veld.v&&!Veld.v.af&&Veld.v.ov.haal>30"),s.e("!!Veld.v?.af"))
   s.dicht()
  def t3():
-  s=S(save=None).basis();s.tik('#bpad');s.klaar();t0=100;s.weg();s.w(600);s.e("Veld.pak({maanbasalt:4})");s.w(300);s.g.reload();s.g.wait_for_selector('#start:not([hidden])');s.basis()
+  s=S(save=None).basis();s.tik('#bpad');s.klaar();t0=100;s.weg();s.w(600);s.e("Veld.pak({maanbasalt:4})");s.w(300);s.g.reload();s.g.wait_for_selector('#start:not([hidden])');s.e('Opening.nodig=()=>false;0');s.basis()
   ok(3,'na herladen: brandstof terug',s.e("Smid.tank()")>=99,s.e("Smid.tank()"));ok(3,'de eerste landing telt niet als gedaan',s.e("!(Smid.s.vl>0)"),s.e("Smid.s.vl"));ok(3,'niets van die tocht gehouden',not s.e("Smid.heb('ijzer')||Smid.ken('maanbasalt')"),s.e("Smid.s.m"));s.w(1500);ok(3,'de vinger wijst weer naar Op pad',s.e("!bvinger.hidden"));s.foto('3');s.tik('#bpad');s.klaar();ok(3,'en je doet de eerste landing opnieuw',s.e("Veld.v.tocht==='eerste'"),s.e("Veld.v.tocht"));s.dicht()
  def t4():
   for w,h in((844,390),(844,340),(667,375),(393,700)):

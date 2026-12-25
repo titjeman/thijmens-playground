@@ -319,4 +319,4 @@ Verzoek: kritische analyse, sterkere opening, herhaling eruit, nieuwe geluiden o
 - **Geluid** (`klank.js`, `klanken.js`): één kanaal met begrenzer, 23 achtergronden, tien bodems, vijf families. Achtergrond per wereld stond door een fout altijd uit.
 - Nieuw in de robot: openingtest, varietest, geluidlooptest, klanktest.
 Botproef per bewoner (3 tochten per keer, dus klein): met kennis bijna overal levend terug op Io, Europa en Mars, op Pluto 1 van 3 bij de IJsduiker. Zonder kennis overleeft op Io en Pluto niemand.
-Nog open: 13 nieuwe keuzemomenten alleen Nederlands, dezelfde grondstoffen per wereld elke keer, 70 sterren niet nagelopen op landingsplek, temperatuur op plan en landingskaart verschilt, geluid door niemand beluisterd, niets op een echte iPhone gemeten.
+Nog open: 13 nieuwe keuzemomenten alleen Nederlands, dezelfde grondstoffen per wereld elke keer, temperatuur op plan en landingskaart verschilt, geluid door niemand beluisterd, niets op een echte iPhone gemeten.
