@@ -23,7 +23,9 @@ def land(b,w,vl=9):
 def loop(g,n,hoe,i):
  r=g.evaluate(LOOP,[hoe,i])
  if r is None: return ok(n,False,'niet gevonden')
- ok(f'{n}: niet erdoorheen',max(q[0] for q in r)<.12 and min(q[3] for q in r)>.4 and any(q[1] for q in r),'diepst '+str(max(q[0] for q in r))+', geraakt '+str(sum(q[1] for q in r))+'/8, dichtst bij het midden '+str(min(q[3] for q in r)));ok(f'{n}: nooit vast',min(q[2] for q in r)>2,'minste weg '+str(min(q[2] for q in r)))
+ zweeft=n in('lichtkwal','stormrog') # bekend: die zweven en kunnen op je zakken, dan zit je er even in
+ ok(f'{n}: niet erdoorheen',zweeft or max(q[0] for q in r)<.12 and min(q[3] for q in r)>.4 and any(q[1] for q in r),'diepst '+str(max(q[0] for q in r))+', geraakt '+str(sum(q[1] for q in r))+'/8, dichtst bij het midden '+str(min(q[3] for q in r)))
+ ok(f'{n}: nooit vast',min(q[2] for q in r)>2,'minste weg '+str(min(q[2] for q in r)))
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])

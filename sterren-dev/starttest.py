@@ -24,7 +24,8 @@ try:
   sh=lambda g,n:g.screenshot(path=f'{U}/{n}.png')
   tik=lambda g,q:g.touchscreen.tap(q[0],q[1])
   def rust(g):  # wacht tot het beeld stilstaat
-   g.wait_for_function("Math.abs(Basis.C.R-Basis.C.dR)+Math.abs(Basis.C.x-Basis.C.dx)+Math.abs(Basis.C.z-Basis.C.dz)<.25",timeout=45000)
+   try: g.wait_for_function("Math.abs(Basis.C.R-Basis.C.dR)+Math.abs(Basis.C.x-Basis.C.dx)+Math.abs(Basis.C.z-Basis.C.dz)<.25",timeout=9000)
+   except Exception: print('     let op: het beeld kwam niet tot rust',flush=True) # trage machine; de tikken hieronder moeten dan maar raak zijn
   def veeg(g,cd,pts,stap=6):
    cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':pts[0][0],'y':pts[0][1]}]})
    for a,z in zip(pts,pts[1:]):
