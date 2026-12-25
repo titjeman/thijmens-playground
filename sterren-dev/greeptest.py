@@ -11,7 +11,7 @@ srv=subprocess.Popen(['python3','-m','http.server',str(PORT),'-d',K],stderr=subp
 def eis(ok,wat):
     print('ok  ' if ok else 'FOUT',wat,flush=True)
     if not ok:F.append(wat)
-ZET=r"""([wie,rust])=>{const s=Veld.v,e=s.ex;Instel.S.rust=rust;for(const j of e.J||[])s.S.remove(j.g);s.p.bew=s.bew={wie,ind:{f:1,kl:0,km:'',aard:'rustig'}};Jagers.begin(s,e,Veld.T);e.jager=1;e.fz=3;e.kr3=e.k;for(const j of e.J)j.diep=0;s.ov.weer=1e9;e.storm=null;e.lampAan=true;e.lampf=1;e.pak=0;Object.assign(s.ov,{cond:1,ti:21,e:1,dosis:0,heel:1,lek:0});s.o2=1;s.af=false;s.weg_=0;s.dubbel=null;
+ZET=r"""([wie,rust])=>{const s=Veld.v,e=s.ex;Instel.S.rust=rust;if(window.__wie!==wie||window.__e!==e){window.__wie=wie;window.__e=e;for(const j of e.J||[])s.S.remove(j.g);s.p.bew=s.bew={wie,ind:{f:1,kl:0,km:'',aard:'rustig'}};Jagers.begin(s,e,Veld.T)}e.jager=1;e.fz=3;e.kr3=e.k;for(const j of e.J)j.diep=0;s.ov.weer=1e9;e.storm=null;e.lampAan=true;e.lampf=1;e.pak=0;Object.assign(s.ov,{cond:1,ti:21,e:1,dosis:0,heel:1,lek:0});s.o2=1;s.af=false;s.weg_=0;s.dubbel=null;
  const st=n=>{window.__n=(window.__n||s.t)+n;__stap(window.__n)};window.__st=st;
  // een open plek, met de lander in het zicht
  let p=null;for(let i=0;i<400&&!p;i++){const a=i*2.4,r=30+i%14,x=Math.sin(a)*r,z=Math.cos(a)*r;if(!s.blok.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+5)&&Math.abs(s.H(x+2,z)-s.H(x-2,z))<1.2)p=[x,z]}
@@ -31,6 +31,7 @@ try:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader'])
   if DEEL in('regels','alles'):
    g=pagina(b);land(g,'p:Mars');W=g.evaluate("Grepen.WIE");lijst=g.evaluate("Object.keys(Jagers.LIJST)");eis(set(W)==set(lijst),f'alle {len(lijst)} jagers hebben een manier');n=len(set(W.values()));eis(n>=7,f'{n} verschillende manieren');k=sum(v=='gezicht' for v in W.values());eis(k<=4,f'de grote greep in je gezicht is voor {k} jagers');J=g.evaluate("Jacht.WIE");eis(set(J)==set(lijst) and len(set(J.values()))>=5,f'{len(set(J.values()))} spelregels voor de jacht');fl=g.evaluate("Object.entries(Aanloop.WIE).filter(([k,v])=>v.includes('flikker')).map(q=>q[0])");eis(len(fl)<=1,f'flikkerlicht alleen bij {fl}')
+   for x,y in(('roedel','trilloper'),('klemspin','sprinkhaak')):eis(W[x]!=W[y] and J[x]!=J[y],f'{x} en {y} (zelfde lijf) grijpen en jagen anders: {W[x]}/{J[x]} en {W[y]}/{J[y]}')
    R={}
    for w in ALLEEN or lijst:
     for rust in(0,1):
@@ -55,7 +56,7 @@ try:
   if DEEL in('beeld','alles'):
    from PIL import Image,ImageDraw,ImageChops,ImageStat
    PLEK={'gezicht':('roodmantel','s:21421'),'getild':('trilloper','s:91262'),'onder':('ijsduiker','m:Europa'),'slinger':('zonnerad','p:Mercury'),'sleep':('snuffel','p:Mars'),'knip':('wachter','m:Callisto'),'omhuld':('lichtkwal','m:Ganymede'),'zwerm':('scherfzwerm','a:psyche'),'vorst':('vorstganger','p:Pluto'),'spiegel':('spiegelman','s:65474'),'kooi':('klemspin','p:Mars'),'roof':('roedel','s:27989')}
-   MOM={'gezicht':[.2,.5,.8,1.1],'getild':[.6,1.8,3.4,5.2],'onder':[.3,1.4,2.8,4],'slinger':[.3,1.2,2.4,3.8],'sleep':[.4,1.6,3.4,5.6],'knip':[1.1,2.52,3.9,6],'omhuld':[.5,1.6,3.5,6],'zwerm':[1,2.5,4,5.6],'vorst':[1,2.4,3.8,5],'spiegel':[.6,1.3,2.4,3.5],'kooi':[.4,2,4,7],'roof':[.6,1.2,1.9,2.9]}
+   MOM={'gezicht':[.2,.5,.8,1.1],'getild':[.6,1.8,3.4,5.2],'onder':[.3,1.4,2.8,4],'slinger':[.3,1.2,2.4,3.8],'sleep':[.4,1.6,3.4,5.6],'knip':[1.1,2.52,3.9,6],'omhuld':[.5,1.6,3.5,6],'zwerm':[1,2.5,4,5.6],'vorst':[1,2.4,3.8,5],'spiegel':[.6,1.3,2.4,3.5],'kooi':[.8,2.6,4.6,6.6],'roof':[.6,1.2,1.9,2.9]}
    app=None;rij={0:{},1:{}}
    for m,(w,plek) in PLEK.items():
     if ALLEEN and m not in ALLEEN:continue
@@ -64,7 +65,7 @@ try:
      g.evaluate(ZET,[w,rust]);beeld=[];t=0
      for i,T in enumerate(MOM[m]):
       if rust and i%2==0:continue
-      g.evaluate("([a,b])=>{for(let t=a;t<b-1/40&&Veld.v.schrik;t+=1/30)__st(1000/30);window.__teken=1;__st(1000/60);window.__teken=0}",[t,T]);t=T;im=Image.open(io.BytesIO(g.screenshot())).convert('RGB');beeld.append(im)
+      g.evaluate("([a,b])=>{for(let t=a;t<b-1/40&&Veld.v.schrik;t+=1/30){const s=Veld.v,q=s.schrik;if(q.m==='kooi'&&t>2.6)q.kijk+=Math.max(-.03,Math.min(.03,q.g-q.kijk));__st(1000/30)};window.__teken=1;__st(1000/60);window.__teken=0}",[t,T]);t=T;im=Image.open(io.BytesIO(g.screenshot())).convert('RGB');beeld.append(im)
      rij[rust][m]=beeld
     # springt het licht? twintig beelden achter elkaar, klein
     for rust in(0,1):
