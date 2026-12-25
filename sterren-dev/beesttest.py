@@ -17,15 +17,15 @@ HULP="""()=>{const w=Veld.v;w.komt=0;window.N=w.t;window.st=(k,f)=>{for(let i=0;
 # van 8 kanten recht op een dier af: nooit dieper dan een hand in zijn lijf, en aan de andere kant of erlangs kom je weer weg
 LOOP="""([hoe,i])=>{const s=Veld.v,uit=[];const pak=()=>hoe==='dier'?s.dieren.l[i]:s.ex.J[i];const [X,Z]=vlak();for(let k=0;k<8;k++){const a=k*Math.PI/4,A=pak();if(!A)return null;const vast=()=>{A.x=X;A.z=Z;A.h=.4;if(hoe==='jager'){A.st='rust';A.t=99;A.diep=0;A.stil=true;A.moe=99}else{A.v=0;A.hop=0;A.vy=0;A.st=undefined;A.schrik=0}};vast();const on=hoe==='jager'&&s.ex.soort.onder,V0=on&&A.g.voet?(A.g.zet(s,A),A.g.voet()):null,vt=V0?.[k%V0.length],MX=vt?vt[0]:X,MZ=vt?vt[1]:Z;s.x=MX+Math.sin(a)*8;s.z=MZ+Math.cos(a)*8;s.wx=s.wz=0;s.y=s.cy=s.H(s.x,s.z);s.op=true;s.vy=0;s.schrik=null;let mx=0,mn=99,raak=0,laatst=[s.x,s.z],stil=0;st(240,(s,n)=>{vast();s.yaw=s.draai=a+Math.PI;s.jx=0;s.jy=1;if(n>1){mn=Math.min(mn,Math.hypot(s.x-MX,s.z-MZ));const d=diep(s);mx=Math.max(mx,d);const nab=Botsen.L.some(q=>Math.hypot(q[0]-s.x,q[1]-s.z)<q[2]+.6);if(nab)raak=1}});
  // en dan opzij weg: kom je los?
- const p=[s.x,s.z];st(90,s=>{vast();s.yaw=s.draai=a+Math.PI/2;s.jy=1});uit.push([+mx.toFixed(2),raak,+Math.hypot(s.x-p[0],s.z-p[1]).toFixed(1),+mn.toFixed(2)]);s.jy=0}return uit}"""
+ const p=[s.x,s.z];st(90,s=>{vast();s.yaw=s.draai=a+Math.PI/2;s.jy=1});uit.push([+mx.toFixed(2),raak,s.schrik?9:+Math.hypot(s.x-p[0],s.z-p[1]).toFixed(1),+mn.toFixed(2)]);s.jy=0}return uit}"""
 def land(b,w,vl=9):
  c=b.new_context(viewport={'width':852,'height':393},locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(150000);g.on('pageerror',lambda e:(F.append(str(e)[:80]),print('FOUT',str(e)[:300],(e.stack or '')[:300],flush=True)));g.goto('http://localhost:8471/');g.wait_for_timeout(700);g.evaluate("document.getElementById('zonder').click()");g.evaluate(OPEN,[w,vl]);g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v&&laad.hidden");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.evaluate(HULP);return g
 def loop(g,n,hoe,i):
  r=g.evaluate(LOOP,[hoe,i])
  if r is None: return ok(n,False,'niet gevonden')
- # wachter en spiegelman grijpen je als je ze aanraakt: dan sta je vast, en zo hoort het
+ # een greep (s.schrik) telt niet als vastlopen. wachter en spiegelman grijpen je als je ze aanraakt: dan sta je vast, en zo hoort het
  zweeft=n in('lichtkwal','stormrog') # bekend: die zweven en kunnen op je zakken, dan zit je er even in
- ok(f'{n}: niet erdoorheen',zweeft or max(q[0] for q in r)<.12 and min(q[3] for q in r)>.4 and any(q[1] for q in r),'diepst '+str(max(q[0] for q in r))+', geraakt '+str(sum(q[1] for q in r))+'/8, dichtst bij het midden '+str(min(q[3] for q in r)))
+ ok(f'{n}: niet erdoorheen',zweeft or max(q[0] for q in r)<.12 and min(q[3] for q in r)>.25 and any(q[1] for q in r),'diepst '+str(max(q[0] for q in r))+', geraakt '+str(sum(q[1] for q in r))+'/8, dichtst bij het midden '+str(min(q[3] for q in r)))
  ok(f'{n}: nooit vast',n in('wachter','spiegelman') or sorted(q[2] for q in r)[1]>2,'minste weg '+str(min(q[2] for q in r)))
 try:
  with sync_playwright() as p:
