@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest, hemeltest, tiktest, reustest, klanttest, meldingtest, standtest, plantest, planinfotest, thuistest, jagersoorttest, greeptest-regels, greeptest-dood, greeptest-snel, greeptest-beeld, beesttest, 'blijtest-vlieg,spuit', 'blijtest-tuin,klif', 'blijtest-bak,lied', 'blijtest-gaven,oud,plan,verdeling', starttest, openingtest, varietest, geluidlooptest, klanktest, beeldtest, regels]
+        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest, hemeltest, tiktest, reustest, klanttest, meldingtest, standtest, plantest, planinfotest, thuistest, jagersoorttest, greeptest-regels, greeptest-dood, greeptest-snel, greeptest-beeld, beesttest, 'blijtest-vlieg,spuit', 'blijtest-tuin,klif', 'blijtest-bak,lied', 'blijtest-gaven,oud,plan,verdeling', starttest, prenttest, woordentest, 'diepgangtest', openingtest, varietest, geluidlooptest, klanktest, beeldtest, regels]
     steps:
       - uses: actions/checkout@v7
         with:
