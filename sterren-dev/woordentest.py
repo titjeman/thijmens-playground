@@ -45,8 +45,9 @@ try:
    meet('plan','#basis .plan, #bplan, #plan',"Basis.paneel('pad');Plan.kies('Mars')",1500);g.evaluate("Plan.dicht()")
    if wil('uitslag') or wil('landing'):
     g.evaluate("()=>{const A=__sterren.App,o=A.obj['p:Mars'];A.veld(Smid.plek({n:o.naam,w:o.b,o}),{})}");g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");meet('landing-kaart','#vkaart',None,900)
-    g.evaluate("document.querySelector('#vkaart:not([hidden]) .vk button')?.click();Veld.v.komt=0");W(2000);meet('landing-beeld','#veld')
-    g.evaluate("(()=>{const s=Veld.v;for(const i of Object.keys(Mineralen.lijst(s.p)).slice(0,3))s.tas[i]=2;s.kg=4;s.x=0;s.z=6;s.ex.klaarV=1;vterug.click()})()");W(400);g.evaluate("document.querySelector('[data-d=stop]')?.click()");W(400);g.evaluate("document.querySelector('#vkaart:not([hidden]) .vk button')?.click()");meet('uitslag','#uitslag, #vuit, #vkaart',None,1500)
+    g.evaluate("document.querySelector('#vkaart:not([hidden]) .vk button')?.click();Veld.v.komt=0");W(2000);meet('landing-beeld','#veld');MELD=g.evaluate("(()=>{const u=[];for(const k in Kort.MELD){const t=BT.t(k,{n:3,m:9,x:'goud',v:'fles'});Veld.v.meldw(t);u.push([k,t,(t.replace(/\\{\\w+\\}/g,'x').match(/[^ ]+/g)||[]).length,!!vmeld.querySelector('img,svg')])}return u})()") if g.evaluate("typeof Kort!=='undefined'") else []
+    FOUT.extend(f'melding {k} te lang of zonder plaatje: {t}' for k,t,n,p in MELD if n>3 or not p);g.evaluate("Veld.v.meldw(BT.t('tasVol'))");meet('landing-melding','#vmeld',"document.querySelector('#vmeld').hidden=false")
+    g.evaluate("(()=>{const s=Veld.v;for(const i of Object.keys(Mineralen.lijst(s.p)).slice(0,3))s.tas[i]=2;s.kg=4;s.x=0;s.z=6;s.ex.klaarV=1;vterug.click()})()");W(400);g.evaluate("document.querySelector('[data-d=stop]')?.click()");W(400);g.evaluate("document.querySelector('#vkaart:not([hidden]) .vk button')?.click()");meet('uitslag','#vuit',None,1500)
   b.close()
 finally:srv.kill()
 te=0

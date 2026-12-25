@@ -120,3 +120,4 @@ Object.assign(BT.N, {
   pr_dt_buit: ['Maak een landing', 'Make a landing'], pr_dt_puin: ['Haal iets van Bennu', 'Fetch something from Bennu'], pr_dt_ijs: ['Haal water', 'Fetch water'], pr_dt_rood: ['Land bij Aldebaran', 'Land near Aldebaran'], pr_dt_blauw: ['Land bij Spica', 'Land near Spica'], pr_dt_sonde: ['Stuur je sonde', 'Send your probe'], pr_dt_smeed: ['Verbeter iets', 'Upgrade something'], pr_dt_spring: ['Spring ergens anders', 'Jump somewhere else']});
 return {teken, beeld, koepelNaar, uitG, bol, naarW, nodig, stofBij, tegel, waar, loon, DOET, T, opW, vind};
 })();
+window.Prent = Prent;
