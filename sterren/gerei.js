@@ -4,12 +4,12 @@
 // Nieuw stuk: regel in SET, functie in DOE, zo nodig een regel in LOOP. Opslag: Smid.s.grk (de twee die je koos), Smid.s.grg (wat je ooit gebruikte).
 const Gerei = (() => {
 const $ = i => document.getElementById(i), {sin, cos, PI, min, max, hypot, atan2, ceil, round, abs, random} = Math, t_ = BT.t; let T = null;
-Object.assign(BT.N, {ge_lading: ['Springlading', 'Charge'], ge_lijn: ['Lier', 'Winch'], ge_lamp: ['Groeilamp', 'Grow lamp'], ge_ballon: ['Ballon', 'Balloon'], ge_schuim: ['Rotsschuim', 'Rock foam'], ge_kop: ['Kies er twee', 'Pick two']});
+Object.assign(BT.N, {ge_lading: ['Lading', 'Charge'], ge_lijn: ['Lier', 'Winch'], ge_lamp: ['Lamp', 'Lamp'], ge_ballon: ['Ballon', 'Balloon'], ge_schuim: ['Schuim', 'Foam'], ge_kop: ['Kies er twee', 'Pick two']});
 const SET = {
   lading: {n: 3, kl: '#ff8a5a', ic: 'M8 8h8v12H8zM8 12h8M8 16h8M12 8V5c0-2 3-1 4-3M18 1v2M20 4h-2'},
   lijn: {n: 0, kl: '#8fd3ff', ic: 'M12 2v11M12 2a2 2 0 100 .1M6 13c0 9 12 9 12 0M6 13l-2 3M6 13l3 2M18 13l2 3M18 13l-3 2'},
-  lamp: {n: 2, kl: '#ffe08a', ic: 'M8 4h8l3 7H5zM12 11v2M7 21c0-4 5-4 5-7 0 3 5 3 5 7M3 14l2-1M21 14l-2-1'},
-  ballon: {n: 2, kl: '#ff9ad0', ic: 'M12 2a6 6 0 016 6c0 4-4 6-6 8-2-2-6-4-6-8a6 6 0 016-6zM12 16v2M9 18h6v4H9z'},
+  lamp: {n: 2, kl: '#ffe08a', ic: 'M12 22v-9M12 17c-4 0-6-2-6-5 4 0 6 2 6 5M12 15c0-3 2-5 6-5 0 3-2 5-6 5M12 2v3M6 3l1.500 2.500M18 3l-1.500 2.500'},
+  ballon: {n: 2, kl: '#ff9ad0', ic: 'M12 1.500a6 6.500 0 016 6.500c0 3.500-3 6.500-6 6.500S6 11.500 6 8a6 6.500 0 016-6.500zM12 14.500l-1.500 2h3zM12 16.500c-2 2 2 3.500 0 6M9 7c0-1.500 1-2.500 2-2.500'},
   schuim: {n: 3, kl: '#d8cdb8', ic: 'M4 20a4 4 0 010-7 4 4 0 014-6 5 5 0 019 1 4 4 0 013 6 3 3 0 010 6zM9 13h.1M14 11h.1M13 16h.1'}};
 const NAMEN = Object.keys(SET), svg = (k, m = 30) => `<svg viewBox="0 0 24 24" width="${m}" height="${m}" aria-hidden="true"><path d="${SET[k].ic}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const keus = () => { const l = (Array.isArray(Smid.s.grk) ? Smid.s.grk : []).filter((k, i, a) => SET[k] && a.indexOf(k) === i).slice(-2); for (const k of ['lading', 'ballon', 'lijn']) if (l.length < 2 && !l.includes(k)) l.push(k); return l; };
@@ -79,7 +79,7 @@ function tik(s, dt, n) {
   const G = s.ger; if (!G) return; if (!s.tun) { vlucht(s, dt); G.o = G.o.filter(o => !LOOP[o.k](s, o, dt, n)); if (G.fl > 0) { G.fl -= dt * 1.6; if (s.ex?.bl && !s.ex.g) s.ex.bl.intensity = 260 * max(0, G.fl) ** 2; } if (s.sleept) draad(s, G, 1, s.sleept.x, s.sleept.g.position.y + .5, s.sleept.z); else if (G.dr) draad(s, G, 0); }
   G.cd = max(0, G.cd - dt); Pronk.tik(s, dt, n); if (n - (G.ht || 0) > 130) { G.ht = n; knoppen(s); }
 }
-function gebruik(s, k) { const G = s?.ger; if (!G || s.af || s.schrik || s.tun || s.rijdt || s.trek || !G.k.includes(k) || (SET[k].n ? G.n[k] < 1 : G.cd > 0)) return false; if (DOE[k](s) === false) return false; const B = Smid.s.grg && typeof Smid.s.grg === 'object' ? Smid.s.grg : (Smid.s.grg = {}); B[k] = (+B[k] || 0) + 1; (G.nu ??= []).push(k); G.ht = 0; Smid.bewaar(); return true; }
+function gebruik(s, k) { const G = s?.ger; if (!G || s.af || s.schrik || s.tun || s.rijdt || s.trek || !G.k.includes(k) || (SET[k].n ? G.n[k] < 1 : G.cd > 0)) return false; if (DOE[k](s) === false) return false; const B = Smid.s.grg && typeof Smid.s.grg === 'object' ? Smid.s.grg : (Smid.s.grg = {}); B[k] = (+B[k] || 0) + 1; (G.nu ??= []).push(k); G.ht = 0; s.bij = null; Veld.knop(); Smid.bewaar(); return true; }
 $('vger').onclick = e => { const b = e.target.closest('button'), s = Veld.v; if (b && s?.ger && $('vkaart').hidden && $('vzak').hidden) gebruik(s, s.ger.k[+b.dataset.i]); };
 return {SET, NAMEN, keus, wissel, rij, nieuw, gebruikt, begin, tik, gebruik, svg};
 })();
