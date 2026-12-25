@@ -90,7 +90,7 @@ function binnen(s) {
 
 // ---------------------------------------------------------------- elke tel
 function tik(s, dt, n, dicht, sn, klap) {
-  const e = s.ex; if (!e) return; if (n - (e.ht || 0) > 160) { e.ht = n; scherm(s); } if (dicht || s.af) return; Jagers.schimTik(s, dt, n); Eigen.tik(s, dt, n); s.stelt?.(dt, n); if (!e.jager) Schaal.stofTik(s, dt); Dieren.tik(s, dt, n); Afloop.tik(s, dt, n); Bewoner.tik(s, dt, n, dicht); Zelden.tik(s, dt, n); s.flik = max(0, (s.flik || 0) - dt); if (e.vertrek > 0) vertrek(s, e, dt); if (e.K) Klussen.regie(s, e, dt, n, sn); Klussen.tik(s, e, dt); if (s.tun) { if (s.tun.grot && e.jager) { e.k += dt; Jagers.tik(s, e, dt, n, sn, klap); grotlamp(s, e, n); } return; }
+  const e = s.ex; if (!e) return; if (n - (e.ht || 0) > 160) { e.ht = n; scherm(s); } if (dicht || s.af) return; Jagers.schimTik(s, dt, n); Eigen.tik(s, dt, n); s.stelt?.(dt, n); if (!e.jager) Schaal.stofTik(s, dt); Dieren.tik(s, dt, n); Afloop.tik(s, dt, n); Bewoner.tik(s, dt, n, dicht); Zelden.tik(s, dt, n); Dekking.tik(s, dt); s.flik = max(0, (s.flik || 0) - dt); if (e.vertrek > 0) vertrek(s, e, dt); if (e.K) Klussen.regie(s, e, dt, n, sn); Klussen.tik(s, e, dt); if (s.tun) { if (s.tun.grot && e.jager) { e.k += dt; Jagers.tik(s, e, dt, n, sn, klap); grotlamp(s, e, n); } return; }
   e.k += dt; langer(s, e); for (const q of e.nest) if (q.weg && !q.ng) { q.ng = 1; if (e.jager && !Bezig.heeft('toon')) { Klank.dreun(.8); Jagers.hoor(e, s.x, s.z, 85); for (const j of e.J) if (e.soort.zin === 'kijk' && j.st === 'rust') j.t = 0; } } const bijB = e.g ? hypot(e.x - s.x, e.y - s.z) : 99, bijL = hypot(s.x, s.z) < 7;
   if (e.g) {
     const g = e.g; if (e.fase === 2 && e.aan) {
@@ -109,18 +109,18 @@ function tik(s, dt, n, dicht, sn, klap) {
 function stop(s) { const e = s.ex; e.aan = false; e.vastNu = true; s.meldw(t_('taakVast') + '.', 4200); Klank.mis(); navigator.vibrate?.([60, 40, 60]); }
 
 // ---- storm: straling op kale werelden, stof waar lucht is
-function begStorm(s, w, vroeg) { const e = s.ex, stof = STOF.includes(s.p.wereld), tel = w || (stof ? 10 : 16); e.storm = {t: tel, f: 0, stof, mist: s.S.fog?.density, raak: 0}; s.meldw((vroeg ? t_('vroeg') + ' ' : '') + t_(stof ? 'stofKomt' : 'stormKomt', {n: tel}), 5200); Klank.let(); navigator.vibrate?.([90, 60, 90]); }
+function begStorm(s, w, vroeg) { const e = s.ex, stof = STOF.includes(s.p.wereld), tel = w || (stof ? 10 : 16); e.storm = {t: tel, f: 0, stof, mist: s.S.fog?.density, raak: 0}; Klank.let(); navigator.vibrate?.([90, 60, 90]); }
 const dekking = s => { if (hypot(s.x, s.z) < 7) return true; const zx = s.zd.x, zz = s.zd.z, l = hypot(zx, zz) || 1; return s.blok.some(q => { if (q[2] < 1.2) return false; const dx = s.x - q[0], dz = s.z - q[1], d = hypot(dx, dz); return d < q[2] + 2.4 && (dx * zx + dz * zz) / (d * l || 1) < -.15; }); };
 function storm(s, e, dt, n) {
   const q = e.storm; q.t -= dt;
-  if (q.stof) { const a = q.f ? min(1, q.t / 5) : 0; if (!q.pl) { q.pl = 1; let m = null, md = 1e9; for (const k of s.blok) if (k[2] >= 1.2) { const c = hypot(k[0] - s.x, k[1] - s.z); if (c < md) { md = c; m = k; } } e.dek = m && md < hypot(s.x, s.z) ? [m[0], m[1]] : null; } if (q.t < 0 && q.f) e.dek = null; if (!q.f && q.t < 0) { q.f = 1; q.t = 26; Klank.barst(); } if (q.f && q.t > 0) { const d = Overleven.stof(s, dt), w = $('vsch'); w.hidden = false; w.className = d ? 'goed' : ''; w.textContent = t_(d ? 'stofGoed' : 'stofIn', {n: Math.ceil(q.t)}); } else $('vsch').hidden = true; if (s.S.fog && q.mist != null) s.S.fog.density = naar(s.S.fog.density, q.mist * (1 + (q.f ? 7 * max(.0, a) : 0)), dt, 1.6); e.blind = q.f && q.t > 3; if (q.f && q.t < -6) { s.S.fog.density = q.mist; e.storm = null; e.blind = false; } return; }
-  const d = dekking(s), w = $('vsch'); w.hidden = false; w.textContent = t_(d ? 'stormGoed' : 'stormIn', {n: Math.ceil(max(0, q.t))}); w.className = d ? 'goed' : '';
-  if (!q.f) { // de waarschuwing. Wijs de dichtstbijzijnde dekking aan
-    if (n - (q.lt || 0) > 4000) { q.lt = n; Klank.let(); } let m = null, md = 1e9; for (const k of s.blok) if (k[2] >= 1.2) { const c = hypot(k[0] - s.x, k[1] - s.z); if (c < md) { md = c; m = k; } } const l = hypot(s.zd.x, s.zd.z) || 1; e.dek = m && md < hypot(s.x, s.z) ? [m[0] - s.zd.x / l * (m[2] + .9), m[1] - s.zd.z / l * (m[2] + .9)] : [0, 4];
+  if (q.stof) { const a = q.f ? min(1, q.t / 5) : 0; if (!q.f && q.t < 0) { q.f = 1; q.t = 26; Klank.barst(); } if (q.f && q.t > 0) Overleven.stof(s, dt); if (s.S.fog && q.mist != null) s.S.fog.density = naar(s.S.fog.density, q.mist * (1 + (q.f ? 7 * max(.0, a) : 0)), dt, 1.6); e.blind = q.f && q.t > 3; if (q.f && q.t < -6) { s.S.fog.density = q.mist; e.storm = null; e.blind = false; } return; }
+  const d = dekking(s);
+  if (!q.f) { // de waarschuwing: stralen, schaduw en je vizier laten zien waar het veilig is (dekking.js)
+    if (n - (q.lt || 0) > 4000) { q.lt = n; Klank.let(); }
     if (q.t <= 0) { q.f = 1; q.t = 10; Klank.barst(); navigator.vibrate?.([200, 60, 200]); $('vstorm').hidden = false; } return; }
   // in de storm: geladen deeltjes geven witte flitsjes in je camera, net als bij echte ruimtesondes
   spikkels(d ? .25 : 1); Klank.straling(d ? .3 : 1); Overleven.storm(s, dt, d); if (!d) { q.raak += dt; s.beef = max(s.beef || 0, .04); }
-  if (q.t <= 0) { $('vstorm').hidden = w.hidden = true; e.dek = null; if (q.raak < 2) { Smid.s.kr = (+Smid.s.kr || 0) + 10; Smid.bewaar(); s.meldw(t_('stormUit'), 4200); Klank.klaar(); } else s.meldw(t_('stormRaak'), 4600); e.storm = null; }
+  if (q.t <= 0) { $('vstorm').hidden = true; if (q.raak < 2) { Smid.s.kr = (+Smid.s.kr || 0) + 10; Smid.bewaar(); s.meldw(t_('stormUit'), 4200); Klank.klaar(); } else s.meldw(t_('stormRaak'), 4600); e.storm = null; }
 }
 function spikkels(k) { const c = $('vstorm'), x = c.getContext('2d'); if (c.width !== 211) { c.width = 211; c.height = 98; } x.clearRect(0, 0, 211, 98); for (let i = 0; i < 70 * k; i++) { x.fillStyle = `rgba(255,255,255,${.35 + random() * .65})`; const l = random() < .12 ? 2 + random() * 7 : 1; x.fillRect(random() * 211, random() * 98, l, 1); } }
 
@@ -175,5 +175,7 @@ function scherm(s) {
   x.fillStyle = '#ff7a52'; x.fillRect(-6, -6, 12, 12); x.save(); x.translate(s.x * sc, s.z * sc); x.rotate(-s.draai); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, 13); x.lineTo(8, -8); x.lineTo(-8, -8); x.fill(); x.restore(); x.restore();
 }
 $('vlamp').onclick = () => { const e = Veld.v?.ex; if (!e) return; e.lampAan = !e.lampAan; $('vlamp').textContent = t_(e.lampAan ? 'lampUit' : 'lampAan'); Klank.klik(.4); }; $('vlamp').textContent = t_('lampUit');
-return {begStorm, spikkels, vraagStart, begin, tik, scan, knop, naamQ, doe, tekst, waarschuw, wis, label, zwaarte, gepakt, stop, dekking, vind, ZWAAR};
+// de lamp en de nacht alvast klaar tijdens het laadscherm (veld.js)
+const nacht = s => { const e = s.ex; if (e && !e.lief && (e.z === 2 || e.soort?.donker) && !e.li) voorbereid(s, e); };
+return {nacht, begStorm, spikkels, vraagStart, begin, tik, scan, knop, naamQ, doe, tekst, waarschuw, wis, label, zwaarte, gepakt, stop, dekking, vind, ZWAAR};
 })();
