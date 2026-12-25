@@ -130,7 +130,7 @@ const LAMP = [[-6.12, .42, -1.22, .55, .2, .9, .5], [6.12, .42, -1.22, .55, .9, 
 function gas(w, dt) {
   const s = w.s, t = w.tmp, A = w.gasA, C = w.gasC; let n = 0; const k = t.gas, px = s.x, py = s.y, pz = s.z;
   // mineralen: van heel ver zie je de gloed al, dichtbij wordt hij kleiner dan de steen zelf
-  for (const e of s.erts) if (e.aan && n < w.gasN - 34) { const g = ReusGevaar.GL[e.k], a = hypot(e.x - px, e.y - py, e.z - pz), f = min(1, e.t * .7) * (.8 + .2 * sin(s.t * 5 + e.zd * 9)) * (1 + min(1.6, a / 330)); if (!g) continue; A.setXYZW(n, e.x, e.y, e.z, 9.5 + min(4, e.i) * 1.4 + a * .011); C.setXYZW(n++, g[0] * f, g[1] * f, g[2] * f, 8.5); }
+  for (const e of s.erts) if (e.aan && n < w.gasN - 34) { const g = ReusGevaar.GL[e.k], a = hypot(e.x - px, e.y - py, e.z - pz), f = min(1, e.t * .7) * (.8 + .2 * sin(s.t * 5 + e.zd * 9)) * min(2.4, .35 + a / 260); if (!g) continue; A.setXYZW(n, e.x, e.y, e.z, 3.2 + min(9, a * .03) + a * .009); C.setXYZW(n++, g[0] * f, g[1] * f, g[2] * f, 8.5); }
   // lampen: warm achterop, rood links en groen rechts op de vleugelpunten. Dieper stralen ze feller
   if (w.don > .02) { const m = w.ik.matrixWorld, D = w.don; for (let i = 0; i < 3 && n < w.gasN; i++) { const L = LAMP[i], p = t.v.set(L[0] ? Math.sign(L[0]) * w.ik.punt : 0, L[1], L[2]).applyMatrix4(m), f = D * (i < 2 ? .75 + .25 * sin(s.t * 5) : .85); A.setXYZW(n, p.x, p.y, p.z, L[3]); C.setXYZW(n++, L[4] * f, L[5] * f, L[6] * f, .2); } }
   w.bundel.visible = w.don > .02; w.bundel.material.uniforms.uA.value = w.don * .34;
@@ -154,8 +154,8 @@ const DEUK = [[.5, .1, -.6], [-.55, .05, .6], [.35, .35, -1.7], [-2.6, .3, -.5],
 function schade(w, dt) {
   const s = w.s, n = min(DEUK.length, floor((1 - max(0, s.romp)) * 9.5)); while (w.deuk < n) { const [x, y, z] = DEUK[w.deuk++], P = w.romp.geometry.attributes.position, v = w.tmp.v; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const d = hypot(v.x - x, (v.y - y) * .8, (v.z - z) * .7), f = max(0, 1 - d / .85); if (f) P.setXYZ(i, v.x - x * .5 * f * f - (abs(x) > 1 ? 0 : sin(v.z * 9) * .05 * f), v.y - (abs(x) > 1 ? .42 : y * .8) * f * f + sin(v.x * 11 + v.z * 7) * .06 * f, v.z); } P.needsUpdate = true; w.romp.geometry.computeVertexNormals(); }
   const m = w.romp.material, l = s.lading > 0 ? .35 + .25 * sin(s.t * 23) : 0; m.emissive.setRGB(.42 * s.ijs + .2 * l, .5 * s.ijs + .45 * l, .55 * s.ijs + 1.1 * l); m.emissiveIntensity = 1;
-  if ((s.romp < .5 || s.kraakt > .25) && (w.rookT = (w.rookT || 0) - dt) < 0) { w.rookT = .16 + .5 * max(0, s.romp); spat(w, 1, s.romp < .28 ? [.55, .2, .06] : [.12, .12, .13], 6); }
-  const g = w.goud, q = s.dier; if (s.laad && s.b === 'Jupiter') { g.visible = true; g.position.set(s.laad.x, s.y, s.laad.z); g.scale.set(s.laad.R + ReusDaad.RING / 2, 40, s.laad.R + ReusDaad.RING / 2); g.material.opacity = .55 + .4 * sin(s.t * 9); } else if (q?.lift && q.st === 'komt' && q.t > 1.5 && q.t < q.d * .72) { g.visible = true; g.position.set(q.x, q.y + 44, q.z); g.scale.set(30, 30, 30); g.material.opacity = .6 + .35 * sin(s.t * 6); } else g.visible = false;
+  if ((s.romp < .5 || s.kraakt > .25) && (w.rookT = (w.rookT || 0) - dt) < 0) { w.rookT = .16 + .5 * max(0, s.romp); spat(w, 1, s.romp < .28 ? [.3, .1, .02] : [.05, .05, .06], 5); }
+  const g = w.goud, q = s.dier; if (s.laad && s.b === 'Jupiter') { g.visible = true; g.position.set(s.laad.x, s.y, s.laad.z); g.scale.set(s.laad.R + ReusDaad.RING / 2, 16, s.laad.R + ReusDaad.RING / 2); g.material.opacity = .55 + .4 * sin(s.t * 9); } else if (q?.lift && q.st === 'komt' && q.t > 1.5 && q.t < q.d * .72) { g.visible = true; g.position.set(q.x, q.y + 44, q.z); g.scale.set(30, 30, 30); g.material.opacity = .6 + .35 * sin(s.t * 6); } else g.visible = false;
 }
 // ---- één beeld
 function beeld(w, dt, rust) {

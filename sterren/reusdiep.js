@@ -73,5 +73,5 @@ function stap(s, dt) {
   }
   const mg = MAG[s.dl.magneet]; for (const q of s.erts) { if (!q.aan) continue; q.t += dt; const dx = s.x - q.x, dy = s.y - q.y, dz = s.z - q.z, a = hypot(dx, dy, dz); if (a > 1150 || q.t > 48 || q.t > 6 && dx * hx + dz * hz > 190) { q.aan = false; continue; } if (q.k === 'diamant') q.y -= 3.2 * dt; if (a < 46 * mg) { const f = min(1, dt * (s.dl.magneet ? 3.4 : 1.6)); q.x += dx * f; q.y += dy * f; q.z += dz * f; } if (a < 15 * mg) { q.aan = false; buit(s, q.k); } }
 }
-return {E, MAG, NIEUW, MR, MW, MH, NH, NE, strook, nieuw, stap, klap, scheer, zuig, nErts, buit, groep, ader};
+return {E, MAG, NIEUW, MR, MW, MH, NH, NE, strook, ader, nieuw, stap, klap, scheer, zuig, nErts, buit, groep, ader};
 })();
