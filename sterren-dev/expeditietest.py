@@ -19,7 +19,7 @@ BOT="""async([w,slim])=>{const s=Veld.v,e=s.ex;let n=s.t,t=0;s.komt=0;const st=(
   else if(e.fase===4)doel=[0,4];
   else{doel=[e.x,e.y];if(d<3.4){hoe=0;if((e.vastNu||!e.aan||e.fase===3||e.fase===1)&&(dj>(slim?13:0))&&t-laatste>.6){if(knop())laatste=t}}}
   if(laag&&e.fase!==4){const ps=s.dk.filter(q=>q.id==='post'&&!q.weg).map(q=>[q,Math.hypot(q.x-s.x,q.z-s.z)]).sort((a,b)=>a[1]-b[1])[0];if(ps&&ps[1]<L){doel=[ps[0].x,ps[0].z];hoe=1;if(ps[1]<3)knop()}else if(s.flessen>0&&L>8){doel=[0,4];hoe=1}}
-  if(e.storm&&!e.storm.stof&&slim){if(Expeditie.dekking(s))hoe=0;else if(e.dek){doel=e.dek;hoe=1}}
+  if(e.storm&&!e.storm.stof&&slim){if(Expeditie.dekking(s))hoe=0;else{const l=Math.hypot(s.zd.x,s.zd.z)||1,k=s.blok.filter(q=>q[2]>=1.2).sort((a,b)=>Math.hypot(a[0]-s.x,a[1]-s.z)-Math.hypot(b[0]-s.x,b[1]-s.z))[0];doel=k&&Math.hypot(k[0]-s.x,k[1]-s.z)<Math.hypot(s.x,s.z)?[k[0]-s.zd.x/l*(k[2]+.9),k[1]-s.zd.z/l*(k[2]+.9)]:[0,4];hoe=1}}
   if(j&&slim&&j.st!=='rust'){const z_=e.soort.zin,g_=e.soort.gang,hunt=j.st==='jaagt',rots=r=>s.blok.filter(q=>q[2]>1.2).map(q=>[q,Math.hypot(q[0]-s.x,q[1]-s.z)]).sort((a,b)=>a[1]-b[1])[0];
    const achter=q=>{const a=z_==='zon'?Math.atan2(-s.zd.x,-s.zd.z):Math.atan2(q[0][0]-j.x,q[0][1]-j.z);return[q[0][0]+Math.sin(a)*(q[0][2]+1),q[0][1]+Math.cos(a)*(q[0][2]+1)]};
    
