@@ -158,7 +158,7 @@ const M = {
     mens(s, dt, {op: true, buk: .5 * stoot}); s.ik.position.set(s.x, s.y, s.z); s.ik.rotation.set(r ? 0 : .3 * stoot, s.draai += stoot * dt * 3, 0); s.yaw = q.y0; const af = 7.5 * zacht(q.n + .5); camera(s, s.x - sin(s.yaw) * af, s.cy + 3.6, s.z - cos(s.yaw) * af, s.x + sin(s.yaw) * 4, s.cy + .8, s.z + cos(s.yaw) * 4); licht(s, 0xffe6d0, s.x, s.cy + 4, s.z, 9); return klaar && 'los'; }}
 };
 // hoe lang hij je daarna met rust laat, per manier
-const RUST = {slinger: 22, getild: 20, sleep: 20, kooi: 18, roof: 26, zwerm: 20, vorst: 20, onder: 22, knip: 22, omhuld: 24, spiegel: 40};
+const RUST = {slinger: 22, getild: 20, sleep: 20, kooi: 18, roof: 26, zwerm: 20, vorst: 24, onder: 24, gezicht: 24, knip: 22, omhuld: 24, spiegel: 40};
 const REIS = {getild: 1, onder: 1, slinger: 1, sleep: 1, omhuld: 1}; // die hebben de buitenlucht nodig
 
 // ---------------------------------------------------------------- begin, elke tel, en altijd netjes eindigen
@@ -173,7 +173,7 @@ function tik(s, dt, n) {
   dubbel(s, dt, n); const q = s.schrik, e = s.ex; if (e?.lampf < 1) e.lampf = q ? e.lampf : min(1, e.lampf + dt / 45); if (!q) { if (s.gr_) opruimen(s); return; } if (s.af) { s.schrik = null; opruimen(s); return; } if (dt <= 0) return; q.n += dt;
   // wat doe je? stuur je heen en weer, sleep je over het scherm: alles telt als spartelen
   const d = klem(hoek(s.yaw - q.yv), -.2, .2); q.dk = d - (s.jx || 0) * 2 * dt; q.kijk += q.dk; q.wrijf = min(.12, hypot(s.jx - q.jx, s.jy - q.jy) * .16 + abs(d) * .35 + veeg.m / 1500); q.jx = s.jx; q.jy = s.jy; veeg.m = 0; s.op = true; s.vy = 0; let uit; try { uit = M[q.m].tik(s, e, q, dt, n); } catch (o) { console.warn('greep', q.m, o?.message); uit = 'dood'; } veeg.stip.length = 0; q.yv = s.yaw; if (!uit && q.n > LANG) uit = 'los'; if (!uit) return;
-  const j = q.j, m = q.m, elders = q.elders; q.uitslag = uit; s.schrik = null; opruimen(s); (e.grepen ??= []).push([m, uit, +q.n.toFixed(1)]); if (uit === 'dood') { Expeditie.gepakt(s, e, j); return; }
+  const j = q.j, m = q.m, elders = q.elders; q.uitslag = uit; s.schrik = null; opruimen(s); (e.grepen ??= []).push([m, uit, +q.n.toFixed(1)]); if (uit === 'dood' && !Expeditie.gepakt(s, e)) return; // dood: de landing is voorbij. Anders ruk je je los waar je staat
   if (elders || m === 'slinger' && !s.tun) Jagers.weg(s, e, null, RUST[m]); gaat(s, e, RUST[m] || 18); for (const o of e.J) { o.y = null; o.g.zet(s, o); } s.pit = max(s.pit, .12); if (!s.op) return; s.y = s.cy = s.H(s.x, s.z);
 }
 // je spiegelbeeld, na de greep: het loopt naar je lander met jouw spullen

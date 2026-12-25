@@ -36,5 +36,7 @@ function begin(s, goed) {
 function tel(e, n, x, hier) { const t0 = performance.now(), duur = min(700, 160 + n * 40), f = t => { const k = min(1, max(0, (t - t0) / duur)); e.textContent = round(n * k) + x; if (k < 1 && hier()) requestAnimationFrame(f); else e.textContent = n + x; }; requestAnimationFrame(f); }
 // voor Wolkenvaart: dezelfde ervaringsbalk, en de buit die straks op je basis naar de silo vliegt
 const reus = u => { const h = niveau(); erv = 0; buit_ = {...u}; return h; };
-return {html, begin, mee, reus, tel, stof};
+// dood: geen scherm, je wordt wakker op je basis (ontwaak.js). Je buit uit de lander vliegt daar gewoon binnen
+const stil = (s, r) => { Weet.bij(s, false); erv = 0; buit_ = {...r.u}; };
+return {html, begin, stil, mee, reus, tel, stof};
 })();
