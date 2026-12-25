@@ -12,3 +12,22 @@
 | **Alfa Centauri** (nieuw) en elke rustige ster | Twee zonnen als die van ons: dus twee schaduwen. De planeet is verzonnen | Muziek lopen: elke bloem is een toon, het veld speelt jouw lied terug | Zaad voor een zingbloem op je plein, en een dag een vijfde meer krediet per bestelling | Gappers als band | Twee zonnen, alle kleuren | Langste melodie |
 
 Regels voor alle zes: geen jager, geen storm, geen gevaarlijke grond, zuurstof loopt niet terug, geen klok, je kunt niet verliezen. Halverwege stoppen mag.
+
+## Hoe het in elkaar zit
+| Bestand | Wat |
+|---|---|
+| `gaven.js` (`Gaven`) | De zes gaven, hoe lang ze werken en het rijtje op je basis. `Gaven.geef('water')` deelt uit; `kas()`, `oven(w)`, `bouw()`, `plein()`, `brandstof(p)` geven een getal om mee te vermenigvuldigen. `Gaven.water()` schuift het begin van de put naar achteren en werkt dus met elke vulsnelheid |
+| `blij.js` (`Blij`) | Welke wereld blij is (`VAST`, en elke rustige ster), licht en kleur (`LICHT`), teller, wegwijzer, vonken, muziek, feest, en wat het planscherm laat zien |
+| `blijwereld.js` | De zes werelden (`L`) en het eigen land van Miranda (`H.klif`) |
+| `blijdier.js` | Kudden: drie tekeningen voor een hele groep. `bots()` zorgt dat je er niet doorheen loopt |
+| `sterren-dev/blijtest.py`, `blijbot.js`, `blijkijk.py` | De test met twee echte vingers, hoe de bot speelt, en beelden midden in het spel |
+
+- Een blije tocht is `s.tocht === 'blij'`; dan bestaat `s.bl`. `veld.js` slaat dan rotsen van de blikvanger, vondsten, keuzes, wagen en vulling over, `overleven.js` en `expeditie.js` doen niets.
+- Nieuwe wereld: regel in `VAST`, `GAVE`, `BUIT`, `LICHT`, een object in `L`, en drie teksten (`bl_`, `blk_`, `blw_`).
+- Eigen beweging: `fys` geeft `{sn, gr, nat, klap}` terug, of niets als gewoon lopen goed is.
+- `L.x.max` bepaalt hoe lang het duurt: `NB` bellen, `NG` geisers, `VAK` en `NODIG` (tuin), 3 afdalingen, 6 rotsen, `PER` bloemen per bolletje.
+- Lief zijn nu ook Bennu, Miranda, Alfa Centauri, Vesta, Halley, Arrokoth en Trappist-1, en oranje reuzen tot 20 keer de zon (`rustig` in jagersoort.js).
+- Op blije werelden staat in plaats van de expeditie de blije tocht. Verzamelen en ontdekken blijven, en daarmee ook het verse zout van Ceres en de pluim van Enceladus.
+
+## Denkwolkjes (dieren.js)
+`DENK` tekent nu echte plaatjes: de steen die een Dobber of Gapper wil (`wil`), het jong van de Sneeuwneus, de Krukel met jou ernaast, en de springknop. Hetzelfde plaatje staat op de knop en op het label bij de steen (`Dieren.plaatje`). Heb je niets bij je, dan loopt de Dobber er zelf naartoe (`toon`).
