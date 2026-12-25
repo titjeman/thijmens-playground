@@ -4,7 +4,7 @@
 const Pronk = (() => {
 const {sin, cos, PI, min, max, hypot, atan2, floor, round, ceil, abs, sqrt, random} = Math, t_ = BT.t; let T = null;
 Object.assign(BT.N, {pr_hak: ['Openhakken', 'Break open'], pr_til: ['Optillen', 'Pick up'], pr_ruil: ['Ruilen voor {n} {w}', 'Swap for {n} {w}']});
-const AANTAL = [6, 10, 15, 22], KRACHT = [1, .92, .84, .76], SLEEP = [.97, .92, .84, .76];
+const AANTAL = [4, 6, 9, 14], KRACHT = [1, .92, .84, .76], SLEEP = [.97, .92, .84, .76];
 const naar = (a, b, dt, tau) => a + (b - a) * (1 - Math.exp(-dt / tau));
 // vanaf je derde landing. Vrolijke werelden houden hun eigen spel
 const lees = s => (+Smid.s.vl || 0) > 2 && s.tocht !== 'eerste' && s.tocht !== 'blij';
@@ -21,7 +21,7 @@ function vorm(id, i) {
       o.position.set(cos(h) * w, metaal ? .3 + R() * .45 : 0, sin(h) * w); o.rotation.set(sin(h) * w * 1.1, metaal ? R() * 6 : 0, -cos(h) * w * 1.1); o.scale.set(l * (metaal ? 1.1 : .9 + R() * .5), l * (metaal ? .85 : 1), l); o.updateMatrix(); g.applyMatrix4(o.matrix); const q = g.attributes.position; for (let j = 0; j < q.count; j++) { v.fromBufferAttribute(q, j); p.push(v.x, v.y, v.z); const f = min(1, max(0, v.y)), z = .82 + .18 * sin(j / 3 * 2.7 | 0); c.push((b.r + (a.r - b.r) * f) * z, (b.g + (a.g - b.g) * f) * z, (b.b + (a.b - b.b) * f) * z); } }
     const G = new T.BufferGeometry; G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('color', new T.Float32BufferAttribute(c, 3)); G.computeVertexNormals(); return G; })();
 }
-function model(id, i) { const M = Mineralen.L[id], g = new T.Group(), k = kleur(id); g.m = new T.Mesh(vorm(id, i), new T.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: (M.m || 0) > .5 ? .3 : .12, metalness: (M.m || 0) * .7, emissive: k, emissiveIntensity: .3})); g.m.castShadow = true; g.m.scale.setScalar([1.15, 1.6, 2.1, 2.8][i]); g.add(g.m); return g; }
+function model(id, i) { const M = Mineralen.L[id], g = new T.Group(), k = kleur(id); g.m = new T.Mesh(vorm(id, i), new T.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: (M.m || 0) > .5 ? .3 : .12, metalness: (M.m || 0) * .7, emissive: k, emissiveIntensity: .3})); g.m.castShadow = false; g.m.scale.setScalar([1.15, 1.6, 2.1, 2.8][i]); g.add(g.m); return g; }
 
 // ---------------------------------------------------------------- neerzetten
 function begin(s, T_) {
@@ -29,12 +29,12 @@ function begin(s, T_) {
   if (B.w >= 15) { B.g++; B.w = 0; } const P = s.pr = {l: [], fase: 0, hoe: '', t: 0, S: [], ar: null, B}, wil = Gerei.nieuw(), rots = s.land.rots(0, {vlak: true}); rots.color.setRGB(...(s.sc.gb || [.4, .4, .4]).map(v => v * .72)); let a = (s.vast?.yaw ?? .12) + (R() < .5 ? -1 : 1) * (.45 + R() * .3); const dr = R() < .5 ? -1 : 1, z = Expeditie.zwaarte(s.p);
   for (let i = 0; i < 4; i++) {
     const r = min(s.rand * [.24, .42, .6, .8][i], [30, 62, 104, 150][i]); a += i ? dr * (.3 + R() * .5) : 0; let b = null, bs = 1e9; for (let u = 0; u < 34; u++) { const h = a + (R() - .5) * .7, d = r * (.88 + R() * .24), x = sin(h) * d, y = cos(h) * d; let f = 0; for (let k = 0; k < 6; k++) f += abs(s.H(x + cos(k) * 2.4, y + sin(k) * 2.4) - s.H(x, y)); for (const q of s.blok) if (hypot(q[0] - x, q[1] - y) < q[2] + 3) f += 12; for (const q of s.dk) if (hypot(q.x - x, q.z - y) < (q.s === 'stof' ? 6 : 13) + (q.q?.open ? 7 : 0)) f += 14; for (const q of s.ov?.zones || []) if (hypot(q.x - x, q.z - y) < q.r + 2) f += 14; if (s.decor.meer && hypot(s.decor.meer[0] - x, s.decor.meer[1] - y) < s.decor.meer[2] + 5) f += 300; if (s.decor.heet && s.decor.heet(x, y) > 50) f += 300; if (f < bs) { bs = f; b = [x, y]; } }
-    if (B.w >> i & 1) continue; const id = i > 2 ? Mineralen.zeldzaam(s.p) : top[min(top.length - 1, round(i / 3 * (top.length - 1)))], open = i ? R() < .3 : wil === 'los' || wil !== 'dicht' && R() < .5; zet(s, i, id, AANTAL[i] + z * 2, b[0], b[1], !open, rots, R); }
+    if (B.w >> i & 1) continue; const id = i > 2 ? Mineralen.zeldzaam(s.p) : top[min(top.length - 1, round(i / 3 * (top.length - 1)))], open = i ? R() < .3 : wil === 'los' || wil !== 'dicht' && R() < .5; zet(s, i, id, AANTAL[i] + z, b[0], b[1], !open, rots, R); }
   sporen(s, R); s.S.add(P.boog = boog());
 }
 function zet(s, i, id, n, x, z, dicht, rots, R) {
   const P = s.pr, g = model(id, i), y = s.H(x, z), q = {s: 'exp', pr: 1, id: 'pronk', i, m: id, n, x, z, g, ver: 1.5 + i * .25, st: dicht ? 'dicht' : 'los', hp: 5 + i * 2, kl: kleur(id).getHex(), rijp: 0, gz: 0}; g.position.set(x, y - .1, z); g.rotation.y = R() * 6; g.gl = s.b.gloed(q.kl, 3.4 + i * 1.7); g.gl.position.y = .9 + i * .35; g.gl.material.opacity = .5; g.add(g.gl);
-  if (dicht) { const r = 1 + i * .34, I = g.I = new T.InstancedMesh(P.steen ??= Grond.blokvorm(T, 23, 3), rots, 7), o = P.o ??= new T.Object3D(); I.st = []; for (let k = 0; k < 7; k++) { const h = k / 7 * 2 * PI + R() * .4, w = r * (.72 + R() * .18), e = r * (.6 + R() * .28); I.st.push([sin(h) * w, e * .42, cos(h) * w, e, h, R() * 3]); } I.castShadow = I.receiveShadow = true; g.add(I); schelp(q, P.o, 0); s.blok.push(q.bk = [x, z, r * 1.05, 1]); q.ver = r + 1.1; }
+  if (dicht) { const r = 1 + i * .34, I = g.I = new T.InstancedMesh(P.steen ??= Grond.blokvorm(T, 23, 2), rots, 7), o = P.o ??= new T.Object3D(); I.st = []; for (let k = 0; k < 7; k++) { const h = k / 7 * 2 * PI + R() * .4, w = r * (.72 + R() * .18), e = r * (.6 + R() * .28); I.st.push([sin(h) * w, e * .42, cos(h) * w, e, h, R() * 3]); } I.receiveShadow = true; g.add(I); schelp(q, P.o, 0); s.blok.push(q.bk = [x, z, r * 1.05, 1]); q.ver = r + 1.1; }
   s.S.add(g); s.land.vrij(x, z, 1.6 + i * .4); s.dk.push(q); P.l.push(q); return q;
 }
 // de zeven stenen eromheen: u = 0 dicht, 1 = eraf gevlogen
@@ -110,7 +110,7 @@ function tik(s, dt, n) {
   const P = s.pr; if (!P || s.af) return; if (s.tun) return; P.o ??= new T.Object3D(); bogen(s, P, dt); verhaal(s, P, dt, n); s.doelT = max(0, (s.doelT || 0) - dt); let dicht = null, dd = 48; const v = hypot(s.wx || 0, s.wz || 0);
   for (const q of P.l) {
     if (q.st === 'in' || q.st === 'stuk' || q.st === 'rug') continue; const d = hypot(q.x - s.x, q.z - s.z), gl = q.g.gl.material; gl.opacity = (q.st === 'dicht' ? .34 : .5) * (.8 + .2 * sin(n / 600 + q.i * 2)) * (1 + .5 * min(1, P.t / 40) * (P.fase ? 1 : 0)); q.g.m.material.emissiveIntensity = (s.ex?.donker > .5 ? .55 : .28) + .1 * sin(n / 600 + q.i * 2) + (q.trek || 0) * .5;
-    if (d < 70 !== !!q.nab) { q.nab = d < 70; q.g.m.castShadow = q.nab; if (q.g.I) q.g.I.castShadow = q.nab; }
+    if (d < 22 !== !!q.nab) { q.nab = d < 22; q.g.m.castShadow = q.nab; if (q.g.I) q.g.I.castShadow = q.nab; }
     if (q.g.I && q.op != null) { q.op += dt * 1.1; if (q.op >= 1) { q.g.remove(q.g.I); q.g.I.dispose(); q.g.I = null; } else schelp(q, P.o, q.op); } else if (q.g.I && q.tr > 0) { q.tr -= dt; schelp(q, P.o, 0, max(0, q.tr)); }
     if (q.st === 'dicht' || q.st === 'los') { if (d < 13) { q.gz = 1; q.zicht = true; } if (!q.gz && d < dd) { dd = d; dicht = q; } }
     if (q.st === 'sleep') { const L = 2.6 + q.i * .35; if (d > L) { const f = (d - L) / d; q.x += (s.x - q.x) * f; q.z += (s.z - q.z) * f; if (v > 1 && random() < dt * 5) Schaal.stof(s, q.x, q.z, .5); P.lw = (P.lw || 0) - dt; if (v > 2 && P.lw < 0 && s.ex?.J) { P.lw = 1.4; Jagers.hoor(s.ex, q.x, q.z, 26 + q.i * 5, 1); } } q.g.position.set(q.x, naar(q.g.position.y, s.H(q.x, q.z) + .1, dt, .09), q.z); q.g.rotation.z = naar(q.g.rotation.z, .3 + .06 * sin(n / 90) * min(1, v), dt, .2); if (hypot(q.x, q.z) < 9.5 && hypot(s.x, s.z) < 7) binnen(s, q); }
