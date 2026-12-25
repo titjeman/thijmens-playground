@@ -21,7 +21,7 @@ function draai(plat) {
 const weg = () => { const e = document.getElementById('draai'); clearTimeout(dt); if (e) e.hidden = true; };
 // even wachten: bij het openen van de basis wisselt de stand twee keer in hetzelfde moment, en op Android draait het scherm vaak zelf al
 let kt = 0; const kijk = () => { clearTimeout(kt); kt = setTimeout(() => { const nu = kantel(); if (nu === vorig) return; vorig = nu; if (nu) draai(true); else if (op && innerHeight > innerWidth) draai(false); else weg(); }, spel && !op ? 350 : 40); };
-function zet() { zone = null; setTimeout(() => { zone = null; }, 400); kijk(); document.documentElement.classList.toggle('langer', hoog() > innerHeight); const b = document.body.classList, s = document.documentElement.style; b.toggle('kantel', kantel()); b.toggle('liggend', spel && W() > H() && H() < 620); s.setProperty('--sw', W() + 'px'); s.setProperty('--sh', H() + 'px'); }
+function zet() { zone = null; setTimeout(() => { zone = null; }, 400); kijk(); document.documentElement.classList.toggle('langer', hoog() > innerHeight); const b = document.body.classList, s = document.documentElement.style; b.toggle('kantel', kantel()); b.toggle('liggend', spel && W() > H() && H() < 620); s.setProperty('--sw', W() + 'px'); s.setProperty('--sh', H() + 'px'); s.setProperty('--kort', hoog() - innerHeight + 'px'); }
 addEventListener('resize', zet, true); vinger.addEventListener?.('change', zet);
 // op Android kan het scherm echt draaien; lukt dat niet, dan doet de kanteling hierboven het werk
 async function aan() { spel = true; op = false; zet(); if (!vinger.matches) return; try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI: 'hide'}); await slot(); } catch {} }
