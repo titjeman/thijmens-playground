@@ -235,7 +235,7 @@ function maak(T_, {S, H, p, sc, lijn, grond, M = 1}) {
   // haal stenen weg die in iets staan dat later wordt neergezet, en hun botsing ook
   const vrij = (x, z, R) => { for (const e of reg) if (!e.weg && hypot(e.x - x, e.z - z) < R + e.r) e.weg = 1; for (const q of stuks) q.vuil = 1; for (let i = blok.length - 1; i >= 0; i--) { const b = blok[i]; if (b.rots && hypot(b[0] - x, b[1] - z) < R + b[2] * .6) blok.splice(i, 1); } };
   const uit = {vrij, blok, volg, stuks, vul: w.vul, rots: (k, opt) => rotsMat(w, stofk, opt), stofk};
-  blikvanger(p, {S, H, sc, blok, stofk}, M); return uit;
+  if (!Blij.nu) blikvanger(p, {S, H, sc, blok, stofk}, M); return uit;
 }
 // losse steen in elke kleur, voor vondsten en herkenningspunten. Met fijne breuken, ook van dichtbij.
 const brokken = []; function steen_(T_, r, k, z) { T = T_; const n = ((z | 0) % 7 + 7) % 7, gr = r > .9 ? 7 : 0; brokken[n + gr] ??= Rotsen.brok(T, {z: n * 5 + 2, d: gr ? 6 : 3, k: 11, s: [1, .8, .92], rand: 14, ruw: .15, kreuk: .5}); const c = new T.Color(k), licht = c.r + c.g + c.b > 1.7; const m = rotsMat({a: '', b: ''}, [c.r, c.g, c.b], {stof: .25, ijs: licht}); m.color.copy(c).multiplyScalar(1.25); const q = new T.Mesh(brokken[n + gr].clone().scale(r, r, r), m); q.castShadow = q.receiveShadow = true; return q; }

@@ -33,9 +33,9 @@ function waarom(k) {
   if (lijst().length >= robots()) return 'wfRobot'; return kan(kosten(k)) ? '' : 'mist';
 }
 const vanaf = k => EIGEN[k] ? EIGEN[k][niveau(k) + 1] : Smid.BOUW[k]?.lv || 1;
-const kosten = k => { const n = niveau(k); return n ? VER[k]?.[n + 1] : Smid.BOUW[k]?.k; }, duur = k => { const n = niveau(k); return Begin.kort(n ? TB[min(5, n + 1)] || 0 : Smid.BOUW[k]?.d || TB[1]) * snel(); };
+const kosten = k => { const n = niveau(k); return n ? VER[k]?.[n + 1] : Smid.BOUW[k]?.k; }, duur = k => { const n = niveau(k); return Begin.kort(n ? TB[min(5, n + 1)] || 0 : Smid.BOUW[k]?.d || TB[1]) * snel() * Gaven.bouw(); };
 function start(k) {
-  if (waarom(k)) return false; const n = niveau(k) + 1, d = duur(k) * 1000; betaal(kosten(k)); S()[S().bw ? 'bw2' : 'bw'] = {k, n, b: nu(), e: nu() + d};
+  if (waarom(k)) return false; const n = niveau(k) + 1, d = duur(k) * 1000; betaal(kosten(k)); S()[S().bw ? 'bw2' : 'bw'] = {k, n, b: nu(), e: nu() + d}; Gaven.gebouwd();
   // wat er liep, wacht tot het gebouw klaar is
   if (Productie.WERK.includes(k)) for (const q of Productie.rij(k)) if (q.e > nu()) { q.b += d; q.e += d; } Smid.telt('smeed'); Smid.bewaar(); check(); return true;
 }

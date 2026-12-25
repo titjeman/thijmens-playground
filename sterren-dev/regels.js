@@ -10,9 +10,9 @@ const M = Object.create(Math); for (const k of Object.getOwnPropertyNames(Math))
 const g = {document: niets, localStorage: ls, navigator: {}, location: {hostname: 'x.github.io', search: '', protocol: 'https:'}, matchMedia: () => niets, addEventListener() {}, dispatchEvent() {}, CustomEvent: class {}, URLSearchParams, performance: {now: () => klok}, requestAnimationFrame() {}, setTimeout() {}, clearTimeout() {}, setInterval() {}, speechSynthesis: niets, Image: niets, fetch: () => new Promise(() => {}), console, Date: D, Math: M, history: niets, structuredClone};
 g.Klank = niets; g.window = g.self = g; vm.createContext(g);
 const laad = f => vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), g, {filename: f});
-for (const f of ['begin.js', 'proef.js', 'basistekst.js', 'basiswoord.js', 'bezigtekst.js', 'overtekst.js', 'onderweg.js', 'avond.js', 'mineralen.js', 'smid.js', 'niveau.js', 'mooi.js', 'productie.js', 'klanten.js', 'werf.js', 'uitrusting.js', 'jagersoort.js', 'nest.js', 'reustekst.js', 'reusdiep.js', 'reusvlucht.js', 'reuzen.js']) if (f !== 'begin.js' || fs.existsSync(path.join(APP, f))) laad(f);
+for (const f of ['begin.js', 'proef.js', 'basistekst.js', 'basiswoord.js', 'bezigtekst.js', 'overtekst.js', 'onderweg.js', 'avond.js', 'mineralen.js', 'smid.js', 'niveau.js', 'mooi.js', 'gaven.js', 'productie.js', 'klanten.js', 'werf.js', 'uitrusting.js', 'jagersoort.js', 'nest.js', 'reustekst.js', 'reusdiep.js', 'reusvlucht.js', 'reuzen.js']) if (f !== 'begin.js' || fs.existsSync(path.join(APP, f))) laad(f);
 // de werelden die de bot kent: naam, soort plek, zwaarte. De rest van de app is hier niet nodig
 vm.runInContext(`const Bezig = {GER: [], heeft: () => false}, Expeditie = {zwaarte: p => p.z}, Overleven = {gevaren: () => []}, Eigen = {}; Smid.begin({obj: {}, meld() {}});
- globalThis.B = {Smid, Niveau, Mooi, Productie, Klanten, Werf, Mineralen, Uitrusting, Reuzen, ReusVlucht, Soorten, Begin: typeof Begin === 'undefined' ? null : Begin};`, g);
+ globalThis.B = {Smid, Niveau, Mooi, Productie, Klanten, Werf, Mineralen, Uitrusting, Reuzen, ReusVlucht, Soorten, Gaven: typeof Gaven === "undefined" ? null : Gaven, Begin: typeof Begin === 'undefined' ? null : Begin};`, g);
 return {...g.B, rnd, opslag, get klok() { return klok; }, set klok(v) { klok = v; }};
 };
