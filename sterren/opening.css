@@ -29,3 +29,4 @@ body.kantel #opening{inset:auto;top:0;left:100vw;width:var(--sw);height:var(--sh
 .inq small{display:block;font-size:14px;font-weight:400;opacity:.75}
 /* de aanwijzing om te draaien staat nooit over de laadtekst heen */
 body:has(#draai:not([hidden])) #laad>div:first-of-type{opacity:0}#laad>div{transition:opacity .25s}
+@media(orientation:landscape) and (max-height:620px){#bdoel{left:calc(env(safe-area-inset-left) + 16px);transform:none;bottom:calc(var(--b) + 4px);max-width:calc(100% - 420px)}}

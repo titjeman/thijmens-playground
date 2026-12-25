@@ -309,3 +309,14 @@ Verzoeken van Thijmen van 23 dec. Notities per deel: `game-design/rework/{jager,
 - **Basis** (`plattegrond.js`, `basismerk.js`): plein met vier wijken, symbolen wijken uit.
 - Nieuw in de robot: planinfotest, thuistest, jagersoorttest.
 Nog open: Mars is voor de bot te makkelijk en Europa iets te zwaar (kleine steekproef; regelaar is het vijfde getal in `L` van `jagersoort.js`), basis boven het streefgetal van 200k driehoeken, infopagina's alleen Nederlands, niets op een echte iPhone gemeten.
+
+## Versie 54 (25 dec 2026)
+Verzoek: kritische analyse, sterkere opening, herhaling eruit, nieuwe geluiden overal. Notities: `game-design/rework/{begin,klank}.md`.
+- **Opening "Het gat"** (`opening.js`): je staat na één tik op de Maan. Oude spelers zien hem via Instellingen, "Opening opnieuw spelen". `Opening.nodig()` is alleen waar bij een echt lege opslag. Tests die leeg beginnen zetten `Opening.nodig=()=>false`.
+- **Het lied** (`signaal.js`, `signaalbasis.js`): 19 vreemde vondsten zijn 19 tonen, met momenten bij 3, 9 en 19. Het planscherm wijst de volgende wereld aan.
+- **Bewoners** (`bewoner.js`): drie of vier per wereld, nooit twee keer dezelfde achter elkaar. Een kwart van de spannende landingen heeft een ander gevaar. Testen met `Bewoner.dwing` of `nieuweling.py ... wie=klemspin`.
+- **Vast landschap** (`wereldplek.js`): vier landingsplekken en vier dagdelen per wereld; wat je achterliet blijft staan. **Zeldzaam** (`zelden.js`), **keuzes** (`keuzes.js`).
+- **Geluid** (`klank.js`, `klanken.js`): één kanaal met begrenzer, 23 achtergronden, tien bodems, vijf families. Achtergrond per wereld stond door een fout altijd uit.
+- Nieuw in de robot: openingtest, varietest, geluidlooptest, klanktest.
+Botproef per bewoner (3 tochten per keer, dus klein): met kennis bijna overal levend terug op Io, Europa en Mars, op Pluto 1 van 3 bij de IJsduiker. Zonder kennis overleeft op Io en Pluto niemand.
+Nog open: 13 nieuwe keuzemomenten alleen Nederlands, dezelfde grondstoffen per wereld elke keer, 70 sterren niet nagelopen op landingsplek, temperatuur op plan en landingskaart verschilt, geluid door niemand beluisterd, niets op een echte iPhone gemeten.
