@@ -48,8 +48,8 @@ try:
    g=pagina(b);g.evaluate("Smid.s.les2=9;Smid.s.vl=9;__sterren.App.basis()");g.wait_for_function("!!Basis.sc&&laad.hidden")
    land(g,'p:Mars');g.evaluate(ZET,['roodmantel',0]);r=g.evaluate("()=>{const s=Veld.v,x=s.x,z=s.z;while(s.schrik)__st(1000/30);return{af:s.af,ver:Math.hypot(s.x-x,s.z-z),kg:s.kg,ligt:s.dk.filter(q=>q.gelegd&&!q.weg).length,pak:s.ex.pak}}");eis(not r['af'] and r['ver']<1.5 and r['kg']==0 and r['ligt']>=2 and r['pak']==1,f'eerste dodelijke greep: je rukt je los waar je staat, niet bij de lander {r}')
    naarbasis(g,'greep',"s.ex.pak=1;s.schrik=null;Grepen.begin(s,s.ex,s.ex.J[0])")
-   for naam,js in(('lucht',"s.flessen=0;s.ov.v={};s.o2=.0001"),('kou',"s.ov.oorzaak='kou';s.ov.cond=0"),('hitte',"s.ov.oorzaak='hitte';s.ov.cond=0"),('straling',"s.ov.oorzaak='straling';s.ov.cond=0")):land(g,'p:Mars');naarbasis(g,naam,js)
-   land(g,'p:Mars');naarbasis(g,'in_de_les',"s.ov.oorzaak='kou';s.ov.cond=0",2);g.close()
+   for naam,js in(('lucht',"s.flessen=0;s.ov.v={};s.o2=.0001"),('kou',"s.ov.oorzaak='kou';s.ov.cond=-9"),('hitte',"s.ov.oorzaak='hitte';s.ov.cond=-9"),('straling',"s.ov.oorzaak='straling';s.ov.cond=-9")):land(g,'p:Mars');naarbasis(g,naam,js)
+   land(g,'p:Mars');naarbasis(g,'in_de_les',"s.ov.oorzaak='kou';s.ov.cond=-9",2);g.close()
    # de allereerste landing van een nieuwe speler
    g=pagina(b);g.evaluate("(()=>{Smid.s.op1=1;Smid.s.vl=1;Smid.s.leer=0;Tocht.kies('eerste');const A=__sterren.App;A.veld(A.maan(),{zaad:7})})()");g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");print('soort eerste landing:',g.evaluate("Veld.v.tocht"));g.evaluate("document.querySelector('#vkaart .vk button')?.click()");naarbasis(g,'eerste_landing',"s.flessen=0;s.ov.v={};s.o2=.0001",0);g.wait_for_timeout(1500);r=g.evaluate("()=>({knop:!!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#basis'),vl:Smid.s.vl})");eis(r['knop'],f'na een dood in de eerste landing gaat de basisles gewoon door {r}');g.close()
   if DEEL in('beeld','alles'):
