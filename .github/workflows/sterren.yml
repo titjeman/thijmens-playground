@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest, hemeltest, tiktest, reustest, klanttest, meldingtest, standtest, plantest, planinfotest, thuistest, jagersoorttest, greeptest, beesttest, blijtest, starttest, openingtest, varietest, geluidlooptest, klanktest, beeldtest, regels]
+        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest, hemeltest, tiktest, reustest, klanttest, meldingtest, standtest, plantest, planinfotest, thuistest, jagersoorttest, greeptest-regels, greeptest-dood, greeptest-snel, greeptest-beeld, beesttest, 'blijtest-vlieg,spuit', 'blijtest-tuin,klif', 'blijtest-bak,lied', 'blijtest-gaven,oud,plan,verdeling', starttest, openingtest, varietest, geluidlooptest, klanktest, beeldtest, regels]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,7 +29,7 @@ jobs:
           cp -r sterren /tmp/app
           if [ "${{ matrix.test }}" != versietest ]; then pip install --quiet --break-system-packages playwright pillow ephem numpy scipy matplotlib; google-chrome --version; fi
           # deze machine heeft geen grafische kaart. Tests die naar het beeld kijken tekenen echt, de rest slaat alleen het tekenen over
-          case "${{ matrix.test }}" in versietest|regels|beesttest|blijtest|greeptest|geluidlooptest|klanktest|beeldtest|rooktest|eerstelandingtest|standtest|fouttest|oudtest) ;; *) python3 sterren-dev/zonderbeeld.py /tmp/app ;; esac
+          case "${{ matrix.test }}" in versietest|regels|beesttest|blijtest*|greeptest*|geluidlooptest|klanktest|beeldtest|rooktest|eerstelandingtest|standtest|fouttest|oudtest) ;; *) python3 sterren-dev/zonderbeeld.py /tmp/app ;; esac
       - name: Test
         run: |
           draai() {
@@ -37,6 +37,7 @@ jobs:
               versietest) python3 -u sterren-dev/versietest.py /tmp/app origin/main ;;
               regels) node sterren-dev/regeltest.js /tmp/app ;;
               eerstelandingtest|oudtest) python3 -u sterren-dev/${{ matrix.test }}.py /tmp/app ;;
+              *-*) T='${{ matrix.test }}'; python3 -u sterren-dev/${T%%-*}.py /tmp/app /tmp/beeld "${T#*-}" ;;
               *) python3 -u sterren-dev/${{ matrix.test }}.py /tmp/app /tmp/beeld ;;
             esac
           }
@@ -46,7 +47,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: beeld-${{ matrix.test }}
+          name: beeld-${{ strategy.job-index }}
           path: /tmp/beeld
           if-no-files-found: ignore
           retention-days: 7
