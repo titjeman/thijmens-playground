@@ -66,7 +66,7 @@ function stap(s, dt) {
     o.g = o.k === 'kristal' ? max(o.g, .12 + .88 * glad(225, 140, af)) : min(1, o.g + dt * (o.k === 'muur' || o.k === 'wervel' ? .7 : 1.3)); const r = o.r * o.g;
     if (o.k === 'muur') { // een gordijn van wind of hagel met een gat erin
       const n = dx * o.nx + dz * o.nz, a = dx * o.nz - dz * o.nx, in_ = hypot(a - o.gx, dy - o.gy); if (!o.af && o.vn < 0 && n >= 0) { o.af = 1; if (abs(a) < MW && abs(dy) < MH) { if (in_ < o.gr) scheer(s); else klap(s, 'muur', -o.nx * .8 + o.nz * (a < o.gx ? -.6 : .6), .1, -o.nz * .8 - o.nx * (a < o.gx ? -.6 : .6)); } } o.vn = n; o.gv = !o.af && n < 0 && n > -190 && abs(a) < MW + 20 && in_ > o.gr ? glad(190, 70, -n) : 0; continue; }
-    const wv = o.k === 'wervel', c = wv ? hypot(dx, dz) : hypot(dx, dy / o.q, dz); if (c < o.m) o.m = c; if (c < r + 3.4 && (!wv || abs(dy) < 170)) { if (klap(s, o.k, dx, wv ? 14 : dy, dz)) { o.af = 1; o.raak = s.t; if (o.k === 'kwal') o.k = ''; continue; } }
+    const wv = o.k === 'wervel', c = wv ? hypot(dx, dz) : hypot(dx, dy / o.q, dz); if (c < o.m) o.m = c; if (o.k !== 'kwal' && c < r + 3.4 && (!wv || abs(dy) < 170)) { if (klap(s, o.k, dx, wv ? 14 : dy, dz)) { o.af = 1; o.raak = s.t; if (o.k === 'kwal') o.k = ''; continue; } }
     if (!o.af && vr < -2) { o.af = 1; if (o.k !== 'kwal' && o.m < r + (wv ? 30 : 15)) scheer(s, dx * hz - dz * hx); }
     // gevaar: ligt het binnen drie tellen op je lijn?
     { const vx = hx * cos(s.th) * s.v, vz = hz * cos(s.th) * s.v, vy = s.vy, vv = vx * vx + vy * vy + vz * vz, t = klem(-(dx * vx + dy * vy + dz * vz) / vv, 0, 4), m = hypot(dx + vx * t, wv ? 0 : (dy + vy * t) / o.q, dz + vz * t), g = !o.af && t > 0 && m < r + 12 ? glad(3.6, 1.6, t) : 0; o.gv += (g - o.gv) * min(1, dt * 7); }

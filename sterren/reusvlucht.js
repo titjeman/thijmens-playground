@@ -86,7 +86,7 @@ function stap(s, dt) {
   if (s.y < -60) s.weg = true; s.diepst = max(s.diepst, d);
   // druk
   const g = grens(s); let sl = d > -.02 ? (.0011 + .0027 * max(0, d)) * s.R.slijt * (1 - .1 * s.romp0) : 0; s.kraakt = klem((d - g) / .54, 0, 1.4); if (s.kraakt > 0) sl += .004 + .063 * s.kraakt ** 1.5; s.romp -= sl * dt;
-  pakken(s); ReusDiep.stap(s, dt); if (s.R.storm && s.y < -160) onweer(s, dt); schip(s, dt); if (s.romp <= 0) stuk(s);
+  pakken(s); ReusDiep.stap(s, dt); if (s.R.storm && s.y < -160) onweer(s, dt); schip(s, dt); if (typeof ReusBots !== 'undefined') ReusBots.na(s, dt); if (s.romp <= 0) stuk(s);
 }
 function stuk(s) { s.romp = 0; s.fase = 'klaar'; s.goed = false; meld(s, 'stuk', 0); }
 
@@ -106,7 +106,8 @@ const LAAD = 2.4; function onweer(s, dt) {
 const DL = 430; function dier(s, dt) {
   const d = -s.y / DIEP; let q = s.dier; if (!q) { s.dierT += dt; if (d > .36 && (s.dierN === 0 || s.dierT > (d > .66 ? 9 : 24))) { const dicht = d > .62 && s.dierN > 0, k = s.dierN & 1 ? -1 : 1; q = s.dier = {dicht, psi: s.psi + k * (dicht ? .1 : 1.3), t: 0, d: dicht ? 26 : 22, y: dicht ? s.y - 250 : s.y - 70, til: 0, k, v: dicht ? 40 : 46, x: 0, z: 0, af: 1e9}; const a = dicht ? 0 : -400, vo = dicht ? 235 : 640; q.x = s.x + sin(s.psi) * vo + sin(q.psi) * a; q.z = s.z + cos(s.psi) * vo + cos(q.psi) * a; s.dierN++; s.dierT = 0; meld(s, 'dier', dicht ? 1 : 0); } return; }
   q.t += dt; q.x += sin(q.psi) * q.v * dt; q.z += cos(q.psi) * q.v * dt; if (q.dicht) { const doel = max(-1500, min(-430, s.y - 58)); if (q.t > q.d * .65) q.v += 9 * dt; else q.v += (max(24, s.v * cos(s.th)) - q.v) * min(1, dt * .8); q.y += (q.t < q.d * .72 ? (doel - q.y) * .5 : -34) * dt; q.psi += klem(atan2(sin(s.psi - q.psi), cos(s.psi - q.psi)), -.12, .12) * dt; }
-  const dx = s.x - q.x, dz = s.z - q.z, lz = dx * sin(q.psi) + dz * cos(q.psi), lx = dx * cos(q.psi) - dz * sin(q.psi), h = s.y - q.y; q.af = hypot(lx, h, max(0, abs(lz) - DL / 2)); q.til = q.dicht && abs(lx) < 105 && abs(lz) < DL * .62 && h > -10 && h < 130 ? (1 - (lx / 105) ** 2) * glad(130, 60, h) : 0; if (q.dicht && q.af < 170 && !s.gezien) { s.gezien = true; meld(s, 'gezien', 0); } if (q.dicht && abs(lx) < 30 && abs(lz) < DL * .4 && h < 26 && h > -30) s.y += (26 - h) * min(1, dt * 4); if (q.t > q.d) s.dier = null;
+  if (q.schrik > 0) { q.schrik -= dt; q.y += (q.sk || 0) * 17 * q.schrik * dt; q.psi += (q.zw || 0) * .16 * q.schrik * dt; q.v += 6 * dt; } // aangeraakt: hij zakt of zwenkt weg
+  const dx = s.x - q.x, dz = s.z - q.z, lz = dx * sin(q.psi) + dz * cos(q.psi), lx = dx * cos(q.psi) - dz * sin(q.psi), h = s.y - q.y; q.af = hypot(lx, h, max(0, abs(lz) - DL / 2)); q.til = q.dicht && abs(lx) < 105 && abs(lz) < DL * .62 && h > -10 && h < 130 ? (1 - (lx / 105) ** 2) * glad(130, 60, h) : 0; if (q.dicht && q.af < 170 && !s.gezien) { s.gezien = true; meld(s, 'gezien', 0); } if (q.dicht && abs(lx) < 30 && abs(lz) < DL * .4 && h < 26 && h > -30) s.y += (26 - h) * min(1, dt * 4); if (q.t > q.d && (q.af > 260 || q.t > q.d + 14)) s.dier = null;
 }
 // het moederschip wacht boven de wolken, altijd een stukje voor je uit
 function schip(s, dt) {
