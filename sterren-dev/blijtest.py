@@ -22,7 +22,7 @@ class Hand: # twee vingers: een op de stok, een op de knop
   if druk:w[2]=(s.kn[0],s.kn[1])
   T=lambda d:[{'x':x,'y':y,'id':i} for i,(x,y) in d.items()]
   for i in list(s.aan):
-   if i not in w:del s.aan[i];s.c.send('Input.dispatchTouchEvent',{'type':'touchEnd' if not s.aan else 'touchMove','touchPoints':T(s.aan)}) if not s.aan else s.c.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':T(s.aan)})
+   if i not in w:x=s.aan.pop(i);s.c.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':T({i:x})}) # Chrome wil hier de vinger die loslaat, niet wat er overblijft
   for i in w:
    if i not in s.aan:
     q=(s.st[0],s.st[1]) if i==1 else w[i];s.aan[i]=q;s.c.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':T(s.aan)})
