@@ -79,7 +79,7 @@ const MAAK = {
 const NODIG = {spiegel: ['spiegel'], kooi: ['kooi'], roof: ['glans']};
 function ding(s, e, k) { const D = s.gd ??= {}; if (!D[k]) { D[k] = MAAK[k](s, e); D[k].visible = false; s.S.add(D[k]); } return D[k]; }
 // tijdens het laadscherm (veld.js): alles maken, en één keer echt tekenen met alle jagers en voorwerpen in beeld, zodat de telefoon elk oppervlak al kent
-function klaarzet(s) { const e = s.ex; if (!e?.J) return; T = Veld.T; for (const k of [...(NODIG[WIE[e.sid]] || []), ...(e.sid === 'pluimslang' ? ['zuil'] : [])]) ding(s, e, k); glas(); if (WIE[e.sid] === 'vorst') ijsbloem(); schoon(); Schaal.stof(s, 0, 500, .1); }
+function klaarzet(s) { const e = s.ex; if (!e?.J) return; T = Veld.T; Roep.bak(e.sid); for (const k of [...(NODIG[WIE[e.sid]] || []), ...(e.sid === 'pluimslang' ? ['zuil'] : [])]) ding(s, e, k); glas(); if (WIE[e.sid] === 'vorst') ijsbloem(); schoon(); Schaal.stof(s, 0, 500, .1); }
 function warm(s, ren) { const e = s.ex; if (!e?.J) return; const terug = []; for (const g of [...e.J.map(j => j.g), ...Object.values(s.gd || {})]) { terug.push([g, 'visible', g.visible]); g.visible = true; g.traverse(o => { if (o.frustumCulled) { terug.push([o, 'frustumCulled', true]); o.frustumCulled = false; } }); } Jagers.lampen(s); try { ren.compile(s.S, s.cam); ren.render(s.S, s.cam); } catch (o) { console.warn('warm', o?.message); } for (const [o, k, v] of terug) o[k] = v; Jagers.lampen(s); }
 // ---------------------------------------------------------------- de manieren
 const M = {

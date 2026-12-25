@@ -232,7 +232,7 @@ function een(s, e, j, q, dt, n, sn, klap) {
 // dag en nacht van een jager: om de paar minuten gaat hij naar zijn nest om te rusten, en in een storm kruipt hij weg.
 // Buiten zijn gebied geeft hij een achtervolging op. Machines zoeken ook je wagen op.
 function ritme(s, e, j, q, dt, d) {
-  const h = e.thuis; if (!h) return; const bij = hypot(j.x - h[0], j.z - h[1]), storm = !!e.storm?.f; if (h[2] && j.st === 'jaagt' && bij > h[2] * 1.45) { j.st = 'ver'; j.al = 0; j.moe = 14; j.op = 6; patrouille(s, e, j); return; }
+  const h = e.thuis; if (!h) return; const bij = hypot(j.x - h[0], j.z - h[1]), storm = !!e.storm?.f; if (h[2] && j.st === 'jaagt' && bij > h[2] * 1.45 && d > 15 + (q.r1 || 2)) { j.st = 'ver'; j.al = 0; j.moe = 14; j.op = 6; patrouille(s, e, j); return; }
   if (j.i === 0 && j.st === 'ver' && !e.gaat) { e.slaapT = (e.slaapT ?? 90) - dt * (storm ? 12 : 1); if (e.slaapT < 0 && !e.naarN) e.naarN = 1; }
   if (e.naarN && j.st === 'ver') { j.tx = h[0] + j.i * 2.4; j.tz = h[1]; j.pt = 5; if (bij < 3.4 + j.i * 2.5) { j.st = 'rust'; j.slp = 1; j.v = 0; j.t = 34 + random() * 16 + (storm ? 14 : 0); if (j.i === e.J.length - 1) { e.naarN = 0; e.slaapT = [80, 105, 120][e.z] + random() * 50; } } } else if (e.naarN && (j.st === 'jaagt' || j.st === 'zoekt')) { e.naarN = 0; e.slaapT = 40; }
   if (q.m && j.st === 'ver' && s.wagen && !s.rijdt && !s.wagen.vast && hypot(s.wagen.x, s.wagen.z) > 16) { const w = hypot(s.wagen.x - j.x, s.wagen.z - j.z); if (w < 55) { j.tx = s.wagen.x; j.tz = s.wagen.z; j.pt = 4; if (w < 3) { s.accu = min(s.accu ?? 1, .15); Overleven.vast(s, 1); patrouille(s, e, j); } } }
