@@ -53,7 +53,7 @@ function begin(s, T_) {
   T = T_; const P = profiel(s.p), v = Uitrusting.mee();
   s.ov = {P, e: 1, cap: kan.accu(), ti: 21, dosis: 0, heel: Uitrusting.heel(), lek: 0, tape: 0, cond: 1, v, zone: null, zones: [], weer: P.weer && (Smid.s.vl || 0) > 1 ? P.weer[1] * (.3 + random() * .4) : 1e9,
     chips: '', adem: 1, o2v: 0, waar: {}, kennis: 0, schade: 0, drone: 0, top: null, oorzaak: ''};
-  grond(s); if (Uitrusting.heeft('kijker')) for (const q of s.ov.zones) if (hypot(q.x, q.z) < 70) q.zicht = true; Uitrusting.graf(s, T); return s.ov;
+  if (s.tocht === 'blij') return s.ov; grond(s); if (Uitrusting.heeft('kijker')) for (const q of s.ov.zones) if (hypot(q.x, q.z) < 70) q.zicht = true; Uitrusting.graf(s, T); return s.ov;
 }
 
 // ---------------------------------------------------------------- gevaarlijke grond: altijd te zien, en met een scan benoemd
@@ -118,7 +118,7 @@ const bijRots = s => s.blok.some(q => q[2] > 1.2 && hypot(q[0] - s.x, q[1] - s.z
 
 // ---------------------------------------------------------------- elke tel
 function tik(s, dt, n, sn, j, klap) {
-  const o = s.ov; if (!o || s.af) return; const P = o.P, rho = Metingen.van(s.p)[2], v = veilig(s), cab = cabine(s), doet = j > .9 && !s.rijdt ? 1 : 0;
+  const o = s.ov; if (!o || s.af || s.bl) return; const P = o.P, rho = Metingen.van(s.p)[2], v = veilig(s), cab = cabine(s), doet = j > .9 && !s.rijdt ? 1 : 0;
   opGrond(s, dt, n, sn); if (o.val > 0) { o.val -= dt; s.rem = .12; }
   // een val van grote hoogte. Het gaat om de klap: hoogte keer zwaartekracht
   if (!s.op && !s.hop) o.top = max(o.top ?? s.y, s.y); else if (o.top != null) { const val = (o.top - s.y) * s.g; o.top = null; if (val > 20 && s.e?.t !== 'vlieg' && !s.W?.aan && !(L('beweging') >= 3)) { raak(s, min(.5, .1 + (val - 20) / 150), 'val'); s.meldw(t_('valT'), 3200); } }

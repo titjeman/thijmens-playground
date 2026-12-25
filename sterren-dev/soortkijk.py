@@ -25,7 +25,7 @@ try:
     g.evaluate("()=>{window.__teken=0;st(75);window.__teken=1;st(1)}");g.screenshot(path=f'{U}/toon{i}.png')
    print(g.evaluate("[Veld.v.W.klaar,Veld.v.dk.filter(q=>q.m==='klokijs'&&!q.weg).length,vmeld.innerText]"));g.context.close()
   if WAT=='aanloop':
-   W={'maaiwagen':'x:siriusb','snuffel':'p:Mars','zonnerad':'p:Mercury','drukkrab':'p:Venus','klemspin':'x:bennu','zwavelgloeier':'m:Io','ijsduiker':'m:Europa','lichtkwal':'m:Ganymede','wachter':'m:Callisto','scherfzwerm':'x:psyche','vorstganger':'p:Pluto','roedel':'s:27989','spiegelman':'s:65474','stormrog':'s:24436'}
+   W={'maaiwagen':'x:siriusb','snuffel':'p:Mars','zonnerad':'p:Mercury','drukkrab':'p:Venus','klemspin':'x:oumuamua','zwavelgloeier':'m:Io','ijsduiker':'m:Europa','lichtkwal':'m:Ganymede','wachter':'m:Callisto','scherfzwerm':'x:psyche','vorstganger':'p:Pluto','roedel':'s:27989','spiegelman':'s:65474','stormrog':'s:24436'}
    for k,w in W.items():
     if KIES and k not in KIES:continue
     g=land(w,9,(393,700));r=g.evaluate("""()=>{const s=Veld.v,e=s.ex;s.komt=0;e.v0=0;e.stijl=Aanloop.WIE[e.sid][0];let t=0;s.x=0;s.z=14;st(2);while(!e.ao&&t++<300)st(1);window.LOOP=s=>{s.houd=true;s.o2=1;s.ov.cond=1;s.jy=e.ao&&['spoor','nadoen','lokt'].includes(e.ao.nm)?.6:.25;s.jx=0};return e.ao?.nm}""")

@@ -15,7 +15,7 @@ ZET=r"""([wie,rust])=>{const s=Veld.v,e=s.ex;Instel.S.rust=rust;if(window.__wie!
  const st=n=>{window.__n=(window.__n||s.t)+n;__stap(window.__n)};window.__st=st;
  // een open plek, met de lander in het zicht
  let p=null;for(let i=0;i<400&&!p;i++){const a=i*2.4,r=30+i%14,x=Math.sin(a)*r,z=Math.cos(a)*r;if(!s.blok.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+5)&&Math.abs(s.H(x+2,z)-s.H(x-2,z))<1.2)p=[x,z]}
- [s.x,s.z]=p||[30,20];s.y=s.cy=s.H(s.x,s.z);s.op=true;s.wx=s.wz=s.jx=s.jy=0;s.houd=true;s.tas={ijzer:6,ijs:4};s.kg=8;s.yaw=s.draai=Math.atan2(-s.x,-s.z)+.6;for(const j of e.J){j.x=s.x+Math.sin(s.yaw+.2)*(6+j.i*2);j.z=s.z+Math.cos(s.yaw+.2)*(6+j.i*2);j.h=s.yaw+Math.PI;j.y=null;j.st='jaagt';j.g.zet(s,j)}st(16);
+ [s.x,s.z]=p||[30,20];s.y=s.cy=s.H(s.x,s.z);s.op=true;s.wx=s.wz=s.jx=s.jy=0;s.houd=true;s.tas={hematiet:6,kwarts:4};s.kg=8;s.yaw=s.draai=Math.atan2(-s.x,-s.z)+.6;for(const j of e.J){j.x=s.x+Math.sin(s.yaw+.2)*(6+j.i*2);j.z=s.z+Math.cos(s.yaw+.2)*(6+j.i*2);j.h=s.yaw+Math.PI;j.y=null;j.st='jaagt';j.g.zet(s,j)}st(16);
  e.k+=20;s.schrik=null;Grepen.begin(s,e,e.J[0]);return{m:s.schrik?.m,x:s.x,z:s.z}}"""
 SPEEL=r"""(goed)=>{const s=Veld.v,e=s.ex,x0=s.x,z0=s.z,kg=s.kg,o2=s.o2;let t=0;const m=s.schrik.m;while(s.schrik&&t<20){if(goed)__red(s,window.__n);else s.jx=s.jy=0;__st(1000/30);t+=1/30;if(![s.x,s.y,s.z,s.yaw,s.cam.position.x,s.cam.position.y].every(Number.isFinite))return{m,nan:1}}
  const g=(e.grepen||[]).at(-1),uit={m,tijd:+t.toFixed(1),uitslag:g?.[1],plek:Math.round(Math.hypot(s.x-x0,s.z-z0)),kwijt:+(kg-s.kg).toFixed(1),lamp:+(e.lampf??1).toFixed(2),lucht:+(o2-s.o2).toFixed(2),stroom:+s.ov.e.toFixed(2),pak:+s.ov.cond.toFixed(2),af:!!s.af};s.jx=s.jy=0;

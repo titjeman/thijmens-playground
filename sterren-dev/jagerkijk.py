@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 import os
 UIT=os.environ.get('UIT','/tmp');K=UIT+'/jk';shutil.rmtree(K,ignore_errors=True);shutil.copytree(''+__import__('os').environ.get('APP','/home/claude/app')+'',K);f=K+'/veld.js';t=open(f).read()
 t=t.replace('ren.render(s.S,s.cam)','0').replace('function lus(n){if(!v)return;raf=requestAnimationFrame(lus);','window.__ren=()=>ren;window.__T=()=>T;window.__stap=n=>lus(n);function lus(n){if(!v)return;');open(f,'w').write(t)
-WEL={'maaiwagen':'p:Moon','snuffel':'p:Mars','zonnerad':'p:Mercury','drukkrab':'p:Venus','klemspin':'b:bennu','zwavelgloeier':'m:Io','ijsduiker':'m:Europa','lichtkwal':'m:Ganymede','wachter':'m:Callisto','nevelrog':'m:Titan','pluimslang':'b:enceladus','pekelworm':'b:ceres','scherfzwerm':'b:psyche','vorstganger':'p:Pluto','trilloper':'s:91262','roodmantel':'s:21421','roedel':'s:27989','spiegelman':'s:65474','stormrog':'s:24436','sprinkhaak':'s:32349'}
+WEL={'maaiwagen':'p:Moon','snuffel':'p:Mars','zonnerad':'p:Mercury','drukkrab':'p:Venus','klemspin':'b:oumuamua','zwavelgloeier':'m:Io','ijsduiker':'m:Europa','lichtkwal':'m:Ganymede','wachter':'m:Callisto','nevelrog':'m:Titan','pluimslang':'b:enceladus','pekelworm':'b:ceres','scherfzwerm':'b:psyche','vorstganger':'p:Pluto','trilloper':'s:91262','roodmantel':'s:21421','roedel':'s:27989','spiegelman':'s:65474','stormrog':'s:24436','sprinkhaak':'s:32349'}
 wil=sys.argv[1].split(',') if len(sys.argv)>1 else list(WEL)
 srv=subprocess.Popen(['python3','-m','http.server','8198','-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
 try:

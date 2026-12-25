@@ -3,7 +3,7 @@
 const BasisWereld = (() => {
 const {min, max, sin, cos, PI, random, hypot, exp, atan2, abs, floor, sqrt} = Math, G2 = 2 * PI;
 const {PLAATS, PUNT, LIJN, DEUR} = Plattegrond; // waar alles staat, staat in plattegrond.js
-const NIV = ['koepel', 'kas', 'silo', 'smelter', 'keuken', 'werkplaats', 'lab', 'zon'];
+const NIV = ['koepel', 'kas', 'silo', 'smelter', 'keuken', 'werkplaats', 'lab', 'zon', 'ijsput'];
 let T = null, b = null, ren = null, sc = null, cam = null, groep = null, bouw = {}, state = {}, tikkers = [], kratertjes = [];
 const hs = (x, z) => { const s = sin(x * 127.1 + z * 311.7) * 43758.5453; return s - floor(s); };
 const DAL = [[-30, 8, 5], [31, -10, 6], [30, 16, 4.500], [-33, -20, 7], [-10, -42, 6], [16, -44, 8], [-18, 34, 6], [14, 33, 5], [-42, -4, 6], [44, 4, 7], [0, 42, 6], [-28, -44, 7], [36, -34, 6]];
@@ -140,7 +140,7 @@ function wegen() { const S = Mooi.staat().filter(q => Mooi.L[q.k].s !== 'pad'), 
 const buren = i => open_.filter(l => l.includes(i)).map(l => l[0] === i ? l[1] : l[0]);
 function robotModel() { if (robot) weg(robot); robot = null; if (Niveau.nu() < 2) return; robot = Gebouwen.maak('robot', 1, [0, 0xe8693f, 0x4fb8b0, 0x9a78e0, 0xe889a8][+Smid.s.robotk || 0] || Vorm.K.geel); robot.w ??= {i: 1, n: 1, f: 1, rust: 1, x: PUNT[1][0], z: PUNT[1][1], a: 0}; robot.position.set(PUNT[1][0], 0, PUNT[1][1]); robot.scale.setScalar(1.15); robot.traverse(o => { if (o.isMesh) o.castShadow = false; }); sc.add(robot); }
 const PAK = [0xe8703a, 0x3d9a94, 0xf5bf4d, 0x9a7be0, 0xe889a8, 0x4f86d8, 0x7cbf63];
-function mensen() { const n = min(NP, 2 + floor(Niveau.nu() / 3) + (gastG ? 1 : 0)); while (poppen.length < n) { const i = [0, 3, 1, 2, 4, 5, 0][poppen.length]; poppen.push({i, n: i, f: 1, rust: random() * 4, v: 1.15 + random() * .4, x: PUNT[i][0], z: PUNT[i][1], a: 0, blij: 0}); const c = new T.Color(PAK[poppen.length - 1]); popL.setColorAt(poppen.length - 1, c); } popL.instanceColor && (popL.instanceColor.needsUpdate = true); }
+function mensen() { const n = min(NP, Begin.mensen() + (gastG ? 1 : 0)); while (poppen.length < n) { const i = [0, 3, 1, 2, 4, 5, 0][poppen.length]; poppen.push({i, n: i, f: 1, rust: random() * 4, v: 1.15 + random() * .4, x: PUNT[i][0], z: PUNT[i][1], a: 0, blij: 0}); const c = new T.Color(PAK[poppen.length - 1]); popL.setColorAt(poppen.length - 1, c); } popL.instanceColor && (popL.instanceColor.needsUpdate = true); }
 function wandel(w, dt, v) { // loopt van kruispunt naar kruispunt
   if (w.rust > 0) { w.rust -= dt; return false; } if (w.f >= 1) { w.i = w.n; const l = buren(w.i).filter(q => q !== w.v0); if (!l.length) { const q = buren(w.i); if (!q.length) { w.rust = 3; return false; } w.v0 = w.i; w.n = q[0]; } else { w.v0 = w.i; w.n = l[floor(random() * l.length)]; } w.f = 0; w.x0 = w.x; w.z0 = w.z; w.dx = PUNT[w.n][0] + (random() - .5) * .7; w.dz = PUNT[w.n][1] + (random() - .5) * .7; if (random() < .4) { w.rust = 1.5 + random() * 4; return false; } }
   const l = hypot(w.dx - w.x0, w.dz - w.z0) || 1; w.f = min(1, w.f + dt * v / l); w.x = w.x0 + (w.dx - w.x0) * w.f; w.z = w.z0 + (w.dz - w.z0) * w.f; w.d = atan2(w.dx - w.x0, w.dz - w.z0); return true;
@@ -154,7 +154,7 @@ let stof = []; const wolk = (x, z, s = 1) => { for (let i = 0; i < 7; i++) stof.
 let bt = 0, pop = null; const poef = k => { const g = bouw[k]; if (g) pop = {g, t: 0, s: g.scale.x}; };
 function tik(t, dt, rust) {
   window.HemelBasis?.tik(t, dt, rust);
-  const S = state; bt += dt; if (bt > .4) { bt = 0; beddenBij(); for (const w of Productie.WERK) S[w] = !!(bouw[w] && Productie.voortgang(w)); bouw.silo?.vul?.(Productie.inhoud() / Productie.cap()); bouw.ijsput?.vul?.(Productie.put() / Productie.putMax()); bouw.gastank?.vul?.(Reuzen.inhoud().w / max(1, Reuzen.grens())); mensen(); if (bouw.vrachtraket) bouw.vrachtraket.visible = !Smid.s.vr?.weg || vluchten.some(v => v.g === bouw.vrachtraket); }
+  const S = state; bt += dt; if (bt > .4) { bt = 0; beddenBij(); for (const w of Productie.WERK) S[w] = !!(bouw[w] && Productie.voortgang(w)); bouw.silo?.vul?.(Productie.inhoud() / Productie.cap()); bouw.ijsput?.vul?.((Smid.heb('ijs') + Productie.put()) / Productie.haalMax()); bouw.gastank?.vul?.(Reuzen.inhoud().w / max(1, Reuzen.grens())); mensen(); if (bouw.vrachtraket) bouw.vrachtraket.visible = !Smid.s.vr?.weg || vluchten.some(v => v.g === bouw.vrachtraket); }
   if (!rust) for (const g of tikkers) g.tik(t, dt, S); for (const g of sierLos) g.tik(t, dt); aarde.rotation.y += dt * .02; { const p = cam.position, d = 250, h = (p.y + 2) / (p.z + 44); aarde.position.set(p.x * .55 + 26 * min(1.6, max(.8, cam.aspect * 1.7)), p.y - d * h + 17, p.z - d); aarde.l.position.copy(aarde.position); }
   for (let i = 0; i < bed.length; i++) { const q = bed[i]; if (!q.m.visible) continue; q.p = max(0, q.p - dt * 2.4); const st = +q.s.at(-1), groei = st === 3 ? 1 : st === 0 ? .7 + q.f * 1.6 : st === 1 ? .9 + (q.f - .18) * .5 : .92 + (q.f - .55) * .22; q.m.scale.setScalar(groei * (1 + .35 * sin(q.p * PI))); if (q.rijp) { q.m.rotation.z = sin(t / 260 + i * 1.7) * .075; q.m.position.y = .63 + abs(sin(t / 330 + i)) * .1; } else { q.m.rotation.z = 0; q.m.position.y = .63; } }
   if (pop) { pop.t += dt; const e = min(1, pop.t / .8); pop.g.scale.setScalar(max(.02, e < 1 ? pop.s * (1 + .24 * sin(e * PI) - (1 - e) ** 3) : pop.s)); if (e >= 1) { pop = null; schaduwAan(); } }

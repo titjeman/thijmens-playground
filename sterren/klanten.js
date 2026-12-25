@@ -32,7 +32,7 @@ function lijst() {
 // wegsturen mag altijd: na drie minuten vraagt er iemand anders iets
 const anders = i => { const b = lijst(); if (!b[i] || b[i].tot) return; b[i] = {tot: Date.now() + 18e4}; Smid.bewaar(); };
 // staat hun wereld vanavond echt boven jouw huis, dan betalen ze meer (hemel.js)
-const loon = o => round(o.kr * (window.Hemel?.factor(o.w) ?? 1));
+const loon = o => round(o.kr * Gaven.plein() * (window.Hemel?.factor(o.w) ?? 1));
 function lever(i) { let o = lijst()[i]; if (!o || o.tot || !P().kan(o.v)) return null; o = {...o, kr: loon(o)}; P().betaal(o.v); P().geef('kr', o.kr); if (o.x) for (const k in o.x) P().geef(k, o.x[k]); S().lv = (+S().lv || 0) + 1; const v = S().vrd && typeof S().vrd === 'object' ? S().vrd : (S().vrd = {}); v[o.w] = (v[o.w] || 0) + 1; { const h = VRIEND.indexOf(v[o.w]); if (h >= 0) { const c = CADEAU[h]; for (const k in c) P().geef(k, c[k]); P().meld({s: 'vriend', k: o.w, n: h + 1, c}); Niveau.geef('bouw', 10 * (h + 1)); } } S().be[i] = null; Niveau.geef('lever', o.e); lijst(); Smid.bewaar(); return o; }
 // na 4, 12 en 26 leveringen ben je steeds betere vrienden, met een cadeau
 const VRIEND = [4, 12, 26], CADEAU = [{kr: 40, titaan: 3}, {kr: 120, goud: 3}, {kr: 300, licht: 2}], vriend = w => { const n = +S().vrd?.[w] || 0; return {n, h: VRIEND.filter(q => n >= q).length, naar: VRIEND.find(q => q > n) || 0}; };
