@@ -62,3 +62,9 @@ body.rust #wuit,body.rust #wuit .wb>div,body.rust #wromp.kraak,body.rust #wlad .
 #reus:has(#wmeld:not([hidden])) #wreeks{top:calc(var(--t) + 116px)}
 /* liggend scherm: bij een gasreus is dit het belangrijkste, dus het staat over de rand van de planeet */
 #bplan.plat.gasr:has(.pf>div) .pinf{display:block;padding-top:calc(var(--t) + 52px)}#bplan.plat.gasr .rzp{background:#05090cd9;border-radius:20px;padding:10px 12px}
+
+/* rijp op de ruit, en de duimknop laat zien dat je heen en weer moet */
+#wijs_{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#0000 34%,#dff4ff80 70%,#f4fcfff0 104%)}
+#wstok.schud::before,#wstok.schud::after{content:"";position:absolute;top:50%;margin-top:-15px;border:15px solid #0000}#wstok.schud::before{left:-6px;border-right-color:#dff4ff;border-left:0;animation:wschud .5s infinite alternate}#wstok.schud::after{right:-6px;border-left-color:#dff4ff;border-right:0;animation:wschud .5s infinite alternate-reverse}@keyframes wschud{from{opacity:.15}to{opacity:1}}
+/* geladen of bij het dier: de druk doet even niets */
+#wromp[data-v=lading]{box-shadow:0 0 0 3px #7fb8ff,0 0 22px #5a8cff}#wromp[data-v=mee]{box-shadow:0 0 0 3px #ffd45c,0 0 20px #ffb52a}

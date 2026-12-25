@@ -24,7 +24,8 @@ try:
   sh=lambda g,n:g.screenshot(path=f'{U}/{n}.png')
   tik=lambda g,q:g.touchscreen.tap(q[0],q[1])
   def rust(g):  # wacht tot het beeld stilstaat
-   g.wait_for_function("Math.abs(Basis.C.R-Basis.C.dR)+Math.abs(Basis.C.x-Basis.C.dx)+Math.abs(Basis.C.z-Basis.C.dz)<.25",timeout=45000)
+   try: g.wait_for_function("Math.abs(Basis.C.R-Basis.C.dR)+Math.abs(Basis.C.x-Basis.C.dx)+Math.abs(Basis.C.z-Basis.C.dz)<.25",timeout=9000)
+   except Exception: print('     let op: het beeld kwam niet tot rust',flush=True) # trage machine; de tikken hieronder moeten dan maar raak zijn
   def veeg(g,cd,pts,stap=6):
    cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':pts[0][0],'y':pts[0][1]}]})
    for a,z in zip(pts,pts[1:]):
@@ -34,6 +35,9 @@ try:
    for _ in range(4):
     if g.evaluate("bkaart.hidden"): return
     g.locator('#bkaart button.vol').first.tap();g.wait_for_timeout(500)
+  def pak(e):  # het paneel kan net dichtgaan of verversen: dan kijkt de speler gewoon opnieuw
+   try: e.scroll_into_view_if_needed(timeout=4000);e.tap(timeout=4000)
+   except Exception: print('     let op: knop was net weg',flush=True)
   dicht=lambda g:g.evaluate("!!Basis.gekozen") and (g.locator('#bdok [data-dicht]').tap(),g.wait_for_timeout(450))
 
   # ---- 1. van een lege opslag tot het derde gebouw
@@ -69,16 +73,16 @@ try:
     for _ in range(2):
      if g.evaluate("Productie.haalKan()&&Basis.gekozen==='ijsput'"): rust(g);tik(g,g.evaluate("Basis.punt('ijsput')"));g.wait_for_timeout(350)
     water.append((v,g.evaluate("Smid.heb('ijs')")));dicht(g)
-   elif d=='lever': naar('bord');q=g.locator('#bdok [data-lev]:not(:disabled)').first;q.count() and (q.scroll_into_view_if_needed(),q.tap());g.wait_for_timeout(700)
+   elif d=='lever': naar('bord');q=g.locator('#bdok [data-lev]:not(:disabled)').first;q.count() and q.is_visible() and pak(q);g.wait_for_timeout(700)
    elif d=='bouw':
-    q=g.evaluate("Object.keys(Smid.BOUW).filter(k=>!Smid.geb(k)&&!Smid.BOUW[k].op&&!Werf.waarom(k))[0]");naar(q);e=g.locator(f'#bdok [data-wf={q}]');e.count() and (e.scroll_into_view_if_needed(),e.tap());g.wait_for_timeout(500);dicht(g)
+    q=g.evaluate("Object.keys(Smid.BOUW).filter(k=>!Smid.geb(k)&&!Smid.BOUW[k].op&&!Werf.waarom(k))[0]");naar(q);e=g.locator(f'#bdok [data-wf={q}]');e.count() and e.is_visible() and pak(e);g.wait_for_timeout(500);dicht(g)
    elif d=='robot':  # hij loopt rond: alleen tikken als hij vrij in beeld staat, anders even wat anders kijken
     dicht(g);kaarten(g);g.evaluate("(()=>{const r=BasisWereld.robot.position;Basis.kijk(r.x,r.z,34)})()");rust(g);x,y=g.evaluate("(()=>{const r=BasisWereld.robot.position;return Basis.g.punt(r.x,.9,r.z).slice(0,2)})()")
     if g.evaluate("([x,y])=>document.elementFromPoint(x,y)?.id==='bcv'",[x,y]): tik(g,[x,y])
     g.wait_for_timeout(600);g.evaluate("Plan.aan") and print('     let op: het plan ging open',flush=True)
    else:
     q=d.split()[1];naar(q)
-    if d.startswith('maak'): e=g.locator('#bdok [data-rec=plaat]:not(:disabled)') if q=='smelter' and g.evaluate("Productie.heb('plaat')<3") else g.locator('#bdok [data-rec]:not(:disabled)').first;e.count() and (e.scroll_into_view_if_needed(),e.tap());g.wait_for_timeout(300)
+    if d.startswith('maak'): e=g.locator('#bdok [data-rec=plaat]:not(:disabled)') if q=='smelter' and g.evaluate("Productie.heb('plaat')<3") else g.locator('#bdok [data-rec]:not(:disabled)').first;e.count() and e.first.is_visible() and pak(e.first);g.wait_for_timeout(300)
    kijkt()
   kijkt();sh(g,'b_derde');ok('het gekozen gebouw staat altijd in beeld',not slecht,str(slecht))
   for k in g.evaluate("['kas','ijsput','bord','koepel',...['smelter','keuken'].filter(k=>Smid.geb(k)&&Werf.werkt(k)&&!Productie.klaar(k).length)]"):

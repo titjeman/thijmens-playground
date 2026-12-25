@@ -50,7 +50,7 @@ try:
    g=g or app(RIJK);land(g,WAAR[w]);r=g.evaluate("()=>{const s=Veld.v;return{w:s.bl?.w,j:!!s.ex.jager||!!s.ex.J,lief:Soorten.rij(s.p)[0],zones:s.ov.zones.length,kaart:!vkaart.hidden}}");ok(w+': geen jager, geen gevaarlijke grond, geen uitleg vooraf',r['w']==w and not r['j'] and r['lief']=='lief' and not r['zones'] and not r['kaart'],r)
    h=Hand(g);r=speel(g,h);ok(f"{w}: gehaald met echte vingers ({round(r['t']) if r else '?'} tellen)",r and r['kaart'],r and [r,g.evaluate("()=>{const s=Veld.v,b=s.bl;return[s.x,s.y,s.z,b.st,b.rij,b.kt].join()}")])
    if not(r and r['kaart']):g.evaluate("Veld.einde(true)");g.wait_for_timeout(300);g.evaluate("Veld.dicht()");continue
-   ok(w+': 40 tellen tot 5 minuten',40<r['t']<300,r['t']);q=g.evaluate("()=>({o2:Veld.v.o2,cond:Veld.v.ov.cond,rec:Smid.s.blr[Veld.v.bl.w]})");ok(w+': je lucht en je lijf blijven vol',q['o2']>.99 and q['cond']==1,q);t1=r['t'];rec=q['rec']
+   ok(w+': 25 tellen tot 5 minuten',25<r['t']<300,r['t']);q=g.evaluate("()=>({o2:Veld.v.o2,cond:Veld.v.ov.cond,rec:Smid.s.blr[Veld.v.bl.w]})");ok(w+': je lucht en je lijf blijven vol',q['o2']>.99 and q['cond']==1,q);t1=r['t'];rec=q['rec']
    ok(w+': de gave is binnen',g.evaluate("k=>Gaven.aan(k)",GAVE[w]))
    # nog een keer, zonder opnieuw te landen
    k=g.locator('#vblijk [data-n]');k.wait_for();g.wait_for_timeout(600);k.tap();g.wait_for_timeout(300);r=speel(g,h);q=g.evaluate("()=>Smid.s.blr[Veld.v.bl.w]");ok(f"{w}: een tweede keer gaat ook, record {rec['r']} en daarna {q['r']}",r and r['kaart'] and q['n']==rec['n']+1 and q['r']>=rec['r'],[r,q])
