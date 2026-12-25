@@ -47,3 +47,9 @@ Woorden van Thijmen: "Kritische analyse over hoe we het spel nog interessanter k
 - Analyse = bewijs. Noem getallen, bestand en regel, of een beeld. Zet erbij wat gemeten is en wat jouw oordeel is. Hooguit 10 punten, gesorteerd op hoeveel de speler ervan merkt, elk met een voorstel en geschatte omvang (klein, middel, groot).
 - Eerdere wensen blijven gelden: feedback op puzzels zichtbaar en zonder tekst, geen irritante schrikgeluidjes, extreme verschillen in grootte, B7 (het spel vertelt niets over jagers).
 - Processen stoppen: alleen op eigen proces-id, nooit met `pkill -f` op een patroon.
+
+## Ronde versie 55 (25 december 2026, 10:20)
+Woorden van Thijmen: "Zijn specifiek de bang-maak manieren anders? En met hook bedoelde ik ook dat het in het begin fatsoenlijk speelbaar is, ik hoorde dat het te lang duurde om water uit de put te halen voor een fatsoenlijke start. Wees kritisch of we blije en minder horror achtige planeten toe willen voegen met andere bijzonderheden en hun eigen functie."
+Gemeten door de hoofdsessie: het grijpmoment (`begSchrik`/`schrik` in jagers.js) is voor alle 20 jagers hetzelfde; de put geeft 1 water per 5 minuten; 4 van de 33 vaste werelden zijn lief, 23 spannend, 6 meester (van 72 sterren 8 lief).
+Drie bouwers: **start** (wt/start: eerste uur, water, basis), **schrik** (wt/schrik: jagers, greep, aanloop), **blij** (wt/blij: vrolijke werelden met functie). Eerst kort meten, dan meteen bouwen. Elk houdt wijzigingen in bestanden van een ander klein.
+Nooit meer dan één browser tegelijk per bouwer, via `beurt`. Processen stoppen alleen op eigen proces-id. Geen brede testrondes: de hoofdsessie draait alles op het geheel. Lever een verslag van hooguit 50 regels: voor/na-cijfers, tests met uitslag, niet af of niet getest.
