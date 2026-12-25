@@ -7,7 +7,7 @@ WAAR={'vlieg':'m:Titan','spuit':'x:enceladus','tuin':'x:ceres','klif':'x:miranda
 L=(sys.argv[3] if len(sys.argv)>3 else ','.join(f'{k}:{m}' for k in WAAR for m in ('0','half','f'))).split(',');W,B=map(int,(sys.argv[4] if len(sys.argv)>4 else '844x390').split('x'))
 K=f'/tmp/bk{os.getpid()}';shutil.copytree(D,K);t=open(K+'/veld.js').read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
 open(K+'/veld.js','w').write(t.replace(a,'window.__stap=n=>lus(n);function lus(n){if(!v)return;').replace('ren.render(s.S,s.cam)}','if(window.__teken)ren.render(s.S,s.cam)}'))
-P=str(8800+os.getpid()%90);srv=subprocess.Popen(['python3','-m','http.server',P,'-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);BOT=open(H+'/blijbot.js').read().split('\n',1)[1]
+P=str(8800+os.getpid()%90);srv=subprocess.Popen(['python3','-m','http.server',P,'-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);KAAL=os.environ.get('KAAL');BOT=open(H+'/blijbot.js').read().split('\n',1)[1]
 MEET="""()=>{const s=Veld.v,ren=Veld.ren;__teken=1;ren.info.autoReset=false;ren.info.reset();__stap(N+=16);const r=ren.info.render;return[Math.round(r.triangles/1000),r.calls]}"""
 try:
  with sync_playwright() as p:
@@ -23,7 +23,7 @@ try:
      r=g.evaluate("""k=>{const b=Veld.v.bl,f=new Function('b','return '+k);for(let i=0;i<500;i++){if(f(b))return 1;stap()}return 0}""",klaar)
      if r:break
     if m not in 'fk0':g.evaluate("n=>{for(let i=0;i<n;i++)stap()}",{'spuit':95,'klif':300,'bak':200,'tuin':200}.get(w,45))
-    r=g.evaluate(MEET);g.wait_for_timeout(150);g.screenshot(path=f'{U}/{w}-{m}.png');g.evaluate("__teken=0");print(w,m,'driehoeken/opdrachten',r,'tellen',g.evaluate("Math.round(Veld.v.duurt)"),'score',g.evaluate("[Veld.v.bl.best,Veld.v.bl.score]"),flush=True)
+    r=g.evaluate(MEET);g.wait_for_timeout(150);KAAL and g.add_style_tag(content='#veld>*:not(#vcv){display:none!important}');g.screenshot(path=f'{U}/{w}-{m}.png');g.evaluate("__teken=0");print(w,m,'driehoeken/opdrachten',r,'tellen',g.evaluate("Math.round(Veld.v.duurt)"),'score',g.evaluate("[Veld.v.bl.best,Veld.v.bl.score]"),flush=True)
    g.evaluate("()=>{Veld.v.bl.fase='spel';Veld.einde(true);Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(400)
   b.close()
 finally:srv.kill();shutil.rmtree(K,ignore_errors=True)
