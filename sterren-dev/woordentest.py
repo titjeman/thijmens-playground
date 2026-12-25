@@ -11,7 +11,7 @@ try:MAX=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'
 except FileNotFoundError:pass
 srv=subprocess.Popen(['python3','-m','http.server','8199','-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);UIT={};FOUT=[]
 SAVE={'m':{'ijzer':60,'ijs':50,'koolstof':30,'silicium':30,'zuurstof':20,'titaan':12,'goud':4},'sch':{'schild':2,'motor':2,'ruim':1},'geb':{k:1 for k in'zon kas garage haven smelter telescoop antenne museum'.split()},'klaar':{},'begonnen':20400,'vl':9,'kr':900,'bh':1,'welkom':1,'leer':9,'sp':{'plaat':8,'glas':6},'les2':9,'kn':19,'mon':{'pekel':1},'ut':{'seismo':1},'ger':{'schaduw':1,'spiegel':1},'rel':{'Moon':1,'Mercury':1,'Callisto':1,'Venus':1},'min':{}}
-TEL="""q=>{const e=typeof q==='string'?document.querySelector(q):q;if(!e||!e.offsetWidth&&!e.offsetHeight)return -1;return (e.innerText.match(/[A-Za-zÀ-ÿ'’]{2,}/g)||[]).length}"""
+TEL="""q=>{const e=typeof q==='string'?document.querySelector(q):q;if(!e||!e.offsetWidth&&!e.offsetHeight)return -1;const R=/[A-Za-zÀ-ÿ'’]{2,}/g,tel=s=>(s.match(R)||[]).length;return tel(e.innerText)-[...e.querySelectorAll('.lz')].reduce((a,q)=>a+tel(q.innerText),0)}"""
 def wil(n):return not KIES or any(n==k or n.startswith(k+'-') for k in KIES)
 try:
  with sync_playwright() as p:

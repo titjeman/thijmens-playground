@@ -10,7 +10,7 @@ try:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page();g.set_default_timeout(120000);g.on('pageerror',lambda e:print('FOUT',e));g.on('console',lambda m:print(m.text[:200]) if m.type=='error' else 0);g.goto('http://localhost:8199/maak.html');g.wait_for_function('window.klaar',timeout=60000)
   L=[n for n in g.evaluate('namen') if not K or n in K];I=[]
   for n in L:
-   s=96 if n[:2]=='r_' else 128;im=Image.open(io.BytesIO(base64.b64decode(g.evaluate('n=>maak(n)',n).split(',')[1]))).resize((s,s),Image.LANCZOS);f=f'{U}/{n}.webp';im.save(f,quality=80,method=6);tot+=os.path.getsize(f);I.append(im)
+   s=96 if n[:2] in('r_','b_') else 128;im=Image.open(io.BytesIO(base64.b64decode(g.evaluate('n=>maak(n)',n).split(',')[1]))).resize((s,s),Image.LANCZOS);f=f'{U}/{n}.webp';im.save(f,quality=80,method=6);tot+=os.path.getsize(f);I.append(im)
   W=Image.new('RGB',(11*134,((len(L)+10)//11)*134),(255,246,230))
   for i,im in enumerate(I):W.paste(im,(i%11*134+3,i//11*134+3),im)
   W.save('/tmp/tekst/iconen.png');print(len(L),'plaatjes',tot//1024,'kB',' '.join(L));b.close()
