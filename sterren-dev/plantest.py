@@ -55,7 +55,7 @@ try:
    if R:
     for q,n in(('true','11draai'),('false','11draaiterug')):g.evaluate("q=>{Scherm.draai(q);const e=document.getElementById('draai');for(const a of e.getAnimations({subtree:true})){a.pause();a.currentTime=1150}}",q=='true');g.wait_for_timeout(150);g.screenshot(path=f'{U}/{mt}-{n}.png');g.evaluate("document.getElementById('draai').hidden=true")
    # vertrekken en thuiskomen
-   g.evaluate("Plan.kies('Mars')")
+   g.evaluate("Plan.kies('Mars')");g.wait_for_timeout(700)
    g.locator('#bplan [data-ga]').tap();t0=time.time()
    if R:
     g.wait_for_selector('#draai:not([hidden])');ok('draai-aanwijzing houdt niets tegen',g.evaluate("getComputedStyle(document.getElementById('draai')).pointerEvents==='none'&&document.getElementById('draai').className==='plat'"))

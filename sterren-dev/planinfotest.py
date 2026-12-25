@@ -16,7 +16,7 @@ TEKST="""()=>{const u=[],G=['Jupiter','Saturn','Uranus','Neptune'].map(gas=>({ga
 KIJK="""()=>{const l=[],B=bplan,W=innerWidth,H=innerHeight,v=B.querySelector('.pga').getBoundingClientRect();if(v.bottom>H||v.right>W||v.height<54)l.push('vertrekken');const R=e=>e.getBoundingClientRect(),k=B.querySelector('.pk');
  if(R(k).width>20){const a=R(k),x=[...k.children].filter(e=>R(e).height>1),t=Math.min(...x.map(e=>R(e).top)),o=Math.max(...x.map(e=>R(e).bottom));if(t<4)l.push('kop te hoog '+Math.round(t));if(o>a.bottom+1)l.push('kop loopt door '+Math.round(o-a.bottom));for(const e of x)if(e.scrollWidth>e.clientWidth+2)l.push('kop breed '+e.className)}
  for(const e of B.querySelectorAll('.wf button,.wf b,.wf small,.ws,.wr li,.wr b,.wb li,.wt b,.wn li,.wks article,.pmeer,.wn_ button'))if(e.scrollWidth>e.clientWidth+1)l.push('breed: '+e.textContent.slice(0,26));
- for(const e of B.querySelectorAll('.wf small'))if(R(e).height>34)l.push('drie regels: '+e.textContent);const T=B.querySelector('.tks'),I=R(B.querySelector('.pinf'));if(T&&W<H&&(R(T).bottom>I.bottom-3||R(T).top<I.top))l.push('tochten onder de vouw '+Math.round(R(T).bottom-I.bottom));
+ for(const e of B.querySelectorAll('.wf small'))if(R(e).height>34)l.push('drie regels: '+e.textContent);const T=B.querySelector('.tks.blij button.blij')||B.querySelector('.tks'),I=R(B.querySelector('.pinf'));if(T&&W<H&&(R(T).bottom>I.bottom-3||R(T).top<I.top))l.push('tochten onder de vouw '+Math.round(R(T).bottom-I.bottom));
  const w=document.createTreeWalker(B,4);while(w.nextNode()){const e=w.currentNode.parentElement;if(w.currentNode.data.trim()&&R(e).height&&parseFloat(getComputedStyle(e).fontSize)<14)l.push('klein '+w.currentNode.data.slice(0,14))}return[...new Set(l)]}"""
 try:
  with sync_playwright() as p:

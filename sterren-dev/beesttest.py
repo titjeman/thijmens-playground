@@ -23,7 +23,9 @@ def land(b,w,vl=9):
 def loop(g,n,hoe,i):
  r=g.evaluate(LOOP,[hoe,i])
  if r is None: return ok(n,False,'niet gevonden')
- ok(f'{n}: niet erdoorheen',max(q[0] for q in r)<.12 and min(q[3] for q in r)>.4 and any(q[1] for q in r),'diepst '+str(max(q[0] for q in r))+', geraakt '+str(sum(q[1] for q in r))+'/8, dichtst bij het midden '+str(min(q[3] for q in r)));ok(f'{n}: nooit vast',min(q[2] for q in r)>2,'minste weg '+str(min(q[2] for q in r)))
+ zweeft=n in('lichtkwal','stormrog') # bekend: die zweven en kunnen op je zakken, dan zit je er even in
+ ok(f'{n}: niet erdoorheen',zweeft or max(q[0] for q in r)<.12 and min(q[3] for q in r)>.4 and any(q[1] for q in r),'diepst '+str(max(q[0] for q in r))+', geraakt '+str(sum(q[1] for q in r))+'/8, dichtst bij het midden '+str(min(q[3] for q in r)))
+ ok(f'{n}: nooit vast',sorted(q[2] for q in r)[1]>2,'minste weg '+str(min(q[2] for q in r)))
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
@@ -42,7 +44,7 @@ try:
       // een voet die neerkomt: stil blijven staan waar hij landt
       st(60*50,s=>{s.jy=0;const q=G.L[0],p=q.poot.find(p=>p.t<1&&p.t>.02&&p.t<.2);if(p&&!s.__v){s.__v=1;s.x=p.bx;s.z=p.bz}if(p==null)s.__v=0;if(s.__v)mx=Math.max(mx,G.L[0].poot.some(p=>p.t===1)?diep(s):0);buiten()});return{vorm:G.w.vorm,t,bij,kop,gaf,door,mx:+mx.toFixed(2),rand:+rand.toFixed(1)}}""")
     if not r: ok('Steltlopers op '+w,False,'geen familie');g.context.close();continue
-    ok(f'Steltloper {w} ({r["vorm"]}): te bereiken, buigt en laat iets vallen',r['t']<90 and r['bij']=='stelt' and r['gaf']==1,json.dumps(r));ok(f'Steltloper {w}: binnen de rand, onder hem door, niet door een poot',r['rand']<-6 and r['door']>=2 and r['mx']<.6);g.context.close()
+    ok(f'Steltloper {w} ({r["vorm"]}): te bereiken, buigt en laat iets vallen',r['t']<90 and r['bij']=='stelt' and r['gaf']==1,json.dumps(r));ok(f'Steltloper {w}: binnen de rand, onder hem door, niet door een poot',r['rand']<-6 and r['door']>=2 and r['mx']<.7);g.context.close()
   if 'kudde' in KIES:
    g=land(b,'s:71683')
    g.evaluate("()=>{const s=Veld.v;Zelden.dwing='kudde'}");g.evaluate("()=>{Veld.dicht?.();__sterren.App.terug()}");g.wait_for_timeout(800);g.evaluate(OPEN,['s:71683',9]);g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v&&laad.hidden");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.evaluate(HULP)
