@@ -108,11 +108,13 @@ function begin(T_, s) {
 function tik(s, G, dt, n, P) { if (!(dt > 0)) return; const {L, B} = G; B.G.visible = !s.tun; if (s.tun) return; G.t += dt; G.klT -= dt; G.rust = max(0, G.rust - dt); const ds = q => hypot(q.x - s.x, q.z - s.z); let dicht = null, dm = 1e9; for (const q of L) if (q.m > .6) { const d = ds(q); if (d < dm) { dm = d; dicht = q; } } const A = G.A;
   const naar_ = (st) => { G.st = st; G.t = 0; };
   if (G.st === 'loopt' && dm < 44 && !G.rust && !s.schrik) naar_('wacht');
-  else if (G.st === 'wacht') { if (dm > 62 || G.t > 40) { naar_('loopt'); G.rust = G.t > 40 ? 15 : 3; } else if (dm < 25 && G.t > .8) { G.A = dicht; naar_('buigt'); Roep.klink(s, 'wolkhals', '', {x: dicht.x, z: dicht.z}, {v: .8, pauze: 4}); } }
+  else if (G.st === 'wacht') { if (dm > 62 || G.t > 40) { naar_('loopt'); G.rust = G.t > 40 ? 15 : 3; } else if (dm < 25 && G.t > .8) { G.A = dicht; naar_('buigt'); document.getElementById('vmeld').hidden = true; Roep.klink(s, 'wolkhals', '', {x: dicht.x, z: dicht.z}, {v: .8, pauze: 4}); } }
   else if (G.st === 'buigt') { if (ds(A) > 40) { if ((G.weg_ = (G.weg_ || 0) + dt) > 3) { G.weg_ = 0; naar_('loopt'); G.rust = 12; } } else G.weg_ = 0; }
   else if (G.st === 'blij' && G.t > 2.6) { if (G.gaf) naar_('buigt'); else naar_('schudt'); }
   else if (G.st === 'schudt') { if (G.t > 1.9 && !G.gaf) laatVallen(s, G); if (G.t > 5) { naar_('na'); } }
   else if (G.st === 'na' && G.t > 7) { naar_('loopt'); G.rust = 45; }
+  // de camera gaat iets naar achteren en draait rustig bij, zodat zijn hele kop in beeld is en niet onder de knoppen rechts zit. Stuur je zelf, dan gebeurt er niets
+  const samen = ['buigt', 'blij'].includes(G.st) && A; s.camver = samen && ds(A) < 32 ? 9.5 : 0; if (samen && !s.houd && hypot(s.jx || 0, s.jy || 0) < .1 && G.t < 9) s.yaw += hoek(atan2(A.kx - s.x, A.kz - s.z) - .06 - s.yaw) * min(1, dt * .9);
   const loopt = G.st === 'loopt';
   L.forEach((q, i) => { const jong = q.m < .6, d = ds(q), ben = q === G.A && ['buigt', 'blij'].includes(G.st); let tx, tz, v;
     if (jong) { // het jong is nieuwsgierig: staat de familie stil, dan komt hij zelf naar je toe

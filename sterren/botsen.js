@@ -35,5 +35,7 @@ function duw(s, dt, hind) {
 const cam = (x, y, z) => { for (let i = 0; i < n; i++) { const q = L[i]; if (q[2] > .3 && y > q[3] - .3 && y < q[4] + .4 && hypot(x - q[0], z - q[1]) < q[2] + .4) return true; } return false; };
 // grote jagers lopen om grote rotsen, de lander en de boorplek heen in plaats van erdoor. Kleine stenen stappen ze overheen
 function omheen(s, j, q) { const R = q.gang === 'zweef' ? 0 : q.onder ? q.sc * .42 : min(4, (q.r1 || 2) * .6); if (!R) return; for (const [x, z, r] of s.blok) { if (r < (q.onder ? 2.2 : 1.3)) continue; const dx = j.x - x, dz = j.z - z, l = hypot(dx, dz), m = r + R; if (l < m && l > .01) { const p = min(m - l, .5); j.x += dx / l * p; j.z += dz / l * p; const w = atan2(dx, dz) - j.h, a = atan2(sin(w), cos(w)); j.x += cos(j.h) * (a > 0 ? 1 : -1) * j.v * .012; j.z -= sin(j.h) * (a > 0 ? 1 : -1) * j.v * .012; } } }
-return {duw, cam, omheen, verzamel, zetT: q => { T = q; }, get L() { return L.slice(0, n); }};
+// sta je bij een vriendelijk dier? Dan houden waarschuwingen even hun mond
+const bijDier = s => { const G = s.steltG; if (G && G.st !== 'loopt' && G.L.some(q => hypot(q.x - s.x, q.z - s.z) < 40)) return true; return !!s.dieren?.l?.some(a => hypot(a.x - s.x, a.z - s.z) < 8); };
+return {duw, cam, omheen, bijDier, verzamel, zetT: q => { T = q; }, get L() { return L.slice(0, n); }};
 })();
