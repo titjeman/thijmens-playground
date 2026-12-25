@@ -13,6 +13,6 @@ const laad = f => vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), g,
 for (const f of ['proef.js', 'basistekst.js', 'basiswoord.js', 'bezigtekst.js', 'overtekst.js', 'onderweg.js', 'avond.js', 'mineralen.js', 'smid.js', 'niveau.js', 'mooi.js', 'gaven.js', 'productie.js', 'klanten.js', 'werf.js', 'uitrusting.js', 'jagersoort.js', 'nest.js', 'reustekst.js', 'reusdiep.js', 'reusvlucht.js', 'reuzen.js']) laad(f);
 // de werelden die de bot kent: naam, soort plek, zwaarte. De rest van de app is hier niet nodig
 vm.runInContext(`const Bezig = {GER: [], heeft: () => false}, Expeditie = {zwaarte: p => p.z}, Overleven = {gevaren: () => []}, Eigen = {}; Smid.begin({obj: {}, meld() {}});
- globalThis.B = {Smid, Niveau, Mooi, Productie, Klanten, Werf, Mineralen, Uitrusting, Reuzen, ReusVlucht, Soorten};`, g);
+ globalThis.B = {Smid, Niveau, Mooi, Productie, Klanten, Werf, Mineralen, Uitrusting, Reuzen, ReusVlucht, Soorten, Gaven};`, g);
 return {...g.B, rnd, opslag, get klok() { return klok; }, set klok(v) { klok = v; }};
 };
