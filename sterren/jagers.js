@@ -178,7 +178,7 @@ const stem = (s, e, m, j, moet) => Roep.roep(s, e.sid, m, j, moet), poot = (s, j
 // 0 rust, 1 er klopt iets niet, 2 je ziet hem even, 3 hij komt. Pas in 3 kan hij je opmerken. Alles gaat via geluid, licht en wat je ziet, nooit via tekst (B7).
 const EERST = {verzamel: [22, 20, 18], ontdek: [30, 26, 24], expeditie: [36, 32, 28]};
 function opbouw(s, e, q, dt, n) {
-  const bij = hypot(s.x, s.z) < 9 || Klussen.veilig(s) || !!s.tun; e.fz ??= 0; if (e.fz >= 3) return; if (e.fz === 0 && e.vloop && e.vloop.k !== 'aanloop') return Verloop.tik(s, e, dt, bij);
+  const bij = hypot(s.x, s.z) < 9 || Klussen.veilig(s) || !!s.tun; e.fz ??= 0; if (e.fz >= 3) return; if (e.fz === 0 && e.vloop && e.vloop.k !== 'aanloop') { for (const o of e.J) o.g.visible = !!e.berg; /* anders staat hij op het landingspunt */ if (e.berg) e.J[0].g.tik(s, e.J[0], dt * .3, n, 60); return Verloop.tik(s, e, dt, bij); }
   if (e.fz === 0) { e.v0 ??= (EERST[s.tocht]?.[e.z] ?? 40) / Math.sqrt(e.gv) / (e.ster >= 4 ? 1.7 : 1); e.v0 += bij ? dt * .7 : 0; for (const o of e.J) o.g.visible = !!e.berg; if (e.berg) e.J[0].g.tik(s, e.J[0], dt * .3, n, 60); if (e.k > e.v0 && !bij) { e.fz = 1; Aanloop.begin(s, e, T, {vrij, hapert}); } return; }
   if (bij && e.ao && !e.ao.t) return; if (e.ao ? Aanloop.tik(s, e, dt, n) : true) { if (bij) { e.fz = 0; e.v0 = e.k + 12; e.stijl = null; for (const o of e.J) o.g.visible = false; return; } vrijlaten(s, e); }
 }

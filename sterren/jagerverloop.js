@@ -6,7 +6,7 @@ const {sin, cos, PI, min, max, hypot, atan2, abs, random} = Math; let J = null, 
 const KANS = {meester: {direct: 3, lang: 2, schijn: 2, slaap: 2.5, buit: 3, terug: 3, aanloop: 1.5}, spannend: {direct: 1, lang: 1.5, schijn: 2, slaap: 2.5, buit: 2, terug: 1.5, aanloop: 3}};
 const sterren = p => Soorten.rij(p)[1];
 function kies(s, e) {
-  e.ster = sterren(s.p); const K = {...KANS[e.mee.k] || KANS.spannend}, r = Wereldplek.bron(Wereldplek.getal('verloop' + s.zaad)); if ((+Smid.s.vl || 0) < 4 && e.ster < 4) for (const k of ['direct', 'lang', 'buit', 'terug', 'schijn']) delete K[k]; if (e.sid === 'zwavelgloeier') { delete K.buit; delete K.terug; } if (Object.keys(K).length > 1) delete K[Smid.s.vrl]; let t = r() * Object.values(K).reduce((a, b) => a + b, 0), k = 'aanloop'; for (const i in K) if ((t -= K[i]) <= 0) { k = i; break; } if (dwing) k = dwing; Smid.s.vrl = k; Smid.bewaar();
+  e.ster = sterren(s.p); const K = {...KANS[e.mee.k] || KANS.spannend}, r = Wereldplek.bron(Wereldplek.getal('verloop' + s.zaad)); if ((+Smid.s.vl || 0) < 3) delete K.slaap; /* de eerste landingen beginnen rustig */ if ((+Smid.s.vl || 0) < 4 && e.ster < 4) for (const k of ['direct', 'lang', 'buit', 'terug', 'schijn']) delete K[k]; if (e.sid === 'zwavelgloeier') { delete K.buit; delete K.terug; } if (Object.keys(K).length > 1) delete K[Smid.s.vrl]; let t = r() * Object.values(K).reduce((a, b) => a + b, 0), k = 'aanloop'; for (const i in K) if ((t -= K[i]) <= 0) { k = i; break; } if (dwing) k = dwing; Smid.s.vrl = k; Smid.bewaar();
   const u = r(), wild = e.ster >= 4 ? 1 : 1.5; e.vloop = {k, t: {direct: 7 + 12 * u, lang: 80 + 70 * u, schijn: 12 + 22 * u}[k] * wild || 0, u, ver: 0};
 }
 const buiten = s => hypot(s.x, s.z);
