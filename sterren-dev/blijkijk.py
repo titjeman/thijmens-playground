@@ -23,7 +23,7 @@ try:
      r=g.evaluate("""k=>{const b=Veld.v.bl,f=new Function('b','return '+k);for(let i=0;i<500;i++){if(f(b))return 1;stap()}return 0}""",klaar)
      if r:break
     if m not in 'fk0':g.evaluate("n=>{for(let i=0;i<n;i++)stap()}",{'spuit':95,'klif':300,'bak':200,'tuin':200}.get(w,45))
-    r=g.evaluate(MEET);g.wait_for_timeout(150);KAAL and g.add_style_tag(content='#veld>*:not(#vcv){display:none!important}');g.screenshot(path=f'{U}/{w}-{m}.png');g.evaluate("__teken=0");print(w,m,'driehoeken/opdrachten',r,'tellen',g.evaluate("Math.round(Veld.v.duurt)"),'score',g.evaluate("[Veld.v.bl.best,Veld.v.bl.score]"),flush=True)
+    r=g.evaluate(MEET);g.wait_for_timeout(150);KAAL and g.evaluate('__teken=1;Veld.v.bl.pijl.visible=false;Veld.ren.render(Veld.v.S,Veld.v.cam)') and 0;KAAL and g.add_style_tag(content='#veld>*:not(#vcv){display:none!important}');g.screenshot(path=f'{U}/{w}-{m}.png');g.evaluate("__teken=0");print(w,m,'driehoeken/opdrachten',r,'tellen',g.evaluate("Math.round(Veld.v.duurt)"),'score',g.evaluate("[Veld.v.bl.best,Veld.v.bl.score]"),flush=True)
    g.evaluate("()=>{Veld.v.bl.fase='spel';Veld.einde(true);Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(400)
   b.close()
 finally:srv.kill();shutil.rmtree(K,ignore_errors=True)
