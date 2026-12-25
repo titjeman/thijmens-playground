@@ -33,7 +33,7 @@ try:
    # eerste keer
    c,g=nieuw();g.evaluate("Basis.paneel('pad')");kijk(g,'1eerste');ok('de maan staat klaar',naam(g)=='Maan' or 'Maan' in naam(g),naam(g));ok('geen drie keuzes bij de eerste keer',g.evaluate("!bplan.querySelector('[data-tocht]')"));c.close()
    # gewoon, met een oude opslag
-   c,g=nieuw(OUD);g.locator('#bpad').tap();kijk(g,'2mars',700);ok('het lied wijst de volgende wereld aan',naam(g)=='Maan' and g.evaluate("/Het lied/.test(bplan.querySelector('.pl section').textContent)"),naam(g));kies(g,'Mars')
+   c,g=nieuw(OUD);g.locator('#bpad').tap();kijk(g,'2mars',700);ok('het lied wijst de volgende wereld aan',naam(g)=='Maan' and g.evaluate("[...bplan.querySelectorAll('.pl section')].some(q=>/^Het lied/.test(q.textContent.trim())&&/Maan/.test(q.textContent))"),naam(g));kies(g,'Mars')
    for q in('verzamel','expeditie','ontdek'):g.tap(f'#bplan [data-tocht={q}]');ok('tocht '+q,g.evaluate("q=>bplan.querySelector(`[data-tocht=${q}]`).getAttribute('aria-checked')==='true'",q))
    g.locator('#bplan [data-lv]').first.tap()
    if R:
@@ -77,8 +77,10 @@ try:
     g.wait_for_timeout(150)
    g.screenshot(path=f'{U}/{mt}-14buit.png');ok('buit vliegt de basis binnen',n>0,str(n));g.wait_for_timeout(2500)
    weer();opstijgen("s.duurt=70;","15thuisleeg");ok('geen lege vakken',g.evaluate("!!vuit.querySelector('.ulg')&&!vuit.querySelector('.ul')"));g.locator('#vuit [data-u=basis]').tap();g.wait_for_timeout(1200)
-   weer();einde("()=>{const s=Veld.v;s.komt=0;s.x=30;s.z=30;s.duurt=400;s.ruim={ijzer:6,ijs:3};Veld.pak({hematiet:3,opaal:2,grotkristal:2});s.ov.oorzaak='kou';s.ov.cond=0;Veld.dood('Je bent te ver afgekoeld.')}",'16dood');g.locator('#vuit [data-u=basis]').tap();g.wait_for_timeout(1200)
-   weer();einde("()=>{const s=Veld.v;s.komt=0;s.x=30;s.z=30;Veld.dood('Je bent te ver afgekoeld.')}",'17doodleeg');g.locator('#vuit [data-u=basis]').tap();g.wait_for_timeout(1000);ok('terug op de basis',g.evaluate("!basis.hidden&&veld.hidden"));c.close()
+   def dood(js,n):
+    g.evaluate("document.querySelector('#vkaart:not([hidden]) .vk button')?.click()");g.evaluate(js);g.wait_for_function("!basis.hidden&&veld.hidden&&vuit.hidden");g.wait_for_timeout(1500);sh(g,n);ok('dood is terug op de basis '+n,g.evaluate("!basis.hidden&&veld.hidden&&vuit.hidden"))
+   weer();dood("()=>{const s=Veld.v;s.komt=0;s.x=30;s.z=30;s.duurt=400;s.ruim={ijzer:6,ijs:3};Veld.pak({hematiet:3,opaal:2,grotkristal:2});s.ov.oorzaak='kou';s.ov.cond=0;Veld.dood('Je bent te ver afgekoeld.')}",'16dood')
+   weer();dood("()=>{const s=Veld.v;s.komt=0;s.x=30;s.z=30;Veld.dood('Je bent te ver afgekoeld.')}",'17doodleeg');ok('terug op de basis',g.evaluate("!basis.hidden&&veld.hidden"));c.close()
   b.close()
 except Exception as e:F.append(str(e));print('FOUT',str(e)[:700])
 finally:srv.kill()

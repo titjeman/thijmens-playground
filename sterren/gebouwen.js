@@ -2,7 +2,7 @@
 // Resultaat: een groep met g.tik(t, dt, st) als er iets beweegt, en g.rook = [[x, y, z, grootte]] waar rook of stoom uitkomt.
 // De voorkant kijkt naar +z, naar de speler.
 const Gebouwen = (() => {
-const {sin, cos, PI, max, abs, floor} = Math, K = Vorm.K, W = () => Vorm.maak(), G2 = 2 * PI; let b = null, T = null;
+const {sin, cos, PI, min, max, abs, floor} = Math, K = Vorm.K, W = () => Vorm.maak(), G2 = 2 * PI; let b = null, T = null;
 const groep = V => V.klaar(), hang = (g, V, x = 0, y = 0, z = 0) => { const q = V.klaar(); q.position.set(x, y, z); g.add(q); return q; };
 const vlak = {rx: PI / 2}, op = {rx: -PI / 2};
 // ---- kleine dingen die vaak terugkomen
@@ -100,12 +100,18 @@ gastank() { // een grote bol vol waterstof op poten, met een kijkglas en een bal
   const g = groep(V), gas = hang(g, W().cil(.25, 1, 0xffc45a, 0, .5, 0, {m: 'licht', k2: 0xfff0b8, n: 16}), 1.25, .34, .95), B = W(); B.draai([[.02, 0], [.2, .02], [.5, .45], [.62, .85], [.5, 1.2], [.22, 1.38], [.01, 1.4]], K.oranje, 0, .3, 0, {n: 18}); B.pot(.16, .2, K.goud, 0, 0, 0, {n: 10}); B.staaf([0, -1.7, 0], [0, .1, 0], .025, K.nacht, {n: 4}); const bal = hang(g, B, -1.1, 2.75, .7);
   g.vul = f => { gas.scale.y = max(.02, f > 1 ? 1 : f) * 1.22; }; g.vul(.3); g.tik = t => { bal.position.y = 2.75 + sin(t / 1100) * .09; bal.rotation.z = sin(t / 1500) * .07; }; return g;
 },
-ijsput() { // boortoren boven een donkere krater, met een glazen tank die volloopt
+ijsput(n) { // een lier boven een donkere krater: de emmer gaat naar beneden en komt vol water boven, in een glazen tank. Vanaf niveau 2 staat er een pomp naast
   const V = W(); V.pot(2.2, .24, 0x968d88, 0, 0, 0, {n: 26}); V.ring(.95, .16, K.teal, -.3, .28, 0, {...vlak, n: 24}); V.schijf(.9, 0x17324a, -.3, .27, 0, op); for (let i = 0; i < 7; i++) { const a = i * .9; V.kei(.16 + i % 3 * .06, 0xcdeffa, -.3 + cos(a) * .8, .34, sin(a) * .8, {k2: 0xffffff, m: 'glans'}); }
-  for (let i = 0; i < 3; i++) { const a = i / 3 * G2 + .5, c = a + 2.09; V.staaf([-.3 + cos(a) * 1.3, .2, sin(a) * 1.3], [-.3 + cos(a) * .2, 3.7, sin(a) * .2], .08, K.oranje, {n: 7}); V.staaf([-.3 + cos(a) * .86, 1.6, sin(a) * .86], [-.3 + cos(c) * .86, 1.6, sin(c) * .86], .05, K.wit); } V.pot(.42, .3, K.nacht, -.3, 3.55, 0, {n: 14}); V.bol(.12, K.mint, -.3, 4, 0, {n: 8, m: 'licht'});
-  V.pot(.66, .2, K.nacht, 1.5, .18, .5, {n: 16}); V.pot(.66, .16, K.wit, 1.5, 1.72, .5, {n: 16}); V.cil(.56, 1.5, 0xdff4ff, 1.5, 1, .5, {m: 'glas', n: 18}); V.buis([[-.3, .9, .2], [.4, 1, .5], [1, .7, .5], [1.2, .5, .5]], .07, K.teal);
-  const g = groep(V), B = W().cil(.09, 3, K.staal, 0, 0, 0, {n: 8, m: 'glans'}); for (let i = 0; i < 3; i++) B.blok(.44, .09, .12, K.staal, 0, .1 - i * .5, 0, {r: .03, rz: .3, ry: i}); const boor = hang(g, B, -.3, 1.9, 0), water = hang(g, W().cil(.5, 1, 0x4fb2ea, 0, .5, 0, {m: 'licht', k2: 0x9adcff, n: 18}), 1.5, .28, .5);
-  g.vul = f => { water.scale.y = max(.02, f) * 1.4; }; g.vul(.5); g.tik = (t, dt) => { boor.rotation.y += dt * 2; boor.position.y = 1.9 + sin(t / 900) * .22; }; return g;
+  for (let i = 0; i < 3; i++) { const a = i / 3 * G2 + .5; V.staaf([-.3 + cos(a) * 1.3, .2, sin(a) * 1.3], [-.3 + cos(a) * .2, 3.9, sin(a) * .2], .08, K.oranje, {n: 7}); } V.pot(.42, .3, K.nacht, -.3, 3.75, 0, {n: 14}); V.bol(.12, K.mint, -.3, 4.2, 0, {n: 8, m: 'licht'});
+  V.pot(.66, .2, K.nacht, 1.5, .18, .5, {n: 16}); V.ring(.58, .06, K.wit, 1.5, 1.72, .5, {...vlak, n: 20}); V.cil(.56, 1.5, 0xdff4ff, 1.5, 1, .5, {m: 'glas', n: 18});
+  if (n > 1) V.in(-1.5, 0, 1.35, .5, 1, V => { V.blok(.8, .7, .7, K.teal, 0, .5, 0, {r: .1}); V.pot(.24, .3, K.nacht, 0, .84, 0, {n: 12}); V.plat(.3, .12, .03, K.mint, 0, .58, .37, {m: 'licht'}); }); if (n > 1) V.buis([[-1.2, .4, 1.5], [-.2, .35, 1.75], [.8, .4, 1.4], [1.3, .5, .9]], .08, K.oranje);
+  if (n > 2) { V.pot(.5, 1.1, K.wit, .5, .2, -1.5, {n: 16}); V.ring(.51, .05, K.teal, .5, .9, -1.5, {...vlak, n: 18}); } if (n > 3) { V.pot(.5, 1.5, K.wit, -.7, .2, -1.65, {n: 16}); V.ring(.51, .05, K.teal, -.7, 1.3, -1.65, {...vlak, n: 18}); } if (n > 4) goudring(V, 2.2, .08, .26);
+  const g = groep(V), E = W(); E.draai([[0, 0], [.27, 0], [.36, .5], [.4, .52], [.4, .56], [.33, .56], [.25, .06], [0, .06]], K.oranje, 0, 0, 0, {n: 16}); E.ring(.36, .025, K.wit, 0, .54, 0, {a: PI, n: 14, k: 5}); const em = hang(g, E, -.3, .95, 0); em.scale.set(1.3, 1.3, 1.3); const nat = hang(em, W().schijf(.32, 0x9adcff, 0, .46, 0, {...op, m: 'licht', n: 16}), 0, 0, 0), water = hang(g, W().cil(.5, 1, 0x4fb2ea, 0, .5, 0, {m: 'licht', k2: 0x9adcff, n: 18}), 1.5, .28, .5), straal = hang(g, W().buis([[0, .55, 0], [.55, .62, .16], [1.05, .3, .32], [1.36, -.5, .42], [1.4, -1.3, .42]], .11, 0x7fd0f6, {n: 16, k: 7, m: 'licht'}), 0, 2.05, 0);
+  const touw = hang(g, W().staaf([0, 0, 0], [0, 1, 0], .035, K.nacht, {n: 4}), -.3, 0, 0); nat.visible = straal.visible = false; straal.traverse(o => { o.castShadow = false; }); let t0 = -1, vol = .5, nu = .5, hand = 0; const zet = (y, z, w) => { em.position.y = y; em.rotation.z = z; nat.visible = w; touw.position.y = y + 1.05; touw.scale.y = max(.05, 2.65 - y); }; zet(.95, 0, false);
+  g.vul = f => { vol = max(0, min(1, f)); }; g.haal = van => { t0 = van ? .5 : 0; hand = 0; }; g.trek = f => { t0 = -1; hand = f > 0 ? 1 : 0; zet(f > 0 ? -.55 + 2.6 * f : .95, 0, f > .1); straal.visible = false; }; // trek: de emmer hangt aan je vinger
+  g.tik = (t, dt) => { nu += (vol - nu) * min(1, dt * 5); water.scale.y = max(.02, nu) * 1.4; if (hand) return; if (t0 < 0) { em.rotation.z = sin(t / 900) * .05; return; } t0 += dt / .85; const q = t0, zacht = x => x * x * (3 - 2 * x);
+    if (q < .2) zet(.95 - 1.5 * zacht(q / .2), 0, false); else if (q < .55) zet(-.55 + 2.6 * zacht((q - .2) / .35), 0, true); else if (q < .85) zet(2.05, -1.15 * min(1, (q - .55) / .1), q < .8); else zet(2.05 - 1.1 * zacht(min(1, (q - .85) / .15)), -1.15 * max(0, 1 - (q - .85) / .1), false);
+    straal.visible = q > .62 && q < .88; if (q >= 1) { t0 = -1; zet(.95, 0, false); straal.visible = false; } }; g.vul(.5); water.scale.y = .7; return g;
 },
 zon(n) { // zonnepanelen op een zwenkpoot: elk niveau eentje erbij
   const V = W(), P = [[-1.9, 1.1], [1.9, 1.1], [0, -1.3], [-3.6, -1.3], [3.6, -1.3], [0, 3.2]].slice(0, n + 1); for (const [x, z] of P) { V.pot(.55, .2, 0x968d88, x, 0, z, {n: 14}); V.cil(.1, 1.3, K.wit, x, .75, z, {n: 9}); }

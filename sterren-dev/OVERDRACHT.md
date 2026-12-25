@@ -321,3 +321,10 @@ Verzoek: kritische analyse, sterkere opening, herhaling eruit, nieuwe geluiden o
 Botproef per bewoner (3 tochten per keer, dus klein): met kennis bijna overal levend terug op Io, Europa en Mars, op Pluto 1 van 3 bij de IJsduiker. Zonder kennis overleeft op Io en Pluto niemand.
 Nog open: 13 nieuwe keuzemomenten alleen Nederlands, dezelfde grondstoffen per wereld elke keer, temperatuur op plan en landingskaart verschilt, geluid door niemand beluisterd, niets op een echte iPhone gemeten.
 Nagelopen op 280 landingsplekken van 70 sterren: 12 minder mooi (4 steile starts: s:71681/3, s:25336/3, s:45556/3 en camera bij de grond op s:15863/1; de rest een grote plant tussen camera en astronaut bij de bijzondere plek). Oplossen: planten tussen camera en astronaut verbergen, en in `wereldplek.js` een steile start opschuiven.
+
+## Versie 55 (25 dec 2026)
+- **Eerste uur** (`begin.js`, notities `rework/start.md`): water haal je zelf op met de emmer, korte begintijden, pomp later.
+- **Grepen** (`grepen.js`, `jagerjacht.js`): acht manieren waarop het misgaat, niet altijd dodelijk. Doodgaan brengt je altijd naar de basis (`ontwaak.js`), zonder uitslagscherm. Lander en vondsten blijven.
+- **Beesten** (`gezichten.js`, `steltloper.js`, `jagerlijven.js`, `botsen.js`, `reusbots.js`): gezichten, Steltlopers op de wereld zelf, botsing ook in de gasreuzen.
+- **Vrolijke werelden** (`blij*.js`, `gaven.js`, notities `rework/blij.md`): Titan, Enceladus, Ceres, Miranda, Bennu en Alfa Centauri, elk met een eigen bezigheid en functie voor de basis.
+- **Scherm**: labels vrij van het cameragat, beeld tot de rand als iOS de hoogte te kort meldt.
