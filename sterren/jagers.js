@@ -246,7 +246,7 @@ function nabij(s, e, j, q, dt, d, sn) { j.snc = max(0, (j.snc || 0) - dt); if (j
 // op de zwaarste werelden win je het nooit met alleen rennen: ren je te lang rechtdoor, dan komt hij ineens van opzij. Alleen als je hem op dat moment niet ziet
 function snijdt(s, e, j, q, dt, d, sn) { j.rn = j.st === 'jaagt' && sn > 4.7 ? (j.rn || 0) + dt : 0; if (j.rn < 3.5 || d < 9 || e.k < (e.snT || 0) || gezien(s, j, d) || hypot(s.x, s.z) < 20) return; e.snT = e.k + 11; j.rn = 0; const a = s.yaw + (j.i % 2 || random() < .5 ? 1 : -1) * 1.02, r = 15 + (q.r1 || 2) + (q.sc > 2 ? 6 : 0), x = s.x + sin(a) * r, z = s.z + cos(a) * r; if (hypot(x, z) > s.rand - 8 || hypot(x, z) < 14) return; j.x = x; j.z = z; j.h = atan2(s.x - x, s.z - z); j.y = null; j.v = 4; if (q.sc > 2) { j.diep = .35; j.staat = 1; } j.g.zet(s, j); if (q.gang !== 'zweef') Schaal.stof(s, x, z, 1.5); }
 const drift = (e, j) => min([1.7, 1.7, 1.6][e.z] + max(0, e.gv - 1) * 1.6, max(0, e.k - (j.j0 ?? e.k) - wacht_(e)) * .2);
-const WACHT = [4, 1.6], wacht_ = e => WACHT[e.ster >= 4 ? 1 : 0], rest = (e, j) => j.st === 'jaagt' ? max(0, (j.j0 ?? -99) + wacht_(e) - e.k) : 0;
+const WACHT = [4, 2.4], wacht_ = e => WACHT[e.ster >= 4 ? 1 : 0], rest = (e, j) => j.st === 'jaagt' ? max(0, (j.j0 ?? -99) + wacht_(e) - e.k) : 0;
 function meldt(s, e, j, eerder = 0) { if (e.k - (j.jw ?? -99) < 1.2) return; j.j0 = e.k - eerder; if (j.i) return; if (Aanloop.WIE[e.sid]?.[0] === 'flikker') { s.flik = max(s.flik || 0, 1.2); hapert(1.4); } if (d_(s, j) < 45) { e.glf = {x: j.x, z: j.z, t: 0}; } s.beef = max(s.beef || 0, .12); }
 const d_ = (s, j) => hypot(j.x - s.x, j.z - s.z);
 // waar hij in beweging komt, gaat er een ring door het stof
