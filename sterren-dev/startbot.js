@@ -12,9 +12,9 @@ function speel(wie) {
   const t0 = R.klok, nu = () => (R.klok - t0) / 1000; let sp = 0; // sp: gespeelde tellen
   const log = [], dood = [], zien = [], gezien = new Set(), min_ = {}; let wacht = null, haal = 0, zonderDoel = 0, sluit = 0;
   const M = Math.floor, uur = 3600, noem = (s, k) => { const id = s + ' ' + k; if (gezien.has(id)) return; gezien.add(id); zien.push([Math.round(sp), id]); };
-  const mens = () => R.Start?.mensen ? R.Start.mensen() : 2 + M(Niveau.nu() / 3);
+  const mens = () => R.Begin?.mensen ? R.Begin.mensen() : 2 + M(Niveau.nu() / 3);
   const kijk = () => { while (Niveau.volgende()) { noem('niveau', Niveau.volgende()); Niveau.gezien(); } for (const k in Smid.BOUW) if (Smid.geb(k)) noem('gebouw', k); for (const k of ['koepel', 'silo', 'ijsput', ...Object.keys(Smid.BOUW)]) if (Werf.VER[k]) { const n = Werf.niveau(k); if (n > 1) noem('gebouw', k + ' ' + n); } for (let i = 3; i <= mens(); i++) noem('bewoner', i); for (const o of Klanten.lijst()) if (!o.tot) noem('klant', o.w); while (P.nieuws()); if (Klanten.gast()) noem('bezoek', S.gast.w); if (Klanten.vracht()) noem('plek', 'vrachtraket'); if (Niveau.nu() > 1) noem('bewoner', 'robot'); };
-  const wens = () => { const l = []; for (const k in Smid.BOUW) if (!Smid.geb(k) && !Smid.BOUW[k].op && Niveau.vrij(Smid.BOUW[k])) l.push([k, 0]); for (const k in Werf.VER) if (Werf.niveau(k) && Werf.niveau(k) < 5 && (k === 'koepel' ? Niveau.nu() >= Werf.vanaf(k) : Werf.niveau(k) < Werf.kop())) l.push([k, Werf.niveau(k)]); return l.filter(([k]) => !Werf.bezig(k)).sort((x, y) => x[1] - y[1] || (x[0] === 'koepel' ? -1 : 0)).map(q => q[0]); };
+  const wens = () => { const l = []; for (const k in Smid.BOUW) if (!Smid.geb(k) && !Smid.BOUW[k].op && Niveau.vrij(Smid.BOUW[k])) l.push([k, 0]); for (const k in Werf.VER) if (Werf.niveau(k) && Werf.niveau(k) < 5 && (k === 'koepel' || Werf.EIGEN?.[k] ? Niveau.nu() >= Werf.vanaf(k) : !Werf.EIGEN?.[k] && Werf.niveau(k) < Werf.kop())) l.push([k, Werf.niveau(k)]); return l.filter(([k]) => !Werf.bezig(k)).sort((x, y) => x[1] - y[1] || (x[0] === 'koepel' ? -1 : 0)).map(q => q[0]); };
   const prijs = k => Smid.prijs(Werf.kosten(k)), receptVan = k => Object.keys(P.RECEPT).find(r => P.uitVan(r) === k && P.open_(r) && Smid.geb(P.RECEPT[r].w));
   // wat is er nodig: voor de eerstvolgende twee wensen en alle bestellingen, tot op de grondstof teruggerekend
   function nodig() {
@@ -51,17 +51,19 @@ function speel(wie) {
   function basis(tot) { // in de basis tot tel 'tot'
     while (sp < tot) {
       const af = Werf.check(); P.schuif(); kijk(); const l = kan(), m = M(sp / 60); min_[m] ??= {kan: new Set(), wacht: 0, op: ''}; for (const q of l) min_[m].kan.add(q[0] + ' ' + q[1]);
-      if (R.Start) { const d = R.Start.stap(); if (!d || d.kan && !R.Start.klopt(d)) zonderDoel++; }
+      if (R.Begin) { const d = R.Begin.stap(); if (d && !R.Begin.klopt(d)) zonderDoel++; }
       if (!l.length) { if (!wacht) wacht = {t: sp, op: waarom()}; min_[m].wacht++; min_[m].op = waarom(); stap(1); continue; }
-      eindDood(); const q = l[0]; q[2](); if (q[0] === 'oogst') noem('product', q[1]); log.push([Math.round(sp), q[0], q[1]]); if (process.env.KIJK) console.log(wie, Math.round(sp), q[0], q[1], 'nv' + Niveau.nu(), JSON.stringify(S.m), JSON.stringify(S.sp || {}), 'kr' + P.heb('kr')); stap(TEL[q[0]]);
+      eindDood(); const q = l[0]; q[2](); for (const k in S.gm || {}) noem('product', k); log.push([Math.round(sp), q[0], q[1]]); if (process.env.KIJK) console.log(wie, Math.round(sp), q[0], q[1], 'nv' + Niveau.nu(), JSON.stringify(S.m), JSON.stringify(S.sp || {}), 'kr' + P.heb('kr')); stap(TEL[q[0]]);
     }
   }
   if (wie === 'thuis') basis(uur); else if (wie === 'wissel') { basis(90); while (sp < uur) { land(); basis(Math.min(uur, sp + 360)); } } else for (let d = 0; d < 6; d++) { const b = sp; basis(b + 150); land(); basis(b + 600); eindDood(); R.klok += 23.5 * 36e5; P.rechtzetten(); }
-  eindDood(); kijk(); const gat = []; let v = 0; for (const [t] of zien) { if (t - v > 180) gat.push([+(v / 60).toFixed(1), Math.round(t - v)]); v = t; } if (sp - v > 180) gat.push([+(v / 60).toFixed(1), Math.round(sp - v)]);
+  eindDood(); kijk(); // hoe lang zie je in de basis niets nieuws? Een landing is zelf een plek, dus die tijd telt niet mee
+  const gaten = l => { const g = []; let v = 0; const weg = (a, b) => log.filter(q => q[1] === 'land').reduce((s, q) => s + Math.max(0, Math.min(b, q[0]) - Math.max(a, q[0] - TEL.land)), 0), meet = t => { const d = t - v - weg(v, t); if (d > 180) g.push([+(v / 60).toFixed(1), Math.round(d)]); v = t; }; for (const [t] of l) meet(t); meet(sp); return g; };
+  const gat = gaten(zien.filter(q => !/^product|^versiering/.test(q[1]))), gatAlles = gaten(zien);
   const uren = {}; for (const [t, id] of zien) if (/^gebouw/.test(id)) uren[id.slice(7)] = +(t / 60).toFixed(1);
-  return {wie, niveau: Niveau.nu(), krediet: P.heb('kr'), dood: dood.length, doodTellen: dood.reduce((a, q) => a + q.tellen, 0), langste: Math.max(0, ...dood.map(q => q.tellen)), eerste20: dood.filter(q => q.min < 20).length, haal, zonderDoel, gebouwen: uren, nieuw: zien.length, gatenNieuw: gat, momenten: dood, zien, minuten: Object.entries(min_).map(([m, q]) => ({min: +m, kan: [...q.kan], wacht: q.wacht, op: q.op}))};
+  return {wie, niveau: Niveau.nu(), krediet: P.heb('kr'), dood: dood.length, doodTellen: dood.reduce((a, q) => a + q.tellen, 0), langste: Math.max(0, ...dood.map(q => q.tellen)), eerste20: dood.filter(q => q.min < 20).length, haal, zonderDoel, gebouwen: uren, nieuw: zien.length, gatenNieuw: gat, gatenAlles: gatAlles, momenten: dood, zien, minuten: Object.entries(min_).map(([m, q]) => ({min: +m, kan: [...q.kan], wacht: q.wacht, op: q.op}))};
 }
 const uit = ['thuis', 'wissel', 'dag'].map(speel); if (UIT) fs.writeFileSync(UIT, JSON.stringify(uit, null, 1));
-for (const q of uit) { console.log(`\n== ${q.wie}: niveau ${q.niveau}, krediet ${q.krediet}, dode momenten ${q.dood} (samen ${q.doodTellen} tellen, langste ${q.langste}, eerste 20 minuten ${q.eerste20}), putten ${q.haal}, zonder doel ${q.zonderDoel}, iets nieuws ${q.nieuw} keer`); console.log('gebouwen', JSON.stringify(q.gebouwen)); console.log('langer dan 3 minuten niets nieuws [minuut, tellen]:', JSON.stringify(q.gatenNieuw)); for (const d of q.momenten.slice(0, 7)) console.log(`  minuut ${d.min}: ${d.tellen} tellen, wacht op ${d.op}`); }
+for (const q of uit) { console.log(`\n== ${q.wie}: niveau ${q.niveau}, krediet ${q.krediet}, dode momenten ${q.dood} (samen ${q.doodTellen} tellen, langste ${q.langste}, eerste 20 minuten ${q.eerste20}), putten ${q.haal}, zonder doel ${q.zonderDoel}, iets nieuws ${q.nieuw} keer`); console.log('gebouwen', JSON.stringify(q.gebouwen)); console.log('langer dan 3 minuten geen nieuw gebouw, bewoner of plek [minuut, tellen]:', JSON.stringify(q.gatenNieuw), 'met producten en versieringen erbij:', JSON.stringify(q.gatenAlles)); for (const d of q.momenten.slice(0, 7)) console.log(`  minuut ${d.min}: ${d.tellen} tellen, wacht op ${d.op}`); }
 process.exitCode = 0;
 module.exports = {speel};
