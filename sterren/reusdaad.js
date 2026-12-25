@@ -20,6 +20,6 @@ function tik(s, dt, d) { if (s.lading > 0 && (s.lading -= dt) <= 0) { s.lading =
 // de druk telt niet als je geladen bent of bij het dier hangt
 const veilig = s => s.lading > 0 || s.mee > 0;
 // ---- meeliften: naar welke diepte het dier duikt. De eerste laag die jouw romp zelf niet aankan
-function liftDoel(s) { const Q = ReusLagen.L[s.b], g = Q.g[s.romp0]; let i = Q.top.findIndex((t, i) => t + Q.dik(i) * .5 > g); if (i < 0) i = Q.n - 1; return -(Q.top[i] + Q.dik(i) * .55) * 1000; }
+function liftDoel(s) { const Q = ReusLagen.L[s.b], i = min(Q.n - 1, ReusLagen.laag(s.b, Q.g[s.romp0]) + 1); return -(Q.top[i] + Q.dik(i) * .55) * 1000; }
 return {tik, bliksem, veilig, liftDoel, RING};
 })();

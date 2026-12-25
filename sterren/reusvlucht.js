@@ -8,9 +8,9 @@ const LAAG = [], DIEP = 1000, SCHIP = 170, CEL = 380;
 // toren = kans op een wolkentoren per laag, til = hoe hard de lucht erin stijgt, slijt = hoe snel de romp boven de grens slijt, b0 en b1 = druk in bar bovenin en op het diepst
 const REUS = {
   Jupiter: {til: 30, slijt: 1, b0: .7, b1: 22, storm: .42, stroom: 'vlek'},
-  Saturn: {til: 25, slijt: 1.3, b0: 1, b1: 24, storm: 0, stroom: 'hex', ring: 1},
-  Uranus: {til: 28, slijt: .8, b0: 1.2, b1: 50, storm: 0, stroom: ''},
-  Neptune: {til: 26, slijt: 1.32, b0: 1.2, b1: 50, storm: 0, stroom: 'baan'}};
+  Saturn: {til: 25, slijt: 1.7, b0: 1, b1: 24, storm: 0, stroom: 'hex', ring: 1},
+  Uranus: {til: 28, slijt: 1, b0: 1.2, b1: 50, storm: 0, stroom: ''},
+  Neptune: {til: 26, slijt: 1, b0: 1.2, b1: 50, storm: 0, stroom: 'baan'}};
 const VLEK = {x: 820, z: 1150, r: 640, w: 105}, HEX = {x: 0, z: 1000, r: 1050, w: 120}, BAAN = 270;
 const hs = (a, b, c, d) => { let h = (a * 374761393 + b * 668265263 + c * 1274126177 + d * 961748941) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); h = Math.imul(h ^ h >>> 15, 1597334677); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const bar = (b, y) => { const R = REUS[b], d = klem(-y / DIEP, 0, 2); return R.b0 * (R.b1 / R.b0) ** d; };
@@ -72,12 +72,12 @@ function stap(s, dt) {
   const sn = sin(s.th), cs = cos(s.th), hx = sin(s.psi), hz = cos(s.psi), G = 32 * (sn > 0 ? 1 + .45 * L : 1);
   s.v = klem(s.v + (14 + 1.7 * s.dl.vleugel + 1.5 * s.dl.kern - .0079 * s.v * s.v - G * sn + (W.x * hx + W.z * hz) * cs + (s.stT > 0 ? 46 : 0)) * dt, 7, 120);
   // in de onderste laag zakt de lucht: omhoog kost daar veel meer
-  s.til = tilt(s, s.x, s.y, s.z); let op = s.til * s.R.til - 2.2 * L - 5 * s.ijs - 9.5 * glad(Q.top[Q.n - 1], Q.top[Q.n - 1] + .12, d); dier(s, dt); if (s.dier) op = max(op, s.dier.til * 34 + (s.dier.lift && s.dier.til > .15 ? s.dier.vy : 0));
+  s.til = tilt(s, s.x, s.y, s.z); let op = s.til * s.R.til - 2.2 * L - 5 * s.ijs - 9.5 * glad(Q.top[Q.n - 1], Q.top[Q.n - 1] + .12, d); dier(s, dt); if (s.dier) { const q = s.dier; if (q.st !== 'komt' && q.til > .02) op = q.vy + klem((50 - (s.y - q.y)) * .8, -14, 22); else op = max(op, q.til * 34); } // op zijn rug ga je met hem mee, omlaag en omhoog
   s.vy = s.v * sn + op; if (s.y > SCHIP + 60) s.vy -= (s.y - SCHIP - 60) * .5; s.x += (hx * cs * s.v + W.x * .8) * dt; s.z += (hz * cs * s.v + W.z * .8) * dt; s.y += s.vy * dt;
   if (s.y < -60) s.weg = true; s.diepst = max(s.diepst, d);
   // druk
   // Boven je grens slijt de romp nauwelijks. Eronder loopt het snel op: kraakt 1 is een hele laag te diep, en dat hou je drie tellen vol
-  const g = grens(s), li = ReusLagen.laag(s.b, max(g, d)); let sl = d > -.02 ? (.0011 + .002 * ReusLagen.maat(s.b, max(0, d))) * (1 - .1 * s.romp0) : 0; s.kraakt = ReusDaad.veilig(s) ? 0 : klem((d - g) / Q.dik(li), 0, 1.6); if (s.kraakt > 0) sl += .012 + .44 * s.kraakt ** 2; s.romp -= sl * dt;
+  const g = grens(s), li = ReusLagen.laag(s.b, max(g, d)); let sl = d > -.02 ? (.0011 + .002 * ReusLagen.maat(s.b, max(0, d))) * (1 - .1 * s.romp0) : 0; s.kraakt = ReusDaad.veilig(s) ? 0 : klem((d - g) / Q.dik(li), 0, 1.6); if (s.kraakt > 0) sl += (.012 + .44 * s.kraakt ** 2) * s.R.slijt; s.romp -= sl * dt;
   // waterstof stroomt vanzelf je tanks in, dieper sneller. Daar hoef je niets voor te doen
   if (d > 0) s.gas += dt * (.09 + .26 * min(1.5, ReusLagen.maat(s.b, d))); ReusDaad.tik(s, dt, d);
   ReusDiep.stap(s, dt); if (s.R.storm && s.y < -160) onweer(s, dt); schip(s, dt); if (typeof ReusBots !== 'undefined') ReusBots.na(s, dt); if (s.romp <= 0) stuk(s);
@@ -100,7 +100,7 @@ const DL = 430; function dier(s, dt) {
   const bodem = 60 - ReusLagen.L[s.b].bodem * 1000; q.t += dt; q.x += sin(q.psi) * q.v * dt; q.z += cos(q.psi) * q.v * dt;
   if (q.dicht) { const weg = q.t > q.d * .72, y0 = q.y; if (q.t > q.d * .65 && q.st === 'komt') q.v += 9 * dt; else q.v += (max(24, s.v * cos(s.th)) - q.v) * min(1, dt * .8);
     if (q.st === 'komt') { q.y += (weg ? -34 : (max(bodem, min(-20, s.y - 58)) - q.y) * .5) * dt; if (q.lift && !weg) { q.bij = q.til > .2 ? q.bij + dt : max(0, q.bij - dt); if (q.bij > 1) { q.st = 'daalt'; q.doel = max(bodem + 40, ReusDaad.liftDoel(s) - 55); q.van = q.y; q.t = 5; q.d = 99; meld(s, 'lift', 0); } } }
-    else { const e = q.st === 'daalt' ? q.doel : q.st === 'stijgt' ? min(q.van, -70) : q.doel, vy = klem((e - q.y) * .5, -52, 40); q.y += vy * dt; if (q.st === 'daalt' && abs(e - q.y) < 12) { q.st = 'laag'; q.lT = 13; meld(s, 'liftlaag', 0); const i = ReusLagen.laag(s.b, -s.y / DIEP), hx = sin(q.psi), hz = cos(q.psi); for (let n = 0; n < 3; n++) ReusDiep.strook(s, max(0, i), s.x + hx * (190 + n * 150) + hz * (n - 1) * 24, q.y + 62, s.z + hz * (190 + n * 150) - hx * (n - 1) * 24, q.psi, 2, false); } if (q.st === 'laag' && (q.lT -= dt) < 0) { q.st = 'stijgt'; meld(s, 'lift', 1); } if (q.st === 'stijgt' && abs(e - q.y) < 15) { q.st = 'komt'; q.lift = 0; q.t = 20; q.d = 26; } }
+    else { const e = q.st === 'daalt' ? q.doel : q.st === 'stijgt' ? min(q.van, -70) : q.doel, vy = klem((e - q.y) * .5, -52, 40); q.y += vy * dt; if (q.st === 'daalt' && abs(e - q.y) < 12) { q.st = 'laag'; q.lT = 13; meld(s, 'liftlaag', 0); const i = ReusLagen.laag(s.b, -s.y / DIEP), hx = sin(q.psi), hz = cos(q.psi); for (let n = 0; n < 3; n++) ReusDiep.strook(s, max(0, i), s.x + hx * (190 + n * 150) + hz * (n - 1) * 24, q.y + 62, s.z + hz * (190 + n * 150) - hx * (n - 1) * 24, q.psi, 2, false); } if (q.st === 'laag' && (q.lT -= dt) < 0) { q.st = 'stijgt'; meld(s, 'lift', 1); } else if (q.st === 'stijgt' && abs(e - q.y) < 15) { q.st = 'komt'; q.lift = 0; q.t = 20; q.d = 26; } }
     q.vy = (q.y - y0) / dt; if (q.st !== 'laag') q.psi += klem(atan2(sin(s.psi - q.psi), cos(s.psi - q.psi)), -.12, .12) * dt; }
   if (q.schrik > 0) { q.schrik -= dt; if (q.st === 'komt') q.y += (q.sk || 0) * 17 * q.schrik * dt; q.psi += (q.zw || 0) * .16 * q.schrik * dt; q.v += 6 * dt; } // aangeraakt: hij zakt of zwenkt weg
   const dx = s.x - q.x, dz = s.z - q.z, lz = dx * sin(q.psi) + dz * cos(q.psi), lx = dx * cos(q.psi) - dz * sin(q.psi), h = s.y - q.y; q.af = hypot(lx, h, max(0, abs(lz) - DL / 2)); q.til = q.dicht && abs(lx) < 105 && abs(lz) < DL * .62 && h > -10 && h < 130 ? (1 - (lx / 105) ** 2) * glad(130, 60, h) : 0;
