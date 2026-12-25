@@ -156,7 +156,7 @@ function langer(s, e) {
 }
 const kansen = () => (Doelen.zwaar() ? 0 : 1) + (Eigen.heeft('reserve') ? 1 : 0);
 function gepakt(s, e) {
-  const w = $('vvlam'), los = (e.pak || 0) < kansen(), laatste = (e.pak || 0) + 1 >= kansen(), X = s.x, Z = s.z; e.pak = (e.pak || 0) + 1; w.style.transition = ''; w.style.background = '#000'; w.style.opacity = 1; s.jx = s.jy = 0; $('vrand').style.opacity = 0; Overleven.raak(s, .4, 'greep');
+  const w = $('vvlam'), los = (e.pak || 0) < kansen(), laatste = (e.pak || 0) + 1 >= kansen(), X = s.x, Z = s.z; e.pak = (e.pak || 0) + 1; w.style.transition = ''; w.style.background = '#000'; w.style.opacity = 1; s.jx = s.jy = 0; $('vrand').style.opacity = 0; Overleven.raak(s, .4, 'greep'); $('vklap').classList.remove('aan');
   if (!los) { s.zwart = 1; Veld.dood(t_('uGreep')); return false; }
   s.weg_ = 1; s.laatvallen(X, Z); if (e.accu) Klussen.laatvallen(s, s.tun ? s.tun.x : X, s.tun ? s.tun.z : Z); if (e.fase === 4) { e.fase = 3.5; s.zwaar = 0; s.ik.remove(e.rug); const g = kernmodel(0xc9a6ff); g.rotation.z = PI / 2; g.scale.setScalar(1.3); g.position.set(X, s.H(X, Z) + .22, Z); s.S.add(g); e.bl.position.set(X, g.position.y + 1, Z); e.bl.color.set(0xc9a6ff); e.bl.intensity = 14; s.dk.push({s: 'exp', id: 'kern', x: X, z: Z, g, e, zicht: true, ver: 1.4}); }
   s.o2 = max(s.o2, .4); s.buk = 1; s.bij = null; setTimeout(() => { w.style.transition = 'opacity 1s'; w.style.opacity = 0; if (Veld.v === s && !s.af) s.meldw(t_(laatste ? 'jPak' : 'jPakN'), 6200); setTimeout(() => { w.style.background = w.style.transition = ''; }, 1100); }, 250); return true;

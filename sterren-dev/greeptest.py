@@ -40,7 +40,7 @@ try:
    json.dump(R,open(U+'/greep.json','w'),indent=1);zonder=sum(R[k]['uitslag']=='los' for k in R if k.endswith('/0/0'));print(f'zonder iets te doen overleef je {zonder} van {len(ALLEEN or lijst)} grepen',flush=True);g.close()
   if DEEL in('dood','alles'):
    def naarbasis(g,naam,js,les=9):
-    g.evaluate("l=>{Smid.s.les2=l;window.__vuit=0;new MutationObserver(()=>{if(!vuit.hidden)window.__vuit=1}).observe(vuit,{attributes:true});const s=Veld.v;s.x=40;s.z=20;s.y=s.cy=s.H(40,20);s.ruim={ijzer:3};s.tas={};s.kg=0;Veld.pak({hematiet:4});window.__fe=Smid.heb('ijzer')}",les);t0=time.time();g.evaluate("()=>{const s=Veld.v;let n=s.t;"+js+";for(let i=0;i<900&&!s.af;i++)__stap(n+=1000/30);window.__stil=()=>{if(Veld.v===s)__stap(n+=30)};window.__iv=setInterval(window.__stil,60)}")
+    g.evaluate("l=>{Smid.s.les2=l;window.__vuit=0;new MutationObserver(()=>{if(!vuit.hidden)window.__vuit=1}).observe(vuit,{attributes:true});const s=Veld.v;s.x=40;s.z=20;s.y=s.cy=s.H(40,20);s.ruim={ijzer:3};s.tas={};s.kg=0;Veld.pak({hematiet:4});window.__fe=Smid.heb('ijzer')}",les);t0=time.time();g.evaluate("()=>{const s=Veld.v;let n=s.t;"+js+";for(let i=0;i<900&&!s.af;i++){document.querySelector('#vkaart:not([hidden]) .vk button')?.click();if(s.schrik)s.jy=0;__stap(n+=1000/30)}window.__stil=()=>{if(Veld.v===s)__stap(n+=30)};window.__iv=setInterval(window.__stil,60)}")
     g.wait_for_function("!basis.hidden&&veld.hidden&&!!document.getElementById('owk')&&!Ontwaak.bezig",timeout=120000);dt=time.time()-t0;g.evaluate("clearInterval(window.__iv)");g.wait_for_timeout(500);r=g.evaluate("()=>({kaart:owk.innerText.replace(/\\n/g,' | '),vuit:window.__vuit,graf:Object.values(Smid.s.graf||{}).some(q=>q.tas?.hematiet),fe:Smid.heb('ijzer')-window.__fe,zwart:document.getElementById('owvlak').classList.contains('aan'),loop:BasisLoop.aan,vast:!!vwacht.offsetParent})")
     g.screenshot(path=f'{U}/dood_{naam}.png');ok=not r['vuit'] and r['graf'] and r['fe']>=3 and not r['zwart'] and r['loop']==(les>4) and len(r['kaart'])<170
     if les>4:g.wait_for_timeout(1500);r['loopt']=g.evaluate("async()=>{const s=BasisLoop.s,a=[s.x,s.z];s.jy=1;await new Promise(f=>setTimeout(f,2500));s.jy=0;return Math.hypot(s.x-a[0],s.z-a[1])}");ok=ok and r['loopt']>.5
@@ -55,7 +55,7 @@ try:
   if DEEL in('beeld','alles'):
    from PIL import Image,ImageDraw,ImageChops,ImageStat
    PLEK={'gezicht':('roodmantel','s:21421'),'getild':('trilloper','s:91262'),'onder':('ijsduiker','m:Europa'),'slinger':('zonnerad','p:Mercury'),'sleep':('snuffel','p:Mars'),'knip':('wachter','m:Callisto'),'omhuld':('lichtkwal','m:Ganymede'),'zwerm':('scherfzwerm','a:psyche'),'vorst':('vorstganger','p:Pluto'),'spiegel':('spiegelman','s:65474'),'kooi':('klemspin','p:Mars'),'roof':('roedel','s:27989')}
-   MOM={'gezicht':[.2,.5,.8,1.1],'getild':[.6,1.8,3.4,5.2],'onder':[.3,1.8,3.2,4.4],'slinger':[.3,1.2,2.4,3.8],'sleep':[.4,1.6,3.4,5.6],'knip':[.95,1.35,2.9,4.9],'omhuld':[.5,1.6,3.5,6],'zwerm':[1,2.5,4,5.6],'vorst':[1,3,5,6.6],'spiegel':[.6,1.3,2.4,3.5],'kooi':[.4,2,4,7],'roof':[.6,1.2,1.9,2.9]}
+   MOM={'gezicht':[.2,.5,.8,1.1],'getild':[.6,1.8,3.4,5.2],'onder':[.3,1.4,2.8,4],'slinger':[.3,1.2,2.4,3.8],'sleep':[.4,1.6,3.4,5.6],'knip':[1.1,2.52,3.9,6],'omhuld':[.5,1.6,3.5,6],'zwerm':[1,2.5,4,5.6],'vorst':[1,2.4,3.8,5],'spiegel':[.6,1.3,2.4,3.5],'kooi':[.4,2,4,7],'roof':[.6,1.2,1.9,2.9]}
    app=None;rij={0:{},1:{}}
    for m,(w,plek) in PLEK.items():
     if ALLEEN and m not in ALLEEN:continue
