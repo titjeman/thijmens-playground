@@ -75,7 +75,7 @@ function tik(s, dt, o) {
   }
 
   const x0 = s.x, z0 = s.z; s.x += s.wx * dt; s.z += s.wz * dt;
-  duw(s, hindernissen(s)); if (s.rijdt) helling(s);
+  duw(s, hindernissen(s)); Botsen.duw(s, dt, () => hindernissen(s)); if (s.rijdt) helling(s);
   if (s.tun) { const c = 2000 + bocht(s.z); s.x = max(c - 1.5, min(c + 1.5, s.x)); s.z = max(1.5, min(57, s.z)); if (s.tun.grot) { s.x = x0 + s.wx * dt; s.z = z0 + s.wz * dt; s.tun.grot.duw(s, .5); } }
   else { const r = hypot(s.x, s.z); const R = s.rand || RAND; if (r > R) { s.x *= R / r; s.z *= R / r; } }
   if (s.rijdt) s.vaart = min(s.vaart, hypot(s.wx, s.wz) + .01);
