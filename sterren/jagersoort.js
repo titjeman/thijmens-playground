@@ -11,15 +11,18 @@ Object.assign(BT.N, {
 // [soort, sterren, buit, jager of dier, eigen gevaar (gemeten met nieuweling.py)]. Gekozen op wat we van de echte plek weten: leven is het best denkbaar waar warm water of dikke lucht is,
 // en de zwaarste plekken zijn ook echt de zwaarste: Io (straling), Psyche (metaal), Pluto (kou), pulsars en jonge reuzensterren
 const L = {
-  Moon: ['lief', 1, 1, 'stofpluis'], Titan: ['lief', 1, 2, 'dobber'], ceres: ['lief', 1, 2, 'krukel'], enceladus: ['lief', 2, 2, 'sneeuwneus'],
-  Mars: ['spannend', 2, 2, 'snuffel', 1.02], Mercury: ['spannend', 2, 2, 'zonnerad'], bennu: ['spannend', 2, 2, 'klemspin'], Ganymede: ['spannend', 2, 3, 'lichtkwal'], Venus: ['spannend', 3, 3, 'drukkrab'], Europa: ['spannend', 3, 3, 'ijsduiker', .8], Callisto: ['spannend', 3, 3, 'wachter'],
+  Moon: ['lief', 1, 1, 'stofpluis'], Titan: ['lief', 1, 2, 'dobber'], ceres: ['lief', 1, 2, 'krukel'], enceladus: ['lief', 1, 2, 'sneeuwneus'], bennu: ['lief', 1, 2, 'stofpluis'], miranda: ['lief', 1, 2, 'sneeuwneus'], 71683: ['lief', 1, 3, 'gapper'],
+  // sinds 25 december 2026 lief: een derde van alle bestemmingen. Hier ligt gewoon minder dan op een enge wereld
+  vesta: ['lief', 1, 2, 'stofpluis'], halley: ['lief', 1, 2, 'sneeuwneus'], arrokoth: ['lief', 1, 2, 'krukel'], trappist: ['lief', 2, 3, 'gapper'],
+  Mars: ['spannend', 2, 2, 'snuffel', 1.02], Mercury: ['spannend', 2, 2, 'zonnerad'], Ganymede: ['spannend', 2, 3, 'lichtkwal'], Venus: ['spannend', 3, 3, 'drukkrab'], Europa: ['spannend', 3, 3, 'ijsduiker', .8], Callisto: ['spannend', 3, 3, 'wachter'],
   Io: ['meester', 4, 4, 'zwavelgloeier'], psyche: ['meester', 4, 5, 'scherfzwerm'], Pluto: ['meester', 5, 5, 'vorstganger'],
   91262: ['spannend', 3, 3, 'trilloper'], 32349: ['spannend', 3, 3, 'sprinkhaak'], 21421: ['spannend', 3, 3, 'roodmantel'], 27989: ['meester', 5, 5, 'roedel'], 65474: ['meester', 5, 5, 'spiegelman'], 24436: ['meester', 4, 5, 'stormrog'],
-  siriusb: ['spannend', 3, 3, 'maaiwagen'], proxima: ['spannend', 3, 3, 'maaiwagen'], barnard: ['spannend', 3, 3, 'zonnerad'], trappist: ['spannend', 3, 3, 'maaiwagen'], zwerver: ['meester', 4, 4, 'vorstganger'], pulsar: ['meester', 5, 5, 'scherfzwerm'], krab: ['meester', 5, 5, 'scherfzwerm']};
+  siriusb: ['spannend', 3, 3, 'maaiwagen'], proxima: ['spannend', 3, 3, 'maaiwagen'], barnard: ['spannend', 3, 3, 'zonnerad'], zwerver: ['meester', 4, 4, 'vorstganger'], pulsar: ['meester', 5, 5, 'scherfzwerm'], krab: ['meester', 5, 5, 'scherfzwerm']};
 const BUITEN = {ster: ['trilloper', 'nevelrog', 'sprinkhaak'], rood: ['roodmantel', 'nevelrog', 'trilloper'], blauw: ['stormrog', 'spiegelman'], ijs: ['pekelworm', 'pluimslang'], puin: ['klemspin', 'scherfzwerm'], rest: ['maaiwagen', 'scherfzwerm']};
 const nr = p => p.hip || p.nr || (p.naam || '').length;
 // een gele of oranje ster die al miljarden jaren rustig brandt: daar had leven de tijd. Hete sterren zijn te jong en te fel
-function rustig(p) { if (p.k !== 'ster' || !p.scene) return false; try { return p.o?.lj && Diepte.ster(p.o).T < 7000; } catch { return false; } }
+// en een oranje reus tot twintig keer de zon: die is ook miljarden jaren oud en brandt heel gelijkmatig, zoals Arcturus en Pollux
+function rustig(p) { if (!['ster', 'rood'].includes(p.k) || !p.scene) return false; try { if (!p.o?.lj) return false; const q = Diepte.ster(p.o); return p.k === 'ster' ? q.T < 7000 : q.T > 4300 && q.R < 20; } catch { return false; } }
 const onthoud = new Map;
 function rij(p) { const s = p.wereld || p.bron || p.hip; if (!p.alarm && L[s]) return L[s]; if (p.alarm) return ['meester', 5, 5, BUITEN.rest[1]]; const sl = p.k + ':' + (s || p.naam); if (onthoud.has(sl)) return onthoud.get(sl);
   const b = BUITEN[p.k] || BUITEN.puin, wie = b[nr(p) % b.length], r = rustig(p) ? ['lief', 2, 3, 'gapper'] : p.k === 'blauw' ? ['meester', 5, 5, wie] : p.k === 'rest' ? ['meester', 5, 5, wie] : p.k === 'puin' ? ['spannend', 2, 2, wie] : ['spannend', 3, 3, wie]; onthoud.set(sl, r); return r; }

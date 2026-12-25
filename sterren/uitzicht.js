@@ -14,9 +14,10 @@ const B = {
   Callisto: [{n: 'Jupiter', id: 'p:Jupiter', tex: 'jupiter', breed: 4.3, a: -28, h: 8.5}, {n: 'Ganymedes', id: 'm:Ganymede', tex: 'ganymede', breed: .35, a: -16, h: 10.5}],
   Titan: [{n: 'Saturnus', id: 'p:Saturn', tex: 'saturn', breed: 5.6, a: -28, h: 9.5, vaag: .13, ring: .03}],
   enceladus: [{n: 'Saturnus', id: 'p:Saturn', tex: 'saturn', breed: 28, a: -33, h: 10.5, ring: .012}],
+  miranda: [{n: 'Uranus', id: 'p:Uranus', tex: 'uranus', breed: 22.6, a: -24, h: 13}],
   Pluto: [{n: 'Charon', id: null, soort: 2, kl: [[.36, .35, .34], [.2, .19, .19], [.4, .2, .13]], breed: 3.7, a: -27, h: 8.5}]};
 // hoe breed de zon er is, vergeleken met thuis
-const ZONB = {Moon: 1, Mercury: 2.6, Venus: 1.4, Mars: .66, Io: .19, Europa: .19, Ganymede: .19, Callisto: .19, Titan: .1, enceladus: .1, ceres: .36, Pluto: .025};
+const ZONB = {Moon: 1, Mercury: 2.6, Venus: 1.4, Mars: .66, Io: .19, Europa: .19, Ganymede: .19, Callisto: .19, Titan: .1, enceladus: .1, ceres: .36, miranda: .05, Pluto: .025};
 // echte begeleiders: de ster staat in werkelijkheid niet alleen
 const DUBBEL = {71683: ['Alpha Centauri B', 0xffc98a], 71681: ['Alpha Centauri A', 0xfff0d0], 32349: ['Sirius B', 0xdfe8ff], 36850: ['Castor B', 0xe8eeff], 24608: ['Capella B', 0xffedc0], 14576: ['Algol B', 0xffc890], 65378: ['Mizar B', 0xeef2ff], 95947: ['Albireo B', 0x9fc0ff], 65474: ['Spica B', 0xb8d0ff], 60718: ['Acrux B', 0xb8d0ff], 80763: ['Antares B', 0xc8dcff], 24436: ['Rigel B', 0xc8dcff], 37279: ['Procyon B', 0xe8eeff]};
 const GAS = [[[.72, .55, .36], [.9, .8, .62], [.5, .27, .16]], [[.22, .42, .62], [.55, .74, .86], [.12, .25, .46]], [[.62, .5, .66], [.85, .76, .82], [.36, .25, .42]], [[.5, .6, .42], [.82, .84, .62], [.28, .38, .27]], [[.75, .38, .26], [.93, .66, .44], [.4, .14, .12]]];

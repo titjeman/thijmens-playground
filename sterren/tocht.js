@@ -17,23 +17,23 @@ function nodig(p) {
   for (const o of Productie.bestellingen()) for (const k in o.v) if (!be && hier.includes(k) && Smid.heb(k) < o.v[k]) be = k;
   return {k: be || hier.sort((a, b) => Smid.heb(a) - Smid.heb(b))[0], be: !!be};
 }
-const raad = p => nodig(p)?.be ? 'verzamel' : !Smid.s.plk?.[sleutel(p)] ? 'ontdek' : 'expeditie';
+const raad = p => Blij.soort(p) ? 'blij' : nodig(p)?.be ? 'verzamel' : !Smid.s.plk?.[sleutel(p)] ? 'ontdek' : 'expeditie';
 const DOEL = {foto: 'foto', meten: 'meten', halen: 'halen', redden: 'redden', zetten: 'zetten'}, DL = Object.keys(DOEL);
 // dezelfde opdracht op het planscherm als straks op de grond. Elke volgende tocht een andere
 const opdracht = (p, vl = (+Smid.s.vl || 0) + 1) => DL[(getal(sleutel(p)) + vl) % DL.length];
 const aantal = z => [12, 15, 18][z];
-function doelTekst(p, k) { const pl = plekNaam(p); if (k === 'verzamel') { const q = nodig(p); return q ? t_(q.be ? 'tdVerzB' : 'tdVerz', {n: aantal(Expeditie.zwaarte(p)), s: t_(q.k).toLowerCase()}) : t_('tk_verzamel'); } if (k === 'ontdek') return t_('td_' + opdracht(p), {p: pl}); return t_(k === 'eerste' ? 'tdEerste' : 'tdExp'); }
+function doelTekst(p, k) { if (k === 'blij') return Blij.doet(p); const pl = plekNaam(p); if (k === 'verzamel') { const q = nodig(p); return q ? t_(q.be ? 'tdVerzB' : 'tdVerz', {n: aantal(Expeditie.zwaarte(p)), s: t_(q.k).toLowerCase()}) : t_('tk_verzamel'); } if (k === 'ontdek') return t_('td_' + opdracht(p), {p: pl}); return t_(k === 'eerste' ? 'tdEerste' : 'tdExp'); }
 const reden = p => Keuzes.reden(p) || t_('tr_' + sleutel(p)), plekNaam = p => Keuzes.plek(p)?.naam || t_('tp_' + sleutel(p));
 // hoe lang zo'n tocht echt duurt: het gemiddelde van jouw eigen tochten. Tot je er een deed een schatting (de klantronde deed er op Mars 1:10 over)
-const DUUR = {verzamel: 100, ontdek: 100, expeditie: 420}, minuten = k => max(1, round((+Smid.s.tdr?.[k] || DUUR[k]) / 60));
+const DUUR = {blij: 150, verzamel: 100, ontdek: 100, expeditie: 420}, minuten = k => max(1, round((+Smid.s.tdr?.[k] || DUUR[k]) / 60));
 function gemeten(s) { const k = s.tocht, t = s.duurt; if (!DUUR[k] || !(t > 20)) return; const o = Smid.s.tdr && typeof Smid.s.tdr === 'object' ? Smid.s.tdr : (Smid.s.tdr = {}); o[k] = round(o[k] ? o[k] * .6 + t * .4 : (DUUR[k] + t) / 2); }
 
 // ---------------------------------------------------------------- begin van een landing (veld.js)
 // voor het neerzetten: welke soort is dit, en waar komt de bijzondere plek
-function voor(s, p, opt) { const vl = +Smid.s.vl || 0; s.tocht = opt.tocht || (p.wereld === 'Moon' && vl <= 1 ? 'eerste' : gekozen) || 'expeditie'; gekozen = null; if (p.alarm) s.tocht = 'expeditie'; s.zaad = opt.zaad ?? zaad(p, vl); s.toeval = bron(s.zaad); }
+function voor(s, p, opt) { const vl = +Smid.s.vl || 0; s.tocht = opt.tocht || (p.wereld === 'Moon' && vl <= 1 ? 'eerste' : gekozen) || 'expeditie'; gekozen = null; if (p.alarm || s.tocht === 'blij' && !Blij.nu) s.tocht = 'expeditie'; s.zaad = opt.zaad ?? zaad(p, vl); s.toeval = bron(s.zaad); }
 // [van, tot, richting, spreiding] voor de eerste bijzondere plek. Hij ligt altijd voor je, zodat je hem na de landing ziet
 const plek = (s, p) => { const R = s.rand, k = s.tocht, V = s.vast; if (V?.L?.[0]) return [V.d - 3, V.d + 3, V.h, .08]; const h = V?.yaw ?? .12; return k === 'eerste' ? [98, 110, .12 - .45, .22] : k === 'ontdek' ? [min(R * .55, 100), min(R * .66, 118), h + (s.toeval() < .5 ? -.34 : .34), .5] : [40, 58, h + (s.toeval() < .5 ? -.36 : .36), .7]; };
-const minder = (s, n) => s.tocht === 'eerste' ? 3 : s.tocht === 'verzamel' ? round(n * .6) : n;
+const minder = (s, n) => s.tocht === 'blij' ? 0 : s.tocht === 'eerste' ? 3 : s.tocht === 'verzamel' ? round(n * .6) : n;
 // geen echte plek bekend op deze wereld: een boog van steen die je van ver ziet
 function boog(s) {
   const [a, b, h, d] = s.plekA, g = new T.Group(), I = new T.InstancedMesh(Grond.blokvorm(T, 7), s.land.rots(0, {vlak: true}), 17), o = new T.Object3D(), los = s.p.k === 'puin'; let best = null, bs = 1e9;
@@ -51,7 +51,7 @@ const MODEL = {
   // een verkenner die vastzat. Hij rijdt achter je aan en wacht als je te ver weg bent
   maat() { const g = new T.Group(), w = mt(0xe9e4d8), o = mt(0xe07a3a), d = mt(0x2c3034, {roughness: .8}); g.add(ms(new T.BoxGeometry(.62, .34, .84), w, 0, .5), ms(new T.BoxGeometry(.66, .08, .4), o, 0, .7, -.18)); g.w = []; for (const x of [-.4, .4]) for (const z of [-.32, 0, .32]) { const q = ms(new T.CylinderGeometry(.17, .17, .15, 14).rotateZ(PI / 2), d, x, .17, z); g.add(q); g.w.push(q); } const k = g.kop = new T.Group(); k.position.set(0, .72, .3); k.add(ms(new T.CylinderGeometry(.045, .06, .34, 10), d, 0, .16), ms(new T.BoxGeometry(.44, .24, .26), w, 0, .42)); g.la = ms(new T.SphereGeometry(.065, 12, 10), new T.MeshBasicMaterial({color: 0x3a5a5a}), -.11, .43, .13); const o2 = g.la.clone(); o2.position.x = .11; k.add(g.la, o2); g.add(k); return g; }};
 function begin(s, T_) {
-  T = T_; const e = s.ex, k = s.tocht, p = s.p, z = e.z; let q = s.dk.find(o => o.s === 'plaats' && o.eerst); if (!q && k !== 'eerste') q = boog(s); s.site = q; const o = s.opd = {k, w: '', klaar: 0, f: 0};
+  T = T_; if (s.tocht === 'blij') { s.opd = {k: 'blij', w: 'blij', klaar: 0, f: 0}; return; } const e = s.ex, k = s.tocht, p = s.p, z = e.z; let q = s.dk.find(o => o.s === 'plaats' && o.eerst); if (!q && k !== 'eerste') q = boog(s); s.site = q; const o = s.opd = {k, w: '', klaar: 0, f: 0};
   if (k === 'ontdek' && e.J) e.v0 = 60; if (k !== 'expeditie') { e.fase = 9; if (q) { e.x = q.x; e.y = q.z; } }
   if (q && (k === 'ontdek' || k === 'eerste')) { q.zicht = true; q.doel = 1; Veld.baken(q); if (q.straal) { q.straal.scale.set(2.2, 2.4, 2.2); q.straal.position.y += 11; } }
   else if (q) { q.zicht = true; Veld.baken(q); }
@@ -131,7 +131,7 @@ function regel(s) { const o = s.opd; if (!o) return ''; if (o.k === 'verzamel') 
 const doelNu = s => { const o = s.opd; return !o || o.k === 'expeditie' ? t_('tdExp') : o.k === 'eerste' ? t_('tdEerste') : o.k === 'verzamel' ? t_('tdVerz', {n: o.n, s: t_(o.s).toLowerCase()}) : t_('td_' + o.w, {p: plekNaam(s.p)}); };
 const bezig = s => { const o = s.opd; return !o || o.klaar ? 0 : o.w === 'meten' && o.m || o.k === 'verzamel' && o.f ? max(.02, o.f) : 0; };
 // levend terug: wat de opdracht oplevert
-function thuis(s) { gemeten(s); const o = s.opd, z = s.ex?.z || 0; if (!o || !o.klaar || o.betaald) return; o.betaald = 1; const kr = {verzamel: 25, ontdek: 45, eerste: 30}[o.k] * (z + 1) || 0; if (kr) { Smid.s.kr = (+Smid.s.kr || 0) + kr; if (s.ov) s.ov.kennis += o.k === 'ontdek' ? 4 + 2 * z : 1; const q = Smid.s.tcht && typeof Smid.s.tcht === 'object' ? Smid.s.tcht : (Smid.s.tcht = {}); q[o.w || o.k] = (+q[o.w || o.k] || 0) + 1; Smid.bewaar(); } }
+function thuis(s) { gemeten(s); const o = s.opd, z = s.ex?.z || 0; if (!o || !o.klaar || o.betaald) return; o.betaald = 1; const kr = {verzamel: 25, ontdek: 45, eerste: 30, blij: 35}[o.k] * (z + 1) || 0; if (kr) { Smid.s.kr = (+Smid.s.kr || 0) + kr; if (s.ov) s.ov.kennis += o.k === 'ontdek' ? 4 + 2 * z : 1; const q = Smid.s.tcht && typeof Smid.s.tcht === 'object' ? Smid.s.tcht : (Smid.s.tcht = {}); q[o.w || o.k] = (+q[o.w || o.k] || 0) + 1; Smid.bewaar(); } }
 const gedaan = s => { const o = s.opd; return o?.klaar ? t_('tu_' + (o.w || o.k), {p: plekNaam(s.p), n: o.n, s: o.s ? t_(o.s).toLowerCase() : ''}) : ''; };
 return {zetT: q => { T = q; }, minuten, SOORT, sleutel, bron, kies, get gekozen() { return gekozen; }, eerste, raad, nodig, opdracht, doelTekst, reden, voor, plek, minder, begin, tik, naam, knop, doe, zet, opPlek, binnen, foto, bekijk, bereikt, opstelling, doelNu, regel, bezig, thuis, gedaan, gehaald, MODEL};
 })();

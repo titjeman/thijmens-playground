@@ -35,7 +35,7 @@ const verkoopprijs = (k, n = 5) => max(1, floor(WAARDE[k] * n * .4)); function v
 
 // ---- gebouwen
 const niveau = w => max(1, Werf.niveau(w)), plekken = w => w === 'kas' ? bedden() : 1 + niveau(w), bedden = () => min(9, 2 + niveau('kas') + Niveau.tel('x_bed'));
-const fit = () => (+S().fit || 0) > Date.now(), duur = r => RECEPT[r].d * .87 ** (niveau(RECEPT[r].w) - 1) * (fit() ? .75 : 1) * (1 - .04 * sterren(uitVan(r))) * SEC * (Proef.aan ? .1 : 1), open_ = r => Niveau.vrij(RECEPT[r]);
+const fit = () => (+S().fit || 0) > Date.now(), duur = r => RECEPT[r].d * .87 ** (niveau(RECEPT[r].w) - 1) * (RECEPT[r].w === 'kas' ? Gaven.kas() : Gaven.oven(RECEPT[r].w)) * (fit() ? .75 : 1) * (1 - .04 * sterren(uitVan(r))) * SEC * (Proef.aan ? .1 : 1), open_ = r => Niveau.vrij(RECEPT[r]);
 const beds = () => { if (!Array.isArray(S().bed)) S().bed = []; const b = S().bed; while (b.length < bedden()) b.push(null); return b; };
 // wat er loopt: in de kas een bed per plant naast elkaar, in de andere gebouwen een rij achter elkaar
 const rij = w => w === 'kas' ? beds().filter(Boolean) : Array.isArray(ob('pr')[w]) ? S().pr[w] : (S().pr[w] = []);

@@ -7,7 +7,7 @@ const {sin, cos, PI, min, max, hypot, atan2, abs, floor, round, random} = Math; 
 // binnen één wereld altijd verschillende lijven. Echte reuzen staan alleen in het rijtje van hun eigen wereld
 const WERELD = {
   Moon: ['stofpluis', 'krukel', 'gapper'], Titan: ['dobber', 'krukel', 'gapper'], ceres: ['krukel', 'stofpluis', 'sneeuwneus'], enceladus: ['sneeuwneus', 'stofpluis', 'krukel'],
-  Mars: ['snuffel', 'maaiwagen', 'klemspin', 'pekelworm'], Mercury: ['zonnerad', 'klemspin', 'maaiwagen', 'scherfzwerm'], Venus: ['drukkrab', 'nevelrog', 'roodmantel', 'klemspin'], bennu: ['klemspin', 'scherfzwerm', 'zonnerad'],
+  Mars: ['snuffel', 'maaiwagen', 'klemspin', 'pekelworm'], Mercury: ['zonnerad', 'klemspin', 'maaiwagen', 'scherfzwerm'], Venus: ['drukkrab', 'nevelrog', 'roodmantel', 'klemspin'], bennu: ['stofpluis', 'krukel', 'gapper'], miranda: ['sneeuwneus', 'stofpluis', 'krukel'], vesta: ['stofpluis', 'gapper', 'krukel'], halley: ['sneeuwneus', 'stofpluis', 'krukel'], arrokoth: ['krukel', 'sneeuwneus', 'stofpluis'], trappist: ['gapper', 'krukel', 'stofpluis'], 71683: ['gapper', 'stofpluis', 'krukel'],
   Ganymede: ['lichtkwal', 'pekelworm', 'klemspin', 'maaiwagen'], Europa: ['ijsduiker', 'klemspin', 'scherfzwerm', 'maaiwagen'], Callisto: ['wachter', 'pluimslang', 'klemspin', 'snuffel'],
   Io: ['zwavelgloeier', 'drukkrab', 'pluimslang', 'roedel'], psyche: ['scherfzwerm', 'klemspin', 'zonnerad', 'maaiwagen'], Pluto: ['vorstganger', 'ijsduiker', 'roedel', 'spiegelman'],
   27989: ['roedel', 'roodmantel', 'spiegelman', 'nevelrog'], zwerver: ['vorstganger', 'ijsduiker', 'roedel', 'spiegelman'], barnard: ['zonnerad', 'maaiwagen', 'klemspin', 'roodmantel']};
