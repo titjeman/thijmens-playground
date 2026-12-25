@@ -134,7 +134,7 @@ function donker(s, e, dt, n, bijB, bijL) {
   const d = e.donker * (Eigen.heeft('restlicht') && !e.lampAan ? .8 : 1), u = 1 - .93 * d; for (const [o, i] of e.li) o.intensity = i * (o.isHemisphereLight ? 1 - .88 * d : u); s.S.environmentIntensity = e.env * (1 - .9 * d); for (const [m, k, o] of e.he) { if (k) m.color.copy(k).multiplyScalar(1 - .975 * d); if (m.transparent) m.opacity = o * (1 - .9 * d); }
   s.S.fog.color.copy(e.fog ? e.fog.k : _a.z ??= new T.Color(0)).multiplyScalar(1 - .97 * d); s.S.fog.density = (e.fog ? e.fog.d : 0) + (e.z === 2 ? .03 : .02) * d;
   // alleen bij een enkele jager zakt je lamp even weg (jageraanloop.js), langzaam en zonder flitsen
-  const fl = s.flik > 0 ? .35 + .25 * sin(n / 150) : 1; e.lamp.intensity = e.lampAan ? (Bezig.heeft('keten') ? 290 : 170) * min(1, d * 2) * fl * (s.ov.e > .01 || Bezig.heeft('keten') ? 1 : .12) : 0; $('vlamp').hidden = d < .4;
+  const fl = s.flik > 0 ? .35 + .25 * sin(n / 150) : 1; e.lamp.intensity = e.lampAan ? (Bezig.heeft('keten') ? 290 : 170) * min(1, d * 2) * fl * (e.lampf ?? 1) * (s.ov.e > .01 || Bezig.heeft('keten') ? 1 : .12) : 0; $('vlamp').hidden = d < .4;
   if (s.p.wereld === 'Pluto') { // kou en krakend ijs
     if (d > .5 && !e.kr) { e.kr = 1; s.meldw(t_('kraak'), 5200); } e.kt = (e.kt ?? 6) - dt; if (d > .5 && e.kt < 0) { e.kt = 5 + random() * 9; Klank.kraak(.5 + random() * .5); s.beef = .22; navigator.vibrate?.(30); } }
 
@@ -145,8 +145,8 @@ function grotlamp(s, e, n) { const l = e.lamp || s.tun.la; if (!l.isLight) retur
 // opstijgen op de moeilijkste werelden: de motoren moeten eerst warm draaien, en dat hoort alles
 function vraagStart(s, kaart) { const b = s.best; kaart(t_('vertrekT'), t_('vertrekU'), [[t_('vertrekJa'), () => { s.ex.vertrek = 38; Klank.start(); Jagers.hoor(s.ex, s.x, s.z, 999, 1); s.meldw(t_('vertrekGo'), 5600); }, t_('vertrekSub')], ...(s.flessen && s.o2 < .95 ? [[t_('flesVul'), () => { s.flessen--; s.o2 = 1; Klank.adem(); }, t_('flesNog', {n: s.flessen})]] : []), [t_('blijf'), () => 0]]); }
 function vertrek(s, e, dt) { const v = e.vertrek; e.vertrek = v - dt; s.la.traverse?.(o => 0); if (Math.ceil(v) !== Math.ceil(e.vertrek)) { if (e.vertrek > 0 && round(v) % 2 === 0) { Klank.opzij(0, () => Klank.graaf(.5)); for (const j of e.J || []) if (j.st !== 'jaagt') { j.st = 'zoekt'; j.t = 6; j.moe = 0; j.tx = (random() - .5) * 14; j.tz = (random() - .5) * 14; } } } if (hypot(s.x, s.z) < 14) s.beef = max(s.beef || 0, .05); if (e.vertrek <= 0) { e.klaarV = 1; Klank.klaar(); navigator.vibrate?.([80, 60, 200]); s.meldw(t_('vertrekNu'), 5200); } }
-// gepakt: geen bloed. Je wordt wakker bij de lander, je spullen liggen waar het gebeurde
-// Gegrepen is dood: alles in je rugzak blijft liggen en je begint weer op je basis. Alleen een reservepak uit het lab geeft je een tweede kans
+// Gegrepen is dood (geen bloed): alles in je rugzak blijft liggen en je wordt wakker op je basis, nooit bij je lander.
+// De eerste keer per landing ruk je je los waar je staat: je buit ligt om je heen en hij druipt af. Een reservepak uit het lab geeft je nog zo'n kans, in de zwaarste stand krijg je er geen
 // Hoe langer je blijft, hoe beter wat er vrijkomt, en hoe scherper hij oplet. De speler kiest zelf wanneer het genoeg is
 const LANG = [75, 145, 220, 300];
 function langer(s, e) {
@@ -154,11 +154,12 @@ function langer(s, e) {
   let best = null, bs = 1e9; for (let u = 0; u < 24; u++) { const a = random() * 2 * PI, d = 26 + i * 5 + random() * 12, x = s.x + cos(a) * d, z = s.z + sin(a) * d, l = hypot(x, z); if (l > s.rand - 10 || l < 16) continue; let f = abs(s.H(x + 1, z) - s.H(x - 1, z)) * 4 + (s.decor.meer && hypot(s.decor.meer[0] - x, s.decor.meer[1] - z) < s.decor.meer[2] + 3 ? 99 : 0); for (const b of s.blok) if (hypot(b[0] - x, b[1] - z) < b[2] + 2) f += 20; for (const b of s.dk) if (!b.weg && hypot(b.x - x, b.z - z) < 4) f += 9; if (f < bs) { bs = f; best = [x, z]; } }
   if (!best || bs > 60) return; const q = s.erts(Mineralen.zeldzaam(s.p), 5 + i * 2, ...best, {ader: 1, groot: 1.35, lok: 1}); q.zicht = true; Veld.baken(q); Klank.kraak(.7); Klank.dreun(.5); s.beef = max(s.beef || 0, .25); navigator.vibrate?.([60, 40, 60]); s.S.environmentIntensity *= .9; if (s.zon) s.zon.intensity *= .93;
 }
+const kansen = () => (Doelen.zwaar() ? 0 : 1) + (Eigen.heeft('reserve') ? 1 : 0);
 function gepakt(s, e) {
-  if (s.rijdt) Veld.uitstap?.(); navigator.vibrate?.([400, 80, 200]); const w = $('vvlam'); w.style.background = '#000'; w.style.opacity = 1; const weer = (e.pak || 0) < (Doelen.zwaar() ? 0 : 1) + (Eigen.heeft('reserve') ? 1 : 0), laatste = (e.pak || 0) + 1 >= (Doelen.zwaar() ? 0 : 1) + (Eigen.heeft('reserve') ? 1 : 0); e.pak = (e.pak || 0) + 1; const X = s.x, Z = s.z;
-  Overleven.raak(s, .4, 'greep'); if (!weer) { s.jx = s.jy = 0; $('vrand').style.opacity = 0; Veld.dood(t_('uGreep')); setTimeout(() => { w.style.transition = 'opacity 2s'; w.style.opacity = 0; setTimeout(() => { w.style.background = w.style.transition = ''; }, 2100); }, 900); return; }
-  s.weg_ = 1; s.laatvallen(X, Z); if (e.accu) Klussen.laatvallen(s, s.tun ? s.tun.x : X, s.tun ? s.tun.z : Z); if (s.tun?.grot) Grot.eruit(s); Jagers.weg(s, e, null, [24, 14, 8][e.z]); if (e.fase === 4) { e.fase = 3.5; s.zwaar = 0; s.ik.remove(e.rug); const g = kernmodel(0xc9a6ff); g.rotation.z = PI / 2; g.scale.setScalar(1.3); g.position.set(X, s.H(X, Z) + .22, Z); s.S.add(g); e.bl.position.set(X, g.position.y + 1, Z); e.bl.color.set(0xc9a6ff); e.bl.intensity = 14; s.dk.push({s: 'exp', id: 'kern', x: X, z: Z, g, e, zicht: true, ver: 1.4}); }
-  Object.assign(s, {x: 1.8, z: 5.2, wx: 0, wz: 0, yaw: PI, draai: PI, op: true, hop: false, vy: 0, jx: 0, jy: 0}); s.y = s.cy = s.H(s.x, s.z); s.o2 = max(s.o2, .55); s.bij = null; $('vrand').style.opacity = 0; setTimeout(() => { w.style.transition = 'opacity 1.4s'; w.style.opacity = 0; s.meldw(t_(laatste ? 'jPak' : 'jPakN'), 6200); setTimeout(() => { w.style.background = w.style.transition = ''; }, 1500); }, 1100);
+  const w = $('vvlam'), los = (e.pak || 0) < kansen(), laatste = (e.pak || 0) + 1 >= kansen(), X = s.x, Z = s.z; e.pak = (e.pak || 0) + 1; w.style.transition = ''; w.style.background = '#000'; w.style.opacity = 1; s.jx = s.jy = 0; $('vrand').style.opacity = 0; Overleven.raak(s, .4, 'greep'); $('vklap').classList.remove('aan');
+  if (!los) { s.zwart = 1; Veld.dood(t_('uGreep')); return false; }
+  s.weg_ = 1; s.laatvallen(X, Z); if (e.accu) Klussen.laatvallen(s, s.tun ? s.tun.x : X, s.tun ? s.tun.z : Z); if (e.fase === 4) { e.fase = 3.5; s.zwaar = 0; s.ik.remove(e.rug); const g = kernmodel(0xc9a6ff); g.rotation.z = PI / 2; g.scale.setScalar(1.3); g.position.set(X, s.H(X, Z) + .22, Z); s.S.add(g); e.bl.position.set(X, g.position.y + 1, Z); e.bl.color.set(0xc9a6ff); e.bl.intensity = 14; s.dk.push({s: 'exp', id: 'kern', x: X, z: Z, g, e, zicht: true, ver: 1.4}); }
+  s.o2 = max(s.o2, .4); s.buk = 1; s.bij = null; setTimeout(() => { w.style.transition = 'opacity 1s'; w.style.opacity = 0; if (Veld.v === s && !s.af) s.meldw(t_(laatste ? 'jPak' : 'jPakN'), 6200); setTimeout(() => { w.style.background = w.style.transition = ''; }, 1100); }, 250); return true;
 }
 
 // ---------------------------------------------------------------- schermdelen: de opdracht en het kaartje met cirkels

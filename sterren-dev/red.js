@@ -1,0 +1,3 @@
+// De goede handeling bij elke greep (grepen.js), voor testspelers. Elke tel aanroepen zolang Veld.v.schrik er is.
+window.__red=(s,n)=>{const q=s.schrik;if(!q)return;const h=a=>Math.atan2(Math.sin(a),Math.cos(a)),heen=Math.sign(Math.sin(n/70));let x=0,y=0;const naar=a=>{const d=h(a-q.kijk);return Math.abs(d)<.12?0:-Math.sign(d)};
+if(q.m==='getild'||q.m==='sleep'||q.m==='vorst')x=heen;else if(q.m==='zwerm')x=Math.sign(Math.sin(n/260));else if(q.m==='onder'){x=Math.sin(q.th);y=Math.cos(q.th)}else if(q.m==='slinger')y=1;else if(q.m==='knip')x=q.weg?0:naar(q.jh);else if(q.m==='kooi'){x=naar(q.g);y=x?0:1}else if(q.m==='omhuld')s.ex.lampAan=false;s.jx=x;s.jy=y};
