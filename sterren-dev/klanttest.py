@@ -79,7 +79,7 @@ with sync_playwright() as p:
  def t7():
   s=S(extra={'be0':1,'be':[{'w':'Europa','z':1,'v':{'zuurstof':3},'kr':20,'e':8},{'w':'Mars','z':1,'v':{'sla':3},'kr':20,'e':8},None]}).basis();nu=s.e("['Jupiter','Mars'].map(b=>{const q=Hemel.boven(__sterren.App.obj['p:'+b]);return[q.nu,q.kan]})");s.e("Basis.kies('bord')");s.w(800);t=s.e("[...document.querySelectorAll('#bdok .bs article')].map(e=>e.innerText)");s.foto('7')
   for i,b in enumerate(('Jupiter','Mars')):
-   if nu[i][1] and not nu[i][0]:r=[x for x in t if ('Otto' if i==0 else 'Mila') in x][0];ok(7,f'{b} is overdag niet te zien: er staat vanavond',('vanavond' in r) and 'nu boven' not in r,r)
+   if nu[i][1] and not nu[i][0]:r=[x for x in t if ('Otto' if i==0 else 'Mila') in x][0];ok(7,f'{b} is overdag niet te zien: het bord toont de extra beloning',('25%' in r) and 'nu boven' not in r,r)
   # 8
   s.e("Basis.kies('');Basis.paneel('pad');Plan.kies('Mars')");s.w(900);t=s.e("bplan.innerText");s.foto('8');ok(8,'planscherm: vandaag dubbele buit, want straks boven je huis','Dubbele buit vandaag' in t and s.e("/Mars staat/.test(HemelScherm.dubReden(Smid.bekend().find(p=>p.wereld==='Mars')))"),t[:300]);ok(8,'en dat klopt met de regels',s.e("Smid.bekend().find(p=>p.wereld==='Mars').x2"));s.dicht()
  def t9():
@@ -89,7 +89,7 @@ with sync_playwright() as p:
   FOUT={'soep':'soep|soup','lamp':'lamp','sla':'groen|sla\\b|knapperig','taart':'taart|verjaardag|jarig','lens':'\\blens','filter':'filter|sokken'}
   for w in('Europa','Mars','Ceres','Io','Ganymedes','Pluto','Titan'):
    for k in('zuurstof','plaat','glas','kabel'):
-    t=s.e("([w,k])=>{const u=[];for(let z=0;z<5;z++){Smid.s.be=[{w,z,v:{[k]:3},kr:20,e:8},...Array(6).fill(0).map(()=>({tot:Date.now()+1e6}))];Basis.kies('');Basis.kies('bord');u.push([...document.querySelectorAll('#bdok .bs article')].find(e=>!e.classList.contains('leeg_')).querySelector(':scope>p').innerText)}return u}",[w,k])
+    t=s.e("([w,k])=>{const u=[];for(let z=0;z<5;z++){Smid.s.be=[{w,z,v:{[k]:3},kr:20,e:8},...Array(6).fill(0).map(()=>({tot:Date.now()+1e6}))];Basis.kies('');Basis.kies('bord');u.push([...document.querySelectorAll('#bdok .bs article')].find(e=>!e.classList.contains('leeg_')).querySelector('.praat p').textContent)}return u}",[w,k])
     import re
     for x in t:
      for d,r in FOUT.items():
@@ -128,7 +128,7 @@ with sync_playwright() as p:
   s.dicht()
  # 19 t/m 25 en de saaie momenten, voor zover je ze kunt meten
  def t19():
-  s=S(h=844).basis();s.e("Basis.paneel('winkel')");s.w(900);t=s.e("document.querySelector('#binh .prs').innerText");ok(19,'prijzen hebben namen',any(c.isalpha() for c in t),t);s.foto('19a');s.e("Basis.paneel('')");s.land('p:Mars');s.weg();s.e("window.__h=setInterval(()=>Veld.v&&Object.assign(Veld.v.ov,{ti:28,dosis:.4,lek:1,heel:.6,cond:.8}),16)");s.w(700);t=s.e("vst.innerText");s.foto('19b');s.e("clearInterval(__h)");ok(19,'de tekens tijdens een landing ook',all(x in t for x in('lijf','straling','pak','conditie')),t);s.dicht()
+  s=S(h=844).basis();s.e("Basis.paneel('winkel')");s.w(900);t=s.e("document.querySelector('#binh .prs,#binh [aria-label]').getAttribute('aria-label')||document.querySelector('#binh .prs [aria-label]').getAttribute('aria-label')");ok(19,'prijzen hebben namen',any(c.isalpha() for c in t),t);s.foto('19a');s.e("Basis.paneel('')");s.land('p:Mars');s.weg();s.e("window.__h=setInterval(()=>Veld.v&&Object.assign(Veld.v.ov,{ti:28,dosis:.4,lek:1,heel:.6,cond:.8}),16)");s.w(700);t=s.e("vst.innerText");s.foto('19b');s.e("clearInterval(__h)");ok(19,'de tekens tijdens een landing ook',all(x in t for x in('lijf','straling','pak','conditie')),t);s.dicht()
  def t21():
   s=S().basis();r=s.e("()=>{const t=Smid.taken()[0];const l=Smid.loon(t),a=Smid.s.erv;t.n=9;Smid.innen(0);return[l.kr||0,Smid.s.erv-a,Niveau.balk().nodig]}");ok(21,'dagdoel op niveau 17 levert zichtbaar iets op',r[0]>=50 and r[1]>=.015*r[2],r);s.dicht()
  def t22():

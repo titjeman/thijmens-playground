@@ -322,6 +322,16 @@ Botproef per bewoner (3 tochten per keer, dus klein): met kennis bijna overal le
 Nog open: 13 nieuwe keuzemomenten alleen Nederlands, dezelfde grondstoffen per wereld elke keer, temperatuur op plan en landingskaart verschilt, geluid door niemand beluisterd, niets op een echte iPhone gemeten.
 Nagelopen op 280 landingsplekken van 70 sterren: 12 minder mooi (4 steile starts: s:71681/3, s:25336/3, s:45556/3 en camera bij de grond op s:15863/1; de rest een grote plant tussen camera en astronaut bij de bijzondere plek). Oplossen: planten tussen camera en astronaut verbergen, en in `wereldplek.js` een steile start opschuiven.
 
+## Versie 56 (25 dec 2026)
+Bevat ook alles van versie 55 (die ging niet apart live). Notities per onderdeel: `game-design/rework/{tekst,schrik,diepgang}.md`.
+- **Tekst naar beeld** (`prent.js/css`, `korttekst.js`, `infotekst.js`, 73 plaatjes in `ic/`): uitvindingen, doelen, vondsten, bouwen, pak, silo, bord. `woordentest.py` + `woordmax.json` bewaken het aantal woorden per scherm. Maan (497) en Mars (474) in de kijker zijn nog lang.
+- **Jagers** (`jagerverloop.js`, `jagerjacht.js`, `dekking.js`): zeven verlopen per landing, nooit twee keer hetzelfde na elkaar; dichtbij komen heeft altijd gevolg; dekking zonder bordjes. Tot en met de derde landing nooit een slapende jager bij aankomst.
+- **Diepgang** (`pronk.js`, `gerei.js/css`): 2 van 5 stukken gereedschap, vier grote vondsten die je draagt, scan als richting, ruilen bij een volle rugzak.
+- **Gasreuzen** (`reuslagen.js`, `reusdaad.js`, `reusbots.js`): eigen aantal lagen en eigen handeling per planeet, licht verzamelen weg, romp telt.
+- Bij het samenvoegen hersteld: jagers stonden zichtbaar op het landingspunt voor ze kwamen (`jagers.js`, `opbouw`); grote vondst kon in het meer op Titan liggen (`pronk.js`).
+- Lange tests draaien in de cloud in delen (`greeptest-regels`, `blijtest-tuin,klif`): alles achter het eerste streepje is het derde argument.
+- Bekend: `overleeftest.py` verwacht een grot op Europa die er niet altijd is en stopt daar; geluid en iPhone zijn door niemand gecontroleerd.
+
 ## Versie 55 (25 dec 2026)
 - **Eerste uur** (`begin.js`, notities `rework/start.md`): water haal je zelf op met de emmer, korte begintijden, pomp later.
 - **Grepen** (`grepen.js`, `jagerjacht.js`): acht manieren waarop het misgaat, niet altijd dodelijk. Doodgaan brengt je altijd naar de basis (`ontwaak.js`), zonder uitslagscherm. Lander en vondsten blijven.
