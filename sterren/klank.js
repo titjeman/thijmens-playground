@@ -63,7 +63,7 @@ function wereld(p) { if (!p) { W = null; plaats = ''; lucht_(1); Geluid.stop(); 
 // tijdens het laadscherm: alles wat in een gewone landing klinkt alvast uitrekenen, dan hapert er later niets
 function klaarzet(p) { const q = Klanken.plek(p), h = ['steen', 'ijs', 'metaal', 'glas'].flatMap(k => [['hak_' + k], ['hak_' + k, 1]]); haal('a_' + q.achter).catch(() => 0); warm([['landen'], ['stap_' + q.bodem], ['neer'], ['scan'], ...h, ['vind', 0], ['vind', 1], ['vind', 2], ['vind', 3], ['vind', 4], ['vondst'], ['let'], ['dreun'], ['kraak'], ['adem'], ['opdracht'], ['berg', 1], ['stralen'], ['stralen', 1], ['sis'], ['barst'], ['mis'], ['start'], ...[0, 1, 2, 3].map(i => ['gruis', i])]); }
 function reus(b) { W = null; plaats = b ? 'reus' : ''; lucht_(1); b ? Geluid.start(b) : Geluid.stop(); }
-function basis(a) { if (!a && plaats !== 'basis') return; W = null; plaats = a ? 'basis' : ''; lucht_(1); if (a) { warm([['tik'], ['stap_vloer']]); Geluid.start('basis'); } else if (Geluid.nu === 'basis') Geluid.stop(); }
+function basis(a) { if (!a && plaats !== 'basis') return; W = null; plaats = a ? 'basis' : ''; lucht_(1); if (a) { warm([['tik'], ['stap_vloer'], ['water']]); Geluid.start('basis'); } else if (Geluid.nu === 'basis') Geluid.stop(); }
 
 // ---------------------------------------------------------------- lange klanken: ruis of tonen die blijven staan
 function lus_(f, v, q = .7, type = 'bandpass', naar = hoofd) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruisb; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; g.gain.setTargetAtTime(v, ac.currentTime, .8); s.connect(b).connect(g).connect(naar); s.start(); return {s, g, b}; }
@@ -100,6 +100,7 @@ return {speel, reken, haal, warm, eind, LUCHT, opzij, wereld, klaarzet, reus, ba
   loop: v => { speel('stap_vloer', {v: .5 + v * .5, r: v > .7 ? .85 : 1}); }, knop: v => speel('tik', {v}),
   hak: (m, los) => speel('hak_' + Klanken.stof(m), {p: los ? 1 : 0}),
   klaar: (k = 'opdracht') => speel(SOORT.includes(k) ? k : 'opdracht'), binnen: (n = 0) => n > 0 ? speel('berg', {p: min(2, n - 1)}) : speel('zak'),
+  water: () => speel('water'),
   ping: (m = 1) => speel('vind', {p: klem(round((m - .7) * 5), 0, 5)}), korrel: (p = 0) => speel('gruis', {p: klem(round(p * 4), 0, 4)}), toon: (f, l = .3) => speel('klok', {p: round(f), v: klem(.6 + l * .5, .6, 1.1)}),
   let: () => speel('let'), mis: () => speel('mis'), bouw: () => speel('bouw'), adem: () => speel('adem', {v: 1.3}), hijg: v => speel('hijg', {v: .5 + v * .6}), klik: v => speel('klik', {v: .5 + v * .5}), sis: v => speel('sis', {v: .5 + v * .5}), scan: () => speel('scan'), geiger: v => straling(v),
   barst: () => speel('barst'), dreun: v => speel('dreun', {v: .15 + v}), kraak: v => speel('kraak', {v: .3 + v * .8}), knars: v => speel('knars', {v}), graaf: v => speel('graaf', {v}), vleugel: v => speel('vleugel', {v}), boor: v => speel('boor', {v: .2 + v}), landen: () => speel('landen'), start: () => speel('start'), zang: v => speel('zang', {p: v ? 1 : 0, v: v ? 1.2 : .7})};

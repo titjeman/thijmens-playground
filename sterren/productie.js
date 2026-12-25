@@ -27,15 +27,15 @@ const plek = () => max(0, cap() - inhoud()), wachtend = () => Object.values(ob('
 const erin = (k, n) => { if (isSpul(k)) ob('sp')[k] = (+ob('sp')[k] || 0) + n; else S().m[k] = (+S().m[k] || 0) + n; };
 // alles wat binnenkomt loopt hierlangs, ook wat je lander meebrengt (Smid.geef roept dit aan)
 function bij(k, n) { if (n <= 0 || !telt(k) || Proef.aan) return erin(k, n); const p = min(n, plek()); if (p) erin(k, p); if (n > p) ob('wacht')[k] = (+ob('wacht')[k] || 0) + n - p; }
-function schuif() { const w = ob('wacht'); let p = plek(), n = 0; for (const k in w) { if (p < 1) break; const q = min(p, w[k]); erin(k, q); p -= q; n += q; w[k] -= q; if (w[k] <= 0) delete w[k]; } if (n) Smid.bewaar(); return n; }
+function schuif() { pomp(); const w = ob('wacht'); let p = plek(), n = 0; for (const k in w) { if (p < 1) break; const q = min(p, w[k]); erin(k, q); p -= q; n += q; w[k] -= q; if (w[k] <= 0) delete w[k]; } if (n) Smid.bewaar(); return n; }
 const geef = (k, n) => { if (k === 'kr') S().kr = heb(k) + n; else bij(k, n); };
 const kan = l => Object.entries(l).every(([k, n]) => heb(k) >= n), betaal = l => { for (const k in l) geef(k, -l[k]); schuif(); };
 // verkopen: minder dan een bestelling oplevert. Zo loop je nooit vast met een volle silo
-const verkoopprijs = (k, n = 5) => max(1, floor(WAARDE[k] * n * .4)); function verkoop(k, n = 5) { n = min(n, heb(k)); if (n < 1 || k === 'licht' || k === 'kr') return 0; const p = verkoopprijs(k, n); geef(k, -n); geef('kr', p); schuif(); Smid.bewaar(); return p; }
+const verkoopprijs = (k, n = 5) => max(1, floor(WAARDE[k] * n * .4)); function verkoop(k, n = 5) { n = min(n, heb(k)); if (n < 1 || k === 'licht' || k === 'kr') return 0; const p = verkoopprijs(k, n); if (k === 'ijs') S().pv = [verkocht() + n, Date.now()]; geef(k, -n); geef('kr', p); schuif(); Smid.bewaar(); return p; }
 
 // ---- gebouwen
 const niveau = w => max(1, Werf.niveau(w)), plekken = w => w === 'kas' ? bedden() : 1 + niveau(w), bedden = () => min(9, 2 + niveau('kas') + Niveau.tel('x_bed'));
-const fit = () => (+S().fit || 0) > Date.now(), duur = r => RECEPT[r].d * .87 ** (niveau(RECEPT[r].w) - 1) * (fit() ? .75 : 1) * (1 - .04 * sterren(uitVan(r))) * SEC * (Proef.aan ? .1 : 1), open_ = r => Niveau.vrij(RECEPT[r]);
+const fit = () => (+S().fit || 0) > Date.now(), duur = r => Begin.kort(RECEPT[r].d) * .87 ** (niveau(RECEPT[r].w) - 1) * (fit() ? .75 : 1) * (1 - .04 * sterren(uitVan(r))) * SEC * (Proef.aan ? .1 : 1), open_ = r => Niveau.vrij(RECEPT[r]);
 const beds = () => { if (!Array.isArray(S().bed)) S().bed = []; const b = S().bed; while (b.length < bedden()) b.push(null); return b; };
 // wat er loopt: in de kas een bed per plant naast elkaar, in de andere gebouwen een rij achter elkaar
 const rij = w => w === 'kas' ? beds().filter(Boolean) : Array.isArray(ob('pr')[w]) ? S().pr[w] : (S().pr[w] = []);
@@ -78,11 +78,17 @@ function voortgang(w) { const n = Date.now(), l = rij(w).filter(q => q.e > n).so
 // een landing schuift alles een half uur op: thuiskomen loont, maar lange dingen blijven lang
 const RONDE = 30 * MIN * SEC; function ronde() { for (const w of WERK) for (const q of rij(w)) { q.b -= RONDE; q.e -= RONDE; } if (S().put) S().put -= RONDE; if (S().bak) S().bak -= RONDE; }
 
-// ---- de ijsput: water uit ijs in een donkere krater. Loopt vanzelf vol, je tikt erop om het binnen te halen
-const PUTT = 5 * MIN * SEC, putMax = () => 8 + 4 * Werf.kop(), put = () => { const n = Date.now(); if (!(S().put <= n)) S().put = n; return min(putMax(), floor((n - S().put) / PUTT)); };
-function putLeeg() { const n = min(put(), Proef.aan ? 99 : plek()); if (n < 1) return 0; S().put = Date.now() - (put() - n) * PUTT; geef('ijs', n); Niveau.geef('oogst', max(1, round(n / 6))); Smid.bewaar(); return n; }
+// ---- de ijsput. Zelf putten: elke emmer geeft meteen water, tot je watervoorraad vol is (haalMax). Daarnaast loopt de tank vanzelf vol, ook als je weg bent.
+// Vanaf niveau 2 staat er een pomp: de tank loopt sneller vol, en zolang je voorraad niet vol is gaat dat water zonder tik naar binnen.
+// Opslag: put = wanneer je de tank voor het laatst leegde, pv = [hoeveel water je net verkocht, sinds wanneer]. Wat je verkoopt, kun je niet meteen weer putten: zo is de put geen geldpers
+const PUTT = 5 * MIN * SEC, putNiv = () => niveau('ijsput'), putTijd = () => PUTT / [1, 1, 2, 3, 4, 6][putNiv()], putMax = () => 8 + 4 * Werf.kop() + 4 * (putNiv() - 1), put = () => { const n = Date.now(); if (!(S().put <= n)) S().put = n; return min(putMax(), floor((n - S().put) / putTijd())); };
+function putLeeg(stil) { const n = min(put(), Proef.aan ? 99 : plek()); if (n < 1) return 0; S().put = Date.now() - (put() - n) * putTijd(); geef('ijs', n); if (stil !== 1) Niveau.geef('oogst', max(1, round(n / 6))); Smid.bewaar(); return n; }
+const EMMER = 4, verkocht = () => { const q = S().pv; return Array.isArray(q) ? max(0, (+q[0] || 0) - max(0, Date.now() - q[1]) / 6e4) : 0; }, haalMax = () => putMax() + EMMER, haalN = () => { const n = put(); return n + max(0, min(EMMER, floor(haalMax() - verkocht()) - heb('ijs') - n)); }, haalKan = () => haalN() > 0 && (Proef.aan || plek() > 0);
+// één emmer omhoog: wat er in de tank stond plus een volle emmer. Geeft hoeveel water je kreeg
+function haal() { const n = min(haalN(), Proef.aan ? 99 : plek()); if (n < 1) return 0; const t = putLeeg(); if (n > t) { geef('ijs', n - t); Smid.bewaar(); } return n; }
+const pomp = () => { if (putNiv() > 1 && !Proef.aan && put() > 0 && heb('ijs') + put() <= haalMax()) putLeeg(1); };
 // ---- je robotje schept maangrond en zeeft er ijzer en silicium uit. Dat zit er echt in, ook een beetje titanium
-const BAKT = 4 * MIN * SEC, bakMax = () => Niveau.tel('x_robot') ? 10 + 4 * Werf.kop() : 0, bakN = () => { const n = Date.now(); if (!bakMax()) return 0; if (!(S().bak <= n)) S().bak = n; return min(bakMax(), floor((n - S().bak) / BAKT)); };
+const BAKT = 4 * MIN * SEC, bakTijd = () => BAKT * Begin.schep(), bakMax = () => Niveau.tel('x_robot') ? 10 + 4 * Werf.kop() : 0, bakN = () => { const n = Date.now(); if (!bakMax()) return 0; if (S().bak == null) S().bak = n - bakMax() * bakTijd(); if (!(S().bak <= n)) S().bak = n; return min(bakMax(), floor((n - S().bak) / bakTijd())); }; // hij komt aan met een volle bak
 const bak = () => { const n = bakN(), t = floor(n / 9), si = floor((n - t) * .45), u = {ijzer: n - t - si, silicium: si, titaan: t}; for (const k in u) if (!u[k]) delete u[k]; return u; };
 function bakLeeg() { const u = bak(), n = bakN(); if (n < 1) return null; if (!Proef.aan && plek() < n) return 'vol'; S().bak = Date.now(); for (const k in u) geef(k, u[k]); Niveau.geef('oogst', max(1, round(n / 5))); Smid.bewaar(); return u; }
 // ---- eten voor het team: daarna gaat alles wat je aanzet een kwart sneller
@@ -96,7 +102,7 @@ function koopStof(k) { if (!KOOP[k]) return false; const p = prijsVan(k); if (he
 // waar heb je iets voor nodig? recepten, verbeteringen en altijd: bestellingen
 function voor(k) { const u = []; for (const [r, R] of Object.entries(RECEPT)) if (R.in[k] && !u.includes(uitVan(r))) u.push(uitVan(r)); return u; }
 const klaarTotaal = () => WERK.reduce((a, w) => a + (Smid.geb(w) ? klaar(w).length : 0), 0);
-return {WERK, SPUL, RECEPT, WAARDE, ERV, CAP, KOOP, ETEN, uitVan, isSpul, heb, geef, bij, kan, betaal, cap, inhoud, plek, wachtend, schuif, verkoop, verkoopprijs, begin, rechtzetten, zetAan, plant, kanPlanten, beds, bedden, oogstBed, klaar, klaarTotaal, oogst, voortgang, ronde, niveau, plekken, duur, rij, open_, put, putMax, putLeeg, PUTT, BAKT, bak, bakN, bakMax, bakLeeg, eet, fit, STER, sterren, tel: tel_, meld, nieuws, koopStof, prijsVan, voor,
+return {WERK, SPUL, RECEPT, WAARDE, ERV, CAP, KOOP, ETEN, uitVan, isSpul, heb, geef, bij, kan, betaal, cap, inhoud, plek, wachtend, schuif, verkoop, verkoopprijs, begin, rechtzetten, zetAan, plant, kanPlanten, beds, bedden, oogstBed, klaar, klaarTotaal, oogst, voortgang, ronde, niveau, plekken, duur, rij, open_, put, putMax, putLeeg, putTijd, haal, haalN, haalKan, haalMax, PUTT, BAKT, bakTijd, bak, bakN, bakMax, bakLeeg, eet, fit, STER, sterren, tel: tel_, meld, nieuws, koopStof, prijsVan, voor,
   // doorgegeven aan klanten.js, zodat oude aanroepen blijven werken
   bestellingen: () => Klanten.lijst(), anders: i => Klanten.anders(i), lever: i => Klanten.lever(i), teLeveren: () => Klanten.teLeveren()};
 })();

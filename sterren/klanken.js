@@ -43,6 +43,9 @@ zet('vind', 'pak', 1.2, -33, (K, p) => { const f = noot(3 + p); glas(K, 0, f, .3
 zet('stralen', 'pak', 1.1, -40, (K, p) => { const n = [3, 5, 8][p] || 5; for (let i = 0; i < n; i++) { const t = pow(i / n, .8) * .75 + K.r() * .05; S(K, {t, f: 330 + 90 * K.r(), p: [1, 2.6, 4.1], d: .06, v: .4, lp: 1800}); K.ruis({t, f: 900, q: 2, a: .02, h: 0, d: .04, v: .6}); } });
 zet('zoek', 'pak', .8, -36, (K, p) => { const f = 130 + p * 34; K.toon({f: [f, f * 1.12], vorm: 'sawtooth', lp: 600, a: .06, h: .08, d: .25, v: .3, am: [21, .8]}); S(K, {t: .1, f: f * 2, p: [1, 1.47, 2.95], d: .3, v: .22}); K.ruis({f: [f * 3, f * 4], q: 3, a: .06, h: .08, d: .2, v: .7}); });
 
+// een emmer uit de put: diep geplons, de lier die kort meedraait, en dan water dat in de tank loopt
+zet('water', 'pak', 1.5, -31, K => { K.ruis({f: [300, 820, 420], q: 1.6, a: .03, h: .03, d: .18, v: .8}); K.toon({f: [130, 78], a: .02, h: 0, d: .16, v: .4}); for (let i = 0; i < 4; i++) S(K, {t: .14 + i * .06, f: 250 + 18 * i, p: [1, 2.1, 3.3], d: .05, v: .16, lp: 1700}); K.ruis({t: .42, f: [620, 1250, 760], q: 2.2, a: .07, h: .2, d: .3, v: .75, am: [17, .45]}); for (let i = 0; i < 9; i++) { const h = 300 + 420 * K.r(); K.toon({t: .44 + i * .05 + K.r() * .03, f: [h, h * (1.5 + .5 * K.r())], a: .02, h: .01, d: .07, v: .26}); } }, {n: 4, j: .06});
+
 // ---- vijf families: vondst, opdracht af, bestelling, niveau omhoog, opbergen
 // vondst: iets opent zich en glinstert na
 zet('vondst', 'pak', 3, -29, K => { K.ruis({f: [220, 1300, 600], q: 1.2, a: .3, h: .05, d: .8, v: .5}); [0, 3, 4, 7].forEach((n, i) => glas(K, .22 + i * .13, noot(n + 5) * .75, .3 - i * .03, 1.1)); K.toon({t: .2, f: [110, 165], vorm: 'triangle', lp: 700, a: .2, h: .3, d: .9, v: .35}); K.korrels({t: .7, over: .9, n: 16, f: [900, 2300], q: 12, d: .07, v: .35}); }, {j: .015});
