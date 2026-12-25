@@ -154,7 +154,7 @@ const DEUK = [[.5, .1, -.6], [-.55, .05, .6], [.35, .35, -1.7], [-2.6, .3, -.5],
 function schade(w, dt) {
   const s = w.s, n = min(DEUK.length, floor((1 - max(0, s.romp)) * 9.5)); while (w.deuk < n) { const [x, y, z] = DEUK[w.deuk++], P = w.romp.geometry.attributes.position, v = w.tmp.v; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const d = hypot(v.x - x, (v.y - y) * .8, (v.z - z) * .7), f = max(0, 1 - d / .85); if (f) P.setXYZ(i, v.x - x * .5 * f * f - (abs(x) > 1 ? 0 : sin(v.z * 9) * .05 * f), v.y - (abs(x) > 1 ? .42 : y * .8) * f * f + sin(v.x * 11 + v.z * 7) * .06 * f, v.z); } P.needsUpdate = true; w.romp.geometry.computeVertexNormals(); }
   const m = w.romp.material, l = s.lading > 0 ? .35 + .25 * sin(s.t * 23) : 0; m.emissive.setRGB(.42 * s.ijs + .2 * l, .5 * s.ijs + .45 * l, .55 * s.ijs + 1.1 * l); m.emissiveIntensity = 1;
-  if ((s.romp < .5 || s.kraakt > .25) && (w.rookT = (w.rookT || 0) - dt) < 0) { w.rookT = .16 + .5 * max(0, s.romp); spat(w, 1, s.romp < .28 ? [.3, .1, .02] : [.05, .05, .06], 5); }
+  if ((s.romp < .5 || s.kraakt > .25) && (w.rookT = (w.rookT || 0) - dt) < 0) { w.rookT = .16 + .5 * max(0, s.romp); spat(w, 1, s.romp < .28 ? [.09, .03, .006] : [.03, .03, .035], 8); }
   const g = w.goud, q = s.dier; if (s.laad && s.b === 'Jupiter') { g.visible = true; g.position.set(s.laad.x, s.y, s.laad.z); g.scale.set(s.laad.R + ReusDaad.RING / 2, 16, s.laad.R + ReusDaad.RING / 2); g.material.opacity = .55 + .4 * sin(s.t * 9); } else if (q?.lift && q.st === 'komt' && q.t > 1.5 && q.t < q.d * .72) { g.visible = true; g.position.set(q.x, q.y + 44, q.z); g.scale.set(30, 30, 30); g.material.opacity = .6 + .35 * sin(s.t * 6); } else g.visible = false;
 }
 // ---- één beeld
