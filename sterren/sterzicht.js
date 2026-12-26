@@ -9,6 +9,8 @@ Object.assign(BT.N, {
   uz_gas: ['De lucht is {k}, want gas kaatst blauw licht het vaakst alle kanten op.', 'The sky is {k}, because gas scatters blue light the most.'],
   uz_laag: ['Gas kaatst blauw licht het vaakst rond, dus hoog is de lucht {k}. Laag is dat blauw onderweg kwijtgeraakt.', 'Gas scatters blue light the most, so high up the sky is {k}. Low down, that blue got lost along the way.'],
   uz_gasrood: ['De lucht is {k}. Gas kaatst blauw het best rond, maar deze ster geeft bijna geen blauw.', 'The sky is {k}. Gas scatters blue best, but this star gives hardly any blue.'],
+  uz_gastwee: ['Hoog is de lucht {k}, laag {h}. Gas kaatst blauw het best rond, maar deze ster geeft bijna geen blauw.', 'High up the sky is {k}, low down {h}. Gas scatters blue best, but this star gives hardly any blue.'],
+  uz_gaslang: ['De lucht is {k}: het licht komt laag binnen en raakt onderweg zijn blauw kwijt.', 'The sky is {k}: the light comes in low and loses its blue along the way.'],
   uz_gasblauw: ['De lucht is diep {k}: gas kaatst blauw het best rond, en deze hete ster geeft er veel van.', 'The sky is deep {k}: gas scatters blue best, and this hot star gives plenty of it.'],
   uz_stof: ['De lucht is {k}, want roestig stof slikt blauw licht in en kaatst de rest rond.', 'The sky is {k}, because rusty dust absorbs blue light and scatters the rest.'],
   uz_as: ['De lucht is {k}: vulkaanstof kaatst rood licht rond, het gas eronder blauw, en samen wordt dat paars.', 'The sky is {k}: volcanic dust scatters red light, the gas below scatters blue, and together that makes purple.'],
@@ -97,7 +99,7 @@ function maak(q) {
   if (r() < .3 && !dicht) d.maan = {az: -kant * mix(.18, .36, r()), el: mix(.34, .62, r()), r: mix(.02, .11, pow(r(), 1.6)), soort: r() < .45 ? 1 : 0, k: [[.8, .72, .6], [.55, .66, .82], [.72, .7, .68], [.8, .56, .42]][floor(r() * 4)], z: r() * 50, ring: r() < .4};
   d.kijk = [st[0].az * .55, .13]; d.zaad = r() * 1000; d.kl = GRONDKL[d.grond].map(k => k.map(v => v * mix(.9, 1.1, r())));
   // belichting: helder genoeg om te zien, en een dunne lucht blijft donkerder dan een dikke
-  d.licht = 1; { const c = luchtkleur(d, .57, .2, max(.12, sin(st[0].el))), e = luchtkleur(d, .3, .9, max(.12, sin(st[0].el))), M = max(...c) * .6 + max(...e) * .4; d.licht = M > 0 ? klem((d.lucht.ray < .6 && d.l === 'gas' ? .6 : 1) * .8 / M, .1, 9) : 1; } d.hemelkl = beeldkleur(d, luchtkleur(d, .44, .8, sin(st[0].el))); d.kleur = d.l === 'geen' ? 'zwart' : naamKleur(d.hemelkl); d.laagkl = beeldkleur(d, luchtkleur(d, .19, .96, sin(st[0].el))); d.laag = d.l === 'geen' ? 'zwart' : naamKleur(d.laagkl); if (d.l !== 'geen' && !(d.l === 'gas' && /blauw/.test(d.kleur))) d.kleur = naamKleur(d.beeldkl = beeldkleur(d, luchtkleur(d, .34, .9, sin(st[0].el))));
+  d.licht = 1; { const c = luchtkleur(d, .57, .2, max(.12, sin(st[0].el))), e = luchtkleur(d, .3, .9, max(.12, sin(st[0].el))), M = max(...c) * .6 + max(...e) * .4; d.licht = M > 0 ? klem((d.lucht.ray < .6 && d.l === 'gas' ? .6 : 1) * .8 / M, .1, 9) : 1; } d.hemelkl = beeldkleur(d, luchtkleur(d, .44, .8, sin(st[0].el))); d.kleur = d.l === 'geen' ? 'zwart' : naamKleur(d.hemelkl); d.laagkl = beeldkleur(d, luchtkleur(d, .19, .96, sin(st[0].el))); d.laag = d.l === 'geen' ? 'zwart' : naamKleur(d.laagkl); if (d.l !== 'geen' && d.l !== 'gas') d.kleur = naamKleur(d.beeldkl = beeldkleur(d, luchtkleur(d, .34, .9, sin(st[0].el))));
   d.nacht = q.soort === 'kern' ? 3000 * mix(40, 400, r()) : q.soort === 'bol' ? 3000 * mix(8, 40, r()) : 3000 * klem(exp((.45 - q.r) * 3.2), .12, 6) * (q.soort === 'halo' ? .08 : q.soort === 'staart' ? .1 : q.soort === 'buur' ? 1.5 : 1); return d;
 }
 
@@ -105,7 +107,7 @@ function maak(q) {
 const nl = (x, n = 0) => x.toLocaleString(BT.en ? 'en-GB' : 'nl-NL', {maximumFractionDigits: n}), rond = (x, n = 2) => { const v = Number(x.toPrecision(n)); return nl(v, v < 1 ? 3 : v < 10 ? 1 : 0); }, keer = x => x > .94 && x < 1.06 ? t_('uzr_net') : t_('uzr_keer', {n: rond(x)});
 const netKeer = x => { const k = keer(x); return x > .94 && x < 1.06 ? (BT.en ? 'just as' : 'net') : k; };
 function zinnen(d) {
-  const T = d.sterren[0].T, c = {k: t_('uzk_' + d.kleur), h: t_('uzk_' + d.laag)}; const dag = d.l === 'gas' ? t_(T < 4600 && !/blauw/.test(d.kleur) ? 'uz_gasrood' : T > 7600 && d.kleur === 'blauw' ? 'uz_gasblauw' : /blauw/.test(d.kleur) && !/blauw/.test(d.laag) ? 'uz_laag' : 'uz_gas', c) : t_('uz_' + (d.l === 'as' && d.kleur !== 'paars' ? 'asrood' : d.l), c);
+  const T = d.sterren[0].T, c = {k: t_('uzk_' + d.kleur), h: t_('uzk_' + d.laag)}; const dag = d.l === 'gas' ? t_(/blauw/.test(d.kleur) ? (/blauw/.test(d.laag) ? T > 7600 && d.kleur === 'blauw' ? 'uz_gasblauw' : 'uz_gas' : 'uz_laag') : T >= 4600 ? 'uz_gaslang' : d.laag !== d.kleur ? 'uz_gastwee' : 'uz_gasrood', c) : t_('uz_' + (d.l === 'as' && d.kleur !== 'paars' ? 'asrood' : d.l), c);
   return {dag: d.twee && d.l === 'geen' ? dag + ' ' + t_('uz_dubbel') : dag, nacht: d.dicht ? t_('uzp_dicht') : t_('uzp_' + (d.q.soort === 'schijf' && d.q.r > .72 ? 'rand' : d.q.soort))};
 }
 function rijen(d) {
