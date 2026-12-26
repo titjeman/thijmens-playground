@@ -322,6 +322,10 @@ Botproef per bewoner (3 tochten per keer, dus klein): met kennis bijna overal le
 Nog open: 13 nieuwe keuzemomenten alleen Nederlands, dezelfde grondstoffen per wereld elke keer, temperatuur op plan en landingskaart verschilt, geluid door niemand beluisterd, niets op een echte iPhone gemeten.
 Nagelopen op 280 landingsplekken van 70 sterren: 12 minder mooi (4 steile starts: s:71681/3, s:25336/3, s:45556/3 en camera bij de grond op s:15863/1; de rest een grote plant tussen camera en astronaut bij de bijzondere plek). Oplossen: planten tussen camera en astronaut verbergen, en in `wereldplek.js` een steile start opschuiven.
 
+## Versie 60 (26 dec 2026)
+- **Sterrenstelsels** (`stelsel.js`, notities en bronnen in `game-design/rework/stelsel.md`): elf stelsels met een eigen vorm, vertrek van 15 tellen (tik slaat over), zelf vliegen met een vinger, drie tot vijf dingen per stelsel. Vervangt de rondvlucht; andere doelen houden hun reis. Test: `stelseltest.py`.
+- Niet op een iPhone gemeten. Het zwaarst zijn het zwarte gat en de wolken van M82.
+
 ## Versie 59 (26 dec 2026)
 Rijke werelden: Titan, Enceladus, Ceres, Miranda, Bennu en Alfa Centauri plus rustige sterren. Uitleg voor bouwers: `game-design/rework/rijk.md` en `blij.md`.
 - `rijk.js` (plekken, strooien in vakken, dieren met een eigen leven via `R.groep`, verstopte spelletjes via `R.kans` en `R.spel`), `monster.js` (potjes, stoffen), `tafel.js` (onderzoekstafel op de basis), `rijktitan.js`, `rijkijs.js`, `rijkrots.js`.
