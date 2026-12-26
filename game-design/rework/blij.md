@@ -33,3 +33,13 @@ Regels voor alle zes: geen jager, geen storm, geen gevaarlijke grond, zuurstof l
 
 ## Denkwolkjes (dieren.js)
 `DENK` tekent nu echte plaatjes: de steen die een Dobber of Gapper wil (`wil`), het jong van de Sneeuwneus, de Krukel met jou ernaast, en de springknop. Hetzelfde plaatje staat op de knop en op het label bij de steen (`Dieren.plaatje`). Heb je niets bij je, dan loopt de Dobber er zelf naartoe (`toon`).
+
+## Enceladus en Ceres, rijk (`rijkijs.js`, 26 december 2026)
+Plekken staan in `E` en `C` bovenaan elk deel; verplaatsen doe je daar, de rest (hoogte van het land, rotsen weg, kleur per streek) volgt vanzelf.
+- **Enceladus:** grote geiser als lift naar de ijsboog, glijbaan naar het spiegelmeer, ijsorgel, gasveld (zweven), blauwe spleet met de zee onder het ijs, warm bad, glijheuvel, slapers en springles van de Sneeuwneusjes, ijshart (dicht tot zingijs onderzocht is).
+- **Ceres:** Occator (spiegels duwen), Ahuna Mons (klimmen en glijden), pekeltrap (korst breken), kruisbed (twee ronden), glimspoor naar het nest, zoutgrot (kristallen wekken), nachtknop (dicht tot grotkristal onderzocht is).
+- **Soms:** geiserspel, vissen onder het ijs, reuzenkwal, vallende ster; tuinspel, lichtzwerm, weggerold ei, vallende ster. De geisers en bedden liggen in een kom met een hoge rand (`kom`), op een van twee plekken.
+- **Klokbloemen:** twaalf per wereld, bewaard over bezoeken heen.
+- Twee lagen (grot onder dak, boog boven land): `s.H` kijkt naar hoe hoog je bent (`E.op`, `C.op`). Binnen houdt `cam` de camera in de grot.
+- Moeilijkheid: `GH` (geisers), `TS` (tuin), en de drietallen in `zwerver`.
+- Testen: `sterren-dev/ijsbot.py` speelt alles uit, `ijsbot.py <app> spel` meet hoe vaak een spelletje lukt. `ijsweg.js` wijst de bot van `rijktest.py` de weg.

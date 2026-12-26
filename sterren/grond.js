@@ -48,8 +48,8 @@ const SOORT = {
   ijs() { const w = wolk(4, 5, 91), f = wolk(24, 5, 95), a = cellen(3, 93, w, 1.2), c = cellen(8, 96, w, 1.3), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .62 + .16 * w[i] + .14 * f[i] + .05 * a.id[i] - .5 * exp(-a.rand[i] * 60) + .12 * exp(-(((a.rand[i] - .07) / .03) ** 2)) - .2 * exp(-c.rand[i] * 42) * stap(.45, .62, w[i]); return h; },
   // gegroefd ijs: evenwijdige ruggen
   groef() { const w = wolk(3, 4, 101), f = wolk(32, 4, 105), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = y / N * 11 + (w[i] - .5) * 2.2, s = abs(p - floor(p) - .5) * 2, q = y / N * 34 + (w[i] - .5) * 4; h[i] = .26 * s ** 1.4 * (.35 + w[i]) + .05 * (.5 + .5 * sin(q * 2 * PI)) + .34 * f[i] + .3 * w[i]; } rondjes(h, 90, 3, 18, 107, kuil(1.4)); return h; },
-  // poedersneeuw, aangeblazen in zachte tongen
-  sneeuw() { const w = wolk(4, 4, 111), f = wolk(90, 3, 115), r = wolk(12, 3, 117), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = (x + y * 2) / N * 5 + (w[i] - .5) * 6; h[i] = .42 * w[i] + .2 * gl(p - floor(p)) * r[i] + .14 * f[i] + .2 * r[i]; } return h; },
+  // poedersneeuw: zachte bulten en korrels. Zonder harde lijnen, anders lijkt het op houtnerf
+  sneeuw() { const w = wolk(4, 4, 111), f = wolk(90, 3, 115), r = wolk(12, 3, 117), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = (x + y * 2) / N * 5 + (w[i] - .5) * 6; h[i] = .4 * w[i] + .26 * r[i] + .24 * f[i] + .06 * sin(p * 6.283 + r[i] * 5) * r[i]; } return h; },
   // stikstofijs: bolle veelhoeken met een geul ertussen
   veelhoek() { const w = wolk(6, 4, 121), f = wolk(32, 4, 125), c = cellen(5, 123, w, .5), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .3 + .45 * stap(0, .5, c.rand[i]) + .1 * f[i] + .06 * w[i] - .25 * exp(-c.rand[i] * 30) + .1 * exp(-(((c.rand[i] - .1) / .04) ** 2)); rondjes(h, 160, 2, 7, 127, kuil(1.4)); return h; },
 };
@@ -85,7 +85,7 @@ const STER = [ // planeten bij andere sterren: niemand kent hun grond, dus vijf 
   {a: 'zwavel', b: 'rots', sa: 9, sb: 9, n: 1, waar: [.3, .6, .6, .8], st: [['rond', 90, .2, 1.2], ['blok', 60, .25, 1.6]]},
   {a: 'korst', b: 'zand', sa: 10, sb: 8, n: .95, waar: [.4, .8, .5, .68], st: [['blok', 120, .25, 1.8]]},
 ];
-function kies(p, sc) { const k = p.k === 'puin' ? WERELD_.puin : WERELD_[p.wereld || p.bron]; if (k) return k; if (p.k === 'ijs') return WERELD_.Europa; const q = STER[(p.hip || 2) % 5], m = sc.gb || [.4, .36, .32]; return {...q, kb: (sc.ga || m).map((x, i) => x * .55 + m[i] * .22), kr: m.map((x, i) => x * .6 + (sc.ga || m)[i] * .35), vul: 1.1}; }
+function kies(p, sc) { const k = p.k === 'puin' ? WERELD_.puin : WERELD_[p.wereld || p.bron]; if (k) return sc.kb ? {...k, kb: sc.kb, kr: sc.kr || k.kr} : k; if (p.k === 'ijs') return WERELD_.Europa; const q = STER[(p.hip || 2) % 5], m = sc.gb || [.4, .36, .32]; return {...q, kb: (sc.ga || m).map((x, i) => x * .55 + m[i] * .22), kr: m.map((x, i) => x * .6 + (sc.ga || m)[i] * .35), vul: 1.1}; }
 
 // ---------------------------------------------------------------- landvormen van 2 tot 20 meter. Komt bovenop de hoogte uit veld.js.
 // kuilen op een raster; r1 is de grootste straal als deel van het raster
@@ -206,6 +206,7 @@ function maak(T_, {S, H, p, sc, lijn, grond, M = 1}) {
       if (Q === 'Mercury') k.lerp(kl([.5, .5, .54]), stap(.6, .78, f3(x * .03, z * .03 + 5)) * .5);
       if (Q === 'Mars') k.lerp(kl([.17, .1, .08]), stap(.57, .72, f3(x * .018 + 2, z * .018)) * .6);
       if (lijn) { const a = abs(f3(x * .022 + z0, z * .022) - .5), b = abs(ru(x * .05 + 7, z * .02 + 3) - .5); k.lerp(lijn, max(exp(-a * 46) * .85, exp(-b * 60) * .5)); }
+      sc.tint?.(x - ox, z - oz, k); // eigen tint per streek (rijke werelden)
   };
   if (M === 1) { // fijn raster bij de lander, grof aan de rand
     const n = 220, R = 200, as = u => R * (.4 * u + .6 * u * u * u), ps = new Float32Array((n + 1) ** 2 * 3), cs = new Float32Array(ps.length), ix = new Uint32Array(n * n * 6), k = new T.Color;
