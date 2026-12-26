@@ -5,7 +5,9 @@ const vinger = matchMedia('(pointer:coarse)'); let spel = false, op = false;
 const kantel = () => spel && !op && vinger.matches && innerHeight > innerWidth;
 // Op het beginscherm van een iPhone meldt Safari het scherm soms te kort (precies de statusbalk mist), terwijl het web wel tot de onderrand loopt: dan bleef daar een zwarte strook.
 // Alleen daar rekenen we met het echte scherm. Android en Safari met balken kennen navigator.standalone niet of zeggen false
-const hoog = () => { const h = innerHeight; if (navigator.standalone !== true || innerWidth > h) return h; const s = Math.max(screen.width, screen.height), k = s - h; return k > 0 && k <= 70 ? s : h; };
+// Soms klopt innerHeight wel, maar tekent Safari toch maar tot de hoogte van het document (clientHeight): op Thijmens foto 812 van de 874 punten. Daarom telt de kleinste van de twee
+const laag = () => Math.min(innerHeight, document.documentElement.clientHeight || innerHeight);
+const hoog = () => { const h = innerHeight; if (navigator.standalone !== true || innerWidth > h) return h; const s = Math.max(screen.width, screen.height), k = s - laag(); return k > 0 && k <= 70 ? s : h; };
 const W = () => kantel() ? hoog() : innerWidth, H = () => kantel() ? innerWidth : hoog();
 // de rand waar het cameragat en de thuisbalk zitten, zoals het spel hem ziet (dus al gedraaid): [links, rechts, boven, onder]
 let zone = null; const vz = () => { if (zone) return zone; const v = document.getElementById('veld'); if (!v) return [0, 0, 0, 0]; let e = document.getElementById('vzone'); if (!e) { e = document.createElement('i'); e.id = 'vzone'; e.hidden = true; e.style.cssText = 'padding:var(--t) var(--r) var(--b) var(--l)'; v.append(e); } const c = getComputedStyle(e), n = k => parseFloat(c[k]) || 0; return zone = [n('paddingLeft'), n('paddingRight'), n('paddingTop'), n('paddingBottom')]; };
@@ -21,8 +23,8 @@ function draai(plat) {
 const weg = () => { const e = document.getElementById('draai'); clearTimeout(dt); if (e) e.hidden = true; };
 // even wachten: bij het openen van de basis wisselt de stand twee keer in hetzelfde moment, en op Android draait het scherm vaak zelf al
 let kt = 0; const kijk = () => { clearTimeout(kt); kt = setTimeout(() => { const nu = kantel(); if (nu === vorig) return; vorig = nu; if (nu) draai(true); else if (op && innerHeight > innerWidth) draai(false); else weg(); }, spel && !op ? 350 : 40); };
-function zet() { zone = null; setTimeout(() => { zone = null; }, 400); kijk(); document.documentElement.classList.toggle('langer', hoog() > innerHeight); const b = document.body.classList, s = document.documentElement.style; b.toggle('kantel', kantel()); b.toggle('liggend', spel && W() > H() && H() < 620); s.setProperty('--sw', W() + 'px'); s.setProperty('--sh', H() + 'px'); s.setProperty('--kort', hoog() - innerHeight + 'px'); }
-addEventListener('resize', zet, true); vinger.addEventListener?.('change', zet);
+function zet() { zone = null; setTimeout(() => { zone = null; }, 400); kijk(); document.documentElement.classList.toggle('langer', hoog() > laag()); const b = document.body.classList, s = document.documentElement.style; b.toggle('kantel', kantel()); b.toggle('liggend', spel && W() > H() && H() < 620); s.setProperty('--sw', W() + 'px'); s.setProperty('--sh', H() + 'px'); s.setProperty('--kort', hoog() - laag() + 'px'); }
+addEventListener('resize', zet, true); addEventListener('pageshow', () => setTimeout(zet, 300)); addEventListener('scroll', () => { if (document.documentElement.classList.contains('langer') && (scrollY || scrollX)) scrollTo(0, 0); }); vinger.addEventListener?.('change', zet);
 // op Android kan het scherm echt draaien; lukt dat niet, dan doet de kanteling hierboven het werk
 async function aan() { spel = true; op = false; zet(); if (!vinger.matches) return; try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI: 'hide'}); await slot(); } catch {} }
 const slot = async () => { try { if (op) screen.orientation.unlock(); else if (spel) await screen.orientation.lock('landscape'); } catch {} };
