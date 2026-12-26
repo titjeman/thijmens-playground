@@ -11,7 +11,7 @@ BOT=open(H+'/rotsbot.js').read()
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':844,'height':390},locale='nl-NL');g.set_default_timeout(280000);z=[0];g.on('pageerror',lambda e:(z.__setitem__(0,z[0]+1),z[0]<4 and print('FOUT',str(e)[:300],str(e.stack)[:400],flush=True)))
-  g.on('console',lambda m:m.type=='log' and print('log',m.text[:900],flush=True));g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("()=>{const S=Smid.s;S.vl=9;S.leer=9;S.bh=1;S.bas=2;S.les2=9;Klank.zet(false);document.getElementById('zonder').click();Opening.nodig=()=>false}");g.evaluate(BOT)
+  g.on('console',lambda m:m.type=='log' and print('log',m.text[:900],flush=True));g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("()=>{const S=Smid.s;S.vl=9;S.leer=9;S.bh=1;S.bas=2;S.les2=9;Klank.zet(false);document.getElementById('zonder').click();Opening.nodig=()=>false}");g.evaluate(BOT);g.evaluate(open('/home/claude/wt/rots/sterren-dev/houtmeet.js').read())
   def land(w):
    g.evaluate("""w=>{Smid.s.tk=150;Smid.s.vl++;Tocht.kies('blij');const A=__sterren.App,o=A.obj[w];A.veld(w[0]=='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{})}""",WAAR.get(w,w));g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");g.evaluate("()=>{window.N=Veld.v.t+20;Bot.begin()}")
   def weg():g.evaluate("()=>{Veld.v.bl.fase='vrij';Veld.einde(true);Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(400)
