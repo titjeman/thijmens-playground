@@ -55,7 +55,7 @@ const RAY = [.052, .098, .2];
 const LUCHT = {
   geen: r => ({ray: 0, stof: 0, alb: [1, 1, 1], g: [.5, .5, .5], slik: [0, 0, 0]}),
   gas: r => ({ray: mix(.35, 2.1, r()), stof: mix(.01, .06, r()), alb: [1, 1, 1], g: [.76, .76, .76], slik: [0, .01, 0]}),
-  stof: r => ({ray: .03, stof: mix(.35, .95, r()), alb: [.98, mix(.6, .74, r()), mix(.34, .5, r())], g: [.5, .54, .6], slik: [0, 0, 0]}),
+  stof: r => ({ray: .03, stof: mix(.35, .95, r()), alb: [.98, mix(.54, .67, r()), mix(.26, .4, r())], g: [.5, .54, .6], slik: [0, 0, 0]}),
   as: r => ({ray: mix(1.1, 1.8, r()), stof: mix(.2, .32, r()), alb: [1, .32, .8], g: [.3, .3, .3], slik: [0, .16, .0]}),
   nevel: r => ({ray: .4, stof: mix(1.3, 2.2, r()), alb: [.97, mix(.66, .74, r()), mix(.2, .34, r())], g: [.45, .45, .45], slik: [0, .06, .3]}),
   dik: r => ({ray: mix(9, 14, r()), stof: .5, alb: [1, .9, .7], g: [.5, .5, .5], slik: [0, .28, .95], dik: 1}),
@@ -73,7 +73,7 @@ const GRONDKL = {roest: [[.62, .3, .16], [.42, .18, .1]], basalt: [[.13, .125, .
 const massa = h => 1 / (max(h, 0) * .97 + .03);
 function luchtkleur(d, h, mu, zon) { // d gegevens, h sinus van de kijkhoogte, mu cosinus van de hoek met de ster, zon: sinus van de hoogte van de ster
   const u = [0, 0, 0], a = d.lucht, m = massa(h); if (d.l === 'geen') return u; const ms = zon > 0 ? massa(zon) : 33 + min(90, -zon * 420), dag = vloei(-.24, .06, zon), F = .75 * (1 + mu * mu);
-  for (const s of d.sterren) for (let i = 0; i < 3; i++) { const R = RAY[i] * a.ray, H = a.stof, tau = R + H, T = exp(-tau * m), g = a.g[i], hg = min(6, (1 - g * g) / pow(1 + g * g - 2 * g * mu, 1.5)), weg = exp(-(R * .16 + H * (1 - a.alb[i] * .55) * .22) * min(ms, 14)), diep = a.dik ? exp(-R * .42) * 1.6 : 1;
+  for (const s of d.sterren) for (let i = 0; i < 3; i++) { const R = RAY[i] * a.ray, H = a.stof, tau = R + H, T = exp(-tau * m), g = a.g[i], hg = min(2.6, (1 - g * g) / pow(1 + g * g - 2 * g * mu, 1.5)), weg = exp(-(R * .16 + H * (1 - a.alb[i] * .55) * .22) * min(ms, 14)), diep = a.dik ? exp(-R * .42) * 1.6 : 1;
     u[i] += s.k[i] * s.deel * (R * F + H * a.alb[i] * hg) / tau * (1 - T) * weg * diep * dag * (a.dik ? 1 : mix(1, exp(-R * min(ms, m) * .42) * [1.25, 1.05, .9][i], vloei(.45, 0, h) * vloei(-.2, 1, mu))) * exp(-a.slik[i] * min(m, 3.2)); }
   return u;
 }
@@ -130,7 +130,7 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64)*p*2.03+7.1;a*=.5;}return s*1.06;}
 uniform vec3 zr[2],zk[2];uniform float zd[2],zh[2];uniform vec3 ray,alb,gg,slik;uniform float stof,dik,licht,tijd,hemel;
 float am(float h){return 1./(max(h,0.)*.97+.03);}
-vec3 lucht(vec3 d){vec3 u=vec3(0.);if(hemel<.5)return u;float m=am(d.y);vec3 tau=ray+stof,T=exp(-tau*m);for(int i=0;i<2;i++){if(zd[i]<=0.)continue;float z=zr[i].y,ms=z>0.?am(z):33.+min(90.,-z*420.),dag=smoothstep(-.24,.06,z),mu=dot(d,zr[i]);vec3 hg=min(vec3(6.),(1.-gg*gg)/pow(1.+gg*gg-2.*gg*mu,vec3(1.5)));
+vec3 lucht(vec3 d){vec3 u=vec3(0.);if(hemel<.5)return u;float m=am(d.y);vec3 tau=ray+stof,T=exp(-tau*m);for(int i=0;i<2;i++){if(zd[i]<=0.)continue;float z=zr[i].y,ms=z>0.?am(z):33.+min(90.,-z*420.),dag=smoothstep(-.24,.06,z),mu=dot(d,zr[i]);vec3 hg=min(vec3(2.6),(1.-gg*gg)/pow(1.+gg*gg-2.*gg*mu,vec3(1.5)));
 vec3 weg=exp(-(ray*.16+stof*(1.-alb*.55)*.22)*min(ms,14.));vec3 bijzon=vec3(1.);if(dik<.5)bijzon=mix(vec3(1.),exp(-ray*min(ms,m)*.42)*vec3(1.25,1.05,.9),smoothstep(.45,.0,d.y)*smoothstep(-.2,1.,mu));
 u+=zk[i]*zd[i]*(ray*.75*(1.+mu*mu)+stof*alb*hg)/tau*(1.-T)*weg*(dik>.5?exp(-ray*.42)*1.6:vec3(1.))*dag*bijzon;}return u*exp(-slik*min(m,3.2));}
 vec3 beeld(vec3 c){float M=max(1e-6,max(c.r,max(c.g,c.b)));vec3 u=mix(c*(1.-exp(-M*licht))/M,1.-exp(-c*licht),.3);return mix(u,vec3(dot(u,vec3(.3333))),.1);}
