@@ -125,6 +125,9 @@ const VERT = m => { m.vertexShader = 'varying vec3 gP;varying vec3 gN;\n' + m.ve
 function grondMat(w) {
   const m = new T.MeshStandardMaterial({vertexColors: true, roughness: 1}), glad = w.glad ?? .95;
   const u = {tA: {value: kaart(w.a)}, tB: {value: kaart(w.b)}, kB: {value: new T.Color(...w.kb)}, kD: {value: new T.Color(...(w.kd || [0, 0, 0]))}, waar: {value: new T.Vector4(...w.waar)}, maat_: {value: new T.Vector4(1 / w.sa, 1 / w.sb, w.n, w.kd ? 1 : 0)}, eig: {value: new T.Vector3(glad, w.gl || 0, w.a === 'veelhoek' ? 1 : 0)}};
+  // alleen waar een rijke wereld erom vraagt (Rijk.L[w].steil = [donker, licht]): steile wanden krijgen hun textuur van opzij, met lagen steen. Elders verandert er niets
+  const st = Blij.nu && window.Rijk?.L[Blij.nu]?.steil, v3 = q => `vec3(${q.map(x => x.toFixed(3)).join()})`, ZIJ = st ? [`float gst=smoothstep(.12,.42,1.-normalize(gN).y);vec2 gzw=vec2(gN.x*gN.x,gN.z*gN.z);gzw/=max(.0001,gzw.x+gzw.y);vec4 gz1=texture2D(tB,gP.zy*maat_.y)*gzw.x+texture2D(tB,gP.xy*maat_.y)*gzw.y,gz2=texture2D(tB,gP.zy*maat_.y*.29+.4)*gzw.x+texture2D(tB,gP.xy*maat_.y*.29+.4)*gzw.y;b1=mix(b1,vec4(mix(gz1.xy,gz2.xy,.5),gz1.b*.6+gz2.b*.4,1.),gst);`,
+    `{float gl=gP.y*.9+gR(gP.xz*.07)*5.+gz2.b*1.6;float gb_=.5+.32*sin(gl)+.18*sin(gl*2.7+1.);gcB=mix(gcB,mix(${v3(st[0])},${v3(st[1])},gb_)*(.45+1.1*b1.b),gst);}`] : ['', '']; if (st) m.customProgramCacheKey = () => 'grondsteil' + st.join();
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u); VERT(s);
     s.fragmentShader = GLSL + '\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
@@ -135,10 +138,12 @@ function grondMat(w) {
  float gmi=smoothstep(.3,.7,gR(gP.xz*.09+9.));vec4 gA=mix(a1,a2,eig.z>.5?.0:.25+.3*gmi);
  vec2 gnx=(gA.xy-.5)*1.+(a3.xy-.5)*.5*gna;
  vec4 b1=texture2D(tB,mat2(.94,-.34,.34,.94)*gP.xz*maat_.y);
+ ${ZIJ[0]}
  float ghel=1.-normalize(gN).y;ghel=sqrt(max(0.,ghel*2.));
  float gk=max(smoothstep(waar.x,waar.y,ghel+(b1.a-.5)*.22),smoothstep(waar.z,waar.w,gm+(b1.a-gA.a)*.16));
  float ghA=gA.b*(1.+(a3.b-.55)*.7*gna);
  vec3 gcA=diffuseColor.rgb*(.42+1.12*ghA),gcB=kB*(.36+1.2*b1.b);
+ ${ZIJ[1]}
  gcA=mix(gcA,kD*(.5+ghA),maat_.w*smoothstep(.62,.3,gA.a)*.9);
  diffuseColor.rgb=mix(gcA,gcB,gk);
  gnx=mix(gnx,(b1.xy-.5)*1.25,gk);`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
