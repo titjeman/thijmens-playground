@@ -14,10 +14,10 @@ try:
    g=b.new_page(viewport={'width':844,'height':390},locale='nl-NL');g.set_default_timeout(60000);g.on('pageerror',lambda e:str(e) not in seen and (seen.add(str(e)),print('FOUT',str(e)[:600],flush=True)))
    g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("()=>{const S=Smid.s;S.vl=9;S.leer=9;S.bh=1;S.bas=2;S.les2=9;Klank.zet(false);document.getElementById('zonder').click();Opening.nodig=()=>false}");g.evaluate(open(H+'/ijsbot.js').read());g.evaluate(open(H+'/diepbot.js').read());return g
   def land(g,w,kans='',sleutel=0,niv=0):
-   g.evaluate("""([w,wn,kans,sl,niv])=>{const L=Rijk.L[w].kansen;for(const i in L)L[i]={p:kans.includes(i)?1:-1,na:99};const Q=Monster.S();Q.nv={geiserspel:niv,tuinspel:niv,kwal:niv,zwerm:niv,vloed:niv};Q.ks={};if(sl)Q.sl={ijshart:1,nachtknop:1,dp_gordijn:1,nw_poort:1};Smid.s.vl++;Smid.s.tk=150;Tocht.kies('blij');window.STERWERELD=()=>w;const A=__sterren.App,o=A.obj['s:'+wn];A.veld(Smid.plek(o?{n:o.naam,ster:o,o}:{bron:wn,n:wn}),{})}""",[w,WAAR[w],kans.split(','),sleutel,niv]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");g.evaluate("()=>{window.N=Veld.v.t+20;for(let i=0;i<60;i++)__stap(N+=16)}")
+   g.evaluate("""([w,wn,kans,sl,niv])=>{const L=Rijk.L[w].kansen;for(const i in L)L[i]={p:kans.includes(i)?1:-1,na:99};const Q=Monster.S();Q.nv={geiserspel:niv,tuinspel:niv,kwal:niv,zwerm:niv,vloed:niv,loper:niv};Q.ks={};if(sl)Q.sl={ijshart:1,nachtknop:1,dp_gordijn:1,nw_poort:1};Smid.s.vl++;Smid.s.tk=150;Tocht.kies('blij');window.STERWERELD=()=>w;const A=__sterren.App,o=A.obj['s:'+wn];A.veld(Smid.plek(o?{n:o.naam,ster:o,o}:{bron:wn,n:wn}),{})}""",[w,WAAR[w],kans.split(','),sleutel,niv]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");g.evaluate("()=>{window.N=Veld.v.t+20;for(let i=0;i<60;i++)__stap(N+=16)}")
   def dicht(g):g.evaluate("()=>{Veld.v.bl.fase='vrij';Veld.einde(true);Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(300)
   if W[0][:4]=='spel':
-   for w,sp in (('spuit','geiserspel'),('tuin','tuinspel'),('spuit','kwal'),('tuin','zwerm'),('diep','vloed')):
+   for w,sp in (('spuit','geiserspel'),('tuin','tuinspel'),('spuit','kwal'),('tuin','zwerm'),('diep','vloed'),('nacht','loper')):
     if W[0][4:] and sp not in W[0]:continue
     g=app()
     for niv in (0,1,2):
@@ -25,7 +25,7 @@ try:
     g.close()
   else:
    for w in W:
-    g=app();land(g,w,{'spuit':'vissen,ster_e','tuin':'ei,ster_c','diep':'uittocht,geode','nacht':''}[w],1)
+    g=app();land(g,w,{'spuit':'vissen,ster_e','tuin':'ei,ster_c','diep':'uittocht,geode','nacht':'stelten,bloei'}[w],1)
     for _ in range(400):
      r=g.evaluate("w=>IJSBOT.toer(w,1500)",w)
      if r['klaar']:break
