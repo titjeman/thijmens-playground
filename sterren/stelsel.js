@@ -37,7 +37,7 @@ Object.assign(BT.N, {
   sf_M82_bots: ['Buurstelsel M81 kwam langs, en sindsdien worden hier zo veel sterren geboren.', 'Neighbour galaxy M81 came past, and stars have been born here in great numbers since.'],
   sf_Antenne_bots: ['Twee stelsels vliegen door elkaar, maar de sterren zelf raken elkaar bijna nooit.', 'Two galaxies fly through each other, yet the stars themselves almost never touch.'],
   sf_Antenne_kraam: ['Waar het gas op elkaar klapt, ontstonden meer dan duizend heldere sterrenhopen.', 'Where the gas slams together, more than a thousand bright star clusters have formed.'],
-  sf_Antenne_sn: ['In 2007 zagen we in een van de staarten een witte dwerg ontploffen.', 'In 2007 we saw a white dwarf explode in one of the tails.'],
+  sf_Antenne_sn: ['In 2007 zagen we bij een van de staarten een witte dwerg ontploffen.', 'In 2007 we saw a white dwarf explode near one of the tails.'],
   sf_Wiel_bots: ['Een kleiner stelsel vloog er dwars doorheen, en die golf loopt nog steeds naar buiten.', 'A smaller galaxy flew straight through, and that wave is still moving outward.'],
   sf_Wiel_kraam: ['Op de rand van de golf wordt gas samengedrukt tot nieuwe sterren.', 'At the edge of the wave, gas is squeezed into new stars.'],
   sf_Wiel_sn: ['In 2021 zagen we hier een zware ster ontploffen, 500 miljoen jaar nadat het gebeurde.', 'In 2021 we saw a heavy star explode here, 500 million years after it happened.'],
