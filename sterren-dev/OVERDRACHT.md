@@ -324,6 +324,7 @@ Nagelopen op 280 landingsplekken van 70 sterren: 12 minder mooi (4 steile starts
 
 ## Versie 60 (26 dec 2026)
 - **Sterrenstelsels** (`stelsel.js`, notities en bronnen in `game-design/rework/stelsel.md`): elf stelsels met een eigen vorm, vertrek van 15 tellen (tik slaat over), zelf vliegen met een vinger, drie tot vijf dingen per stelsel. Vervangt de rondvlucht; andere doelen houden hun reis. Test: `stelseltest.py`.
+- **Rustige sterren:** tien gezichten, vast per ster (`rijkrots.js`), met een blikvanger op 25 m bij elke landing.
 - Niet op een iPhone gemeten. Het zwaarst zijn het zwarte gat en de wolken van M82.
 
 ## Versie 59 (26 dec 2026)
