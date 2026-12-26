@@ -11,7 +11,7 @@ const kruis = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
 const C = {x: 0, z: 2, R: 60, dx: 0, dz: 2, dR: 60, ox: 0, oy: 0};
 const recht = () => cam.aspect < 1, ver = () => max(recht() ? 15.3 / (tan(cam.fov * PI / 360) * cam.aspect) : 70, 40), EL = () => recht() ? .76 : .68;
 // de beginstand: het plein met de koepel mooi in beeld. Eén tik op het knopje rechtsboven brengt je hier terug
-const THUIS = () => recht() ? [0, -2.6] : [6, -3], isThuis = () => { const [x, z] = THUIS(); return abs(C.dx - x) < 3 && abs(C.dz - z) < 3 && abs(C.dR / ver() - 1) < .12; }, naarThuis = () => kijk(...THUIS(), ver());
+const THUIS = () => recht() ? [0, -2.6] : [6, -3], isThuis = () => { const [x, z] = THUIS(); return abs(C.dx - x) < 3 && abs(C.dz - z) < 3 && C.dR / ver() > .88 /* helemaal uitgezoomd is ook thuis */; }, naarThuis = () => kijk(...THUIS(), ver());
 function kijk(x, z, R) { C.dx = max(-24, min(24, x)); C.dz = max(-31, min(24, z)); if (R) C.dR = max(18, min(ver() * 1.25, R)); }
 // het stuk beeld dat vrij is: onder de tellers en boven (plat: links van) het open paneel. [x0, y0, x1, y1]
 function ruimte() { const w = $('bcv').clientWidth, h = $('bcv').clientHeight, u = $('bhud'), y0 = recht() ? u.offsetTop + u.offsetHeight : 0, e = tab ? $('bpan') : gekozen ? $('bdok') : V.aan ? $('bsier') : null; if (!e || e.hidden) return [0, y0, w, h]; return recht() ? [0, y0, w, h - min(e.offsetHeight, h * .7)] : [0, y0, w - min(e.offsetWidth, w * .6), h]; }
