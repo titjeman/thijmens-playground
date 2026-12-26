@@ -23,14 +23,16 @@ try:
    g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden",timeout=60000);g.evaluate("bot=>{window.N=Veld.v.t+20;window.BOT=eval(bot);let was=0;window.stap=o=>{const s=Veld.v,r=BOT(o);if(r){s.jx=r.jx;s.jy=r.jy;s.druk=!!r.druk;if(r.druk&&!was)Blij.druk(s);was=r.druk}__stap(N+=1000/60);return r}}",'('+BOT+')')
   def weg():g.evaluate("()=>{Veld.v&&Veld.einde(true);Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(300)
   def speel(o,tellen):
-   for _ in range(int(tellen/10)+1):
+   for _ in range(int(tellen/10)):
     if g.evaluate("o=>{for(let i=0;i<600;i++){const r=stap(o);if(!r||r.klaar)return 1}return 0}",o):break
   for w in WW:
    if not g.evaluate("w=>!!Rijk.L[w]",w):print('   ',w,'is nog niet rijk');continue
    for deel in [q for q in('zonder','met') if q in DEEL]:
-    land(w,'niets' if deel=='zonder' else 'alles',deel=='met');speel({'kijk':3,'lui':.3,'zoek':1,'spel':deel=='met'},1500)
+    land(w,'niets' if deel=='zonder' else 'alles',deel=='met');speel({'kijk':3,'lui':.3,'zoek':1,'spel':deel=='met'},900)
     r=g.evaluate("""()=>{const s=Veld.v,b=s.bl,R=b.rijk,l=Rijk.gebeurd,t=l.map(q=>q.t).sort((a,b)=>a-b);let gat=0;t.reduce((a,c)=>(gat=Math.max(gat,c-a),c),0);return{duur:Math.round(s.duurt),mon:b.mon||[],alle:Monster.van(b.w),plek:R.plekken.filter(q=>q.klaar).length+'/'+R.plekken.length,open:R.plekken.filter(q=>!q.klaar).map(q=>q.id),gat:Math.round(gat),reeks:R.reeksen.map(q=>q.id+' '+q.n+'/'+q.p.length),op:__rb.lijst||[],log:l.map(q=>q.t+' '+q.wat+' '+q.id)}}""")
     print(f"   {w} {deel} spel: {r['duur']} tellen ({r['duur']/60:.1f} min) voor wie er voor het eerst is; {len(r['log'])} gebeurtenissen, langste gat {r['gat']}, plekken {r['plek']}, {r['reeks']}");print('     ',' | '.join(r['log'])[:1500]);r['op'] and print('      opgegeven:',r['op'])
+    # en nu een speler die alles weet te liggen: is het er echt te halen?
+    weg();land(w,'niets' if deel=='zonder' else 'alles',deel=='met');speel({'kijk':0,'lui':0,'spel':deel=='met'},900);r=g.evaluate("""()=>{const s=Veld.v,b=s.bl,R=b.rijk;return{duur:Math.round(s.duurt),mon:b.mon||[],alle:Monster.van(b.w),open:R.plekken.filter(q=>!q.klaar).map(q=>q.id),op:__rb.lijst||[],reeks:R.reeksen.filter(q=>q.n<q.p.length).map(q=>q.id+' '+q.n+'/'+q.p.length)}}""");print(f"   {w} {deel} spel, wie de weg weet: {r['duur']} tellen, {len(r['mon'])}/{len(r['alle'])} monsters, opgegeven {r['op']}, niet af {r['reeks']}")
     mis=[i for i in r['alle'] if i not in r['mon']];bijz=g.evaluate("w=>Object.keys(Monster.L).filter(i=>Monster.L[i].w===w&&Monster.L[i].z===3)",w)
     if deel=='zonder':ok(w+': alle plekken bereikt',not r['open'],r['open']);ok(w+': bijna alle monsters te halen zonder spel',len(mis)<=2,mis)
     else:ok(w+': met spel en sleutel kan elk monster',not mis or mis==bijz,mis)
