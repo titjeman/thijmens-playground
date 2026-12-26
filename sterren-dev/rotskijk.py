@@ -10,6 +10,7 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':844,'height':390},locale='nl-NL');g.set_default_timeout(150000);g.on('pageerror',lambda e,z=[0]:z.__setitem__(0,z[0]+1) or z[0]<4 and print('FOUT',str(e)[:300],str(getattr(e,'stack','') or '')[:500],flush=True));g.on('console',lambda m:m.type in('warning','error') and 'GL' not in m.text and 'fetch' not in m.text and 'ERR_' not in m.text and print('let op',m.text[:1400]))
   g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("()=>{const S=Smid.s;S.vl=9;S.leer=9;S.bh=1;S.bas=2;S.les2=9;Klank.zet(false);document.getElementById('zonder').click();Opening.nodig=()=>false}");os.environ.get('VOOR') and g.evaluate(os.environ['VOOR'])
+  os.environ.get("KANS") and g.evaluate("k=>{for(const i of k.split(','))Rijk.dwing[i]=true}",os.environ["KANS"])
   g.evaluate("""w=>{window.__teken=0;Smid.s.tk=150;Tocht.kies('blij');const A=__sterren.App,o=A.obj[w];A.veld(w[0]=='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{})}""",waar)
   g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");g.evaluate("()=>{window.N=Veld.v.t+20;for(let i=0;i<60;i++)__stap(N+=16)}")
   for q in sys.argv[4].split(';;'):
