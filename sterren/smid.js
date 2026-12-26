@@ -120,7 +120,7 @@ const knop=q=>{const p=plek(q);if(!p)return'';const w=water(p);return haalt(p)?`
 // brandstof, voorraad en uitleg terug, en niets van die tocht. Herladen levert dus nooit buit op.
 const VK=()=>Proef.key(KEY)+'.vlucht';let voor=null;function vast(){bewaar();voor=JSON.stringify(s);try{if(!window.OPSLAG_DICHT)localStorage.setItem(VK(),voor)}catch{}}
 const geland=()=>{voor=null;try{localStorage.removeItem(VK())}catch{}};
-function terugVlucht(t){let q=null;try{q=ob(JSON.parse(t||'null'))}catch{}geland();if(!q?.m)return false;s=q;for(const k of['m','sch','geb','klaar'])s[k]=ob(s[k]);s.open=s.openG=null;bewaar();return true}
+function terugVlucht(t){let q=null;try{q=ob(JSON.parse(t||'null'))}catch{}geland();if(!q?.m)return false;const rk=s?.rk;s=q;if(rk)s.rk=rk;/* potjes en ontdekkingen blijven, ook als je vlucht wordt teruggedraaid */for(const k of['m','sch','geb','klaar'])s[k]=ob(s[k]);s.open=s.openG=null;bewaar();return true}
 function start(p){Werf.check();if(!haalt(p))return false;tank();vast();p.x2v=undefined;p.x2v=dubbel(p);Uitrusting.pakIn(p);const w=min(water(p),heb('ijs'));s.m.ijs=heb('ijs')-w;s.tk=max(0,s.tk+w*PERWATER-vlucht(p));Gaven.gevlogen(p);s.vl=(s.vl||0)+1;bewaar();return true}
 // mislukt het opbouwen van de landing, dan krijg je je brandstof terug
 function terugboeken(){if(voor)terugVlucht(voor)}
