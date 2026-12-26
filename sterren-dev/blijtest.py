@@ -48,13 +48,17 @@ try:
   g=None
   for w in [q for q in WAAR if q in DEEL]:
    g=g or app(RIJK);land(g,WAAR[w]);r=g.evaluate("()=>{const s=Veld.v;return{w:s.bl?.w,j:!!s.ex.jager||!!s.ex.J,lief:Soorten.rij(s.p)[0],zones:s.ov.zones.length,kaart:!vkaart.hidden}}");ok(w+': geen jager, geen gevaarlijke grond, geen uitleg vooraf',r['w']==w and not r['j'] and r['lief']=='lief' and not r['zones'] and not r['kaart'],r)
+   if g.evaluate("w=>!!Rijk.L[w]",w): # rijke wereld: vrij verkennen, geen teller en geen pijl. De plekken, monsters en het verstopte spel meet rijktest.py
+    q=g.evaluate("()=>({fase:Veld.v.bl.fase,teller:!vbtel.hidden,pijl:Veld.v.bl.pijl.visible,pot:document.querySelectorAll('#mrij i').length})");ok(w+': je landt vrij, zonder teller of pijl',q['fase']=='vrij' and not q['teller'] and not q['pijl'] and q['pot']>=8,q)
+    g.evaluate("Blij.feest(Veld.v)");g.wait_for_timeout(6500);q=g.evaluate("()=>[Veld.v.bl.fase,!!Veld.v.af]");ok(w+': na het feest gewoon verder buiten',q==['vrij',False],q);ok(w+': de gave is binnen',g.evaluate("k=>Gaven.aan(k)",GAVE[w]))
+    g.locator('#vbthuis').tap();g.wait_for_function("!vuit.hidden",timeout=15000);ok(w+': naar huis via het huisje',g.evaluate("vuit.className")=='goed');g.evaluate("Veld.dicht();__sterren.App.terug()");g.wait_for_timeout(300);continue
    h=Hand(g);r=speel(g,h);ok(f"{w}: gehaald met echte vingers ({round(r['t']) if r else '?'} tellen)",r and r['kaart'],r and [r,g.evaluate("()=>{const s=Veld.v,b=s.bl;return[s.x,s.y,s.z,b.st,b.rij,b.kt].join()}")])
    if not(r and r['kaart']):g.evaluate("Veld.einde(true)");g.wait_for_timeout(300);g.evaluate("Veld.dicht()");continue
    ok(w+': 25 tellen tot 5 minuten',25<r['t']<300,r['t']);q=g.evaluate("()=>({o2:Veld.v.o2,cond:Veld.v.ov.cond,rec:Smid.s.blr[Veld.v.bl.w]})");ok(w+': je lucht en je lijf blijven vol',q['o2']>.99 and q['cond']==1,q);t1=r['t'];rec=q['rec']
    ok(w+': de gave is binnen',g.evaluate("k=>Gaven.aan(k)",GAVE[w]))
    # nog een keer, zonder opnieuw te landen
-   k=g.locator('#vblijk [data-n]');k.wait_for();g.wait_for_timeout(600);k.tap();g.wait_for_timeout(300);r=speel(g,h);q=g.evaluate("()=>Smid.s.blr[Veld.v.bl.w]");ok(f"{w}: een tweede keer gaat ook, record {rec['r']} en daarna {q['r']}",r and r['kaart'] and q['n']==rec['n']+1 and q['r']>=rec['r'],[r,q])
-   g.wait_for_timeout(600);g.locator('#vblijk [data-h]').tap();g.wait_for_function("!vuit.hidden",timeout=15000);r=g.evaluate("()=>({goed:vuit.className,gave:!!document.querySelector('.ugave'),mist:[...BT.mist]})");ok(w+': daarna veilig thuis, met de gave op het scherm',r['goed']=='goed' and r['gave'] and not r['mist'],r);g.evaluate("Veld.dicht();__sterren.App.terug()");g.wait_for_timeout(300)
+   g.wait_for_function("Veld.v.bl.fase==='vrij'",timeout=15000);ok(w+': na het feest gewoon verder buiten',g.evaluate("!Veld.v.af&&!document.getElementById('vblijk')"));g.locator('#vbweer').tap();g.wait_for_timeout(300);r=speel(g,h);q=g.evaluate("()=>Smid.s.blr[Veld.v.bl.w]");ok(f"{w}: een tweede keer gaat ook, record {rec['r']} en daarna {q['r']}",r and r['kaart'] and q['n']==rec['n']+1 and q['r']>=rec['r'],[r,q])
+   g.wait_for_function("Veld.v.bl.fase==='vrij'",timeout=15000);g.locator('#vbthuis').tap();g.wait_for_function("!vuit.hidden",timeout=15000);r=g.evaluate("()=>({goed:vuit.className,gave:!!document.querySelector('.ugave'),mist:[...BT.mist]})");ok(w+': daarna veilig thuis, met de gave op het scherm',r['goed']=='goed' and r['gave'] and not r['mist'],r);g.evaluate("Veld.dicht();__sterren.App.terug()");g.wait_for_timeout(300)
   if 'gaven' in DEEL:
    g=app(RIJK);r=g.evaluate("""()=>{const u={},S=Smid.s,N=Date.now,L=k=>1;let t0=N();S.put=N();S.gv={};
     const mars={wereld:'Mars'},a=Smid.vlucht(mars),m=Smid.vlucht({wereld:'Moon'});Gaven.geef('vlucht');u.vlucht=[a,Smid.vlucht(mars),m,Smid.vlucht({wereld:'Moon'})];for(let i=0;i<3;i++)Gaven.gevlogen(mars);u.op=Smid.vlucht(mars);
