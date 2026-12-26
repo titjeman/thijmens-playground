@@ -63,12 +63,12 @@ const L = {
   M51: {n: 2, p: 19, s: 2.6, v: .2, k: .085, kk: 1.1, hy: .5, ho: .32, st: 1.25, g: 1.5, jl: 1.3, dik: .022, oud: [1, .84, .6], jong: [.45, .67, 1], kijk: [63, 30, 1.12], z: 5.7, d: [['gat', 0, 0, 0], ['bots', .95, 3.5, -.03], ['kraam', .5, 4.45, 0], ['sn', .62, 2.9, .01]], buur: [[-89, -3, -33, 18, [1, .8, .55]]]},
   M104: {n: 0, p: 80, s: 1, v: .1, k: .3, kk: 1.1, hy: .8, ho: .5, st: .9, r: [.84, .1, .35], sr: 1, g: .25, jl: .3, dik: .014, oud: [1, .87, .68], jong: [.85, .85, .9], halo: 2.1, kijk: [5.5, 70, 1.05], z: 1.7, d: [['gat', 0, 0, 0], ['bol', .55, 1.1, .34], ['kraam', .84, 5.2, 0]]},
   M82: {n: 0, p: 80, s: 1, v: .9, k: .13, kk: .9, hy: .34, ho: .4, st: 1.7, g: 1.3, jl: 1, dik: .055, oud: [1, .8, .62], jong: [.72, .82, 1], el: .62, wind: 1, kijk: [9, 60, .95], z: 4.2, d: [['kraam', .16, 1.3, .02], ['sn', .5, 5.9, .02], ['bots', 1.5, 2.2, .1]]},
-  LMC: {n: 1, p: 26, s: 1.1, v: 1.3, b: .4, bh: .35, k: .06, kk: .2, hy: .5, ho: .42, st: .5, g: 1.6, jl: 1.15, dik: .04, oud: [1, .88, .74], jong: [.55, .74, 1], mid: [.12, .05], kijk: [54, 34, 1], z: 6.6, d: [['kraam', .46, .55, 0, 1.6], ['sn', .4, .95, .01], ['bol', .8, 3.6, .1], ['bots', 1.3, 4.6, -.2]]},
+  LMC: {n: 1, p: 26, s: 1.1, v: 1.3, b: .4, bh: .35, k: .06, kk: .2, hy: .5, ho: .42, st: .5, g: 1.6, jl: .95, dik: .04, oud: [1, .88, .74], jong: [.55, .74, 1], mid: [.12, .05], kijk: [54, 34, 1], z: 6.6, d: [['kraam', .46, .55, 0, 1.6], ['sn', .4, .95, .01], ['bol', .8, 3.6, .1], ['bots', 1.3, 4.6, -.2]]},
   SMC: {n: 0, p: 60, s: 1, v: 1.7, b: .52, bh: .1, k: .1, kk: .15, hy: .42, ho: .36, st: .35, g: 1.25, jl: 1.2, dik: .09, oud: [1, .9, .8], jong: [.58, .77, 1], el: .55, mid: [-.1, .06], kijk: [58, 56, .92], z: 2.2, d: [['puls', .2, 3.3, .02], ['kraam', .42, .3, .01], ['bol', .72, 2.1, .16], ['bots', 1.25, 5.6, .1]]},
   Antenne: {n: 2, p: 24, s: 1.6, v: 1.1, k: .12, kk: 1, hy: .5, ho: .36, st: 1.3, g: 1.7, jl: 1.25, dik: .05, oud: [1, .78, .52], jong: [.5, .7, 1], twee: 1, kijk: [58, 40, 1.05], z: 9.3, d: [['bots', .02, 0, .02], ['kraam', .3, 4.9, 0], ['sn', 1.02, 4.05, .1]]},
   Wiel: {n: 9, p: 72, s: 1.6, v: .5, k: .055, kk: 1, hy: .3, ho: .16, st: .35, r: [.84, .085, 1.7], r2: [.2, .05, .8], g: 1.9, jl: .4, dik: .02, oud: [1, .8, .55], jong: [.45, .68, 1], kijk: [46, 58, 1.05], z: 7.7, d: [['bots', 1.32, .9, .06], ['kraam', .84, 3.6, 0], ['sn', .84, 5.7, 0], ['gat', .84, 1.9, 0]], buur: [[82, 8, 104, 8, [1, .82, .6]], [118, 4, 84, 7, [.62, .76, 1]]]},
   JADES: {n: 0, p: 60, s: 1, v: 2, b: .5, bh: .5, k: .1, kk: .45, hy: .42, ho: .26, st: .15, g: 1.1, jl: 1.35, dik: .16, oud: [.86, .9, 1], jong: [.5, .7, 1], el: .6, kijk: [40, 50, 1], z: 12.4, d: [['kraam', .32, .5, .02], ['sn', .4, 3.5, .06], ['bots', 1.05, 5, .1]]},
-  Leegte: {leeg: 1, kijk: [14, 0, 1], z: 1.3, d: [['kraam', .3, 1.2, .02, .4], ['bots', .5, 4, -.1], ['web', 1.75, 2.6, .25]]},
+  Leegte: {leeg: 1, kijk: [14, 0, 1], z: 1.3, d: [['kraam', .42, 1.9, .14, .4], ['bots', .5, 5.2, -.2], ['web', 1.75, 2.6, .25]]},
 };
 const MELK = {n: 4, p: 13, s: 1.7, v: .5, b: .26, bh: .5, k: .1, kk: 1, hy: .5, ho: .36, st: 1, g: 1, jl: 1, dik: .02, oud: [1, .84, .6], jong: [.52, .7, 1], z: 2.6};
 const id = o => o?.id?.startsWith('d:') ? o.id.slice(2) : '', kan = o => !!L[id(o)] && !!BT.N;
@@ -91,7 +91,7 @@ function stijl() {
 #strij{display:flex;gap:2px;pointer-events:none}#strij button{pointer-events:auto;width:44px;height:44px;min-height:0;padding:0;background:none;box-shadow:none;display:grid;place-items:center}
 #strij i,.stalbum i{display:block;width:34px;height:34px;border-radius:50%;border:1px solid #ffffff3d;background:#ffffff0a center/cover;box-sizing:border-box}#strij i.ja,.stalbum i.ja{border:1.5px solid #ffffffb0}
 .stalbum{display:flex;gap:10px;margin:14px 0 4px}.stalbum i{width:52px;height:52px}
-@media(orientation:landscape){#stonder{bottom:max(62px,calc(env(safe-area-inset-bottom) + 41px));gap:8px}#stzin{max-width:62ch;font-size:16px}#stnaam b{font-size:34px}}`; document.head.append(e);
+@media(orientation:landscape){#stonder{left:auto;right:calc(env(safe-area-inset-right) + 24px);max-width:44%;align-items:flex-end;text-align:right;bottom:max(62px,calc(env(safe-area-inset-bottom) + 41px));gap:8px}#stzin{max-width:36ch;font-size:16px;margin-right:-26px}#stnaam b{font-size:34px}}`; document.head.append(e);
 }
 
 // ---------------------------------------------------------------- schaduwcode die iedereen gebruikt
@@ -206,7 +206,7 @@ function wereld(g) {
     const n = 15000, P = new Float32Array(n * 3), K = new Float32Array(n * 4), W = []; for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, u = pow(random(), .75), h = u * 2.25, r = 30 + 88 * u + (2 + 4.5 * u) * ga(), x = s * (cos(h + .5) * r + 12), z = s * (-sin(h + .5) * r) * .95, y = s * u * u * 22 + ga() * 1.8; P.set([x, y, z], i * 3); const f = rd(.3, .85) * (1 - u * .5), j = random() < .45; K.set(j ? [f * .6, f * .77, f, rd(.16, .42)] : [f, f * .84, f * .66, rd(.16, .36)], i * 4); if (i % 190 < 2) W.push([x, y, z, .55, .68, 1, .15 * (1 - u * .5), rd(6, 12), 1 + i % 4]); }
     for (let i = 0; i < 34; i++) W.push([ga() * 13, ga() * 4, ga() * 15, 1, .24, .34, .4, rd(2, 6.5), 1 + i % 4]); G.add(punten(P, K), wolken(W));
   } else if (d.leeg) { // een handvol eenzame stelsels, en heel ver weg de wand
-    d.d.forEach(([s], i) => { if (s === 'web') return; const m = model({...L.M33, z: 5 + i * 3.7, v: .7, n: 2, p: 22 + i * 6}, 27, 14000, {fijn: 512, wolk: 50, ster: 1.4, kaal: 1}); m.position.copy(plek(d.d[i])); m.rotation.set(i ? .5 : -.35, 0, i ? .6 : -.25); G.add(m); });
+    d.d.forEach(([s], i) => { if (s === 'web') return; const m = model({...L.M33, z: 5 + i * 3.7, v: .7, n: 2, p: 22 + i * 6}, 27, 14000, {fijn: 512, wolk: 50, ster: 1.4, kaal: 1}); m.position.copy(plek(d.d[i])); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), (i ? new T.Vector3(.95, .5, -.1) : new T.Vector3(.35, .75, .8)).normalize()); G.add(m); });
     for (const [x, y, z, r, k] of [[-120, 40, -190, 6, [.6, .76, 1]], [150, -60, -90, 5, [1, .84, .62]], [40, 95, 160, 6, [.65, .78, 1]], [-170, -50, 80, 5, [1, .8, .6]]]) G.add(bolletje([x, y, z], r, k, 500, .8));
     const n = 24000, P = new Float32Array(n * 3), K = new Float32Array(n * 4), kn = Array.from({length: 60}, () => new T.Vector3().randomDirection().multiplyScalar(rd(330, 520))); for (let i = 0; i < n; i++) { const a = kn[random() * 60 | 0]; let b = null, m = 1e9; for (let j = 0; j < 7; j++) { const q = kn[random() * 60 | 0], e = q.distanceTo(a); if (q !== a && e < m) { m = e; b = q; } } const u = random(), v = a.clone().lerp(b, u * u * .5 + (random() < .5 ? 0 : u * .5)); v.normalize().multiplyScalar(a.length() * (1 - u) + b.length() * u); P.set([v.x + ga() * 9, v.y + ga() * 9, v.z + ga() * 9], i * 3); const f = rd(.25, .8), w = random(); K.set([f * (w < .6 ? 1 : .7), f * .82, f * (w < .6 ? .66 : 1), rd(1.3, 3.4)], i * 4); } { const w = punten(P, K, {orde: -1}); G.add(w, nevelig(w, 9, .04)); }
   } else G.add(model(d, DR, 78000));
@@ -261,7 +261,7 @@ const TOON = {
     const fl = wolken([[0, 0, 0, 1, .98, .94, 0, 1, 5, .2], [0, 0, 0, .8, .9, 1, 0, 1, 0], [0, 0, 0, .7, .85, 1, 0, 1, 6, 0], [0, 0, 0, .7, .88, 1, 0, 1, 0]], {orde: 6, nabij: .1}); sc.add(fl); let rg = null;
     if (ringen) { const m = 4200, p = new Float32Array(m * 3), k = new Float32Array(m * 4); for (let i = 0; i < m; i++) { const q = i % 4, a = rd(0, 6.283), r = q < 2 ? 7.4 : 11.5, y = q < 2 ? 0 : q === 2 ? 7 : -7, d = q < 2 ? .16 : .11, b = q < 2 ? .35 + .65 * pow(.5 + .5 * sin(a * 21), 3) : .28; p.set([cos(a) * r + ga() * d, y + ga() * d, sin(a) * r + ga() * d], i * 3); k.set([b, b * .55, b * .42, q < 2 ? .22 : .16], i * 4); } rg = punten(p, k, {orde: 5, licht: .12}); rg.rotation.x = .72; Gr.add(rg); }
     let k = 0, na = -1, dr = 0;
-    const o = {sc, cam, k: 0, get druk() { return k; }, dpr: 1.7, stap(dt, t) {
+    const o = {sc, cam, k: 0, dpr: 1.7, stap(dt, t) {
       const a = st.vg; zm.uniforms.t.value = t; const smal = min(1, cam.aspect * 1.5); if (na < 0) {
         const op = a.neer && opVinger(new T.Vector3, cam, .55); k = klem(k + (op ? dt / 6.5 : -dt / 16), 0, 1); const e = k * k * (3 - 2 * k), kl_ = 1 + .025 * sin(t * (1.6 + k * 9)) * (1 + k) - e * .82; ster.scale.setScalar(R0 * smal * kl_); zm.uniforms.k.value = e; cam.position.x = k * k * .18 * sin(t * 47); cam.position.y = k * k * .16 * sin(t * 53); fl.zet(1, 0, 0, 0, e * .8, 9 * smal); if (k > .98) { na = 0; geluid('dreun', .9, .7); try { navigator.vibrate?.([30, 40, 120]); } catch {} sch.visible = wo.visible = true; ster.visible = false; st.flits = 1; } o.k = k * .3;
       } else { na += dt; const s = 13.5 * (1 - exp(-na * .3)) * (.8 + .2 * smal) + .4; sch.scale.setScalar(s); sch.material.uniforms.L.value = 1 + 1.3 * exp(-na * .5); sch.children[0].material.uniforms.L.value = .03 + .03 * exp(-na * .5); wo.material.uniforms.groei.value = s; wo.L.value = min(1, na) * (.55 + .8 * exp(-na * .35)); fl.zet(0, 0, 0, 0, 1.3 * exp(-na * .42), 26 * exp(-na * .1)); fl.zet(1, 0, 0, 0, exp(-na * .55), 24); fl.zet(2, 0, 0, 0, exp(-na * .7), 2 + na * 13); fl.zet(3, 0, 0, 0, wit ? 0 : .75 * min(1, na / 5) * (.75 + .25 * sin(t * 9)), .7); dr += a.dx * 1.6; Gr.rotation.y = dr + na * .045; Gr.rotation.x = klem(Gr.rotation.x - a.dy, -1.2, 1.2); if (rg) rg.material.uniforms.L.value = .12 + 1.5 * vloei(3, 7, na); o.k = min(1, .3 + na / 9 * .7); cam.position.set(0, 0, 30 + 6 * vloei(0, 9, na)); }
@@ -350,7 +350,7 @@ function stapWeg(dt) {
   if (t > 7.4) { m.doel ??= (() => { const q = wolken([[0, 0, 0, .8, .85, 1, .5, 46, 0], [0, 0, 0, 1, .9, .75, .9, 13, 0]], {orde: 7}); m.sc.add(q); return q; })(); const v = new T.Vector3(0, 0, -1500).applyQuaternion(c.quaternion).add(c.position); m.doel.position.copy(v); m.doel.L.value = vloei(7.8, 9, t); }
   if (t > WEG) { s.fase = 'komt'; s.ft = 0; opruimMelk(); }
 }
-function aankomst() { const s = st, [h, r, f] = s.d.kijk, a = s.w.cam.aspect, D = (a < 1 ? 236 : 196) * f, e = h * PI / 180, az = .9; return {p: new T.Vector3(cos(e) * sin(az), sin(e), cos(e) * cos(az)).multiplyScalar(D), rol: a < 1 ? r * PI / 180 : r * .28 * PI / 180}; }
+function aankomst() { const s = st, [h, r, f] = s.d.kijk, a = s.w.cam.aspect, D = (a < 1 ? 236 : s.d.leeg ? 170 : 142) * f, e = h * PI / 180, az = .9; return {p: new T.Vector3(cos(e) * sin(az), sin(e), cos(e) * cos(az)).multiplyScalar(D), rol: a < 1 ? r * PI / 180 : r * .28 * PI / 180}; }
 function kijkNaar(q, p, naar, rol) { const M = new T.Matrix4().lookAt(p, naar, new T.Vector3(0, 1, 0)); q.setFromRotationMatrix(M).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), rol)); }
 function stapKomt() {
   const s = st, u = klem(s.ft / KOM, 0, 1), a = s.aan ??= aankomst(), e = 1 - pow(1 - u, 3.2), c = s.w.cam, D = a.p.length(), ver = D * exp(log(26) * pow(1 - e, 1.35)); c.position.copy(a.p).setLength(ver).applyAxisAngle(new T.Vector3(0, 1, 0), (1 - e) * -.5); kijkNaar(c.quaternion, c.position, new T.Vector3, a.rol * (.6 + .4 * e));
@@ -396,7 +396,7 @@ function kiekje() { const s = st, c = ren.domElement, d = document.createElement
 function lus(nu) {
   if (!st) return; raf = requestAnimationFrame(lus); const s = st, echt = (nu - s.t0) / 1000; s.t0 = nu; const dt = klem(echt, 0, .05);
   // te traag? Dan iets grover tekenen, nooit haperen
-  if (echt > 0 && echt < .4) { s.gm = mix(s.gm || .016, echt, .05); if (s.gm > .024 && s.t - s.ks > 2.5 && s.dpr > 1) { s.dpr = max(1, s.dpr - .25); s.ks = s.t; } }
+  if (echt > 0 && echt < .4) { s.gm = mix(s.gm || .016, echt, .05); if (s.gm > .024 && s.t - s.ks > 2.5) { if (s.to) s.to.dpr = max(.75, min(s.to.dpr, s.dpr) * .82); else s.dpr = max(1, s.dpr - .25); s.ks = s.t; } }
   doe(dt); if (st === s) teken();
 }
 function doe(dt) {

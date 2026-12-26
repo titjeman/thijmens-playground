@@ -73,6 +73,8 @@ try:
   g.evaluate("__sterren.App.sluit()");g.wait_for_timeout(500);g.evaluate(start,'M42');g.wait_for_function("laad.hidden&&!!Reis.st");ok(g.evaluate("!Stelsel.st&&getComputedStyle(ronder).display!=='none'"),'gewone reis ongewijzigd');c.close()
   # halverwege sluiten terwijl het laadt, en tijdens een toneel
   c,g=nieuw();g.evaluate(start,'M31');g.wait_for_timeout(250);g.evaluate("__sterren.App.terug()");g.wait_for_timeout(2500);ok(g.evaluate("!Stelsel.st&&reis.hidden"),'sluiten tijdens het laden');c.close()
+  # de echte klok, zonder hulp: het vertrek duurt hooguit 15 tellen
+  c,g=nieuw(300,400);op(g,'M33');g.wait_for_timeout(2500);a=g.evaluate("[Stelsel.st.t,Stelsel.st.fase]");ok(a[0]>.3,f'loopt vanzelf {a}');g.evaluate("Stelsel.proef(.01);window.k_=0;while(Stelsel.st.fase!=='vlieg'&&k_<400){Stelsel.proef(.1,.05);k_++}");k=a[0]+g.evaluate('k_')*.1;ok(k<=15.2,f'vertrek duurt {k:.1f}');print('vertrek',round(k,1),'tellen');c.close()
   # Engels en liggend
   c,g=nieuw(844,390,'en');en=g.evaluate("BT.t('stStuur')");ok(en=='Drag to steer','Engels: '+en);op(g,'M33');g.evaluate("Stelsel.sla();Stelsel.sla();Stelsel.proef(1)");g.wait_for_timeout(1200);ok('Triangulum' in g.evaluate("stnaam.textContent"),'Engelse naam');ok(g.evaluate("(()=>{const r=stonder.getBoundingClientRect();return innerHeight-r.bottom>=62})()"),'liggend boven de rand');g.screenshot(path=f'{U}/engels.png')
   g.evaluate("Stelsel.duik(Stelsel.st.w.D[0]);Stelsel.proef(4)");g.wait_for_timeout(1000);ok(g.evaluate("sttip.textContent")=='Touch the dark knots','Engelse aanwijzing');k=g.evaluate("Object.entries(BT.N).filter(([k,v])=>/^s[tf][A-Z_]/.test(k)&&(v.length<2||!v[0]||!v[1]||/!/.test(v[0]+v[1]))).length");ok(k==0,'alle teksten in twee talen');c.close();b.close()
