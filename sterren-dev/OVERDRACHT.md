@@ -343,3 +343,6 @@ Bevat ook alles van versie 55 (die ging niet apart live). Notities per onderdeel
 - **Beesten** (`gezichten.js`, `steltloper.js`, `jagerlijven.js`, `botsen.js`, `reusbots.js`): gezichten, Steltlopers op de wereld zelf, botsing ook in de gasreuzen.
 - **Vrolijke werelden** (`blij*.js`, `gaven.js`, notities `rework/blij.md`): Titan, Enceladus, Ceres, Miranda, Bennu en Alfa Centauri, elk met een eigen bezigheid en functie voor de basis.
 - **Scherm**: labels vrij van het cameragat, beeld tot de rand als iOS de hoogte te kort meldt.
+
+## Versie 59, bijdrage: wereldkristallen (26 dec 2026)
+Notities: `game-design/rework/kristal.md`. Test: `wereldkristaltest.py`, zit in de robot.

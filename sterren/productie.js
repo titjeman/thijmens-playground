@@ -20,7 +20,7 @@ const S = () => Smid.s, ob = k => (S()[k] && typeof S()[k] === 'object' && !Arra
 const uitVan = r => RECEPT[r]?.s || r, isSpul = k => SPUL.includes(k), heb = k => k === 'kr' ? +S().kr || 0 : isSpul(k) ? +ob('sp')[k] || 0 : Smid.heb(k);
 
 // ---- de silo: één grens voor alles samen. Er bederft niets. Wat niet past, wacht ernaast tot er plek is
-const CAP = [0, 150, 240, 360, 520, 750], cap = () => Proef.aan ? 1e6 : CAP[max(1, min(5, niveau('silo')))] + (+S().sx || 0); // sx: extra ruimte voor wie bij de omzetting al meer had dan de grootste silo
+const CAP = [0, 150, 240, 360, 520, 750], cap = () => Proef.aan ? 1e6 : CAP[max(1, min(5, niveau('silo')))] + (+S().sx || 0) + (globalThis.Wereldkristal?.plekken() ?? 0); // sx: extra ruimte voor wie bij de omzetting al meer had dan de grootste silo
 const DIEP = ['ammoniakijs', 'methaanijs', 'zwavelijs', 'helium3', 'kernvonk'], telt = k => k !== 'licht' && k !== 'kr' && !DIEP.includes(k), // wat je diep uit een gasreus haalt neemt geen plek in de silo in
   inhoud = () => { let n = 0; for (const k in S().m) if (telt(k)) n += +S().m[k] || 0; for (const k of SPUL) n += +ob('sp')[k] || 0; return round(n); };
 const plek = () => max(0, cap() - inhoud()), wachtend = () => Object.values(ob('wacht')).reduce((a, n) => a + (+n || 0), 0);
@@ -35,7 +35,7 @@ const verkoopprijs = (k, n = 5) => max(1, floor(WAARDE[k] * n * .4)); function v
 
 // ---- gebouwen
 const niveau = w => max(1, Werf.niveau(w)), plekken = w => w === 'kas' ? bedden() : 1 + niveau(w), bedden = () => min(9, 2 + niveau('kas') + Niveau.tel('x_bed'));
-const fit = () => (+S().fit || 0) > Date.now(), duur = r => Begin.kort(RECEPT[r].d) * .87 ** (niveau(RECEPT[r].w) - 1) * (RECEPT[r].w === 'kas' ? Gaven.kas() : Gaven.oven(RECEPT[r].w)) * (fit() ? .75 : 1) * (1 - .04 * sterren(uitVan(r))) * SEC * (Proef.aan ? .1 : 1), open_ = r => Niveau.vrij(RECEPT[r]);
+const fit = () => (+S().fit || 0) > Date.now(), duur = r => Begin.kort(RECEPT[r].d) * .87 ** (niveau(RECEPT[r].w) - 1) * (RECEPT[r].w === 'kas' ? Gaven.kas() : Gaven.oven(RECEPT[r].w)) * (globalThis.Wereldkristal?.maal(RECEPT[r].w) ?? 1) * (fit() ? .75 : 1) * (1 - .04 * sterren(uitVan(r))) * SEC * (Proef.aan ? .1 : 1), open_ = r => Niveau.vrij(RECEPT[r]);
 const beds = () => { if (!Array.isArray(S().bed)) S().bed = []; const b = S().bed; while (b.length < bedden()) b.push(null); return b; };
 // wat er loopt: in de kas een bed per plant naast elkaar, in de andere gebouwen een rij achter elkaar
 const rij = w => w === 'kas' ? beds().filter(Boolean) : Array.isArray(ob('pr')[w]) ? S().pr[w] : (S().pr[w] = []);

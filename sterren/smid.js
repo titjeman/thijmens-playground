@@ -73,7 +73,7 @@ const VLUCHT={Jupiter:34,Saturn:42,Uranus:50,Neptune:55,Moon:8,Mars:15,Venus:16,
 // alleen om de lijst te ordenen. Besluit Thijmen 19 dec: elke plek is vanaf het begin bereikbaar, niets zit op slot.
 const RING={Moon:0,Mars:0,Venus:0,Mercury:0,Io:1,Europa:1,Ganymede:1,Callisto:1,Titan:1,enceladus:1,ceres:1,bennu:0,Pluto:3,puin:1,ijs:3,rots:1},ring=p=>RING[p.wereld]??RING[p.bron]??RING[p.k]??3;
 function tank(){const n=Date.now();if(typeof s.tk!=='number'||!(s.tk>=0)){s.tk=ruimte();s.tkt=n}if(!(s.tkt<=n))s.tkt=n;const bij=(n-s.tkt)/36e5*perUur();if(bij>=.25){s.tk=min(ruimte(),max(s.tk,0)+bij);s.tkt=n;bewaar()}return s.tk}
-const vlucht=p=>Math.ceil((VLUCHT[p.wereld||p.gas]||VLUCHT[p.bron]||VLUCHT[p.k]||30)*(1-.08*lvl('motor'))*(geb('raket')?.5:1)*Gaven.brandstof(p));
+const vlucht=p=>Math.ceil((VLUCHT[p.wereld||p.gas]||VLUCHT[p.bron]||VLUCHT[p.k]||30)*(1-.08*lvl('motor'))*(geb('raket')?.5:1)*Gaven.brandstof(p)*(globalThis.Wereldkristal?.maal('schip')??1));
 // hoeveel water er nog bij moet om er te komen (0: de tank is vol genoeg). De maan haal je altijd.
 const water=p=>{const t=vlucht(p)-tank();return t<=0?0:Math.ceil(t/PERWATER)},haalt=p=>p.wereld==='Moon'||water(p)<=heb('ijs');
 const zonTijd=p=>Math.ceil((vlucht(p)-tank()-heb('ijs')*PERWATER)/perUur()*60);
