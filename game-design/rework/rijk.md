@@ -79,3 +79,6 @@ Rijk.L.diep = {licht: (p, sc) => ({lo, hi, ga, gb, mk, mist, zk, bodem, geenhori
 - `W` komt boven op een kale wereld waarin je gewoon loopt en springt. Naam op de onderzoekstafel: `n`.
 - Oude `lied`-monsters blijven bestaan voor wie ze al heeft.
 - De haak in blij.js is `window.STERWERELD(p)`; die telt elke wereld mee waarvan `Rijk.L[id]` en `BlijWereld.L[id]` bestaan, dus `diep` en `nacht` doen vanzelf mee, ook zonder `Rijk.sterwereld`.
+
+### Elke jungle- en kloofster anders (rijkbos.js)
+`zaai(p)` kiest uit `p.hip` (vast per ster): landingsplek (`PLEK`, 4x jungle; `kx`, 3x kloof), spiegeling (`SP`), weer (`WEER`: mist, middag, regen, schemer, nevel), planten (`MIX`: gemengd, varens, bamboe, lianen, reuzenblad), bladkleur, stand van de zon, rotskleur (`KROTS`) en het zaadje `ZD` in `hs()` waarmee elke boom ergens anders staat. Vaste punten staan op een kaart; `wp(x, z)` zet ze om naar de wereld, `lp` terug. Nieuwe vaste coördinaten dus altijd door `wp`/`mp` (jungle) of `Z_(z)` en `SP * k` (kloof). Testen: `STER=s:<hip> python3 sterren-dev/rotstest.py sterren jungle`. Een variant afdwingen: `window.__var = {plek: 3, weer: 3}`.

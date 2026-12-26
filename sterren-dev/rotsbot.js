@@ -66,7 +66,7 @@ route.kloof={
   naald(){if(!zweefvan(0)&&!zweefvan(1))return 0;const N=b.J.nest;doel(N[0]+1.4,N[1],N[2]+1.4);wacht(2,()=>s.op);window.NA=[s.x,s.y,s.z];return pluk('kl_veer',6)},
   warme_lucht(){pas(0,1);const p=b.J.op_[0];for(let i=0;i<120&&s.op;i++)pas(0,1);druk('bladz',2);doel(p[0],p[2],p[1]);for(let i=0;i<30*60&&b.zw_&&!heb('kl_zaad');i++){const w=hk(atan2(p[0]-s.x,p[1]-s.z)-s.yaw);pas(n_(-w*2),-.8)}return heb('kl_zaad')},
   hoge_richel(){const q=R.bronnen.find(q=>q.id==='kl_mos');if(!q)return heb('kl_mos');doel(q.x,q.y,q.z);wacht(3,()=>s.op);return pluk('kl_mos')},
-  bodem(){if(!zweefvan(2))return 0;const q=R.bronnen.find(q=>q.id==='kl_laag');doel(q.x,q.y,q.z);wacht(3,()=>s.op);return pluk('kl_laag')},
+  bodem(){if(!zweefvan(2))return 0;const q=R.bronnen.find(q=>q.id==='kl_laag');doel(q.x,q.y,q.z);wacht(3,()=>s.op);if(s.y<q.y-4){klimop(b.J.kw.map((k,i)=>[i,af(k.b[0],k.b[2])*0+Math.hypot(k.b[0]-q.x,k.b[2]-q.z)+3*abs(k.b[1]-q.y)]).sort((a,c)=>a[1]-c[1])[0][0])}return pluk('kl_laag')},
   klim(){return klimop(naast(s.z,s.y))},
   wandwater(){const q=R.bronnen.find(q=>q.id==='kl_wand');return pluk('kl_wand',60)},
   val(){const q=R.bronnen.find(q=>q.id==='kl_nevel');return pluk('kl_nevel',90)}};
