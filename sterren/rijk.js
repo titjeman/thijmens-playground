@@ -75,6 +75,14 @@ function tik(s, b, dt, n) {
   const k = R.knop_; if (k) { if (b.kt !== k.k) { if (b.kt !== R.kn) R.was = b.kt; R.kn = k.k; Blij.knopTekst(s, k.k, 1); } } else if (R.kn) { if (b.kt === R.kn && R.was) Blij.knopTekst(s, R.was); R.kn = ''; }
 }
 const druk = (s, b) => { const k = b.rijk === R && R?.knop_; if (!k) return !!L[b.w]?.druk?.(s, b, R); R.knop_ = null; k.doe(s, b); return true; };
-return {L, dwing, begin, tik, druk, log, fys: (s, b, dt, o) => b.rijk && L[b.w]?.fys?.(s, b, b.rijk, dt, o) || null, cam: (s, b, dt, n) => !!(b.rijk && L[b.w]?.cam?.(s, b, b.rijk, dt, n)), grond: (w, H, M, v) => L[w]?.grond?.(H, M, v) || H, licht: (w, l) => ({...l, ...L[w]?.licht}), get R() { return R; }, get gebeurd() { return gebeurd; }};
+// ---- de werelden bij rustige sterren. Elk bestand meldt zijn eigen wereld; welke ster welke wereld krijgt ligt vast (de hoogste trekking wint, dus een wereld erbij verschuift alleen sterren naar die nieuwe)
+const STER = {}, trek = (h, id) => { let x = h * 2654435761 >>> 0; for (const c of id) x = Math.imul(x ^ c.charCodeAt(0), 0x5bd1e995) >>> 0; x = Math.imul(x ^ x >>> 15, 0x85ebca6b) >>> 0; return (x ^ x >>> 13) >>> 0; };
+// o = {n: [naam nl, en], doet: [wat je er doet nl, en], score: [tekst bij een record met {n}], gave, buit, kl, sterren: [hip, ...] die altijd deze wereld hebben, W: extra voor BlijWereld.L}
+function sterwereld(id, o) {
+  STER[id] = o; Object.assign(BT.N, {['bl_' + id]: o.doet, ['blw_' + id]: o.score || ['{n} punten', '{n} points'], ['wn_' + id]: o.n}); Blij.GAVE[id] = o.gave || 'plein'; Blij.BUIT[id] = o.buit || {koolstof: 5, zuurstof: 3};
+  const zet = s => { const [x, z, a = 0] = o.start || [4, 4, 0]; s.x = x; s.z = z; s.y = s.cy = s.H(x, z); s.yaw = s.draai = s.dr0 = a; s.wx = s.wz = s.vy = 0; s.op = true; s.hop = s.sp = false; s.pit = .1; };
+  BlijWereld.L[id] = {k: 'lied', kl: o.kl || [0xffd070], hemi: 1, begin(s, b) { zet(s); }, opnieuw: zet, tik() {}, doel: () => null, score: (s, b) => b.best || 0, druk(s) { if (Stappen.wil(s)) { Stappen.spring(s); Klank.stap(1); } }, altijd: 1, ...o.W}; }
+function sterVan(p) { const h = p?.hip || 1, l = Object.keys(STER); let m = null, best = -1; for (const id of l) { if (STER[id].sterren?.includes(h)) return id; const t = trek(h, id); if (t > best) { best = t; m = id; } } return m; }
+return {STER, sterwereld, sterVan, L, dwing, begin, tik, druk, log, fys: (s, b, dt, o) => b.rijk && L[b.w]?.fys?.(s, b, b.rijk, dt, o) || null, cam: (s, b, dt, n) => !!(b.rijk && L[b.w]?.cam?.(s, b, b.rijk, dt, n)), grond: (w, H, M, v) => L[w]?.grond?.(H, M, v) || H, licht: (w, l, p) => { const q = L[w]?.licht; return {...l, ...(typeof q === 'function' ? q(p, l) : q)}; }, get R() { return R; }, get gebeurd() { return gebeurd; }};
 })();
 window.Rijk = Rijk;

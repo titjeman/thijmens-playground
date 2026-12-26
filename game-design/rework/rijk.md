@@ -67,3 +67,14 @@ Rijk.L.spuit = {kansen: {geiserspel: {p: .5, na: 3, eerst: 1}, walvis: {p: .3}, 
 ## Na de hoofdactiviteit
 `b.rijk` is R van deze landing (`b.R` was al van Bennu). Het feest duurt ruim vier tellen, daarna is het weer `b.fase = 'vrij'`. Werelden zonder `Rijk.L[w]` werken nog zoals vroeger: het spel begint meteen en daarna staat linksboven een knop om het nog eens te doen.
 Testen: `python3 sterren-dev/rijktest.py`.
+
+## Een wereld bij rustige sterren: Rijk.sterwereld
+```js
+Rijk.sterwereld('diep', {n: ['Ondergronds', 'Underground'], doet: ['Afdalen in het donker', 'Climb down into the dark'], score: ['{n} m diep', '{n} m deep'],
+  gave: 'plein', buit: {ijs: 4}, kl: [0x7fe0ff], start: [x, z, kijkrichting], sterren: [hip die altijd deze wereld heeft], W: {fys, druk, tik, cam, pose, vrij}});
+Rijk.L.diep = {licht: (p, sc) => ({lo, hi, ga, gb, mk, mist, zk, bodem, geenhorizon: 1}), grond: (H, M) => (x, z) => hoogte, kansen, begin(s, b, R) {}, tik(...) {}, plekken: []};
+```
+- `b.w` is de naam van de wereld, dus monsters krijgen `w: 'diep'`. Een nieuwe wereld meldt zichzelf; `Rijk.sterVan(p)` verdeelt de sterren vast per ster (`hip`). Alfa Centauri is de jungle.
+- `licht` mag een functie zijn: `(p, sc)`. Nieuw daarin: `bodem` (de grondsoort, zelfde velden als `WERELD_` in grond.js: `{a, b, sa, sb, n, kb, waar, st: [], kr, vul}`; `st: []` = geen losse rotsen) en `geenhorizon: 1`.
+- `W` komt boven op een kale wereld waarin je gewoon loopt en springt. Naam op de onderzoekstafel: `n`.
+- Oude `lied`-monsters blijven bestaan voor wie ze al heeft.
