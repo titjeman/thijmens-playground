@@ -148,5 +148,5 @@ const BN = 230, PER = 12; L.lied = {na() {}, altijd: 1, k: 'lied', kl: [0xff5a6a
     if (b.sch) { const y = s.H(s.x, s.z); b.sch.position.set(s.x, y + .05, s.z); b.sch.rotation.y = -1.9; b.sch.visible = s.op; } if (b.fase === 'feest' && random() < dt * 7) { const q = b.F[floor(random() * b.F.length)]; Blij.spat(s, q.x, q.y + q.h, q.z, [0xfffbe0, this.kl[q.n]], 3, {v: .5, op: 1.6, g: -.5, t: 3}); } },
   feest(s, b) { Smid.s.lied = b.mel.slice(-32).map(i => (b.Fa || b.F)[i].n).join(''); b.speel = b.mel.length ? {l: b.mel.slice(-24), i: 0, t: 1.1} : null; for (const q of b.F) { q.wil = 1; (b.levend ??= new Set).add(q); } }, score: (s, b) => b.best,
   doel(s, b) { if (b.rijk) return null; let m = null, md = 1e9; for (const q of b.F) if (!q.wil) { const d = abs(hypot(q.x - s.x, q.z - s.z) - 5) + 2.5 * abs(hoek(atan2(q.x - s.x, q.z - s.z) - s.yaw)); if (d < md) { md = d; m = q; } } return m && [m.x, m.y + m.h + 1.2, m.z]; }};
-return {L, H, zetT: q => { T = q; }, cx, KLIF};
+return {L, H, get T() { return T; }, zetT: q => { T = q; }, cx, KLIF};
 })();

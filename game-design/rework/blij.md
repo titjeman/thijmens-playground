@@ -43,3 +43,10 @@ Plekken staan in `E` en `C` bovenaan elk deel; verplaatsen doe je daar, de rest 
 - Twee lagen (grot onder dak, boog boven land): `s.H` kijkt naar hoe hoog je bent (`E.op`, `C.op`). Binnen houdt `cam` de camera in de grot.
 - Moeilijkheid: `GH` (geisers), `TS` (tuin), en de drietallen in `zwerver`.
 - Testen: `sterren-dev/ijsbot.py` speelt alles uit, `ijsbot.py <app> spel` meet hoe vaak een spelletje lukt. `ijsweg.js` wijst de bot van `rijktest.py` de weg.
+
+## Onder de grond en de nachtvlakte (`rijkdiep.js`, 26 december 2026)
+Sleutels `diep` en `nacht`; `STERWERELD(p)` (rots) zegt welke ster welke krijgt.
+- **diep:** het land boven is een gewoon veld met een gat. Het stelsel eronder is een eigen huid uit `hol(x, z)`: vloer en plafond per plek, uit `ZAAL` (zalen) en `GANG` (gangen). `wissel` tekent alleen boven of beneden. Kleur, mist (`zw`) en gloed horen bij de zaal. Bewegen: `Q.fys` (touw, drijven), kruipen gaat vanzelf waar het laag is. Lamp: `M.sp`, met schaduw. Tests: `window.DIEP`.
+- **nacht:** `M.U` is het licht dat jij maakt: `tr` is je spoor (beeldje van 256 bij 256 over het land), `pu` acht golven. `nachtMat` laat een plant daarop reageren, de grond doet het zelf. `golf(s, b, x, z, kracht)` en `spoor(M, x, z, straal, kracht)`. Tests: `window.NACHT`.
+- Bewaard over bezoeken heen: tien tekeningen op de wand (diep) en twaalf zaden die een ster worden (nacht).
+- Testen: `python3 sterren-dev/ijsbot.py sterren diep,nacht` speelt alles uit; `... spel:vloed` en `... spel:loper` meten de spelletjes. De bot van `rijktest.py` kent de weg in de grotten niet.
