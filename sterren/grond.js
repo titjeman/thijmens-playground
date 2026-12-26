@@ -48,8 +48,8 @@ const SOORT = {
   ijs() { const w = wolk(4, 5, 91), f = wolk(24, 5, 95), a = cellen(3, 93, w, 1.2), c = cellen(8, 96, w, 1.3), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .62 + .16 * w[i] + .14 * f[i] + .05 * a.id[i] - .5 * exp(-a.rand[i] * 60) + .12 * exp(-(((a.rand[i] - .07) / .03) ** 2)) - .2 * exp(-c.rand[i] * 42) * stap(.45, .62, w[i]); return h; },
   // gegroefd ijs: evenwijdige ruggen
   groef() { const w = wolk(3, 4, 101), f = wolk(32, 4, 105), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = y / N * 11 + (w[i] - .5) * 2.2, s = abs(p - floor(p) - .5) * 2, q = y / N * 34 + (w[i] - .5) * 4; h[i] = .26 * s ** 1.4 * (.35 + w[i]) + .05 * (.5 + .5 * sin(q * 2 * PI)) + .34 * f[i] + .3 * w[i]; } rondjes(h, 90, 3, 18, 107, kuil(1.4)); return h; },
-  // poedersneeuw, aangeblazen in zachte tongen
-  sneeuw() { const w = wolk(4, 4, 111), f = wolk(90, 3, 115), r = wolk(12, 3, 117), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = (x + y * 2) / N * 5 + (w[i] - .5) * 6; h[i] = .42 * w[i] + .2 * gl(p - floor(p)) * r[i] + .14 * f[i] + .2 * r[i]; } return h; },
+  // poedersneeuw: zachte bulten en korrels. Zonder harde lijnen, anders lijkt het op houtnerf
+  sneeuw() { const w = wolk(4, 4, 111), f = wolk(90, 3, 115), r = wolk(12, 3, 117), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = (x + y * 2) / N * 5 + (w[i] - .5) * 6; h[i] = .4 * w[i] + .26 * r[i] + .24 * f[i] + .06 * sin(p * 6.283 + r[i] * 5) * r[i]; } return h; },
   // stikstofijs: bolle veelhoeken met een geul ertussen
   veelhoek() { const w = wolk(6, 4, 121), f = wolk(32, 4, 125), c = cellen(5, 123, w, .5), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .3 + .45 * stap(0, .5, c.rand[i]) + .1 * f[i] + .06 * w[i] - .25 * exp(-c.rand[i] * 30) + .1 * exp(-(((c.rand[i] - .1) / .04) ** 2)); rondjes(h, 160, 2, 7, 127, kuil(1.4)); return h; },
 };
