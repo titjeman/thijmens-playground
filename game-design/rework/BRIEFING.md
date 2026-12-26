@@ -103,3 +103,7 @@ Processen stoppen alleen op eigen proces-id. Een browser tegelijk, via `beurt`. 
 - **Beloning past erbij:** het bijzondere monster of de gave krijg je hier, niet voor niks.
 - Dit is geen valse haast: geen aftelklok op het scherm en niets dat verloopt buiten het spel.
 De tien minuten moeten dus uit het verkennen zelf komen, ook als er die keer geen spel is.
+
+## Sterrenstelsels (26 december 2026, 11:39)
+Woorden van Thijmen bij een foto (`/tmp/foto/stelsel26.jpg`, reis "Naar Driehoekstelsel" met een kaart over planetoide Apophis): "Ik wou naar een sterrenstelsel maar ik kreeg weer deze rondvlucht die ik niet lijp vind, verzin evt iets voor sterrenstelsels wat wel interessant kan zijn, let op, maak het vooral echt heel mooi."
+Richting: geen rondvlucht met kaarten. Kies je een sterrenstelsel, dan ga je er echt heen. Eerst kort (hooguit 15 tellen, altijd over te slaan) de Melkweg uit en achterom kijken, dan de leegte, dan ligt het stelsel voor je. Daarna vlieg je zelf met je vinger door de armen, het stof en langs de kern, en vind je wat daar echt is.
