@@ -1,5 +1,7 @@
 # Blije werelden (25 december 2026)
 
+**26 december 2026:** de rijke werelden vervangen een deel hiervan. Het spel is verstopt, na het feest blijf je buiten, geen stoet dieren meer. Zie `rijk.md`.
+
 **Oordeel:** ja, maar alleen als je er iets doet wat nergens anders kan en je basis iets krijgt wat nergens anders vandaan komt. Vier werelden heetten al lief, maar je liep er rond en pakte iets op, net als op de enge. Meer kleur alleen lost dat niet op.
 
 | Wereld | Echt | Wat je doet | Wat je basis krijgt | Dier (verzonnen) | Licht en geluid | Beter worden |
