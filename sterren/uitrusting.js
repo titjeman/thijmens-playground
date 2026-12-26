@@ -33,8 +33,9 @@ const draag = k => { Smid.s.pakset = heeftSet(k) && Smid.s.pakset !== k ? k : ''
 // ---- kennis: verdiend door te ontdekken, uitgegeven aan nieuwe mogelijkheden
 const ONTWIKKEL = {seismo: {n: 6, k: {silicium: 6}}, weer: {n: 10, k: {silicium: 6, ijzer: 8}}, drone: {n: 18, k: {titaan: 5, plaat: 4}}, cabine: {n: 24, k: {plaat: 10, glas: 6}, eis: 'garage'}, autofix: {n: 32, k: {titaan: 8, goud: 2}}, kijker: {n: 14, k: {glas: 4, koolstof: 8}}};
 const heeft = k => !!Smid.s.ut?.[k], kennis = () => +Smid.s.kn || 0, geefKennis = n => { if (n > 0) { Smid.s.kn = kennis() + n; Smid.bewaar(); } };
-const kanO = k => !heeft(k) && kennis() >= ONTWIKKEL[k].n && Productie.kan(ONTWIKKEL[k].k) && (!ONTWIKKEL[k].eis || Smid.geb(ONTWIKKEL[k].eis)), open = () => Object.keys(ONTWIKKEL).some(kanO);
-function ontwikkel(k) { if (!kanO(k)) return false; Smid.s.kn = kennis() - ONTWIKKEL[k].n; Productie.betaal(ONTWIKKEL[k].k); ob('ut')[k] = 1; Smid.bewaar(); return true; }
+const kostO = k => Math.ceil(ONTWIKKEL[k].n * (window.Monster ? Monster.korting() : 1)); // een monster kan de volgende goedkoper maken
+const kanO = k => !heeft(k) && kennis() >= kostO(k) && Productie.kan(ONTWIKKEL[k].k) && (!ONTWIKKEL[k].eis || Smid.geb(ONTWIKKEL[k].eis)), open = () => Object.keys(ONTWIKKEL).some(kanO);
+function ontwikkel(k) { if (!kanO(k)) return false; Smid.s.kn = kennis() - kostO(k); window.Monster?.kortingOp(); Productie.betaal(ONTWIKKEL[k].k); ob('ut')[k] = 1; Smid.bewaar(); return true; }
 const WAARDE = [1, 2, 4, 7, 12];
 // hoeveel kennis deze landing opleverde: nieuwe soorten, bijzondere stukken, plekken en kernen
 function oogst(s, tas) { let n = s.ov?.kennis || 0; for (const id of Object.keys(Smid.s.min || {})) if (!s.ken0.has(id)) n += WAARDE[Mineralen.raar(id)]; for (const id in tas) if (s.ken0.has(id) && Mineralen.raar(id) > 1) n += Mineralen.raar(id) - 1; const e = s.ex; if (e) n += 3 * (e.fase === 5 ? e.Z.kr.length : e.nr || 0); return n * (Doelen.zwaar() ? 2 : 1); }
@@ -59,5 +60,5 @@ function doe(s, q) {
   else if (q.id === 'spoor') { q.weg = true; if (q.ding) q.g.remove(q.ding); if (q.straal) q.straal.visible = false; s.buk = 1; s.bij = null; Klank.klaar('vondst'); Nest.pak(s); Wereldplek.laat(s, 'nest', q.x, q.z); Jagers.nestGepakt(s, s.ex); }
 }
 const meeT = s => { const l = Object.entries(s.ov?.v || {}).filter(e => e[1] > 0); return `<p class="uitz">${t_('meeT')}: ${l.map(([k, n]) => `${n}× ${t_('vr_' + k).toLowerCase()}`).join(', ')}.</p>`; };
-return {sleutel, meeT, VOORRAAD, SETS, ONTWIKKEL, teken, vakken, keus, vol, kosten, kanErbij, erbij, eraf, pakIn, mee, terug, set, heeftSet, maakSet, draag, heeft, kennis, geefKennis, kanO, open, ontwikkel, oogst, heel, zetHeel, herstelK, herstel, laatLiggen, grafVan, graf, zetKist, inLander, naam, knop, doe};
+return {sleutel, meeT, VOORRAAD, SETS, ONTWIKKEL, teken, vakken, keus, vol, kosten, kanErbij, erbij, eraf, pakIn, mee, terug, set, heeftSet, maakSet, draag, heeft, kennis, geefKennis, kostO, kanO, open, ontwikkel, oogst, heel, zetHeel, herstelK, herstel, laatLiggen, grafVan, graf, zetKist, inLander, naam, knop, doe};
 })();

@@ -32,6 +32,8 @@ Rijk.L.spuit = {
 - `R.bron(id, x, y, z, {hoe, r, t, kan(s), ding, wat(s, q), kn, licht})`. `hoe`: `raak`, `schep` (laag erboven), `stil` (stilstaan), `tik` (knop, `kn` is `pluk|schep|kijk|raak|vang`), `zelf` (dan roep je `R.pluk(id)`). `ding` krimpt weg als je hem hebt.
 - `R.plek({id, x, z, r, y, hoog, doe(s, q, nieuw)})`, `R.gezien(id)` (bewaart en zegt of het al bekend was), `R.isGezien(id)`.
 - `R.licht(x, y, z, kleur, sterkte)` zachte lichtvlek (hooguit 96), `R.lichtNaar(i, x, y, z)`, `R.lok(x, y, z, kleur, {h})` lokt van ver.
+- `R.reeks(id, [{x, y, z, r, kl}], {r, kl, op(i, p), klaar(s)})`: punten om allemaal aan te raken, elk een toon hoger.
+- `R.water(x, y, z, hoek => straal, kleur, {diep, glans, gloed})`: een meer of poel met rimpels. `R.waterM()` alleen het materiaal.
 - `R.knop(k, doe)`: elke tel opnieuw zeggen zolang de knop iets anders moet doen. Tekst is `BT.N['blk_' + k]`.
 - `R.dicht(sleutel)`: is het geheim nog dicht. `R.zegt(x, y, z, kleur, n)`: vonken met een paar tonen.
 
@@ -41,7 +43,7 @@ R.groep({dier: 'neusje', n: 3, x: 40, z: 10, r: 6, bezigheid: 'baden', kleuren: 
   grond: (x, z) => hoogte, schuw: 4.5, ver: 95, stof: 0xbfe6ff, laat: 'ijs_veertje', kijktijd: 6});
 ```
 - `dier`: `wapper` (vliegt), `glijbuik`, `stuiter`, `neusje`, `slakje`, `toeter`. Eigen dieren: voeg een vorm toe aan `VORM` in `blijdier.js`, plus `VOET` (hoogte van het midden) en zo nodig `LUCHT` (vliegt).
-- `bezigheid`: `eten`, `slapen`, `graven`, `baden`, `spelen` (achter elkaar aan), `trekken` (geef `route: [[x, z], ...]`), `zorgen` (de eerste is de ouder, de rest jongen), `cirkelen` (vliegers, `hoog` is de hoogte).
+- `bezigheid`: `eten`, `slapen`, `graven`, `baden`, `spelen` (achter elkaar aan), `trekken` (geef `route: [[x, z], ...]`), `zorgen` (de eerste is de ouder, de rest jongen), `cirkelen` (vliegers, `hoog` is de hoogte). `tempo`: hoe snel een trekkend groepje gaat.
 - Vanzelf geregeld: op 13 m kijken ze even op en gaan verder, binnen `schuw` meter lopen ze weg en komen ze terug, en hooguit één tegelijk komt kort kijken als je stil blijft staan. Voorbij `ver` meter tekent het niets.
 - Stil kijken (binnen `r + 14` m, `kijktijd` tellen): `laat` legt een monster neer, `beloning(s, G)` doet iets eigens.
 - Kost 3 opdrachten per groepje in beeld. Houd het bij 3 of 4 groepjes van 2 tot 5, en zet er niet meer dan 2 of 3 dieren in zicht van de landing.
