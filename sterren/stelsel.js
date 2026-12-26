@@ -61,14 +61,14 @@ const L = {
   M33: {n: 2, p: 33, s: 1.3, v: .95, k: .05, kk: .75, hy: .42, ho: .3, st: .75, g: 1.5, jl: 1.35, dik: .03, oud: [1, .82, .62], jong: [.5, .72, 1], kijk: [48, 62, 1], z: 3.1, d: [['kraam', .6, 2.35, 0, 1.75], ['gat', .3, .5, .02], ['bol', .78, 4.3, .2], ['puls', .42, 5.4, .01]]},
   M31: {n: 2, p: 9.5, s: 1.5, v: .42, k: .17, kk: 1.25, hy: .5, ho: .36, st: 1.35, r: [.6, .1, .55], g: .55, jl: .85, dik: .022, oud: [1, .83, .6], jong: [.55, .72, 1], kijk: [21, 68, 1.05], z: 8.4, d: [['gat', 0, 0, 0], ['kraam', .56, 3.8, 0], ['sn', .12, 1.2, .03], ['bol', .8, 1.75, .26], ['puls', .72, 5.2, .01]], buur: [[-62, 14, 34, 7, [1, .86, .66]], [52, -17, -46, 9, [1, .86, .68]]]},
   M51: {n: 2, p: 19, s: 2.6, v: .2, k: .085, kk: 1.1, hy: .5, ho: .32, st: 1.25, g: 1.5, jl: 1.3, dik: .022, oud: [1, .84, .6], jong: [.45, .67, 1], kijk: [63, 30, 1.12], z: 5.7, d: [['gat', 0, 0, 0], ['bots', 1.1, 1.22, -.03], ['kraam', .5, 4.45, 0], ['sn', .62, 2.9, .01]], buur: [[37, -3, 103, 15, [1, .8, .55]]]},
-  M104: {n: 0, p: 80, s: 1, v: .1, k: .3, kk: 1.1, hy: .8, ho: .5, st: .9, r: [.84, .1, .35], sr: 1, g: .25, jl: .3, dik: .014, oud: [1, .87, .68], jong: [.85, .85, .9], halo: 2.1, kijk: [8, 74, 1.05], z: 1.7, d: [['gat', 0, 0, 0], ['bol', .55, 1.1, .34], ['kraam', .84, 5.2, 0]]},
+  M104: {n: 0, p: 80, s: 1, v: .1, k: .3, kk: 1.1, hy: .8, ho: .5, st: .9, r: [.84, .1, .35], sr: 1, g: .25, jl: .3, dik: .014, oud: [1, .87, .68], jong: [.85, .85, .9], halo: 2.1, kijk: [5.5, 70, 1.05], z: 1.7, d: [['gat', 0, 0, 0], ['bol', .55, 1.1, .34], ['kraam', .84, 5.2, 0]]},
   M82: {n: 0, p: 80, s: 1, v: .9, k: .13, kk: .9, hy: .34, ho: .4, st: 1.7, g: 1.3, jl: 1, dik: .055, oud: [1, .8, .62], jong: [.72, .82, 1], el: .62, wind: 1, kijk: [9, 60, .95], z: 4.2, d: [['kraam', .16, 1.3, .02], ['sn', .5, 5.9, .02], ['bots', 1.5, 2.2, .1]]},
   LMC: {n: 1, p: 26, s: 1.1, v: 1.3, b: .4, bh: .35, k: .06, kk: .2, hy: .5, ho: .42, st: .5, g: 1.6, jl: 1.15, dik: .04, oud: [1, .88, .74], jong: [.55, .74, 1], mid: [.12, .05], kijk: [54, 34, 1], z: 6.6, d: [['kraam', .46, .55, 0, 1.6], ['sn', .4, .95, .01], ['bol', .8, 3.6, .1], ['bots', 1.3, 4.6, -.2]]},
   SMC: {n: 0, p: 60, s: 1, v: 1.7, b: .52, bh: .1, k: .1, kk: .15, hy: .42, ho: .36, st: .35, g: 1.25, jl: 1.2, dik: .09, oud: [1, .9, .8], jong: [.58, .77, 1], el: .55, mid: [-.1, .06], kijk: [58, 56, .92], z: 2.2, d: [['puls', .2, 3.3, .02], ['kraam', .42, .3, .01], ['bol', .72, 2.1, .16], ['bots', 1.25, 5.6, .1]]},
   Antenne: {n: 2, p: 24, s: 1.6, v: 1.1, k: .12, kk: 1, hy: .5, ho: .36, st: 1.3, g: 1.7, jl: 1.25, dik: .05, oud: [1, .78, .52], jong: [.5, .7, 1], twee: 1, kijk: [58, 40, 1.05], z: 9.3, d: [['bots', .02, 0, .02], ['kraam', .3, 4.9, 0], ['sn', 1.02, 4.05, .1]]},
   Wiel: {n: 9, p: 72, s: 1.6, v: .5, k: .055, kk: 1, hy: .3, ho: .16, st: .35, r: [.84, .085, 1.7], r2: [.2, .05, .8], g: 1.9, jl: .4, dik: .02, oud: [1, .8, .55], jong: [.45, .68, 1], kijk: [46, 58, 1.05], z: 7.7, d: [['bots', 1.32, .9, .06], ['kraam', .84, 3.6, 0], ['sn', .84, 5.7, 0], ['gat', .84, 1.9, 0]], buur: [[82, 8, 104, 8, [1, .82, .6]], [118, 4, 84, 7, [.62, .76, 1]]]},
-  JADES: {n: 0, p: 60, s: 1, v: 2, b: .5, bh: .5, k: .12, kk: .8, hy: .4, ho: .3, st: .15, g: 1.1, jl: 1.7, dik: .16, oud: [.86, .9, 1], jong: [.5, .7, 1], el: .6, kijk: [40, 50, 1], z: 12.4, d: [['kraam', .32, .5, .02], ['sn', .4, 3.5, .06], ['bots', 1.05, 5, .1]]},
-  Leegte: {leeg: 1, kijk: [14, 0, 1], z: 1.3, d: [['kraam', .3, 1.2, .02], ['bots', .5, 4, -.1], ['web', 1.75, 2.6, .25]]},
+  JADES: {n: 0, p: 60, s: 1, v: 2, b: .5, bh: .5, k: .1, kk: .45, hy: .42, ho: .26, st: .15, g: 1.1, jl: 1.35, dik: .16, oud: [.86, .9, 1], jong: [.5, .7, 1], el: .6, kijk: [40, 50, 1], z: 12.4, d: [['kraam', .32, .5, .02], ['sn', .4, 3.5, .06], ['bots', 1.05, 5, .1]]},
+  Leegte: {leeg: 1, kijk: [14, 0, 1], z: 1.3, d: [['kraam', .3, 1.2, .02, .4], ['bots', .5, 4, -.1], ['web', 1.75, 2.6, .25]]},
 };
 const MELK = {n: 4, p: 13, s: 1.7, v: .5, b: .26, bh: .5, k: .1, kk: 1, hy: .5, ho: .36, st: 1, g: 1, jl: 1, dik: .02, oud: [1, .84, .6], jong: [.52, .7, 1], z: 2.6};
 const id = o => o?.id?.startsWith('d:') ? o.id.slice(2) : '', kan = o => !!L[id(o)] && !!BT.N;
@@ -98,7 +98,7 @@ function stijl() {
 const RU = `precision highp float;
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+1.),f.x),f.y),f.z);}
-float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n3(p);p=p*2.03+7.1;a*=.5;}return s*1.03;}
+float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n3(p);p=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64)*p*2.03+7.1;a*=.5;}return s*1.03;}
 `, VV = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 // zacht optellen: hoe lichter het al is, hoe minder erbij. Zo brandt een kern nooit uit tot een witte vlek
 const ZACHT = () => ({transparent: true, depthWrite: false, depthTest: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneMinusDstColorFactor, blendDst: T.OneFactor});
@@ -111,15 +111,15 @@ function bak(frag, u, w, h = w, mip = true) {
 }
 const SCHIJF = `varying vec2 v;uniform float N,P,S,V,B,H,K,KK,Y,O,D,G,Z,E,J,Q;uniform vec3 R,R2;uniform vec2 M;
 void main(){vec2 q=(v*2.-1.)*1.12;q.y/=E;float r0=length(q);vec2 w=vec2(fb(vec3(q*2.3,Z)),fb(vec3(q*2.3+9.,Z+4.)))-.5;vec2 k=q+w*V*.42;float r=length(k),lr=log(max(r,.02)),f=atan(k.y,k.x)-lr*P;
-float fil=fb(vec3(cos(f)*5.,sin(f)*5.,lr*4.+Z)),fijn=fb(vec3(q*8.,Z+3.)),korr=fb(vec3(q*21.,Z+7.));
+float fil=fb(vec3(cos(f)*5.,sin(f)*5.,lr*4.+Z)),fijn=fb(vec3(q*8.,Z+3.)),korr=fb(vec3(q*31.,Z+7.));
 float arm=N>.5?pow(.5+.5*cos(N*f+(fijn-.5)*1.6),S):.55,rand=smoothstep(1.02,.7,r+(fijn-.5)*.3),env=rand*exp(-r/Y);
 float j=env*(arm*(.12+2.1*smoothstep(.36,.74,mix(fijn,fil,.45)))+V*.75*smoothstep(.5,.74,fijn))*smoothstep(K*.5,K*1.9,r)*1.5;
 float ri=R.z*exp(-pow((r-R.x)/R.y,2.))*(.12+1.7*smoothstep(.35,.72,fijn))+R2.z*exp(-pow((r-R2.x)/R2.y,2.))*(.3+fijn);j+=ri*.75;
 vec2 b=mat2(cos(H),sin(H),-sin(H),cos(H))*(q-M+w*.1);float balk=B>0.?exp(-pow(abs(b.x)/B,3.)-pow(abs(b.y)/(B*.3),2.)):0.;
 float o=exp(-r0/O)*.62*smoothstep(1.05,.6,r0)+KK*exp(-r0/K*1.9)*.9+balk*.5;
 float laan=N>.5?pow(.5+.5*cos(N*f+.95+(fil-.5)*2.),S*1.8+1.):.35,dr=smoothstep(.47,.66,fil)*.75+smoothstep(.55,.64,fb(vec3(cos(f)*11.,sin(f)*11.,lr*8.+Z+2.)))*.55;
-float d=D*(laan*(.35+1.3*smoothstep(.34,.62,fil))+dr*.55)*smoothstep(.02,.15,r)*smoothstep(1.05,.55,r);d+=Q*3.2*exp(-pow((r0-R.x)/(R.y*.8),2.))*(.45+fil);
-float ro=G*(env*1.5+ri*.5)*smoothstep(K*.7,K*2.,r)*(.25+arm)*smoothstep(.57,.7,korr)*smoothstep(.4,.6,fijn);
+float d=D*(laan*(.35+1.3*smoothstep(.34,.62,fil))+dr*.55*(1.-.9*min(1.,balk*2.)))*smoothstep(.02,.15,r)*smoothstep(1.05,.55,r);d+=Q*3.2*exp(-pow((r0-R.x)/(R.y*.8),2.))*(.45+fil);
+float ro=G*(env*1.5+ri*.5)*smoothstep(K*.7,K*2.,r)*(.25+arm)*(smoothstep(.56,.8,korr)*1.25+.12*smoothstep(.5,.75,fijn))*smoothstep(.42,.68,fijn);
 gl_FragColor=vec4(min(o,1.),min(j*J*.62,1.),min(ro*1.5,1.),exp(-d*1.15));}`;
 // vlekken, stralen en ringen: acht vakjes in één plaatje
 const VLEK = `varying vec2 v;void main(){vec2 g=v*vec2(4.,2.),c=floor(g),p=(fract(g)-.5)*2.;float i=c.x+c.y*4.,r=length(p),a=0.;
@@ -150,11 +150,11 @@ if(k.a<.003){gl_Position=vec4(2.,2.,2.,1.);return;}vec2 q=position.xy;float s=si
 }
 const vlak = (tex, w, h, o = {}) => { const m = new T.ShaderMaterial({...(o.zacht ? ZACHT() : OVER()), uniforms: {tx: {value: tex}, L: {value: 1}}, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'precision mediump float;varying vec2 v;uniform sampler2D tx;uniform float L;void main(){vec4 c=texture2D(tx,v);gl_FragColor=vec4(c.rgb*L,c.a);}'}), q = new T.Mesh(new T.PlaneGeometry(w, h), m); q.frustumCulled = false; q.renderOrder = o.orde ?? 0; q.L = m.uniforms.L; return q; };
 // verre stelsels: scheve vlekjes op een grote bol om je heen
-function verte(n = 620, licht = 1) {
-  const P = new Float32Array(n * 3), K = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const v = new T.Vector3().randomDirection(), h = pow(random(), 5); P.set([v.x * 3000, v.y * 3000, v.z * 3000], i * 3); const f = (.16 + .7 * h) * licht, k = random(); K.set([...(k < .55 ? [f, f * .8, f * .6] : k < .85 ? [f * .75, f * .85, f] : [f, f * .62, f * .45]), 2.2 + 11 * h * random() + random() * 2], i * 4); }
+function verte(n = 1100, licht = 1) {
+  const P = new Float32Array(n * 3), K = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const v = new T.Vector3().randomDirection(), h = pow(random(), 4); P.set([v.x * 3000, v.y * 3000, v.z * 3000], i * 3); const f = (.42 + .6 * h) * licht, k = random(); K.set([...(k < .55 ? [f, f * .8, f * .6] : k < .85 ? [f * .75, f * .85, f] : [f, f * .62, f * .45]), 3.5 + 26 * h * random() + random() * 3], i * 4); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('kl', new T.BufferAttribute(K, 4));
   const m = new T.ShaderMaterial({...ZACHT(), uniforms: {u: st.u}, vertexShader: 'attribute vec4 kl;varying vec3 c;varying vec3 e;uniform vec4 u;void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_Position.z=gl_Position.w*.999;c=kl.rgb;float h=fract(sin(dot(position,vec3(12.9,78.2,37.7)))*43758.5);e=vec3(cos(h*6.28),sin(h*6.28),1.+3.5*fract(h*91.));gl_PointSize=kl.a*u.z*1.5;}', fragmentShader: 'precision mediump float;varying vec3 c,e;void main(){vec2 p=(gl_PointCoord-.5)*2.;p=vec2(dot(p,e.xy),dot(p,vec2(-e.y,e.x))*e.z);float r=dot(p,p);gl_FragColor=vec4(c*(exp(-r*5.)*.55+exp(-r*40.)*.6)*step(r,1.),1.);}'});
-  const q = new T.Points(g, m); q.frustumCulled = false; q.renderOrder = -2; q.onBeforeRender = () => 0; return q;
+  const q = new T.Points(g, m); q.frustumCulled = false; q.renderOrder = -2; return q;
 }
 // een heel stelsel. R straal, n sterren
 function model(d, R, n, o = {}) {
@@ -169,6 +169,7 @@ function model(d, R, n, o = {}) {
   for (let i = 0; i < n; i++) {
     let x, y, z, k, s, f;
     if (i < kern) { const r = -log(1 - random() * .985) * d.k * R * .55 * H, q = new T.Vector3().randomDirection(); x = q.x * r; y = q.y * r * (d.halo ? .8 : .62); z = q.z * r; f = rd(.35, .9); k = random(); k = [f, f * (d.oud[1] - .12 * k), f * (d.oud[2] - .22 * k)]; s = rd(.12, .26); }
+    else if (d.wind && i % 9 === 0) { const h = pow(random(), 1.3) * .85, w = .04 + h * .36, q = floor(random() * 26) * .2417 + ga() * .035; x = cos(q) * w * R; z = sin(q) * w * R; y = (random() < .5 ? 1 : -1) * h * R; f = rd(.3, .9) * (1 - h * .8); k = [f, f * .3, f * .22]; s = rd(.12, .3); }
     else if (i < kern + halo) { const r = R * pow(random(), 1.6) * 1.35, q = new T.Vector3().randomDirection(); x = q.x * r; y = q.y * r * .7; z = q.z * r; f = rd(.15, .5); k = [f, f * .82, f * .62]; s = rd(.14, .3); }
     else {
       const p = pak(som); [x, z] = pl(p); const r = hypot(x, z) / R, u = px[p * 4] + 1, j = px[p * 4 + 1], g = px[p * 4 + 2], w = random() * (u + j * 1.2 + g * .6); y = ga() * d.dik * R * (w < u ? 1 : .5) * (1 + r * .5);
@@ -182,13 +183,13 @@ function model(d, R, n, o = {}) {
   // wolken licht: blauw in de armen, roze waar sterren ontstaan, warm in het midden
   const W = [], nw = o.wolk ?? 210; for (let i = 0; i < nw; i++) { const roze = i % 3 === 2 && c > 0, p = pak(roze ? sr : sj), [x, z] = pl(p), h = ga() * d.dik * R * .5; W.push([x, h, z, ...(roze ? [1, .2, .4, .3] : [d.jong[0] * .75, d.jong[1] * .82, d.jong[2], .17]), (roze ? rd(1.6, 5) : rd(5, 12)) * R / 100, 1 + (i % 4)]); }
   for (let i = 0; i < 18; i++) { const r = d.k * R * random() * 1.5, h = rd(0, 6.28); W.push([cos(h) * r, ga() * d.k * R * .22, sin(h) * r, ...d.oud, .1 * d.kk, d.k * R * rd(.6, 1.3), 1 + i % 4]); }
-  if (d.wind) for (let i = 0; i < 120; i++) { const b = i % 2 ? 1 : -1, h = pow(random(), .8) * .85, w = .05 + h * .34, a = rd(0, 6.28), r = w * (.55 + .45 * random()); W.push([cos(a) * r * R, b * h * R, sin(a) * r * R, 1, .2, .13, .34 * (1 - h * .85), rd(4, 11) * R / 100 * (.6 + h), 1 + i % 4]); }
+  if (d.wind) for (let i = 0; i < 230; i++) { const b = i % 2 ? 1 : -1, h = pow(random(), 1.15) * .8, w = .05 + h * .34, a = rd(0, 6.28), r = w * (.55 + .45 * random()); W.push([cos(a) * r * R, b * h * R, sin(a) * r * R, 1, .2, .13, .24 * pow(1 - h, 1.3), rd(3, 7) * R / 100 * (.7 + h), 1 + i % 4]); }
   G.add(wolken(W, {ver: [R * .35, R * 1.7, d.wind ? .85 : .3], licht: o.licht ?? 1}));
   // de gloed: hart, buitenkant en halo
   const hk = d.oud, B = d.kk; G.add(wolken([[0, 0, 0, ...hk, .5 * B, d.k * R * 1.7, 0], [0, 0, 0, 1, .95, .86, .85 * B, d.k * R * .55, 0], [0, 0, 0, ...hk, d.halo ? .5 : .13, d.halo ? R * .75 : R * .8, 0], [0, 0, 0, .7, .8, 1, .07, R * 1.5, 0], ...(d.halo ? [[0, 0, 0, ...hk, .24, R * 1.25, 0], [0, 0, 0, ...hk, .35, R * .4, 0]] : [])], {orde: 1, nabij: .9, licht: o.licht ?? 1}));
   G.add(punten(P, K, {maat: 1, licht: o.licht ?? 1}));
   // stof: donkere slierten waar je langs vliegt
-  if (d.st > .3 && !o.kaal) { const D = [], nd = d.sr ? 190 : d.wind ? 80 : 110; for (let i = 0; i < nd; i++) { let x, z, h = ga() * d.dik * R * .3; if (d.sr) { const a = (i + random()) / nd * 6.283, r = R * (d.r[0] + ga() * .035); x = cos(a) * r; z = sin(a) * r; } else if (d.wind) { const a = rd(0, 6.28), r = R * pow(random(), .7) * .75; x = cos(a) * r; z = sin(a) * r * .5; h = ga() * .05 * R; } else [x, z] = pl(pak(sd)); D.push([x, h, z, .05, .026, .018, d.sr ? .62 : d.wind ? .5 : .34, (d.sr ? rd(3.5, 7.5) : rd(3, 8)) * R / 100, 1 + i % 4]); }
+  if (d.st > .3 && !o.kaal) { const D = [], nd = d.sr ? 380 : d.wind ? 80 : 110; for (let i = 0; i < nd; i++) { let x, z, h = ga() * d.dik * R * .3; if (d.sr) { const a = (i + random()) / nd * 6.283, r = R * (d.r[0] + ga() * .04); x = cos(a) * r; z = sin(a) * r; h = ga() * R * .0055; } else if (d.wind) { const a = rd(0, 6.28), r = R * pow(random(), .7) * .75; x = cos(a) * r; z = sin(a) * r * .5; h = ga() * .05 * R; } else { let q = 0; do [x, z] = pl(pak(sd)); while (hypot(x, z) < R * d.k * 1.7 && q++ < 20); } D.push([x, h, z, .05, .026, .018, d.sr ? .5 : d.wind ? .5 : .34, (d.sr ? rd(2.6, 5) : rd(3, 8)) * R / 100, 1 + i % 4]); }
     G.add(wolken(D, {donker: 1, orde: 4, ver: d.sr || d.wind ? undefined : [R * .5, R * 1.5, d.kijk?.[0] < 30 ? .8 : 0], voor: d.sr || d.wind ? R : 0})); }
   G.d = d; G.R = R; return G;
 }
@@ -199,15 +200,15 @@ function weg(s) { s?.traverse(o => { o.geometry?.dispose(); if (o.material) [].c
 // ---------------------------------------------------------------- het stelsel met alles erin
 const DR = 100;
 function wereld(g) {
-  const d = L[g], sc = new T.Scene, G = new T.Group; sc.add(verte(d.leeg ? 260 : 620)); sc.add(G);
+  const d = L[g], sc = new T.Scene, G = new T.Group; sc.add(verte(d.leeg ? 220 : 1100)); sc.add(G);
   if (d.twee) { // de Antennes: twee schijven in elkaar, met lange staarten
     const a = model(d, 46, 32000, {ster: 1.9}), b = model({...d, z: 21.7, p: 30, oud: [1, .74, .46]}, 42, 28000, {ster: 1.9}); a.position.set(-21, 3, 4); a.rotation.set(.35, .4, .22); b.position.set(22, -3, -5); b.rotation.set(-.3, 2.2, -.25); G.add(a, b);
-    const n = 15000, P = new Float32Array(n * 3), K = new Float32Array(n * 4), W = []; for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, u = pow(random(), .75), h = u * 2.25, r = 30 + 88 * u, b = (2.2 + 5 * u) * ga() * .75, x = s * (cos(h + .5) * r + 12), z = s * (-sin(h + .5) * r) * .95 + b, y = s * u * u * 22 + ga() * 1.8; P.set([x + b * .6, y, z], i * 3); const f = rd(.3, .85) * (1 - u * .5), j = random() < .45; K.set(j ? [f * .6, f * .77, f, rd(.16, .42)] : [f, f * .84, f * .66, rd(.16, .36)], i * 4); if (i % 190 < 2) W.push([x, y, z, .55, .68, 1, .15 * (1 - u * .5), rd(6, 12), 1 + i % 4]); }
+    const n = 15000, P = new Float32Array(n * 3), K = new Float32Array(n * 4), W = []; for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, u = pow(random(), .75), h = u * 2.25, r = 30 + 88 * u + (2 + 4.5 * u) * ga(), x = s * (cos(h + .5) * r + 12), z = s * (-sin(h + .5) * r) * .95, y = s * u * u * 22 + ga() * 1.8; P.set([x, y, z], i * 3); const f = rd(.3, .85) * (1 - u * .5), j = random() < .45; K.set(j ? [f * .6, f * .77, f, rd(.16, .42)] : [f, f * .84, f * .66, rd(.16, .36)], i * 4); if (i % 190 < 2) W.push([x, y, z, .55, .68, 1, .15 * (1 - u * .5), rd(6, 12), 1 + i % 4]); }
     for (let i = 0; i < 34; i++) W.push([ga() * 13, ga() * 4, ga() * 15, 1, .24, .34, .4, rd(2, 6.5), 1 + i % 4]); G.add(punten(P, K), wolken(W));
   } else if (d.leeg) { // een handvol eenzame stelsels, en heel ver weg de wand
     d.d.forEach(([s], i) => { if (s === 'web') return; const m = model({...L.M33, z: 5 + i * 3.7, v: .7, n: 2, p: 22 + i * 6}, 17, 11000, {fijn: 512, wolk: 50, ster: 1.4, kaal: 1}); m.position.copy(plek(d.d[i])); m.rotation.set(rd(-.6, .6), 0, .5 + i); G.add(m); });
     for (const [x, y, z, r, k] of [[-120, 40, -190, 6, [.6, .76, 1]], [150, -60, -90, 5, [1, .84, .62]], [40, 95, 160, 6, [.65, .78, 1]], [-170, -50, 80, 5, [1, .8, .6]]]) G.add(bolletje([x, y, z], r, k, 500, .8));
-    const n = 14000, P = new Float32Array(n * 3), K = new Float32Array(n * 4), kn = Array.from({length: 46}, () => new T.Vector3().randomDirection().multiplyScalar(rd(560, 900))); for (let i = 0; i < n; i++) { const a = kn[random() * 46 | 0]; let b = null, m = 1e9; for (let j = 0; j < 7; j++) { const q = kn[random() * 46 | 0], e = q.distanceTo(a); if (q !== a && e < m) { m = e; b = q; } } const u = random(), v = a.clone().lerp(b, u * u * .5 + (random() < .5 ? 0 : u * .5)); v.normalize().multiplyScalar(a.length() * (1 - u) + b.length() * u); P.set([v.x + ga() * 13, v.y + ga() * 13, v.z + ga() * 13], i * 3); const f = rd(.25, .8), w = random(); K.set([f * (w < .6 ? 1 : .7), f * .82, f * (w < .6 ? .66 : 1), rd(1, 2.6)], i * 4); } G.add(punten(P, K, {orde: -1}));
+    const n = 14000, P = new Float32Array(n * 3), K = new Float32Array(n * 4), kn = Array.from({length: 46}, () => new T.Vector3().randomDirection().multiplyScalar(rd(560, 900))); for (let i = 0; i < n; i++) { const a = kn[random() * 46 | 0]; let b = null, m = 1e9; for (let j = 0; j < 7; j++) { const q = kn[random() * 46 | 0], e = q.distanceTo(a); if (q !== a && e < m) { m = e; b = q; } } const u = random(), v = a.clone().lerp(b, u * u * .5 + (random() < .5 ? 0 : u * .5)); v.normalize().multiplyScalar(a.length() * (1 - u) + b.length() * u); P.set([v.x + ga() * 13, v.y + ga() * 13, v.z + ga() * 13], i * 3); const f = rd(.25, .8), w = random(); K.set([f * (w < .6 ? 1 : .7), f * .82, f * (w < .6 ? .66 : 1), rd(1.6, 4)], i * 4); } G.add(punten(P, K, {orde: -1}));
   } else G.add(model(d, DR, 78000));
   for (const [x, y, z, r, k] of d.buur || []) G.add(bolletje([x, y, z], r, k, 4200, .9));
   // de dingen om te vinden: licht en kleur, geen bordjes
@@ -322,7 +323,7 @@ async function open(o, app, opt, deel) {
   st.vlek = bak(VLEK, {}, 1024, 512); st.rts.push(st.vlek); await Laden.stap(.55); if (ik !== nr || !st) return;
   st.w = wereld(g); await Laden.stap(.8); if (ik !== nr || !st) return;
   // de Melkweg, met de zon op zijn echte plek: ruim halverwege het hart
-  const mw = new T.Scene, m = model(MELK, DR, 26000, {ster: 1.35, wolk: 130, kaal: 1}); st.zon = new T.Vector3(cos(.95) * 52, .15, sin(.95) * 52); const zg = wolken([[0, 0, 0, 1, .93, .74, 1, .34, 5, .3], [0, 0, 0, 1, .82, .5, .9, .16, 0]], {orde: 7, nabij: .01}); zg.position.copy(st.zon); mw.add(verte(620), m, zg); 
+  const mw = new T.Scene, m = model(MELK, DR, 26000, {ster: 1.35, wolk: 130, kaal: 1}); st.zon = new T.Vector3(cos(.95) * 52, .15, sin(.95) * 52); const zg = wolken([[0, 0, 0, 1, .93, .74, 1, .34, 5, .3], [0, 0, 0, 1, .82, .5, .9, .16, 0]], {orde: 7, nabij: .01}); zg.position.copy(st.zon); mw.add(verte(), m, zg); 
   const nb = 500, np = new Float32Array(nb * 3), nk = new Float32Array(nb * 4); for (let i = 0; i < nb; i++) { const v = new T.Vector3().randomDirection().multiplyScalar(.12 + 2.6 * pow(random(), .8)); np.set([st.zon.x + v.x, st.zon.y + v.y * .7, st.zon.z + v.z], i * 3); const f = rd(.4, 1); nk.set(random() < .5 ? [f * .75, f * .86, f, rd(.004, .013)] : [f, f * .84, f * .6, rd(.004, .012)], i * 4); } mw.add(punten(np, nk, {dichtbij: .05, orde: 6}));
   st.mw = {sc: mw, cam: new T.PerspectiveCamera(58, 1, .004, 6000), zg}; st.sl = sluier();
   maat(); try { mw.children.length && ren.compile(mw, st.mw.cam); ren.compile(st.w.sc, st.w.cam); } catch {} rijtje();
@@ -342,13 +343,14 @@ function stapWeg(dt) {
   const s = st, m = s.mw, t = s.ft, c = m.cam, Z = s.zon; const u = klem(t / 7, 0, 1), e = pow(u, .82), D = .045 * exp(log(265 / .045) * (e * e * (3 - 2 * e) * .55 + e * .45)), k = vloei(.35, .95, u);
   const van = new T.Vector3(.75, .22 + 1.2 * k, .62).normalize(), kijk = Z.clone().multiplyScalar(1 - vloei(.62, 1, u)); c.position.copy(kijk).addScaledVector(van, D); c.up.set(sin(.55 * k), cos(.55 * k), 0); c.lookAt(kijk);
   if (t > 7) { const w = t - 7; c.position.addScaledVector(van, w * w * 9); const h = vloei(.9, 2.6, w) * PI * .96; c.rotateY(h); } m.zg.scale.setScalar(max(1, D * .16)); m.zg.material.uniforms.L.value = 1 - vloei(.75, 1, u) * .35;
+  if (t > 7.4) { m.doel ??= (() => { const q = wolken([[0, 0, 0, .8, .85, 1, .5, 46, 0], [0, 0, 0, 1, .9, .75, .9, 13, 0]], {orde: 7}); m.sc.add(q); return q; })(); const v = new T.Vector3(0, 0, -1500).applyQuaternion(c.quaternion).add(c.position); m.doel.position.copy(v); m.doel.L.value = vloei(7.8, 9, t); }
   if (t > WEG) { s.fase = 'komt'; s.ft = 0; opruimMelk(); }
 }
 function aankomst() { const s = st, [h, r, f] = s.d.kijk, a = s.w.cam.aspect, D = (a < 1 ? 236 : 196) * f, e = h * PI / 180, az = .9; return {p: new T.Vector3(cos(e) * sin(az), sin(e), cos(e) * cos(az)).multiplyScalar(D), rol: a < 1 ? r * PI / 180 : r * .28 * PI / 180}; }
 function kijkNaar(q, p, naar, rol) { const M = new T.Matrix4().lookAt(p, naar, new T.Vector3(0, 1, 0)); q.setFromRotationMatrix(M).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), rol)); }
 function stapKomt() {
   const s = st, u = klem(s.ft / KOM, 0, 1), a = s.aan ??= aankomst(), e = 1 - pow(1 - u, 3.2), c = s.w.cam, D = a.p.length(), ver = D * exp(log(26) * pow(1 - e, 1.35)); c.position.copy(a.p).setLength(ver).applyAxisAngle(new T.Vector3(0, 1, 0), (1 - e) * -.5); kijkNaar(c.quaternion, c.position, new T.Vector3, a.rol * (.6 + .4 * e));
-  if (s.ft > 2.4) $('stnaam')?.classList.remove('weg_'); if (u >= 1) { s.fase = 'vlieg'; s.ft = 0; s.rol = a.rol; s.v = 2; try { Avond.zie('w:' + s.o.id); Avond.aangekomen(s.o, s.opt || {}); } catch {} $('strij').classList.remove('weg_'); tip('stStuur'); }
+  if (s.ft > 2.4) $('stnaam')?.classList.remove('weg_'); if (u >= 1) { s.fase = 'vlieg'; s.ft = 0; s.sluier = 0; s.rol = a.rol; s.v = 2; try { Avond.zie('w:' + s.o.id); Avond.aangekomen(s.o, s.opt || {}); } catch {} $('strij').classList.remove('weg_'); tip('stStuur'); }
 }
 const _v = {};
 function stapVlieg(dt) {
