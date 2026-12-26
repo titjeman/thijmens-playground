@@ -3,7 +3,7 @@
 import subprocess,time,sys,os,shutil,json
 from playwright.sync_api import sync_playwright
 H=os.path.dirname(os.path.abspath(__file__));D=sys.argv[1];DEEL=(sys.argv[2] if len(sys.argv)>2 else 'klif,bak,lied').split(',')
-WAAR={'klif':'x:miranda','bak':'x:bennu','lied':'s:71683'};SL={'klif':'miranda','bak':'bennu','lied':'lied'}
+WAAR={'klif':'x:miranda','bak':'x:bennu','lied':os.environ.get('STER','s:71683')};SL={'klif':'miranda','bak':'bennu','lied':'lied'}
 K=f'/tmp/rt{os.getpid()}';shutil.copytree(D,K);t=open(K+'/veld.js').read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
 open(K+'/veld.js','w').write(t.replace(a,'window.__stap=n=>lus(n);function lus(n){if(!v)return;').replace('ren.render(s.S,s.cam)}','}'))
 P=str(9000+os.getpid()%90);srv=subprocess.Popen(['python3','-m','http.server',P,'-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
