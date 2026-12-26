@@ -45,7 +45,7 @@ const route={
 // jungle: over wortels en takken, slingeren, door de holle boom
 const wp=(x,z)=>RijkBos.wp(x,z);const lijnloop=(pts,o={})=>{for(const p of pts.map(p=>wp(...p)))if(!loop(p[0],p[1],{r:.8,max_:14,...o}))return false;return true};
 route.jungle={
-  moederboom(){loop(...wp(0,18),{r:2.5});loop(...wp(1,33),{r:2});const M=b.J,q=M.weg[0];loop(q[0].x,q[0].z,{r:1.2,max_:30});for(const p of q.slice(1,6))loop(p.x,p.z,{r:.7,max_:8});const a=pluk('ju_hars');for(const p of q.slice(6))loop(p.x,p.z,{r:.7,max_:8});return a&&s.y>12},
+  moederboom(){loop(...wp(0,18),{r:2.5});loop(...wp(1,33),{r:2});const M=b.J,q=M.weg[0];loop(q[0].x+(q[0].x-q[2].x)*.8,q[0].z+(q[0].z-q[2].z)*.8,{r:1.5,max_:30});loop(q[0].x,q[0].z,{r:1.2,max_:30});for(const p of q.slice(1,6))loop(p.x,p.z,{r:.7,max_:8});const a=pluk('ju_hars');for(const p of q.slice(6))loop(p.x,p.z,{r:.7,max_:8});return a&&s.y>12},
   takkenweg(){for(const p of b.J.weg[1])loop(p.x,p.z,{r:.8,max_:8});return pluk('ju_orchi')&&s.y>12},
   uitkijk(){for(const k of[2,3])for(const p of b.J.weg[k])loop(p.x,p.z,{r:.9,max_:9});const ok=druk('kabel',3);wacht(9,()=>!b.kab);wacht(1);return ok&&s.y<-6},
   ketel(){return pluk('ju_ketel')},
@@ -55,7 +55,7 @@ route.jungle={
   holle_reus(){lijnloop([[40,2],[14,38],[20,41]],{r:1.5,max_:40});const a=pluk('ju_mos');lijnloop([[31,67]],{r:1.5});return a},
   wurgvijg(){lijnloop([[24,86],[12,99]],{r:1.5,max_:30});druk('dicht');wacht(2);return true},
   slingeren(){lijnloop([[24,86],[31,68]],{r:2,max_:30});let ok=0;for(const q of b.J.sl.L){for(const k of[1,-1]){loop(q.x+q.dx*8.6*k,q.z+q.dz*8.6*k,{r:1.2,max_:45,als:()=>b.kt==='pakl'});if(b.kt!=='pakl')continue;druk('pakl');const z0=Math.sign((s.x-q.x)*q.dx+(s.z-q.z)*q.dz);for(let i=0;i<500&&b.han;i++){const v=q.om,w=atan2(q.dx,q.dz)+(v<0?PI:0);pas(sin(s.yaw-w),cos(s.yaw-w),q.th*-z0>.62&&v*-z0>.02)}wacht(3,()=>s.op);if(s.y>-4&&Math.sign((s.x-q.x)*q.dx+(s.z-q.z)*q.dz)===-z0)ok++;break}}window.LOS=ok;return ok>=2},
-  roepers(){for(let i=0;i<14;i++){const p=R.reeksen[0].p.filter(p=>!p.aan).sort((a,c)=>af(a.x,a.z)-af(c.x,c.z))[0];if(!p)return true;const noord=(X,Z)=>{const [x,z]=RijkBos.lp(X,Z);return Math.hypot(x-24,z-86)<26||z>70};if(noord(p.x,p.z)&&!noord(s.x,s.z))lijnloop([[14,38],[20,41],[31,67],[24,84]],{r:1.6,max_:40});else if(!noord(p.x,p.z)&&noord(s.x,s.z))lijnloop([[24,84],[31,67],[20,41],[14,38]],{r:1.6,max_:40});loop(p.x,p.z,{r:2.2,max_:45});if(s.y<-4){const k=b.J.kw.slice().sort((a,c)=>af(a.a[0],a.a[2])-af(c.a[0],c.a[2]))[0];loop(k.a[0],k.a[2],{r:1.2,max_:30,als:()=>s.y>-4})}}return !R.reeksen[0].p.some(p=>!p.aan)}};
+  roepers(){wacht(5,()=>s.op);for(let i=0;i<14;i++){const p=R.reeksen[0].p.filter(p=>!p.aan).sort((a,c)=>af(a.x,a.z)-af(c.x,c.z))[0];if(!p)return true;const noord=(X,Z)=>{const [x,z]=RijkBos.lp(X,Z);return Math.hypot(x-24,z-86)<26||z>70};if(noord(p.x,p.z)&&!noord(s.x,s.z))lijnloop([[14,38],[20,41],[31,67],[24,84]],{r:1.6,max_:40});else if(!noord(p.x,p.z)&&noord(s.x,s.z))lijnloop([[24,84],[31,67],[20,41],[14,38]],{r:1.6,max_:40});loop(p.x,p.z,{r:2.2,max_:45});if(s.y<-4){const k=b.J.kw.slice().sort((a,c)=>af(a.a[0],a.a[2])-af(c.a[0],c.a[2]))[0];loop(k.a[0],k.a[2],{r:1.2,max_:30,als:()=>s.y>-4})}}return !R.reeksen[0].p.some(p=>!p.aan)}};
 // kloof: zweven van richel naar richel, klimmen langs wortels
 const doel=(x,y,z,m=60)=>{for(let i=0;i<m*60&&b.zw_;i++){const w=hk(atan2(x-s.x,z-s.z)-s.yaw),d=af(x,z);pas(n_(-w*2),s.y-y>d*.3?1:s.y<y+d*.2?-.6:.1)}return af(x,z)<9&&abs(s.y-y)<5};
 const zweefvan=i=>{const q=b.J.bl[i];loop(q[0],q[2],{r:1.8,max_:40});return druk('bladz',2)};
