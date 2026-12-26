@@ -1,7 +1,7 @@
 // De stand van het project. Na elke ronde bijwerken: status, getest, besluiten, volgende drie.
 // status: niet | gepland | bezig | gebouwd | getest | uitgesteld.  "getest" alleen na een echte test, met bewijs in `bewijs`.
 window.STAND = {
-bijgewerkt: '20 december 2026',
+bijgewerkt: '26 december 2026',
 launch: {
  kop: 'Het spel zelf is af genoeg om te laten zien. Eerst moet jij het een keer op je telefoon spelen.',
  jij: [
@@ -42,6 +42,7 @@ functies: [
  ['Alle werelden meteen open','Verkennen','14 werelden, 6 sterren en 4 gasreuzen vanaf de eerste minuut',1,'','must','getest',0,'Echte tikken: direct naar Europa, niets op slot'],
  ['Lopen, rennen, springen','Verkennen','Op gang komen, langs rotsen glijden, altijd kunnen springen',2,'','must','getest',0,'Meting oud tegen nieuw, zie Stand'],
  ['44 mineralen','Verzamelen','Pakken, bekijken, neerleggen',2,'','must','getest',0,'Rooktest en echte tikken'],
+ ['Feiten op de vondstkaarten nagelopen','Wetenschap','Wat je over een vondst leest, klopt of staat er niet',1,'','must','bezig',2,'26 dec: alle 44 mineraalteksten nagelopen, 8 aangepast (duiven met magnetiet weg, Venera-tijd, herkomst goud, amethist). Rooktest groen, versie 57. Nog te doen: heelal.js en de meetkaarten. Bronnen in BRONNEN.md'],
  ['Zuurstof, temperatuur en brandstof','Keuzes','Een logische reden om terug te gaan',2,'','must','getest',0,'Bot van vier uur kwam nooit vast te zitten (versie 19)'],
  ['Tijgerstrepen, pluimsneeuw, Occator en kraterwand','Verkennen','Vier plekken op Enceladus en Ceres die je van ver herkent',2,'Wereld-ID','must','getest',0,'Beelden bekeken, 0 fouten. Voorheen stonden er 0 van de 4'],
  ['Radioverhaal weghalen','Rust','Geen piepjes of opnames meer om achterna te lopen',1,'','must','getest',0,'Rooktest. Oude opslag blijft werken'],

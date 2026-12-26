@@ -8,7 +8,7 @@ const L = {
   maanbasalt:  {n: 'Maanbasalt', s: 'ijzer', v: 'bel', k: [0x2d2c2e, 0x4b4a4c], t: 'Gestolde lava van ruim drie miljard jaar oud. De donkere vlekken die je vanaf de aarde op de maan ziet, zijn hiervan gemaakt.'},
   ilmeniet:    {n: 'Ilmeniet', s: 'titaan', v: 'platen', k: [0x2c3038, 0x5a6674], m: .8, r: .28, t: 'Zwart en zwaar, met titanium en ijzer erin. Sommige maanvlakten zitten er vol mee. Verhit je het met waterstof, dan komt er ook water vrij.'},
   anorthosiet: {n: 'Anorthosiet', s: 'zuurstof', v: 'blokken', k: [0xc4c2ba, 0x98968f], r: .55, t: 'De lichte delen van de maan. Dit gesteente kwam bovendrijven toen de jonge maan nog een bol vloeibaar gesteente was. Bijna de helft van het gewicht is zuurstof.'},
-  oranjeglas:  {n: 'Oranje maanglas', s: 'silicium', v: 'kogels', k: [0xd8701c, 0x8a3608], r: .12, g: .1, t: 'Glaskraaltjes uit een lavafontein van 3,6 miljard jaar geleden. De bemanning van Apollo 17 vond er in 1972 een oranje streep van en geloofde haar ogen niet.'},
+  oranjeglas:  {n: 'Oranje maanglas', s: 'silicium', v: 'kogels', k: [0xd8701c, 0x8a3608], r: .12, g: .1, t: 'Glaskraaltjes uit een lavafontein van 3,6 miljard jaar geleden. De bemanning van Apollo 17 vond er in 1972 een oranje streep van en riep verbaasd dat er oranje grond lag.'},
   maanijs:     {n: 'Maanijs', s: 'ijs', v: 'vuilijs', k: [0x9fc4d4, 0x5f6a70], r: .18, t: 'Vies ijs uit een krater waar de zon nooit komt. In 2009 liet NASA er een raket inslaan en zag water in de stofwolk.'},
   // mars
   hematiet:    {n: 'Hematietkogels', s: 'ijzer', v: 'kogels', k: [0x4c4548, 0x8a4a34], m: .55, r: .35, t: 'De bijnaam is bosbessen. De rover Opportunity vond ze in 2004 overal. Zulke bolletjes groeien in gesteente waar water doorheen sijpelt.'},
@@ -21,7 +21,7 @@ const L = {
   enstatiet:   {n: 'Enstatiet', s: 'silicium', v: 'naald', k: [0xcfd0c0, 0x8d9078], r: .35, t: 'Een bleek mineraal met veel magnesium. De korst van Mercurius zit er vol mee en bevat juist opvallend weinig ijzer.'},
   meteorijzer: {n: 'Meteorietijzer', s: 'ijzer', v: 'metaal', k: [0x9a9ea3, 0x4a3a30], m: .95, r: .3, t: 'IJzer dat van ver kwam. Snijd je het door en ets je het, dan zie je kruisende lijnen. Die groeien alleen als metaal miljoenen jaren lang afkoelt.'},
   // venus
-  venusbasalt: {n: 'Venusbasalt', s: 'ijzer', v: 'plaatsteen', k: [0x4a3524, 0x6d4c2e], t: 'Platte stenen, gebakken op 465 graden. De Russische Venera-landers fotografeerden ze voordat ze na een uur of twee bezweken.'},
+  venusbasalt: {n: 'Venusbasalt', s: 'ijzer', v: 'plaatsteen', k: [0x4a3524, 0x6d4c2e], t: 'Platte stenen, gebakken op 465 graden. De Russische Venera-landers fotografeerden ze voordat ze bezweken. De taaiste, Venera 13, hield het in 1982 ruim twee uur vol.'},
   anhydriet:   {n: 'Anhydriet', s: 'zuurstof', v: 'blokken', k: [0xc9b79a, 0x9a8260], r: .4, t: 'Gips zonder water. Onderzoekers denken dat het hier ontstaat als zwavelgas uit de lucht reageert met het gesteente.'},
   ventitaan:   {n: 'Titaniet', s: 'titaan', v: 'octa', k: [0x7a5a18, 0x3f2d0e], r: .25, t: 'De Venera-landers maten titanium in het gesteente. In welk mineraal het precies zit, weten we nog niet.'},
   // io
@@ -36,14 +36,14 @@ const L = {
   co2ijs:      {n: 'Koolzuurijs', s: 'koolstof', v: 'vuilijs', k: [0xe6ecec, 0x9aa4a6], r: .3, t: 'Bevroren CO₂. De Webb-telescoop zag in 2023 dat het op Europa uit de oceaan eronder komt. Koolstof is een bouwsteen van leven.'},
   zuurstofijs: {n: 'Bevroren zuurstof', s: 'zuurstof', v: 'kristal', k: [0xc4d6ff, 0x5f7fd8], r: .08, t: 'Zuurstof opgesloten in ijs. Telescopen zagen het in 1995 op Ganymedes. Straling slaat het los uit water.'},
   donkerstof:  {n: 'Donker maanstof', s: 'koolstof', v: 'teer', k: [0x2a2420, 0x463a30], r: .75, t: 'Het ijs van Callisto zit onder een donkere deken. Waarschijnlijk stof van inslagen dat bleef liggen toen het ijs eronder verdampte.'},
-  silica:      {n: 'Silicakorrels', s: 'silicium', v: 'kogels', k: [0xe9eef2, 0xa9c4d4], r: .1, t: 'Piepkleine glaskorrels uit een oceaan. Ze ontstaan alleen waar water heter is dan 90 graden. Op de bodem van Enceladus zijn dus warme bronnen.'},
+  silica:      {n: 'Silicakorrels', s: 'silicium', v: 'kogels', k: [0xe9eef2, 0xa9c4d4], r: .1, t: 'Piepkleine glaskorrels uit een oceaan. Ze ontstaan alleen waar water heter is dan 90 graden. Op de bodem van Enceladus zijn dus waarschijnlijk warme bronnen.'},
   // titan, pluto
   tholine:     {n: 'Tholine', s: 'koolstof', v: 'teer', k: [0x7a3410, 0x2f1206], r: .22, t: 'Kleverig oranjebruin spul dat uit de lucht valt. Zonlicht maakt het van methaan en stikstof. Zoiets kan ook op de jonge aarde zijn gebeurd.'},
   ijskiezel:   {n: 'IJskiezels', s: 'ijs', v: 'kiezels', k: [0xc9a878, 0x8a6a48], r: .35, t: 'Ronde kiezels, maar van ijs zo hard als steen. De sonde Huygens landde er in 2005 tussen. Ze zijn rondgerold door rivieren van vloeibaar methaan.'},
-  stikstofijs: {n: 'Stikstofijs', s: 'vluchtig', v: 'blokken', k: [0xd8dcdc, 0xa4b0b8], r: .14, t: 'Het gas waar wij voor driekwart in ademen, hier bevroren tot een gletsjer. Het is zacht en stroomt langzaam, als tandpasta.'},
+  stikstofijs: {n: 'Stikstofijs', s: 'vluchtig', v: 'blokken', k: [0xd8dcdc, 0xa4b0b8], r: .14, t: 'Het gas waar onze lucht voor driekwart uit bestaat, hier bevroren tot een gletsjer. Het is zacht en stroomt langzaam, als tandpasta.'},
   methaanijs:  {n: 'Methaanijs', s: 'vluchtig', v: 'naald', k: [0xe4c8b4, 0xa87860], r: .22, t: 'Bevroren aardgas. Op Pluto staan er messcherpe richels van, zo hoog als een flatgebouw en hoger.'},
   // planetoiden en kometen
-  kamaciet:    {n: 'IJzernikkel', s: 'ijzer', v: 'metaal', k: [0xb4b8bb, 0x3a3430], m: 1, r: .22, t: 'Puur metaal uit het hart van een mislukte planeet. Lang voordat mensen ijzer konden smelten, maakten ze er al messen en kralen van.'},
+  kamaciet:    {n: 'IJzernikkel', s: 'ijzer', v: 'metaal', k: [0xb4b8bb, 0x3a3430], m: 1, r: .22, t: 'IJzer met wat nikkel, uit het hart van een mislukte planeet. Lang voordat mensen ijzer konden smelten, maakten ze er al messen en kralen van.'},
   pallasiet:   {n: 'Pallasiet', s: 'silicium', v: 'pallas', k: [0xb0b4b8, 0x9ab02a], m: .95, r: .22, t: 'Groene olivijn in een raster van metaal. Waarschijnlijk van de grens tussen de kern en de mantel van een uit elkaar geslagen wereldje.'},
   natteklei:   {n: 'Natte klei', s: 'ijs', v: 'plaatsteen', k: [0x22252a, 0x3c4248], r: .85, t: 'Zwarte klei met water in de kristallen. De sonde OSIRIS-REx bracht in 2023 een potje mee van Bennu. Er zaten ook bouwstenen van eiwitten in.'},
   // kometen en ceres
@@ -52,12 +52,12 @@ const L = {
   // bij sterren: de mineralen bestaan echt, de planeten zijn verzonnen
   sic:         {n: 'Moissaniet', s: 'koolstof', v: 'scherf', k: [0x123a34, 0x2fae8c], r: .05, t: 'Koolstof en silicium, bijna zo hard als diamant. Het ontstaat in de wind van oude reuzensterren. In meteorieten zitten korrels die ouder zijn dan de zon.'},
   korund:      {n: 'Saffier', s: 'zuurstof', v: 'kristal', k: [0x2f58c8, 0x10256a], r: .05, g: .06, t: 'Aluminium en zuurstof, met een spoortje ijzer en titanium voor het blauw. Een van de eerste vaste stoffen die rond een ster ontstaan.'},
-  amethist:    {n: 'Amethist', s: 'silicium', v: 'kristal', k: [0x8a4fd0, 0x3a1a6a], r: .05, g: .06, t: 'Gewoon kwarts met een vleugje ijzer. Straling kleurt het paars. Hoe feller de straling, hoe dieper de kleur.'},
+  amethist:    {n: 'Amethist', s: 'silicium', v: 'kristal', k: [0x8a4fd0, 0x3a1a6a], r: .05, g: .06, t: 'Gewoon kwarts met een vleugje ijzer. Straling kleurt het paars. Verhit je het, dan verdwijnt het paars weer.'},
   rutiel:      {n: 'Rutiel', s: 'titaan', v: 'naald', k: [0x7a1f12, 0xc85a2a], m: .5, r: .18, t: 'Bijna puur titaniumdioxide. Op aarde maken we er witte verf en zonnebrand van.'},
   diamant:     {n: 'Diamant', s: 'koolstof', v: 'octa', k: [0xb9d4e6, 0x6f94b0], r: .02, t: 'Koolstof die flink onder druk heeft gestaan. Er is een verre planeet die misschien voor een groot deel uit diamant en grafiet bestaat.'},
-  magnetiet:   {n: 'Magnetiet', s: 'ijzer', v: 'octa', k: [0x34383e, 0x7a828c], m: .85, r: .25, t: 'Het sterkst magnetische mineraal dat er is. Duiven en sommige bacteriën hebben er korreltjes van in hun lijf om het noorden te vinden.'},
+  magnetiet:   {n: 'Magnetiet', s: 'ijzer', v: 'octa', k: [0x34383e, 0x7a828c], m: .85, r: .25, t: 'Het sterkst magnetische mineraal uit de natuur. Sommige bacteriën maken er een rijtje korreltjes van in hun cel en zwemmen ermee als met een kompas.'},
   kwarts:      {n: 'Kwarts', s: 'zuurstof', v: 'kristal', k: [0xe6eef2, 0xa8c0cc], r: .04, t: 'Silicium en zuurstof. Knijp erin en er ontstaat een beetje stroom. In een horloge trilt er een stukje 32.768 keer per seconde.'},
-  goudader:    {n: 'Goud', s: 'goud', v: 'goud', k: [0xffc02e, 0xe8e4dc], m: 1, r: .18, t: 'Vrijwel al het goud ontstaat als dode sterren botsen. In metaalrijke planetoïden zit er meer van dan in gewone steen. De ring van je oma is dus ouder dan de aarde.'},
+  goudader:    {n: 'Goud', s: 'goud', v: 'goud', k: [0xffc02e, 0xe8e4dc], m: 1, r: .18, t: 'Goud ontstaat alleen bij de heftigste gebeurtenissen in het heelal, zoals botsende neutronensterren. Welke het meeste maakt, weten we nog niet. In metaalrijke planetoïden zit er meer van dan in gewone steen. De ring van je oma is dus ouder dan de aarde.'},
 };
 // welke soort levert deze wereld voor een grondstof, en hoe vaak
 const W = {

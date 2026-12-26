@@ -56,3 +56,24 @@ Geschreven uit algemene kennis op 19 dec 2026 en nog niet per zin nagezocht. De 
 
 **Uit algemene kennis, niet nagezocht:** luchtdichtheid van Titan (ruim vier keer thuis), methaan als raketbrandstof, ammoniumzout als kunstmest, lichtkring door ijskristallen, rots van duizend ton op Bennu (berekend uit 6·10⁻⁵ m/s²: evenveel kracht als 6 kilo thuis).
 **Verzonnen:** alle dieren, de kleuren van geisers, zout en rotsen, de glijbaan en bogen, de ijslens, de zingbloemen en de planeet bij Alfa Centauri. De beweging is sneller dan echt: een val op Miranda of een sprong op Enceladus duurt in het echt veel langer.
+
+## Mineralen (mineralen.js), nagelopen 26 december 2026 door de Feitenchecker
+
+Alle 44 teksten op de vondstkaarten gelezen. Acht zinnen aangepast, de rest klopt volgens algemene kennis.
+Vijf zoekopdrachten gedaan; de pagina's zelf zijn niet geopend (alleen de zoekresultaten gezien), dus deze rij is een eerste controle.
+
+| Wat | Wijziging | Bron |
+|---|---|---|
+| Magnetiet: duiven met magnetiet in hun lijf | Eruit. De ijzerrijke cellen in duivensnavels bleken afweercellen, geen kompas (2012). Bacteriën met magnetietkorrels kloppen wel | ucl.ac.uk, Pigeons' homing skill not down to iron-rich beak cells (april 2012); Treiber e.a., Nature 484 (2012) |
+| Magnetiet: "het sterkst magnetische mineraal dat er is" | Wordt "uit de natuur" | algemene kennis |
+| Venusbasalt: landers bezweken "na een uur of twee" | Venera 13 hield het in 1982 127 minuten vol; de meeste veel korter | guinnessworldrecords.com, Longest time survived on Venus by a spacecraft; Wikipedia, Venera 13 |
+| Goudader: "vrijwel al het goud ontstaat als dode sterren botsen" | Niet vastgesteld: ook uitbarstingen van magnetars en ineenstortende sterren dragen mogelijk bij. Nu: botsende neutronensterren als voorbeeld, welke het meeste maakt weten we nog niet | physicsworld.com, How magnetar flares give birth to gold and platinum (2025); sciencealert.com, Neutron star collisions may not be making much gold after all |
+| Amethist: "hoe feller de straling, hoe dieper de kleur" | Eruit (te stellig). Nu: verhit je het, dan verdwijnt het paars | algemene kennis |
+| Silica op Enceladus: "dus warme bronnen" | Wordt "dus waarschijnlijk", zo staat het ook in het onderzoek (Hsu e.a. 2015) | algemene kennis |
+| Oranje maanglas: bemanning "geloofde haar ogen niet" | Verfraaiing; nu: riep verbaasd dat er oranje grond lag. 3,6 miljard jaar en 1972 blijven | nasa.gov, Apollo Expeditions to the Moon, hoofdstuk 14.6; apod.nasa.gov 23 mei 2001 |
+| Kamaciet: "puur metaal" | Wordt "ijzer met wat nikkel" | algemene kennis |
+| Stikstofijs: "het gas waar wij voor driekwart in ademen" | Wordt "waar onze lucht voor driekwart uit bestaat" | algemene kennis (lucht is 78% stikstof) |
+| Grotkristal: Naica, 12 meter, honderdduizenden jaren | Blijft | nationalgeographic.com, Giant crystal cave mystery solved; Wikipedia, Cave of the Crystals |
+
+**Uit algemene kennis, niet nagezocht (klopt naar beste weten):** de overige 34 teksten, onder meer Opportunity en de bosbessen (2004) en de gipsader (2011), LCROSS (2009), Hubble en zout op Europa (2019), zuurstof op Ganymedes (1995), Huygens (2005), OSIRIS-REx (2023), Rosetta en glycine, kwarts 32.768 trillingen per seconde.
+**Verzonnen (staat zo in de tekst):** klokijs.
