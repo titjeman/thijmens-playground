@@ -32,9 +32,53 @@ function kudde(T_, S, soort, n, kleuren, schaduw = true) {
   for (let i = 0; i < n; i++) { c.set(kleuren[i % kleuren.length]); L.setColorAt(i, c); c.multiplyScalar(.86); V.setColorAt(i * 2, c); V.setColorAt(i * 2 + 1, c); }
   const nul = new T.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < n; i++) { L.setMatrixAt(i, nul); F.setMatrixAt(i, nul); V.setMatrixAt(i * 2, nul); V.setMatrixAt(i * 2 + 1, nul); }
   const plek = Array.from({length: n}, () => ({x: 0, y: -999, z: 0, s: 0, ox: 0, oz: 0, hop: 0}));
-  return {n, soort, kleuren, plek, zet(i, x, y, z, {ry = 0, rx = 0, rz = 0, s = 1, sq = 1, fl = 0} = {}) { const p = plek[i]; p.s = s; x += p.ox; z += p.oz; y += p.hop; p.x = x; p.y = y; p.z = z; if (s <= 0) { L.setMatrixAt(i, nul); F.setMatrixAt(i, nul); V.setMatrixAt(i * 2, nul); V.setMatrixAt(i * 2 + 1, nul); return; } O.position.set(x, y, z); O.rotation.set(rx, ry, rz); const b = 1 / sqrt(max(.3, sq)); O.scale.set(s * b, s * sq, s * b); O.updateMatrix(); L.setMatrixAt(i, O.matrix); F.setMatrixAt(i, O.matrix); for (const k of [1, -1]) { A.position.set(q.as[0] * k, q.as[1], q.as[2]); A.rotation.set(0, 0, k * fl); A.scale.set(k, 1, 1); A.updateMatrix(); A.matrixWorld.multiplyMatrices(O.matrix, A.matrix); V.setMatrixAt(i * 2 + (k < 0), A.matrixWorld); } },
+  return {n, soort, kleuren, plek, zicht(v) { L.visible = F.visible = V.visible = v; }, zet(i, x, y, z, {ry = 0, rx = 0, rz = 0, s = 1, sq = 1, fl = 0} = {}) { const p = plek[i]; p.s = s; x += p.ox; z += p.oz; y += p.hop; p.x = x; p.y = y; p.z = z; if (s <= 0) { L.setMatrixAt(i, nul); F.setMatrixAt(i, nul); V.setMatrixAt(i * 2, nul); V.setMatrixAt(i * 2 + 1, nul); return; } O.position.set(x, y, z); O.rotation.set(rx, ry, rz); const b = 1 / sqrt(max(.3, sq)); O.scale.set(s * b, s * sq, s * b); O.updateMatrix(); L.setMatrixAt(i, O.matrix); F.setMatrixAt(i, O.matrix); for (const k of [1, -1]) { A.position.set(q.as[0] * k, q.as[1], q.as[2]); A.rotation.set(0, 0, k * fl); A.scale.set(k, 1, 1); A.updateMatrix(); A.matrixWorld.multiplyMatrices(O.matrix, A.matrix); V.setMatrixAt(i * 2 + (k < 0), A.matrixWorld); } },
     // je loopt er niet doorheen: een kleine stuitert opzij, een grote houdt je tegen
     bots(S_, dt, R = .5) { let raak = -1; for (let i = 0; i < n; i++) { const p = plek[i]; p.ox *= 1 - min(1, dt * 1.6); p.oz *= 1 - min(1, dt * 1.6); p.vy = (p.vy || 0) - 9 * dt; p.hop = max(0, p.hop + p.vy * dt); if (p.hop <= 0) p.vy = 0; if (p.s <= 0) continue; const dx = p.x - S_.x, dz = p.z - S_.z, d = Math.hypot(dx, dz) || .01, r = p.s * R + .38; if (d > r || abs(p.y - S_.y - .8) > p.s * .6 + 1.1) continue; const u = r - d; if (p.s > 2.2) { S_.x -= dx / d * u; S_.z -= dz / d * u; if (!(p.t > 0)) { p.t = 1; raak = i; } } else { p.ox += dx / d * u; p.oz += dz / d * u; if (p.hop <= 0 && !(p.t > 0)) { p.vy = 3.4; p.hop = .01; p.t = 1; raak = i; } } } for (const p of plek) p.t = max(0, (p.t || 0) - dt); return raak; },
     klaar() { L.instanceMatrix.needsUpdate = F.instanceMatrix.needsUpdate = V.instanceMatrix.needsUpdate = true; }}; }
-return {kudde, klont, gloei, gezicht, zetT: q => { T = q; }};
+// ---------------------------------------------------------------- dieren die hun eigen leven leiden
+// Een groepje woont ergens en is daar bezig. Jij bent bezoek: ze kijken even op, een schuwe loopt weg, heel soms komt er één kort kijken.
+// bezigheid: eten, slapen, graven, baden, spelen, trekken (route), zorgen (jongen), cirkelen (vliegers). Zie game-design/rework/rijk.md
+const naar = (a, b, dt, tau) => a + (b - a) * (1 - Math.exp(-dt / tau)), hoek = a => Math.atan2(sin(a), cos(a)), LUCHT = {wapper: 1}, VOET = {wapper: .3, glijbuik: 0, neusje: .5, slakje: 0, toeter: .58, stuiter: .55}; let bezoek = 0; // er komt er hooguit één tegelijk kijken
+function groep(T_, s, o) {
+  const {dier, n = 3, x, z, r = 6, bezigheid = 'eten', kleuren = [0xffffff], maat = 1, jongen = bezigheid === 'zorgen' ? n - 1 : 0, route, hoog = 9, grond = (a, c) => s.H(a, c), schuw = 4.5, ver = 95, kijktijd = 6, beloning, tempo = 1, stof = 0xffffff} = o, K = kudde(T_, s.S, dier, n, kleuren, false), R = Math.random, vlieg = !!LUCHT[dier];
+  const G = {o, K, x, z, r, kijk: 0, beloond: false, l: Array.from({length: n}, (_, i) => { const a = i / n * 6.28 + 1, d = r * (.3 + .5 * R()), m = i > 0 && i <= jongen ? .52 : 1; return {i, x: x + cos(a) * d, z: z + sin(a) * d, y: null, h: R() * 6.28, m: maat * m, st: 'bezig', t: 1 + R() * 5, op: 3 + R() * 6, v: 0, f: R() * 6}; }), rt: 0, rw: 0};
+  const loop = (a, X, Z, v, dt) => { const dx = X - a.x, dz = Z - a.z, d = Math.hypot(dx, dz); if (d < .35) { a.v = naar(a.v, 0, dt, .12); return true; } a.h += hoek(Math.atan2(dx, dz) - a.h) * min(1, dt * 6); a.v = naar(a.v, min(v, d * 2.4), dt, .25); a.x += sin(a.h) * a.v * dt; a.z += cos(a.h) * a.v * dt; return false; };
+  const plekje = (a, q = r) => { const w = R() * 6.28, d = q * Math.sqrt(R()); a.tx = G.x + cos(w) * d; a.tz = G.z + sin(w) * d; };
+  G.tik = (dt, nu) => {
+    const dA = Math.hypot(s.x - G.x, s.z - G.z), zie = dA < ver + r; if (zie !== G.zie) { G.zie = zie; K.zicht(zie); for (const a of G.l) if (!zie && a.st === 'komt') { a.st = 'bezig'; bezoek = 0; } } if (!zie && bezigheid !== 'trekken') return;
+    const stil = Math.hypot(s.wx || 0, s.wz || 0) < .7 && s.op;
+    // trekken: de voorste volgt de route, de rest volgt elkaar. Aan het eind rusten ze even en gaan ze terug
+    if (bezigheid === 'trekken' && route?.length) { const p = route[G.rt % route.length], a = G.l[0]; if (G.rw > 0) G.rw -= dt; else { G.tx = p[0]; G.tz = p[1]; if (Math.hypot(a.x - p[0], a.z - p[1]) < 1.5) { G.rt++; if (G.rt % route.length === 0 || R() < .35) G.rw = 6 + R() * 8; } } G.x = a.x; G.z = a.z; if (!zie) { loop(a, G.tx ?? a.x, G.tz ?? a.z, 2.2 * tempo, dt); for (const q of G.l.slice(1)) { q.x = a.x - q.i; q.z = a.z - q.i; } return; } }
+    for (const a of G.l) {
+      const ds = Math.hypot(a.x - s.x, a.z - s.z), t = nu / 1000 + a.f; a.t -= dt; a.op -= dt; let rx = 0, rz = 0, sq = 1, fl = .12, dy = 0, kijk = false, v = 1.6;
+      // bezoek
+      if (a.st !== 'weg' && a.st !== 'komt' && ds < schuw && (!vlieg || abs(s.y - (a.y ?? s.y)) < schuw)) { a.st = 'weg'; const w = Math.atan2(a.x - s.x, a.z - s.z) + (R() - .5); a.tx = a.x + sin(w) * 9; a.tz = a.z + cos(w) * 9; a.t = 3.5; }
+      else if (a.st === 'bezig' && a.op < 0 && ds < 13) { a.st = 'kijkt'; a.t = 1 + R(); a.op = 9 + R() * 12; }
+      else if (a.st === 'bezig' && stil && !bezoek && ds < 14 && ds > 5 && a.i === n - 1 && bezigheid !== 'slapen' && !a.geweest && G.kijk > 3) { a.st = 'komt'; a.geweest = 1; a.t = 7; bezoek = 1; }
+      if (a.st === 'weg') { v = 5; if (loop(a, a.tx, a.tz, v, dt) || a.t < 0) { a.st = 'bezig'; a.t = 0; a.op = 2; } dy = abs(sin(t * 9)) * .16; fl = .5 * sin(t * 14); }
+      else if (a.st === 'kijkt') { kijk = true; a.v = naar(a.v, 0, dt, .1); if (a.t < 0) a.st = 'bezig'; }
+      else if (a.st === 'komt') { if (ds > 3.4 && a.t > 2.6) { const w = Math.atan2(a.x - s.x, a.z - s.z); loop(a, s.x + sin(w) * 3, s.z + cos(w) * 3, 1.8, dt); dy = abs(sin(t * 6)) * .08; } else { kijk = true; a.v = 0; rz = .16 * sin(t * 3); } if (a.t < 0 || !stil && ds < 6) { a.st = 'bezig'; a.t = 0; bezoek = 0; } }
+      else if (bezigheid === 'trekken') { const p = a.i ? G.l[a.i - 1] : null, X = p ? p.x : G.tx ?? a.x, Z = p ? p.z : G.tz ?? a.z; if (!p && G.rw > 0 || p && Math.hypot(X - a.x, Z - a.z) < (vlieg ? 3.2 : 1.5) * (a.m + p.m) / 2 + .3) a.v = naar(a.v, 0, dt, .15); else loop(a, X, Z, (p ? 3 : 2.1) * tempo, dt); dy = min(1, a.v) * abs(sin(t * 5)) * .1; if (a.v < .3) rx = .22 * max(0, sin(t * .7)); }
+      else if (bezigheid === 'spelen') { const w = t * .75 - a.i * .62 - a.f, q = r * (.5 + .16 * sin(t * .4)); loop(a, G.x + cos(w) * q, G.z + sin(w) * q * .8, 3.6, dt); dy = abs(sin(t * 4.2)) * .42; fl = .8 * sin(t * 9); }
+      else if (bezigheid === 'cirkelen') { const w = t * .32 + a.i * 6.28 / n - a.f, q = r * (.75 + .25 * sin(a.i * 2.1)), X = G.x + cos(w) * q, Z = G.z + sin(w) * q; a.h += hoek(Math.atan2(X - a.x, Z - a.z) - a.h) * min(1, dt * 3); a.x = naar(a.x, X, dt, .5); a.z = naar(a.z, Z, dt, .5); rz = .28; }
+      else if (bezigheid === 'slapen') { a.v = 0; sq = .74 + .045 * sin(t * 1.3); rx = .1; if (vlieg) fl = -.9; }
+      else if (bezigheid === 'zorgen' && a.i) { const p = G.l[0], w = t * .5 + a.i * 2.1; loop(a, p.x + cos(w) * 1.7, p.z + sin(w) * 1.7, 2.4, dt); dy = abs(sin(t * 5)) * .14; }
+      else { // eten, graven, baden en de ouder: een tijdje op één plek bezig, dan een paar stappen verder
+        if (a.t < 0) { a.t = 6 + R() * 8; plekje(a); a.gaat = 1; } if (a.gaat) { if (loop(a, a.tx, a.tz, v, dt)) a.gaat = 0; dy = abs(sin(t * 5)) * .07; }
+        else if (bezigheid === 'graven') { rx = .34 + .16 * sin(t * 13); fl = .7 * sin(t * 13); if (ds < 40 && R() < dt * 9) Blij.spat(s, a.x - sin(a.h) * .4 * a.m, grond(a.x, a.z) + .15, a.z - cos(a.h) * .4 * a.m, stof, 1, {v: 1.6, op: 2.2, g: 6, t: .7}); }
+        else if (bezigheid === 'baden') { rz = .2 * sin(t * 1.7); dy = -.14 + .05 * sin(t * 2.2); fl = .3 + .5 * abs(sin(t * 3)); if (ds < 40 && R() < dt * 2.2) Blij.spat(s, a.x, grond(a.x, a.z) + .3, a.z, stof, 3, {v: 1.4, op: 2, g: 5, t: .7}); }
+        else { rx = .2 + .2 * max(0, sin(t * 2.1)); } }
+      if (kijk) a.h += hoek(Math.atan2(s.x - a.x, s.z - a.z) - a.h) * min(1, dt * 4);
+      const g = grond(a.x, a.z); let Y = g + (VOET[dier] ?? .4) * a.m * sq + dy * a.m; if (vlieg && bezigheid !== 'slapen' && bezigheid !== 'eten' && bezigheid !== 'baden' || vlieg && a.st === 'weg') { Y = g + hoog * (a.st === 'weg' ? .6 : 1) + 1.2 * sin(t * .8); fl = .75 * sin(t * (a.st === 'weg' ? 11 : 4.5)); rx = 0; } a.y = a.y == null ? Y : naar(a.y, Y, dt, vlieg ? .5 : .06);
+      K.zet(a.i, a.x, a.y, a.z, {ry: a.h, rx, rz, s: a.m, sq, fl});
+    }
+    K.bots(s, dt, .5); K.klaar();
+    // stil zitten kijken wordt beloond
+    if (!G.beloond && beloning) { if (stil && dA < r + 14 && G.l.every(a => a.st !== 'weg')) { G.kijk += dt; if (R() < dt * (1 + G.kijk)) { const a = G.l[n * R() | 0]; Blij.spat(s, a.x, a.y + .7 * a.m, a.z, [0xffe9a0, 0xffffff], 1, {v: .2, op: .9, g: -.1, t: 1.6}); } if (G.kijk > kijktijd) { G.beloond = true; beloning(s, G); } } else G.kijk = max(0, G.kijk - dt * .5); }
+    else if (stil && dA < 20) G.kijk += dt;
+  };
+  return G;
+}
+return {kudde, groep, klont, gloei, gezicht, zetT: q => { T = q; bezoek = 0; }};
 })();
