@@ -64,3 +64,27 @@ Woorden van Thijmen, getest op versie 54:
 - (foto van Dobber op Titan met een onherkenbaar donker ding in zijn denkwolkje, knop Voeren) "Ik heb geen idee wat dit materiaal is en vind het mega onduidelijk. Ook was op deze wereld een hele lange worm die precies niks deed. Ook vind ik dat als je dekking moet zoeken, je zelf echt de dekking moet zoeken, niet dat er bordjes staan met hier is dekking. Het spel is nog veel te simpel en niet interessant."
 - "Doe vooral het bouwwerk, ik kan zelf wel testen." Dus: bouwen gaat voor, test alleen wat je raakt.
 Foto's: /tmp/foto/{uitvindingen,zon,dobber}.png
+
+## Ronde "rijke werelden" (26 december 2026, 10:25)
+Woorden van Thijmen, bij een foto van Titan (`/tmp/foto/titan26.png`): "Dit is wel heel saai, ik kan hier 30 sec vliegen en dan mag ik alweer naar huis, de hele planeet is ook leeg, het hele eiland mag wel wat meer versierd zijn en meerdere dingen te doen zijn, wees efficiënt met wat je bouwt op basis van driehoeken maar maak het wel de moeite waard om naartoe te gaan, ook echt mooi en wow factor en elk wereldje moet je minstens 10 minuten kunnen vermaken met dingen doen, en dan heb ik het niet alleen over mineralen verkrijgen maar wie weet nieuwe plantensoorten of juist geisers, of verschillend kleuren water en dat je daarvan monsters meeneemt terug en dat dat telt als nieuw materiaal, maar wel zodra je dan level x bent ofzo zodat je dat kan onderzoeken. De diertjes zijn leuk maar wellicht te veel op dit eiland."
+
+**Eisen per vrolijke wereld**
+1. Een blikvanger die je vanaf de landing ziet en waar je naartoe wilt.
+2. Minstens vijf plekken, verspreid over het land, zelf te vinden. Vanaf elke plek zie je er minstens een volgende lokken (licht, damp, kleur, silhouet). Geen bordjes, geen zinnen.
+3. Minstens drie verschillende handelingen (niet drie keer "loop erheen en pak"). De bestaande hoofdactiviteit is er daar een van.
+4. Acht monsters: 4 gewoon, 3 zeldzaam, 1 heel bijzonder. Planten, gekleurd water, gas, ijs, kristal. Elk monster heeft een eigen vorm en kleur en een eigen manier om erbij te komen.
+5. Een geheim dat dicht zit tot je thuis een monster van deze wereld hebt onderzocht. Zichtbaar van buiten, zodat je wilt terugkomen.
+6. Een aangekleed land: begroeiing, kleurverloop, waterkanten, rotsvormen, lucht. Nergens in beeld een lege vlakte van meer dan ongeveer 40 m.
+7. Tien minuten echt te doen voor wie er voor het eerst is. Meet met een bot die loopt/vliegt zoals een speler en noteer de tijd per plek. Geen kunstmatig wachten, geen lange lege wandelingen: hooguit 20 tellen tussen twee dingen.
+8. Hooguit een derde van de huidige dieren tegelijk dicht om je heen; de rest slaapt of leeft verspreid.
+Grenzen: 260k driehoeken, 240 tekenopdrachten, 60 beelden per tel is het doel. Alles instanced of samengevoegd, wat achter je of ver weg ligt niet tekenen (in vakken knippen). Feiten kloppen; verzonnen dieren en planten mogen, maar noem ze niet echt. Geen jagers, geen verliezen, geen klok. Weinig tekst.
+
+**Afspraak tussen de bouwers** (kern maakt dit binnen een kwartier als werkend geraamte op `v58-kern`, de anderen voegen dat samen)
+- `monster.js`: `Monster.L[id] = {w: 'vlieg', n: ['Goudwater','Gold water'], s: 'water|plant|gas|ijs|kristal|stof', kl: 0xffc24a, z: 1|2|3, lv: niveau om te onderzoeken, d: seconden, geeft: {...}}`. `Monster.pak(s, id, x, y, z)` stopt het in een potje, speelt het moment en slaat meteen op (ook als je daarna stopt). `Monster.heeft(id)`, `Monster.weet(id)` (onderzocht). `Monster.teken(id, px)` geeft een plaatje.
+- `geeft`: `{stof: 'x', n}` (nieuw materiaal dat ergens voor nodig is), `{sier: 'x'}` (plant of versiering op de basis), `{sleutel: 'x'}` (opent het geheim op die wereld), `{gaaf: 'x'}`.
+- `rijk.js`: `Rijk.L[w] = {begin(s, b, R), tik(s, b, R, dt, n), plekken: [{id, x, z, r, doe(s), klaar}]}`. `R.strooi(geo, mat, lijst, {vak: 40, ver: 140})` zet veel dezelfde dingen neer in vakken met afstandsgrens. `R.bron(id, x, y, z, {hoe})` maakt een monsterplek, `R.gezien(id)` bewaart wat gevonden is. `R.dicht(sleutel)` zegt of het geheim dicht zit.
+- De bestaande hoofdactiviteit eindigt niet meer met een kaart "Naar huis": je krijgt je gave, een kort feestje, en je blijft gewoon buiten. Naar huis ga je met het huisje, wanneer jij wilt.
+- Rijk-werelden staan per bouwer in een eigen bestand: `rijktitan.js`, `rijkijs.js` (Enceladus, Ceres), `rijkrots.js` (Miranda, Bennu, Alfa Centauri en rustige sterren).
+
+**Verdeling:** kern (wt/kern): afspraak hierboven, de lab-tafel op de basis met niveaus, wat de stoffen doen, en Titan. ijs (wt/ijs): Enceladus en Ceres. rots (wt/rots): Miranda, Bennu, Alfa Centauri en rustige sterren.
+Processen stoppen alleen op eigen proces-id. Een browser tegelijk, via `beurt`. Commit elk kwartier. Zelf je beelden bekijken en streng zijn: is dit een plek waar je een foto van maakt? Niet pushen, versienummer niet ophogen. Verslag hooguit 40 regels: gemeten minuten per wereld, zwaarte, wat niet af of niet getest is, beelden.
