@@ -78,3 +78,4 @@ Rijk.L.diep = {licht: (p, sc) => ({lo, hi, ga, gb, mk, mist, zk, bodem, geenhori
 - `licht` mag een functie zijn: `(p, sc)`. Nieuw daarin: `bodem` (de grondsoort, zelfde velden als `WERELD_` in grond.js: `{a, b, sa, sb, n, kb, waar, st: [], kr, vul}`; `st: []` = geen losse rotsen) en `geenhorizon: 1`.
 - `W` komt boven op een kale wereld waarin je gewoon loopt en springt. Naam op de onderzoekstafel: `n`.
 - Oude `lied`-monsters blijven bestaan voor wie ze al heeft.
+- De haak in blij.js is `window.STERWERELD(p)`; die telt elke wereld mee waarvan `Rijk.L[id]` en `BlijWereld.L[id]` bestaan, dus `diep` en `nacht` doen vanzelf mee, ook zonder `Rijk.sterwereld`.

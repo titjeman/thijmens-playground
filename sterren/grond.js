@@ -229,7 +229,7 @@ function maak(T_, {S, H, p, sc, lijn, grond, M = 1}) {
     for (const l of [L[0], L[1].concat(L[2])]) if (l.length) { const z_ = (l === L[0] ? 3 : 10) + soort.length; zet([VORM[soort](z_), VORM[soort](z_, 1)], mat, l); }
   }
   { // losse keitjes en gruis waar je loopt: veel en klein
-    const ijs = w.st[0][0] === 'scherf', g = Rotsen.brok(T, {z: 4, d: 0, s: [1, .7, .85], kreuk: .6}), m = new T.MeshStandardMaterial({color: 0xffffff, roughness: ijs ? .4 : .95, }), l = [];
+    const ijs = w.st[0]?.[0] === 'scherf', g = Rotsen.brok(T, {z: 4, d: 0, s: [1, .7, .85], kreuk: .6}), m = new T.MeshStandardMaterial({color: 0xffffff, roughness: ijs ? .4 : .95, }), l = [];
     for (let i = 0, hx = 0, hz = 0; i < 1700; i++) { if (i % 24 === 0) { const r = 6 + sqrt(random()) * 84, a = random() * 2 * PI; hx = cos(a) * r; hz = sin(a) * r; } const a = random() * 2 * PI, v = i % 24 < 17, d = v ? random() * 4.5 : 4 + sqrt(random()) * 82, x = (v ? hx : 0) + cos(a) * d, z = (v ? hz : 0) + sin(a) * d; if (hypot(x, z) > 4) l.push([x, z, .025 + random() ** 3.4 * .2, .25, false]); } zet([g], m, l, 0, 34);
   }
   // groot land: rotsvelden verder weg, per vak van 90 meter, zodat alleen tekent wat dichtbij is

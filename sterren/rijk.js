@@ -82,7 +82,9 @@ function sterwereld(id, o) {
   STER[id] = o; Object.assign(BT.N, {['bl_' + id]: o.doet, ['blw_' + id]: o.score || ['{n} punten', '{n} points'], ['wn_' + id]: o.n}); Blij.GAVE[id] = o.gave || 'plein'; Blij.BUIT[id] = o.buit || {koolstof: 5, zuurstof: 3};
   const zet = s => { const [x, z, a = 0] = o.start || [4, 4, 0]; s.x = x; s.z = z; s.y = s.cy = s.H(x, z); s.yaw = s.draai = s.dr0 = a; s.wx = s.wz = s.vy = 0; s.op = true; s.hop = s.sp = false; s.pit = .1; };
   BlijWereld.L[id] = {k: 'lied', kl: o.kl || [0xffd070], hemi: 1, begin(s, b) { zet(s); }, opnieuw: zet, tik() {}, doel: () => null, score: (s, b) => b.best || 0, druk(s) { if (Stappen.wil(s)) { Stappen.spring(s); Klank.stap(1); } }, altijd: 1, ...o.W}; }
-function sterVan(p) { const h = p?.hip || 1, l = Object.keys(STER); let m = null, best = -1; for (const id of l) { if (STER[id].sterren?.includes(h)) return id; const t = trek(h, id); if (t > best) { best = t; m = id; } } return m; }
+function sterVan(p) { const h = p?.hip || 1, l = [...new Set([...Object.keys(STER), ...['jungle', 'kloof', 'diep', 'nacht'].filter(id => L[id] && BlijWereld.L[id])])]; let m = null, best = -1; for (const id of l) { if (STER[id]?.sterren?.includes(h)) return id; const t = trek(h, id); if (t > best) { best = t; m = id; } } return m; }
 return {STER, sterwereld, sterVan, L, dwing, begin, tik, druk, log, fys: (s, b, dt, o) => b.rijk && L[b.w]?.fys?.(s, b, b.rijk, dt, o) || null, cam: (s, b, dt, n) => !!(b.rijk && L[b.w]?.cam?.(s, b, b.rijk, dt, n)), grond: (w, H, M, v) => L[w]?.grond?.(H, M, v) || H, licht: (w, l, p) => { const q = L[w]?.licht; return {...l, ...(typeof q === 'function' ? q(p, l) : q)}; }, get R() { return R; }, get gebeurd() { return gebeurd; }};
 })();
 window.Rijk = Rijk;
+// blij.js vraagt hier welke wereld een rustige ster heeft: 'jungle' | 'kloof' | 'diep' | 'nacht', vast per ster
+window.STERWERELD = p => Rijk.sterVan(p);

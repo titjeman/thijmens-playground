@@ -597,5 +597,5 @@ if (window.Rijk) {
     weg: omweg((s, q) => { const b = s.bl, laag = s.z > RAND + 10; if (b.st !== 'loop') return b.st === 'glij' && q.z < s.z + 2 ? {x: s.x, z: s.z + 40, y: q.y} : q; if (laag && (q.z < RAND - 4 || q.y > s.y + 25)) return {x: b.kan.x, z: b.kan.z + 5, y: b.kan.y}; if (!laag && q.z > s.z + 45 && b.sp) return {...b.sp, y: q.y}; if (!laag && q.z < s.z - 60) return b.sp && s.z < 150 ? {...b.sp, y: q.y} : q; return q; }),
     botextra(s, b) { const l = probeer(s, b, 60); if (l.length) return l; if (b.st === 'schiet') return [{id: 'wolk', x: b.wolkje.p[0], z: b.wolkje.p[2], y: b.wolkje.p[1], bonus: 90}]; for (const q of b.pijp) if (!q.w) l.push({id: 'pijp' + q.i, x: q.x, z: q.z + 1.4}); b.lens.forEach((q, i) => { if (!q.ok) l.push({id: 'lens' + i, x: q.x, z: q.z + 1.6}); }); if (!Object.keys(b.pr_ || {}).some(k => k.startsWith('kanon'))) l.push({id: 'kanon_', x: b.kan.x, z: b.kan.z + 5}); return l; }});
 }
-return {vloeren, klont, licht, gezicht, GEZ};
+return {vloeren, klont, licht, gezicht, GEZ, veel, ding, stof, brok, water, punten, voeten, wip, tuil, mon, geheimen, tak, knip, kant, zetI, kleurI, meng, veer, zetT: q => { T = q; }};
 })();
