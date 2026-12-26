@@ -85,7 +85,7 @@ const STER = [ // planeten bij andere sterren: niemand kent hun grond, dus vijf 
   {a: 'zwavel', b: 'rots', sa: 9, sb: 9, n: 1, waar: [.3, .6, .6, .8], st: [['rond', 90, .2, 1.2], ['blok', 60, .25, 1.6]]},
   {a: 'korst', b: 'zand', sa: 10, sb: 8, n: .95, waar: [.4, .8, .5, .68], st: [['blok', 120, .25, 1.8]]},
 ];
-function kies(p, sc) { const k = p.k === 'puin' ? WERELD_.puin : WERELD_[p.wereld || p.bron]; if (k) return k; if (p.k === 'ijs') return WERELD_.Europa; const q = STER[(p.hip || 2) % 5], m = sc.gb || [.4, .36, .32]; return {...q, kb: (sc.ga || m).map((x, i) => x * .55 + m[i] * .22), kr: m.map((x, i) => x * .6 + (sc.ga || m)[i] * .35), vul: 1.1}; }
+function kies(p, sc) { const k = p.k === 'puin' ? WERELD_.puin : WERELD_[p.wereld || p.bron]; if (k) return sc.kb ? {...k, kb: sc.kb, kr: sc.kr || k.kr} : k; if (p.k === 'ijs') return WERELD_.Europa; const q = STER[(p.hip || 2) % 5], m = sc.gb || [.4, .36, .32]; return {...q, kb: (sc.ga || m).map((x, i) => x * .55 + m[i] * .22), kr: m.map((x, i) => x * .6 + (sc.ga || m)[i] * .35), vul: 1.1}; }
 
 // ---------------------------------------------------------------- landvormen van 2 tot 20 meter. Komt bovenop de hoogte uit veld.js.
 // kuilen op een raster; r1 is de grootste straal als deel van het raster
