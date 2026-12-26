@@ -17,8 +17,7 @@ const maat = () => nu ? {vlieg: 1.7, klif: 2.4, spuit: 1.15, tuin: 1.15}[nu] || 
 // licht en kleur: warm, en zonder mist waar geen lucht is
 const LICHT = {vlieg: {lo: [1, .56, .22], hi: [.62, .2, .3], mk: [.98, .5, .22], mist: .0028, ga: [.42, .17, .08], gb: [.95, .46, .16], zk: [1.3, 1, .72], ruw: .55}, spuit: {ga: [.4, .66, .84], gb: [.94, .99, 1], ruw: .22, krater: 0, barst: .5, golf: .3, zk: [1.25, 1.14, 1], zon: [-.75, .5, -.3]}, tuin: {ga: [.2, .1, .3], gb: [.52, .34, .62], ruw: .28, krater: .22, zk: [1.25, 1.12, .95], zon: [-.7, .55, -.2]},
   klif: {ga: [.42, .62, .84], gb: [.94, .98, 1], ruw: .2, krater: 0, golf: 0, barst: 0, zk: [1.2, 1.12, 1.02], zon: [-.6, .6, -.45]}, bak: {ga: [.34, .17, .1], gb: [.78, .48, .28], ruw: .4, krater: .15, bolw: .0012, zk: [1.3, 1.12, .9], zon: [-.7, .55, -.35]}};
-const LUCHT = [[[1, .52, .3], [.1, .22, .62]], [[1, .42, .4], [.22, .14, .55]], [[1, .62, .28], [.06, .32, .5]]], GRAS = [[[.05, .16, .07], [.2, .42, .12]], [[.03, .16, .1], [.08, .36, .2]], [[.09, .14, .05], [.36, .42, .1]]];
-function licht(sc, p) { if (!nu) return sc; if (nu !== 'lied') return Rijk.licht(nu, {...sc, ...LICHT[nu]}); const i = p.hip % 3, [lo, hi] = LUCHT[i], [ga, gb] = GRAS[i]; return Rijk.licht(nu, {...sc, lo, hi, ga, gb, mk: lo.map(x => x * .9), mist: .0025, ruw: .3, krater: 0, golf: .3, zon: [-.6, .6, -.35], zk: [1.2, 1.05, .85]}); }
+function licht(sc, p) { if (!nu) return sc; if (nu !== 'lied') return Rijk.licht(nu, {...sc, ...LICHT[nu]}); return Rijk.licht(nu, RijkRots.licht(p, sc)); }
 const grond = (H, M) => nu ? Rijk.grond(nu, BlijWereld.H[nu] ? BlijWereld.H[nu](H, M) : H, M) : H;
 
 // ---------------------------------------------------------------- klaarzetten: alles van een gewone tocht gaat weg
