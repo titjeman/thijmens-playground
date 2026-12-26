@@ -23,7 +23,7 @@ const route={
   kanon(){loop(b.kan.x,b.kan.z+5,{r:1.5,max_:30});druk('kanon');for(let i=0;i<14*60&&b.st==='schiet';i++){const u=b.u,doel=u<.2?0:u<.29?6:u<.39?-5:u<.47?3:u<.58?9:u<.68?-8:u<.78?2:0;pas(n_((doel-b.lx)*.4-b.lv*.08),0)}return heb('mi_ring')},
   schansen(){if(!slee())return 0;const k0=b.kris;glij(2,()=>s.z>150&&b.st==='glij');druk('af',1);wacht(.8);return b.kris-k0>4},
   ijstoren(){loop(8,180,{r:1.5,max_:30});loop(22.4,225,{r:1.2,max_:30});return pluk('mi_ammo')},
-  sprong2(){loop(28,240,{r:3,max_:12});wacht(6,()=>s.op);return s.z>200&&s.y<-90}},
+  sprong2(){loop(38,250,{r:3,max_:12});wacht(6,()=>s.op);return s.z>200&&s.y<-90}},
  bak:{
   holle_rots(){const [p,q]=b.extra;loop(p.x-3,p.z,{r:3,max_:30,als:()=>b.kt==='til'&&b.W.bij(s,b)===p});druk('til');wacht(1);loop(30,45,{r:2,max_:10});druk('gooi');wacht(2.5);const a=pluk('bn_klei');loop(q.x,q.z-2,{r:3.4,max_:30,als:()=>b.kt==='til'});druk('til');wacht(1);loop(34,57,{r:2,max_:10});druk('gooi');wacht(4);return pluk('bn_kristal')&&a},
   springveld(){const q=b.pads[0];loop(q.x,q.z,{r:1.2,max_:40});let k=0;for(let i=0;i<70*60&&!heb('bn_gruis');i++){const d=af(q.x,q.z),w=atan2(q.x-s.x,q.z-s.z),v=min(1,d);pas(sin(s.yaw-w)*v,cos(s.yaw-w)*v)}return heb('bn_gruis')},
@@ -43,7 +43,7 @@ const route={
   zangbloemen(){const m=[s.x,s.z];loop(b.zk.position.x+3,b.zk.position.z+3,{r:2,max_:40});for(let i=0;i<80*60&&b.z_.st!=='open';i++){const z=b.z_;if(z.st==='na'){const q=b.zf[b.zlied[z.i]];loop(q.x,q.z,{r:1.7,max_:6});if(b.z_===z)loop(b.zk.position.x+(q.x-b.zk.position.x)*.5,b.zk.position.z+(q.z-b.zk.position.z)*.5,{r:1,max_:2})}else pas()}wacht(1.5);return pluk('ln_nectar')},
   zweefzaden(){const q=b.pb[0];for(let p=0;p<4&&b.sterren<5;p++){loop(q.x,q.z,{r:3,max_:40});druk('hang');for(let i=0;i<40*60&&b.hang;i++){let m=null,md=1e9;for(const e of b.ster)if(!e.weg){const d=hypot(e.x-s.x,e.z-s.z)+20*abs(hk(atan2(e.x-s.x,e.z-s.z)-s.yaw));if(d<md){md=d;m=e}}const w=m?hk(atan2(m.x-s.x,m.z-s.z)-s.yaw):0;pas(n_(-w*2),.4)}wacht(1)}return heb('ln_pluis')}}};
 // de slapende lampen: steeds naar de dichtstbijzijnde die nog slaapt
-const lamp=()=>{wacht(9,()=>s.op);const q=R.reeksen.find(q=>q.id==='lampen');for(let i=0;i<14;i++){const p=q.p.filter(p=>!p.aan).sort((a,c)=>af(a.x,a.z)-af(c.x,c.z))[0];if(!p)return true;if(i===13)console.log('lamp',[p.x,p.y,p.z,s.x,s.y,s.z].map(q=>q.toFixed(1)).join(),q.n);if(!loop(p.x,p.z,{r:2.4,max_:40}))p.x+=0}return!q.p.some(p=>!p.aan)};route.bak.lampen=lamp;route.lied.lampen=lamp;
+const lamp=()=>{pas();wacht(12,()=>s.op&&s.y-s.H0(s.x,s.z)<1);const q=R.reeksen.find(q=>q.id==='lampen');for(let i=0;i<14;i++){const p=q.p.filter(p=>!p.aan).sort((a,c)=>af(a.x,a.z)-af(c.x,c.z))[0];if(!p)return true;if(i===13)console.log('lamp',[p.x,p.y,p.z,s.x,s.y,s.z].map(q=>q.toFixed(1)).join(),q.n);if(!loop(p.x,p.z,{r:2.4,max_:40}))p.x+=0}return!q.p.some(p=>!p.aan)};route.bak.lampen=lamp;route.lied.lampen=lamp;
 window.Bot={route,begin(){s=Veld.v;b=s.bl;R=b.rijk;t=0;was=0;for(let i=0;i<30;i++)pas()},
  doe(w,n){const t0=t,m0=(b.mon||[]).length;let ok=0;ok=!!route[w][n]();return{t:t-t0,ok,m:(b.mon||[]).slice(m0),w:[s.x,s.y,s.z].map(q=>q.toFixed(1)).join()+' '+(b.til?'til'+b.til.i+b.til.st+b.til.u:'')+b.kt+' '+(b.st||'')}},
  geheim(w){const id={klif:'mi_hart',bak:'bn_hart',lied:'ln_zaad'}[w],e=b.ei;s.x=e.x+(w==='klif'?6:0);s.z=e.z+(w==='klif'?3:12);s.y=s.cy=s.H0(s.x,s.z);if(w==='klif')b.sp={x:s.x+9,z:s.z};pas();loop(e.x,e.z,{r:e.r+3,max_:10});const a=druk('open');wacht(3.5);return[a,pluk(id)]},
