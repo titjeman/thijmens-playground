@@ -323,7 +323,7 @@ Nog open: 13 nieuwe keuzemomenten alleen Nederlands, dezelfde grondstoffen per w
 Nagelopen op 280 landingsplekken van 70 sterren: 12 minder mooi (4 steile starts: s:71681/3, s:25336/3, s:45556/3 en camera bij de grond op s:15863/1; de rest een grote plant tussen camera en astronaut bij de bijzondere plek). Oplossen: planten tussen camera en astronaut verbergen, en in `wereldplek.js` een steile start opschuiven.
 
 ## Versie 61 (26 dec 2026)
-Volwassener en echt verschillend. De 769 rustige sterren zijn vast per ster verdeeld (`STERWERELD` in `rijkrots.js`/`rijkbos.js`): jungle 183 (ook Alfa Centauri), kloof 216, ondergronds 174, nachtwereld 196. De tien weiden van versie 60 zijn weg.
+Volwassener en echt verschillend. De 769 rustige sterren zijn vast per ster verdeeld (`STERWERELD` in `rijk.js`): jungle 183 (ook Alfa Centauri), kloof 216, ondergronds 174, nachtwereld 196. De tien weiden van versie 60 zijn weg.
 - `rijkbos.js` (jungle en kloof; plek, spiegeling, weer en planten verschillen per ster), `rijkdiep.js` (ondergronds en nacht). Uitleg in `game-design/rework/rijk.md` en `blij.md`.
 - Bekend: lianenspel en duikspel zijn voor een beginner zwaarder dan bedoeld; een paar junglesterren zitten op 261k tot 270k driehoeken; tien minuten is in de jungle geschat, niet gemeten; ondergronds en nacht zijn op elke ster dezelfde plattegrond; `teksttest.py` loopt vast, ook op oudere versies.
 - Nog niet gebouwd: moeras, ruines.
