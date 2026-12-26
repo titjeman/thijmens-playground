@@ -1,9 +1,9 @@
 # Rijke werelden: haalt een speler overal bij, hoe lang is hij bezig, en hoe moeilijk is het verstopte spel?
-# python3 rijktest.py [app] [werelden] [delen]    werelden: vlieg,spuit,tuin,klif,bak,lied   delen: zonder,met,spel,opslag
+# python3 rijktest.py [app] [werelden] [delen]    werelden: vlieg,spuit,tuin,klif,bak,jungle,kloof,diep,nacht   delen: zonder,met,spel,opslag
 # Speelt in sneltreinvaart zonder te tekenen, met dezelfde stok en knop als een vinger. Tijden zijn speeltijd. De bot kent de wereld niet: hij ziet alleen wat voor hem in beeld is, en kijkt drie tellen rond bij elke nieuwe plek en elk monster.
 import subprocess,time,sys,os,json,shutil
 from playwright.sync_api import sync_playwright
-H=os.path.dirname(os.path.abspath(__file__));D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';WAAR={'vlieg':'m:Titan','spuit':'x:enceladus','tuin':'x:ceres','klif':'x:miranda','bak':'x:bennu','lied':'s:71683'}
+H=os.path.dirname(os.path.abspath(__file__));D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';WAAR={'vlieg':'m:Titan','spuit':'x:enceladus','tuin':'x:ceres','klif':'x:miranda','bak':'x:bennu','jungle':'s:71683','kloof':'s:37279','diep':'s:24608','nacht':'s:15863'}
 k_ij=lambda w:w if w in WAAR else next((k for k,v in WAAR.items() if v==w),'')
 WW=(sys.argv[2] if len(sys.argv)>2 else ','.join(WAAR)).split(',');DEEL=(sys.argv[3] if len(sys.argv)>3 else 'zonder,met,spel,opslag').split(',');POG=int(os.environ.get('POGINGEN','12'))
 K=f'/tmp/rt{os.getpid()}';shutil.copytree(D,K);subprocess.run(['python3',H+'/zonderbeeld.py',K],check=True,stdout=subprocess.DEVNULL);t=open(K+'/veld.js').read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
