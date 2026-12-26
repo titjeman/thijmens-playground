@@ -1,10 +1,10 @@
 // Bot voor rotstest.py: loopt, springt, glijdt en drukt op knoppen zoals een speler
-(()=>{const {sin,cos,PI,min,max,hypot,atan2,abs,random}=Math,n_=v=>max(-1,min(1,v)),hk=a=>atan2(sin(a),cos(a));let s,b,R,T0=0,t=0,was=0;
+(()=>{const {sin,cos,PI,min,max,hypot,atan2,abs,random}=Math,n_=v=>max(-1,min(1,v)),hk=a=>atan2(sin(a),cos(a));let s,b,R,y0_,T0=0,t=0,was=0;
 const pas=(jx=0,jy=0,druk=0)=>{s=Veld.v;b=s.bl;s.jx=jx;s.jy=jy;s.druk=!!druk;if(druk&&!was)Blij.druk(s);was=druk;t+=1/60;__stap(N+=1000/60)};
 const wacht=(k,f)=>{for(let i=0;i<k*60;i++){if(f&&f())return true;pas()}return !f||f()};
 const heb=id=>(b.mon||[]).includes(id),af=(x,z)=>hypot(x-s.x,z-s.z);
 // loop naar een plek; loopt hij vast, dan een stukje opzij en een sprong
-function loop(x,z,{r=1.2,max_=60,als,jump=0,v=1}={}){let vast=0,ox=s.x,oz=s.z,zij=0,k=0;for(let i=0;i<max_*60;i++){if(als?.())return true;if(af(x,z)<r)return true;const w=atan2(x-s.x,z-s.z)+(zij>0?(k%2?1.3:-1.3):0);zij-=1/60;pas(sin(s.yaw-w)*v,cos(s.yaw-w)*v,jump&&i%80<6);if(i%30===29){if(hypot(s.x-ox,s.z-oz)<.6&&b.st!=='glij'){vast++;zij=.9;k++}ox=s.x;oz=s.z}}return af(x,z)<r}
+function loop(x,z,{r=1.2,max_=60,als,jump=0,v=1}={}){let vast=0,ox=s.x,oz=s.z,zij=0,k=0;for(let i=0;i<max_*60;i++){if(als?.())return true;if(b.han){pas(0,0,1);pas()}if(b.J&&s.y<-4&&s.op&&b.kt==='klimop'&&(y0_=1)){pas(0,0,1);for(let j=0;j<900&&b.klim;j++)pas(0,1);continue}if(af(x,z)<r)return true;const w=atan2(x-s.x,z-s.z)+(zij>0?(k%2?1.3:-1.3):0);zij-=1/60;pas(sin(s.yaw-w)*v,cos(s.yaw-w)*v,jump&&i%80<6);if(i%30===29){if(hypot(s.x-ox,s.z-oz)<.6&&b.st!=='glij'){vast++;zij=.9;k++}ox=s.x;oz=s.z}}return af(x,z)<r}
 // druk op de knop zodra die k zegt
 const druk=(k,m=4)=>{for(let i=0;i<m*60;i++){if(b.kt===k){pas(0,0,1);pas();return true}pas()}return false};
 // spring over een gat naar een vloer
@@ -55,7 +55,7 @@ route.jungle={
   holle_reus(){lijnloop([[40,2],[14,38],[20,41]],{r:1.5,max_:40});const a=pluk('ju_mos');lijnloop([[31,67]],{r:1.5});return a},
   wurgvijg(){lijnloop([[24,86],[12,99]],{r:1.5,max_:30});druk('dicht');wacht(2);return true},
   slingeren(){lijnloop([[24,86],[31,68]],{r:2,max_:30});let ok=0;for(const q of b.J.sl.L){for(const k of[1,-1]){loop(q.x+q.dx*8.6*k,q.z+q.dz*8.6*k,{r:1.2,max_:45,als:()=>b.kt==='pakl'});if(b.kt!=='pakl')continue;druk('pakl');const z0=Math.sign((s.x-q.x)*q.dx+(s.z-q.z)*q.dz);for(let i=0;i<500&&b.han;i++){const v=q.om,w=atan2(q.dx,q.dz)+(v<0?PI:0);pas(sin(s.yaw-w),cos(s.yaw-w),q.th*-z0>.62&&v*-z0>.02)}wacht(3,()=>s.op);if(s.y>-4&&Math.sign((s.x-q.x)*q.dx+(s.z-q.z)*q.dz)===-z0)ok++;break}}window.LOS=ok;return ok>=2},
-  roepers(){for(let i=0;i<14;i++){const p=R.reeksen[0].p.filter(p=>!p.aan).sort((a,c)=>af(a.x,a.z)-af(c.x,c.z))[0];if(!p)return true;const noord=(x,z)=>Math.hypot(x-24,z-86)<26||z>70;if(noord(p.x,p.z)&&!noord(s.x,s.z))lijnloop([[14,38],[20,41],[31,67],[24,84]],{r:1.6,max_:40});else if(!noord(p.x,p.z)&&noord(s.x,s.z))lijnloop([[24,84],[31,67],[20,41],[14,38]],{r:1.6,max_:40});loop(p.x,p.z,{r:2.2,max_:45})}return !R.reeksen[0].p.some(p=>!p.aan)}};
+  roepers(){for(let i=0;i<14;i++){const p=R.reeksen[0].p.filter(p=>!p.aan).sort((a,c)=>af(a.x,a.z)-af(c.x,c.z))[0];if(!p)return true;const noord=(x,z)=>Math.hypot(x-24,z-86)<26||z>70;if(noord(p.x,p.z)&&!noord(s.x,s.z))lijnloop([[14,38],[20,41],[31,67],[24,84]],{r:1.6,max_:40});else if(!noord(p.x,p.z)&&noord(s.x,s.z))lijnloop([[24,84],[31,67],[20,41],[14,38]],{r:1.6,max_:40});loop(p.x,p.z,{r:2.2,max_:45});if(s.y<-4){const k=b.J.kw.slice().sort((a,c)=>af(a.a[0],a.a[2])-af(c.a[0],c.a[2]))[0];loop(k.a[0],k.a[2],{r:1.2,max_:30,als:()=>s.y>-4})}}return !R.reeksen[0].p.some(p=>!p.aan)}};
 // de slapende lampen: steeds naar de dichtstbijzijnde die nog slaapt
 const lamp=()=>{pas();wacht(12,()=>s.op&&s.y-s.H0(s.x,s.z)<1);const q=R.reeksen.find(q=>q.id==='lampen');for(let i=0;i<14;i++){const p=q.p.filter(p=>!p.aan).sort((a,c)=>af(a.x,a.z)-af(c.x,c.z))[0];if(!p)return true;if(i===13)console.log('lamp',[p.x,p.y,p.z,s.x,s.y,s.z].map(q=>q.toFixed(1)).join(),q.n);if(!loop(p.x,p.z,{r:2.4,max_:40}))p.x+=0}return!q.p.some(p=>!p.aan)};route.bak.lampen=lamp;route.lied.lampen=lamp;
 window.Bot={route,begin(){s=Veld.v;b=s.bl;R=b.rijk;t=0;was=0;for(let i=0;i<30;i++)pas()},
