@@ -53,7 +53,7 @@ with sync_playwright() as p:
   s=S().basis();s.land('p:Mars');s.weg();s.e("Veld.v.x=0;Veld.v.z=60;Veld.pak({hematiet:3})");s.w(300);s.e("history.back()");s.w(700);ok(2,'terug vraagt of je wilt stoppen',s.e("!vkaart.hidden&&/toppen/.test(vkaart.innerText)"));s.foto('2');s.e("history.back()");s.w(900)
   ok(2,'nog een keer terug: kaart dicht, je loopt gewoon verder',s.e("!veld.hidden&&!!Veld.v&&!Veld.v.af&&vkaart.hidden&&Veld.v.kg>0"),s.e("[veld.hidden,vkaart.hidden]"))
   if s.e("!!Veld.v&&!Veld.v.af"):
-   s.e("Veld.v.tas={};Veld.v.kg=0;if(vkaart.hidden)history.back()");s.w(700);s.tik('#vkaart .vk button');s.w(500);ok(2,'met een lege rugzak ver weg: ook dan eerst 45 tellen',s.e("!!Veld.v&&!Veld.v.af&&Veld.v.ov.haal>30"),s.e("!!Veld.v?.af"))
+   s.e("Veld.v.tas={};Veld.v.kg=0;if(vkaart.hidden)history.back()");s.w(700);s.tik('#vkaart .vk button');s.w(500);s.w(900);ok(2,'met een lege rugzak ver weg: stoppen brengt je meteen naar je basis',s.e("!Veld.v&&!basis.hidden"))
   s.dicht()
  def t3():
   s=S(save=None).basis();s.tik('#bpad');s.klaar();t0=100;s.weg();s.w(600);s.e("Veld.pak({maanbasalt:4})");s.w(300);s.g.reload();s.g.wait_for_selector('#start:not([hidden])');s.e('Opening.nodig=()=>false;0');s.basis()

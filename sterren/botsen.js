@@ -18,8 +18,13 @@ function dieren(s) { const D = s.dieren; if (!D) return; for (const a of D.l || 
   // de zwerm is handgroot: die springt voor je voeten weg
   for (const a of D.mini || []) { if (a.rit) continue; const dx = a.x - s.x, dz = a.z - s.z, d = hypot(dx, dz); if (d < .55 && d > .001) { a.x = s.x + dx / d * .55; a.z = s.z + dz / d * .55; } }
   const W = D.W; if (W && ['ver', 'komt', 'wacht'].includes(W.st)) { const y = s.decor.meerH; for (const u of [-3.4, 0, 3.4]) zet(W.x + sin(W.h) * u, W.z + cos(W.h) * u, 7.6, y - 4, y + 4, 0); zet(W.hx, W.hz, 1.9, W.hy - 1.6, W.hy + 1.8, 0); } }
+// rijke werelden: elk dier is vast. Groepjes staan in S.userData.kuddes; grote dieren melden hun lijf zelf aan: (s.lijven ??= []).push(() => [[x, z, straal, yOnder, yBoven], ...])
+const BREED = {slakje: .5, glijbuik: .55, wapper: .42, toeter: .42}, hier = () => {};
+function rijk(s) { if (!s.bl) return; const dicht = (x, z, m) => abs(x - s.x) + abs(z - s.z) < m;
+  for (const k of s.S?.userData.kuddes || []) if (k.zie) for (const p of k.plek) if (p.s > .15 && dicht(p.x, p.z, 8 + p.s * 2)) zet(p.x, p.z, (BREED[k.soort] || .46) * p.s, p.y - .7 * p.s, p.y + .75 * p.s, 0, hier);
+  for (const f of s.lijven || []) for (const q of f() || []) if (dicht(q[0], q[1], 14 + q[2])) zet(q[0], q[1], q[2], q[3], q[4], 0, hier); }
 function overig(s) { const Z = s.zeld; if (Z?.pos && Z.I?.visible) for (const p of Z.pos) if (abs(p[0] - s.x) + abs(p[1] - s.z) < 14) { const m = p[3]; for (const u of [-.55, .55]) zet(p[0] + sin(Z.h) * u * m, p[1] + cos(Z.h) * u * m, .5 * m, p[2], p[2] + 2.8 * m); } if (Z?.q && Z.w === 'mens') zet(Z.q.x, Z.q.z, .5, s.H(Z.q.x, Z.q.z), s.H(Z.q.x, Z.q.z) + 1.9); }
-function verzamel(s) { n = 0; if (s.tun && !s.tun.grot) return; if (!s.tun) { Steltloper.vormen(s, zet); dieren(s); overig(s); } jagers(s); }
+function verzamel(s) { n = 0; if (s.tun && !s.tun.grot) return; if (!s.tun) { Steltloper.vormen(s, zet); dieren(s); overig(s); rijk(s); } jagers(s); }
 
 const raakt = (q, x, y, z, ik) => y < q[4] - .15 && y + LANG > q[3] && hypot(x - q[0], z - q[1]) < q[2] + ik;
 const vrij = (s, x, z, ik, H) => { for (let i = 0; i < n; i++) if (raakt(L[i], x, s.y, z, ik)) return false; for (const [a, b, r] of H) if (hypot(a - x, b - z) < r + (r < 2.9 ? .22 : 0)) return false; return true; };

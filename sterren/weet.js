@@ -3,7 +3,8 @@
 Object.assign(BT.N, {
   wtSprong: ['hoog spring je', 'high you can jump'], wtLicht: ['doet licht erover', 'for light to get here'], wtJr: ['jaar', 'years'], wtMeer: ['Meer', 'More'], wtAlles: ['Alles over {n}', 'All about {n}'], wtNl: ['', 'in Dutch'],
   wt_zien: ['Zien', 'See'], wt_buit: ['Buit', 'Loot'], wt_wie: ['Wie', 'Who'], wt_jij: ['Jij', 'You'], wt_bol: ['Bol', 'Globe'], wt_gevaar: ['Gevaar', 'Danger'],
-  wtk_zien: ['Wat zie je hier', 'What you see here'], wtk_buit: ['Wat haal je hier', 'What you find here'], wtk_wie: ['Wie was hier al', 'Who came before you'], wtk_jij: ['Wat jij hier deed', 'What you did here'], wtk_bol: ['Van een afstand', 'From a distance'], wtk_gevaar: ['Waar je op let', 'What to watch for'],
+  wtk_zien: ['Wat zie je hier', 'What you see here'], wtk_buit: ['Wat haal je hier', 'What you find here'], wtk_wie: ['Wie was hier al', 'Who came before you'], wtk_langs: ['Ontdekt en bezocht', 'Found and visited'], wtk_kijk: ['Alleen van ver gezien', 'Only seen from afar'], wtk_gebeurd: ['Wat er gebeurde', 'What happened'], wt_langs: ['Bezoek', 'Visits'], wt_kijk: ['Gezien', 'Seen'], wt_gebeurd: ['Verhaal', 'Story'],
+  wtNooitB: ['Hier is nog nooit een sonde geweest.', 'No probe has ever been here.'], wtk_jij: ['Wat jij hier deed', 'What you did here'], wtk_bol: ['Van een afstand', 'From a distance'], wtk_gevaar: ['Waar je op let', 'What to watch for'],
   wtVerz: ['Verzonnen', 'Made up'], wtNooit: ['Je was hier nog niet. Na je eerste tocht staat hier wat je deed.', 'You have not been here yet. After your first trip you will find it here.'], wtTocht: ['keer geland', 'landings'], wtLang: ['langste tocht', 'longest trip'], wtDicht: ['dichtst bij gevaar', 'closest to danger'], wtVond: ['ontdekt van alles hier', 'of everything here found'], wtNogV: ['Nog te vinden', 'Still to find'],
   wtVoor: ['Voor {x}', 'For {x}'], wtVerzam: ['Voor je verzameling', 'For your collection'], wtOnb: ['Nog niet gevonden', 'Not found yet'],
   wtGevaar: ['Gevaar', 'Danger'], wtBuit: ['Buit', 'Loot'], wtS_lief: ['Lief', 'Gentle'], wtS_spannend: ['Spannend', 'Tense'], wtS_meester: ['Meester', 'Master'], wtVan5: ['{n} van 5', '{n} out of 5'],
@@ -14,7 +15,7 @@ Object.assign(BT.N, {
   wsV: ['De ster is echt. De planeet waar je op landt is verzonnen.', 'The star is real. The planet you land on is made up.'], wsS: ['Een onbekend land onder een {k} zon. Geen telescoop kan zo ver zo scherp zien hoe de grond eruitziet.', 'An unknown land under a {k} sun. No telescope is sharp enough to show what the ground looks like.'],
   wsk_reus: ['reus', 'giant'], wsk_super: ['superreus', 'supergiant'], wsk_ster: ['ster', 'star'], wsc_rood: ['rode', 'red'], wsc_oranje: ['oranje', 'orange'], wsc_geel: ['gele', 'yellow'], wsc_wit: ['witte', 'white'], wsc_blauw: ['blauwe', 'blue'],
   wuSec: ['{n} tel', '{n} sec'], wuMin: ['{n} min', '{n} min'], wuUur: ['{n} uur', '{n} hours'], wuDag: ['{n} dagen', '{n} days'], wuJaar: ['{n} jaar', '{n} years'], wuMln: ['{n} mln', '{n} mln'], wuMljd: ['{n} miljard', '{n} billion'],
-  plBijz: ['Bijzondere plekken', 'Special places'], plSlot: ['Vrij vanaf niveau {n}', 'Opens at level {n}'], plSlotT: ['Jij bent niveau {n}. Elke tocht en elk gebouw brengt je verder.', 'You are level {n}. Every trip and every building gets you closer.'], plSlotK: ['niveau', 'level'], plSlotG: ['Kies {n}', 'Choose {n}']
+  plBijz: ['Bijzondere plekken', 'Special places'], plSlot: ['Vrij vanaf niveau {n}', 'Opens at level {n}'], plSlotT: ['Jij bent niveau {n}. Elke tocht en elk gebouw brengt je verder.', 'You are level {n}. Every trip and every building gets you closer.'], plSlotK: ['niveau', 'level'], plSlotG: ['Ga eerst naar {n}', 'Go to {n} first'], plSlotW: ['{p} opent op niveau {n}', '{p} opens at level {n}']
 });
 const Weet = (() => {
 const t_ = BT.t, {round, max, min, floor} = Math, TL = () => BT.en ? 1 : 0, L = a => a ? a[TL()] : '', nl = (x, d = 0) => x.toLocaleString(BT.en ? 'en-GB' : 'nl-NL', {maximumFractionDigits: d}).replace('-', '−'), esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -73,7 +74,10 @@ function buit(p, w, b, uniek) {
   return `${window.HemelScherm?.dubReden(p) || ''}<p>${Tocht.reden(p)}</p><ul class="wb">${l.map(i => { const q = Mineralen.L[i], r = Mineralen.raar(i), ken = Smid.ken(i), nd = q.s ? Rugzak.nodig(q.s).slice(0, 2) : []; return `<li class="${ken ? '' : 'on'}" style="--r:${Mineralen.RKL[r]}">${ken && b ? `<img src="${Mineralen.plaatje(b, i)}" alt="">` : '<em>?</em>'}<span><b>${steen(i)}</b><small><i>${Mineralen.kris(i)}</i>${ken ? '' : ` ${t_('wtOnb').toLowerCase()}`}</small><small>${q.s ? `<img src="ic/${q.s}.webp" alt=""> ${t_(q.s)}${nd.length && !BT.en ? `. ${t_('wtVoor', {x: nd.join(', ').toLowerCase()})}` : ''}` : t_('wtVerzam')}</small></span></li>`; }).join('')}</ul>${uniek}`;
 }
 const jr = j => j < 0 ? `${-j} ${t_('wsVC')}` : j;
-const wie = (p, w) => w.r?.length ? `<ol class="wr ${w.r.some(q => q[0] < 0) ? 'vc' : ''}">${w.r.map(([j, q]) => `<li><b>${jr(j)}</b><span>${q}</span></li>`).join('')}</ol>` : `<p>${t_('wtNiemand')}</p>${w.x ? `<p>${w.x}</p>` : ''}`;
+// 'Wie was hier al' klopt alleen waar echt iets de grond raakte. Elders vloog er iets langs, of we kennen de plek alleen door te kijken
+const GELAND = ['Moon', 'Venus', 'Mars', 'Titan', 'bennu', 'dimorphos', 'staart'], LANGS = ['Mercury', 'Io', 'Europa', 'Ganymede', 'Callisto', 'Pluto', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'enceladus', 'ceres', 'miranda', 'vesta', 'halley', 'arrokoth'];
+const bezoek = p => { const k = p.gas || p.wereld || p.bron || ''; return GELAND.includes(k) ? 'wie' : LANGS.includes(k) ? 'langs' : k === 'schroot' ? 'gebeurd' : 'kijk'; };
+const wie = (p, w) => (w.r?.length && bezoek(p) === 'kijk' ? `<p>${t_('wtNooitB')}</p>` : '') + (w.r?.length ? `<ol class="wr ${w.r.some(q => q[0] < 0) ? 'vc' : ''}">${w.r.map(([j, q]) => `<li><b>${jr(j)}</b><span>${q}</span></li>`).join('')}</ol>` : `<p>${t_('wtNiemand')}</p>${w.x ? `<p>${w.x}</p>` : ''}`);
 const tijd = t => t < 60 ? t_('uSec', {n: round(t)}) : t_('uMin', {n: floor(t / 60), s: String(round(t % 60)).padStart(2, '0')});
 const log = p => { const q = Smid.s.wr?.[Uitrusting.sleutel(p)], b = +Avond.log?.bez?.['v:' + p.id] || 0; return {n: max(+q?.n || 0, b), l: +q?.l || 0, d: q?.d}; };
 function jij(p) {
@@ -90,7 +94,7 @@ function bol(p, w) {
 // o.uniek en o.gevaar maakt plan.js, want daar staan de regels over je pak
 function kaarten(p, b, o) {
   const w = van(p), K_ = [w.s && !p.gas && ['zien', zien(p, w)], !p.gas && ['buit', buit(p, w, b, o.uniek)], ['wie', wie(p, w)], !p.gas && ['jij', jij(p)], ['bol', bol(p, w)], !p.gas && ['gevaar', o.gevaar]].filter(Boolean);
-  return `<div class="wkrt"><nav class="wn_" style="--n:${K_.length}">${K_.map(([k], i) => `<button data-krt="${i}" class="${i ? '' : 'nu'}">${t_('wt_' + k)}</button>`).join('')}</nav><div class="wks">${K_.map(([k, h]) => `<article data-k="${k}"><h3>${t_('wtk_' + k)}</h3>${h}</article>`).join('')}</div></div>`;
+  return `<div class="wkrt"><nav class="wn_" style="--n:${K_.length}">${K_.map(([k], i) => `<button data-krt="${i}" class="${i ? '' : 'nu'}">${t_('wt_' + (k === 'wie' ? bezoek(p) : k))}</button>`).join('')}</nav><div class="wks">${K_.map(([k, h]) => `<article data-k="${k}"><h3>${t_('wtk_' + (k === 'wie' ? bezoek(p) : k))}</h3>${h}</article>`).join('')}</div></div>`;
 }
 // welke kaart staat voor? De wereldbol laadt en draait pas als je hem ziet
 function voor(e) { const q = e.querySelector('.wks'); if (!q) return; const i = round(q.scrollLeft / max(1, q.clientWidth)); e.querySelectorAll('.wn_ button').forEach((b, j) => b.classList.toggle('nu', j === i)); q.querySelectorAll('article').forEach((a, j) => { const g = a.querySelector('.wbol'); if (g) { if (j === i && !g.style.getPropertyValue('--b')) g.style.setProperty('--b', `url(${g.dataset.tex})`); g.classList.toggle('draait', j === i); } }); }

@@ -2,8 +2,9 @@
 Object.assign(BT.N, {
   // stoppen, terug en herladen
   stopK: ['Stoppen met verkennen?', 'Stop exploring?'], stopBij: ['Alles wat je vond, gaat mee.', 'Everything you found comes along.'],
-  stopVer: ['De lander is {m} meter ver. Ophalen duurt 45 tellen. Je rugzak blijft hier liggen tot je hem komt halen, en je voorraad ben je kwijt. Wat al in de lander ligt, is veilig.', 'The lander is {m} metres away. A pick-up takes 45 seconds. Your pack stays here until you come back for it, and you lose your supplies. What is already in the lander is safe.'],
-  stopVerL: ['De lander is {m} meter ver. Ophalen duurt 45 tellen, en zo lang moet je het hier nog volhouden.', 'The lander is {m} metres away. A pick-up takes 45 seconds, and you have to hold out until then.'],
+  stopVer: ['Je gaat meteen terug naar je basis. Je rugzak blijft hier liggen tot je hem komt halen. Wat al in de lander ligt, is veilig.', 'You go straight back to your base. Your pack stays here until you come back for it. What is already in the lander is safe.'],
+  stopBlij: ['Je gaat meteen terug naar je basis. Wat je deze landing vond, ben je kwijt.', 'You go straight back to your base. You lose what you found on this landing.'],
+  stopJa: ['Stoppen zonder buit', 'Stop without loot'], stopOp: ['Opstijgen', 'Lift off'],
   vluchtTerug: ['De app sloot terwijl je onderweg was. Die tocht telt niet, en je brandstof en voorraad zijn terug.', 'The app closed while you were out. That trip does not count, and your fuel and supplies are back.'],
   eerstMaan: ['Je eerste landing is op de maan. Daar leer je lopen en scannen. Daarna kun je overal heen.', 'Your first landing is on the Moon. That is where you learn to walk and scan. After that you can go anywhere.'],
   // bij de lander

@@ -53,7 +53,7 @@ try:
   g.evaluate("vlieg.click()");W(4000);sh('40reis');g.evaluate("document.querySelector('[data-k=direct]')?.click()");W(6500);sh('41aan')
   g.evaluate("__sterren.App.terug()");W(700)
   for o in['CygX1','Trappist','Vela']:
-   g.evaluate(f"__sterren.App.reis(__sterren.App.obj['d:{o}'],{{}})");W(3500);g.evaluate("document.querySelector('[data-k=direct]')?.click()");W(7500);sh('42'+o);g.evaluate("__sterren.App.terug()");W(700)
+   g.evaluate(f"__sterren.App.reis(__sterren.App.obj['d:{o}'],{{}})");W(3500);W(7500);sh('42'+o);g.evaluate("__sterren.App.terug()");W(700)
   b.close()
 finally: srv.kill()
 print('KLAAR, fouten:',len(F));sys.exit(1 if F else 0)

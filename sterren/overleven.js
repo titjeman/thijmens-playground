@@ -147,7 +147,6 @@ function tik(s, dt, n, sn, j, klap) {
   s.stijf = min(1, 1 - .45 * max(0, .7 - o.cond) - (o.ti < KOUD ? .16 : 0)) * last(s); s.krachtrem = o.cond < .4;
   // weer
   if (!storm_ && !s.tun && s.ex) { o.weer -= dt; if (o.weer < 0) { o.weer = P.weer[1] * (.7 + random() * .7); const vroeg = !Uitrusting.heeft('weer') && random() < .3; Expeditie.begStorm(s, Uitrusting.heeft('weer') ? 30 : vroeg ? 12 : 18, vroeg); } }
-  if (o.haal > 0) { o.haal -= dt; if (o.haal <= 0) return Veld.opgehaald(); }
   if (s.tun?.grot) instort(s, dt, n, sn); werk(s, dt, sn); if (o.kd) drone(s, dt); laden(s);
   const b = $('vkou'), kl = af || dT && (o.ti < KOUD || o.ti > WARM) ? o.ti < 21 ? 'kou' : 'hitte' : o.dosis > .7 ? 'straling' : P.gif && o.lek ? 'gif' : '', st = max(1 - o.cond, o.ti < 14 ? (14 - o.ti) / 14 : 0, o.ti > 30 ? (o.ti - 30) / 10 : 0, o.dosis > .7 ? (o.dosis - .7) * 1.6 : 0); if (kl && b.className !== kl) b.className = kl; o.ro = naar(o.ro || 0, min(1, st), dt, .6); b.style.opacity = o.ro.toFixed(2);
   if (n - (o.ht || 0) > 200) { o.ht = n; hud(s); }

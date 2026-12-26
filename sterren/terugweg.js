@@ -12,7 +12,7 @@ function vrij(s, x, z) { let best = null, bs = 1e9; for (let i = 0; i < 22; i++)
 const langs = (s, f, opzij) => { const d = hypot(s.x, s.z) || 1, ux = s.x / d, uz = s.z / d; return [s.x * (1 - f) - uz * opzij, s.z * (1 - f) + ux * opzij]; };
 function tik(s, dt) {
   if (s.af || s.tun || !s.opd) return; const w = s.tw; if (w) return w.t > 0 ? val(s, w, dt) : 0; if (!gereed(s)) return;
-  const d = hypot(s.x, s.z); s.twM = max(s.twM || 0, d); if (d < 38 || d > s.twM - 5 || s.ex?.storm || s.ov?.haal > 0 || s.ex?.J?.some(j => j.st === 'jaagt')) return; if (d < s.twM * .6) { s.tw = {}; return; }
+  const d = hypot(s.x, s.z); s.twM = max(s.twM || 0, d); if (d < 38 || d > s.twM - 5 || s.ex?.storm || s.ex?.J?.some(j => j.st === 'jaagt')) return; if (d < s.twM * .6) { s.tw = {}; return; }
   T = s.b.T; s.tw = {}; const kant = random() < .5 ? -1 : 1, kan = !DIK.includes(s.p.wereld), spoor = !kan || ((s.zaad >>> 3) + (+Smid.s.vl || 0)) % 2;
   if (spoor) return glinster(s, kant); const p = [kant, -kant].map(k => { const q = langs(s, .42, k * 25); return vrij(s, ...q); }).find(Boolean); if (!p) return glinster(s, kant);
   s.tw = {t: 1.5, x: p[0], z: p[1]};

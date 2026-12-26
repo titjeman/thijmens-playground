@@ -322,6 +322,14 @@ Botproef per bewoner (3 tochten per keer, dus klein): met kennis bijna overal le
 Nog open: 13 nieuwe keuzemomenten alleen Nederlands, dezelfde grondstoffen per wereld elke keer, temperatuur op plan en landingskaart verschilt, geluid door niemand beluisterd, niets op een echte iPhone gemeten.
 Nagelopen op 280 landingsplekken van 70 sterren: 12 minder mooi (4 steile starts: s:71681/3, s:25336/3, s:45556/3 en camera bij de grond op s:15863/1; de rest een grote plant tussen camera en astronaut bij de bijzondere plek). Oplossen: planten tussen camera en astronaut verbergen, en in `wereldplek.js` een steile start opschuiven.
 
+## Versie 62 (26 dec 2026, laat)
+- **Dieren zijn vast** op alle rijke werelden (`botsen.js`, `rijk`): groepjes via `S.userData.kuddes`, grote dieren melden zich aan met `s.lijven.push(() => [[x, z, straal, yOnder, yBoven]])`. In jungle en kloof doen de grondgraver en de reus dat vanaf de volgende versie.
+- **Potjes:** nooit meer lege potjes in beeld of op de plank. Je ziet alleen wat je hebt, even, als je iets vindt.
+- **Stoppen met deze landing** brengt je meteen naar je basis, zonder buit. De ophaaldienst van 45 tellen is weg: die werkte niet op rijke werelden, en gaf daar dus niets.
+- **Tab Wie** heet nu naar wat er echt gebeurde: Wie was hier al (geland), Ontdekt en bezocht (langs gevlogen), Alleen van ver gezien (nooit een sonde).
+- De knop bij een plek op slot legt uit waarom je ergens anders heen moet.
+- Test: `diertest.py`. De iPhone 17 van Thijmen: jungle hapert niet, donkere strook is weg.
+
 ## Versie 61 (26 dec 2026)
 Volwassener en echt verschillend. De 769 rustige sterren zijn vast per ster verdeeld (`STERWERELD` in `rijk.js`): jungle 183 (ook Alfa Centauri), kloof 216, ondergronds 174, nachtwereld 196. De tien weiden van versie 60 zijn weg.
 - `rijkbos.js` (jungle en kloof; plek, spiegeling, weer en planten verschillen per ster), `rijkdiep.js` (ondergronds en nacht). Uitleg in `game-design/rework/rijk.md` en `blij.md`.
@@ -362,3 +370,14 @@ Bevat ook alles van versie 55 (die ging niet apart live). Notities per onderdeel
 - **Beesten** (`gezichten.js`, `steltloper.js`, `jagerlijven.js`, `botsen.js`, `reusbots.js`): gezichten, Steltlopers op de wereld zelf, botsing ook in de gasreuzen.
 - **Vrolijke werelden** (`blij*.js`, `gaven.js`, notities `rework/blij.md`): Titan, Enceladus, Ceres, Miranda, Bennu en Alfa Centauri, elk met een eigen bezigheid en functie voor de basis.
 - **Scherm**: labels vrij van het cameragat, beeld tot de rand als iOS de hoogte te kort meldt.
+
+## Versie 63 (27 december, naar aanleiding van Thijmens berichten van die nacht)
+- Rondreis weg: `reis.js` vliegt rechtstreeks (vertrek en doel, een paar tellen). Logboek toont alle dingen in de ruimte zonder dat je ze onderweg moet "ontdekken". Infoblad: is er een foto, dan alleen de foto.
+- Kijken liep vast als iOS het loslaten van een vinger inslikte. Nu wint de nieuwste vinger, en een eerste vinger zet alles eerst los (`veld.js`, `basisloop.js`, `opening.js`, `reus.js`). Test: `reistest.py`.
+- `pronk.js`: grote vondsten zijn geslepen kristallen op een stenen voet; gedragen zitten ze klein en naar achteren op je rug.
+- Adem is een ringetje naast je astronaut (`expeditie.js` `geluidje`, nog steeds `#vlawaai`), alleen zichtbaar als hij niet vol is.
+- `steltloper.js` `voorop()`: hals en kop blijven voor de borst.
+- Tempo: `Stappen.MENS` (.8). `Stappen.tik` geeft `sn` omgerekend terug, zodat alle drempels in andere bestanden gelijk blijven. Jagers rennen even veel langzamer. De pas wordt langer als je harder gaat.
+- Stapgeluid: `zacht()` in `klanken.js`.
+- Rondlopen op de basis is liggend, de camera kijkt over obstakels heen.
+- Testmodus (`?test`, daarna Instellingen): alles op zijn hoogst, ook niveau, pak, gebouwen en uitvindingen (`smid.js` `alles`).

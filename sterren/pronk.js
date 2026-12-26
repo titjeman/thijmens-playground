@@ -15,13 +15,21 @@ const kleur = id => new T.Color(KL[Mineralen.L[id].s] ?? 0xf0dfa8);
 
 // ---------------------------------------------------------------- vormen: één klomp per vondst, één tekenopdracht
 const vormen = {};
+// één kristal: zes ongelijke vlakken, iets taps, met een schuin geslepen punt. Donker aan de voet, licht in de punt, elk vlak net anders: zo lijkt het op steen en niet op plastic
+function staaf(R, r, h, m, zet_) {
+  const ring = (y, s, dx = 0, dz = 0) => Array.from({length: 6}, (_, k) => { const a = k / 6 * 2 * PI + (R() - .5) * .34, w = r * s * (.8 + R() * .34); return [cos(a) * w + dx, y, sin(a) * w + dz]; });
+  const A = ring(-.12 * h, .8), B = ring(h * (.6 + R() * .14), 1), top = [(R() - .5) * r * 1.1, h, (R() - .5) * r * 1.1], mid = B.map(q => [q[0] * .42 + top[0] * .58, q[1] + (h - q[1]) * (.62 + R() * .2), q[2] * .42 + top[2] * .58]);
+  for (let k = 0; k < 6; k++) { const n = (k + 1) % 6, f = .62 + R() * .5, g = min(1.35, f + .22); zet_([A[k], B[k], B[n]], f, m); zet_([A[k], B[n], A[n]], f, m); zet_([B[k], mid[k], mid[n]], g, m); zet_([B[k], mid[n], B[n]], g, m); zet_([mid[k], top, mid[n]], g + .12, m); }
+}
 function vorm(id, i) {
-  return vormen[id + i] ??= (() => { const M = Mineralen.L[id], metaal = (M.m || 0) > .5, R = Tocht.bron(id.length * 91 + i * 7 + id.charCodeAt(0)), p = [], c = [], a = kleur(id), b = new T.Color(M.k[0]).lerp(a, .4), o = new T.Object3D(), v = new T.Vector3(), n = 5 + i * 2;
-    for (let k = 0; k < n; k++) { const g = (metaal ? new T.IcosahedronGeometry(k ? .34 + R() * .3 : .62, 0) : new T.LatheGeometry([[0, -.15], [.19, -.1], [.16 + .04 * R(), .72], [0, 1]].map(q => new T.Vector2(...q)), 6)), w = k ? .16 + .5 * sqrt(R()) : 0, h = k * 2.4 + R(), l = metaal ? 1 : k ? .5 + R() * .45 : 1.12;
-      o.position.set(cos(h) * w, metaal ? .3 + R() * .45 : 0, sin(h) * w); o.rotation.set(sin(h) * w * 1.1, metaal ? R() * 6 : 0, -cos(h) * w * 1.1); o.scale.set(l * (metaal ? 1.1 : .9 + R() * .5), l * (metaal ? .85 : 1), l); o.updateMatrix(); const u_ = g.index ? g.toNonIndexed() : g; u_.applyMatrix4(o.matrix); const q = u_.attributes.position; for (let j = 0; j < q.count; j++) { v.fromBufferAttribute(q, j); p.push(v.x, v.y, v.z); const f = min(1, max(0, v.y)), z = .82 + .18 * sin(j / 3 * 2.7 | 0); c.push((b.r + (a.r - b.r) * f) * z, (b.g + (a.g - b.g) * f) * z, (b.b + (a.b - b.b) * f) * z); } }
+  return vormen[id + i] ??= (() => { const M = Mineralen.L[id], metaal = (M.m || 0) > .5, R = Tocht.bron(id.length * 91 + i * 7 + id.charCodeAt(0)), p = [], c = [], a = kleur(id), b = new T.Color(M.k[0]).lerp(a, .45), wit = new T.Color(1, 1, 1), o = new T.Object3D(), v = new T.Vector3(), K = new T.Color(), n = metaal ? 7 + i * 2 : 11 + i * 3;
+    const punt = (x, y, z, f) => { v.set(x, y, z).applyMatrix4(o.matrix); p.push(v.x, v.y, v.z); const u = min(1, max(0, v.y / .95)); K.copy(b).multiplyScalar(.2 + .8 * min(1, u * 1.7)).lerp(a, u * .35).lerp(wit, max(0, u - .55) * .55).multiplyScalar(f); c.push(K.r, K.g, K.b); };
+    for (let k = 0; k < n; k++) { const w = k ? .1 + .46 * sqrt(R()) : 0, h = k * 2.4 + R(), l = metaal ? 1 : k ? (1.02 - w * .95) * (.55 + R() * .5) : 1.08; o.position.set(cos(h) * w, metaal ? .16 + (k ? R() * .5 : .2) : 0, sin(h) * w);
+      if (metaal) { o.rotation.set(R() * 6, R() * 6, 0); o.scale.set(1.1, .82, 1); o.updateMatrix(); const g = new T.IcosahedronGeometry(k ? .2 + R() * .26 : .5, 1).toNonIndexed(), q = g.attributes.position, d = Array.from({length: 7}, () => [new T.Vector3(R() - .5, R() - .5, R() - .5).normalize(), .6 + R() * .25]), s = k ? .33 : .5; for (let j = 0; j < q.count; j += 3) { const f = .72 + R() * .4; for (let e = 0; e < 3; e++) { const x = new T.Vector3().fromBufferAttribute(q, j + e), r = x.length(); x.normalize(); let m = 1; for (const [N, D] of d) { const t = x.dot(N); if (t > .1) m = min(m, D / t); } punt(x.x * r * m, x.y * r * m, x.z * r * m, f); } } continue; }
+      o.rotation.set(sin(h) * w * 1.25, 0, -cos(h) * w * 1.25); o.scale.setScalar(1); o.updateMatrix(); staaf(R, k ? .075 + R() * .06 : .16, l, 0, (q, f) => { for (const e of q) punt(...e, f); }); }
     const G = new T.BufferGeometry; G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('color', new T.Float32BufferAttribute(c, 3)); G.computeVertexNormals(); return G; })();
 }
-function model(id, i) { const M = Mineralen.L[id], g = new T.Group(), k = kleur(id); g.m = new T.Mesh(vorm(id, i), new T.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: (M.m || 0) > .5 ? .3 : .12, metalness: (M.m || 0) * .7, emissive: k, emissiveIntensity: .3})); g.m.castShadow = false; g.m.scale.setScalar([1.15, 1.6, 2.1, 2.8][i]); g.add(g.m); return g; }
+function model(id, i) { const M = Mineralen.L[id], g = new T.Group(), k = kleur(id), me = (M.m || 0) > .5; g.m = new T.Mesh(vorm(id, i), new T.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: me ? .32 : .1, metalness: me ? .75 : .12, envMapIntensity: 1.9, emissive: k, emissiveIntensity: .07})); g.m.castShadow = false; g.m.scale.setScalar([1.15, 1.6, 2.1, 2.8][i]); g.add(g.m); return g; }
 
 // ---------------------------------------------------------------- neerzetten
 function begin(s, T_) {
@@ -33,7 +41,7 @@ function begin(s, T_) {
   sporen(s, R); s.S.add(P.boog = boog());
 }
 function zet(s, i, id, n, x, z, dicht, rots, R) {
-  const P = s.pr, g = model(id, i), y = s.H(x, z), q = {s: 'exp', pr: 1, id: 'pronk', i, m: id, n, x, z, g, ver: 1.5 + i * .25, st: dicht ? 'dicht' : 'los', hp: 5 + i * 2, kl: kleur(id).getHex(), rijp: 0, gz: 0}; g.position.set(x, y - .1, z); g.rotation.y = R() * 6; g.gl = s.b.gloed(q.kl, 3.4 + i * 1.7); g.gl.position.y = .9 + i * .35; g.gl.material.opacity = .5; g.add(g.gl);
+  const P = s.pr, g = model(id, i), y = s.H(x, z), q = {s: 'exp', pr: 1, id: 'pronk', i, m: id, n, x, z, g, ver: 1.5 + i * .25, st: dicht ? 'dicht' : 'los', hp: 5 + i * 2, kl: kleur(id).getHex(), rijp: 0, gz: 0}; g.position.set(x, y - .1, z); g.rotation.y = R() * 6; g.gl = s.b.gloed(q.kl, 3.4 + i * 1.7); g.gl.position.y = .9 + i * .35; g.gl.material.opacity = .5; g.add(g.gl); /* een voet van steen: hij groeit uit de grond en ligt er niet los op */ { const v = g.voet = new T.Mesh(P.steen ??= Grond.blokvorm(T, 23, 2), rots); v.scale.set(.95 + i * .42, .3 + i * .1, .95 + i * .42); v.position.y = .02; v.receiveShadow = true; g.add(v); }
   if (dicht) { const r = 1 + i * .34, I = g.I = new T.InstancedMesh(P.steen ??= Grond.blokvorm(T, 23, 2), rots, 7), o = P.o ??= new T.Object3D(); I.st = []; for (let k = 0; k < 7; k++) { const h = k / 7 * 2 * PI + R() * .4, w = r * (.72 + R() * .18), e = r * (.6 + R() * .28); I.st.push([sin(h) * w, e * .42, cos(h) * w, e, h, R() * 3]); } I.receiveShadow = true; g.add(I); schelp(q, P.o, 0); s.blok.push(q.bk = [x, z, r * 1.05, 1]); q.ver = r + 1.1; }
   s.S.add(g); s.land.vrij(x, z, 1.6 + i * .4); s.dk.push(q); P.l.push(q); return q;
 }
@@ -89,14 +97,14 @@ function verhaal(s, P, dt, n) {
 
 // ---------------------------------------------------------------- tillen, slepen, zweven, inladen
 const vrijH = s => !s.zwaar && !s.ex?.accu;
-function til(s, q) { if (!vrijH(s)) { return s.meldw(t_('handenVol'), 2600); } los(s); q.st = 'rug'; q.weg = true; q.doos = 1; q.g.gl.visible = false; s.ex.accu = q; s.zwaar = 1; q.g.scale.setScalar([.62, .56, .5, .46][q.i]); q.g.position.set(0, .95, -.62); q.g.rotation.set(-.18, 0, .12); s.S.remove(q.g); s.ik.add(q.g); s.last_ = KRACHT[q.i]; s.buk = 1; s.bij = null; Klank.bouw(); navigator.vibrate?.([20, 30, 60]); if (!s.pr.fase) wend(s, q, 'hand'); }
+function til(s, q) { if (!vrijH(s)) { return s.meldw(t_('handenVol'), 2600); } los(s); q.st = 'rug'; q.weg = true; q.doos = 1; q.g.gl.visible = false; s.ex.accu = q; s.zwaar = 1; q.g.voet && (q.g.voet.visible = false); q.g.scale.setScalar([.5, .4, .34, .28][q.i]); q.g.position.set(0, 1.46, -.62); q.g.rotation.set(-1.05, 0, 0); s.S.remove(q.g); s.ik.add(q.g); s.last_ = KRACHT[q.i]; s.buk = 1; s.bij = null; Klank.bouw(); navigator.vibrate?.([20, 30, 60]); if (!s.pr.fase) wend(s, q, 'hand'); }
 function leg(s, q, x, z) { s.ik.remove(q.g); s.ex.accu = null; s.zwaar = 0; s.last_ = 1; grond(s, q, x, z); }
-function grond(s, q, x, z) { q.st = 'los'; q.weg = false; q.x = x; q.z = z; q.g.gl.visible = true; q.g.scale.setScalar(1); q.g.position.set(x, s.H(x, z) - .1, z); q.g.rotation.set(0, q.g.rotation.y, 0); s.S.add(q.g); }
+function grond(s, q, x, z) { q.st = 'los'; q.weg = false; q.x = x; q.z = z; q.g.gl.visible = true; q.g.voet && (q.g.voet.visible = true); q.g.scale.setScalar(1); q.g.position.set(x, s.H(x, z) - .1, z); q.g.rotation.set(0, q.g.rotation.y, 0); s.S.add(q.g); }
 const los = s => { const q = s.sleept; if (!q) return; s.sleept = null; s.last_ = 1; if (q.st === 'sleep') { q.st = 'los'; q.weg = false; } };
 function sleep(s, q) { if (s.sleept === q) return los(s); if (!vrijH(s)) return; los(s); q.st = 'sleep'; q.weg = true; s.sleept = q; s.last_ = SLEEP[q.i]; s.bij = null; Klank.bouw(); if (!s.pr.fase) wend(s, q, 'trek'); }
 // binnen: hij komt boven op je lander te staan, en is van jou, ook als het straks misgaat
 function binnen(s, q = s.ex?.accu) {
-  if (!q?.pr || q.st === 'in') return false; if (s.ex?.accu === q) { s.ik.remove(q.g); s.ex.accu = null; s.zwaar = 0; } if (s.sleept === q) s.sleept = null; s.last_ = 1; q.st = 'in'; q.weg = true; const P = s.pr, k = P.l.filter(o => o.st === 'in').length - 1, a = k * 1.7 + .6; q.g.gl.visible = false; q.g.scale.setScalar(.5 - q.i * .03); q.g.position.set(sin(a) * 1.05, 2.5, cos(a) * 1.05); q.g.rotation.set(cos(a) * .5, 0, -sin(a) * .5); s.la.add(q.g); hoogte(s, q, a);
+  if (!q?.pr || q.st === 'in') return false; if (s.ex?.accu === q) { s.ik.remove(q.g); s.ex.accu = null; s.zwaar = 0; } if (s.sleept === q) s.sleept = null; s.last_ = 1; q.st = 'in'; q.weg = true; const P = s.pr, k = P.l.filter(o => o.st === 'in').length - 1, a = k * 1.7 + .6; q.g.gl.visible = false; q.g.voet && (q.g.voet.visible = false); q.g.scale.setScalar(.5 - q.i * .03); q.g.position.set(sin(a) * 1.05, 2.5, cos(a) * 1.05); q.g.rotation.set(cos(a) * .5, 0, -sin(a) * .5); s.la.add(q.g); hoogte(s, q, a);
   const al = Smid.ken(q.m); Smid.vond(q.m, q.n); if (!al) (s.gemeld ??= new Set()).add(q.m); Uitrusting.inLander(s, {[q.m]: q.n}); P.B.w |= 1 << q.i; if (s.ov) s.ov.kennis += 1 + q.i; Smid.bewaar(); Klank.klaar('vondst'); Afloop.golf(s, 0, 0, q.kl, 40, 3); navigator.vibrate?.([30, 50, 120]); s.bij = null; Veld.knop(); return true;
 }
 // zet hem op het dak: zoek van boven de eerste plaat onder die plek
@@ -109,7 +117,7 @@ function stuk(s, q) { q.st = 'stuk'; q.weg = true; s.pr.B.w |= 1 << q.i; s.S.rem
 function tik(s, dt, n) {
   const P = s.pr; if (!P || s.af) return; if (s.tun) return; P.o ??= new T.Object3D(); bogen(s, P, dt); verhaal(s, P, dt, n); s.doelT = max(0, (s.doelT || 0) - dt); let dicht = null, dd = 48; const v = hypot(s.wx || 0, s.wz || 0);
   for (const q of P.l) {
-    if (q.st === 'in' || q.st === 'stuk' || q.st === 'rug') continue; const d = hypot(q.x - s.x, q.z - s.z), gl = q.g.gl.material; gl.opacity = (q.st === 'dicht' ? .34 : .5) * (.8 + .2 * sin(n / 600 + q.i * 2)) * (1 + .5 * min(1, P.t / 40) * (P.fase ? 1 : 0)); q.g.m.material.emissiveIntensity = (s.ex?.donker > .5 ? .55 : .28) + .1 * sin(n / 600 + q.i * 2) + (q.trek || 0) * .5;
+    if (q.st === 'in' || q.st === 'stuk' || q.st === 'rug') continue; const d = hypot(q.x - s.x, q.z - s.z), gl = q.g.gl.material; gl.opacity = (q.st === 'dicht' ? .34 : .5) * (.8 + .2 * sin(n / 600 + q.i * 2)) * (1 + .5 * min(1, P.t / 40) * (P.fase ? 1 : 0)); q.g.m.material.emissiveIntensity = (s.ex?.donker > .5 ? .5 : .07) + .04 * sin(n / 600 + q.i * 2) + (q.trek || 0) * .5;
     if (d < 22 !== !!q.nab) { q.nab = d < 22; q.g.m.castShadow = q.nab; if (q.g.I) q.g.I.castShadow = q.nab; }
     if (q.g.I && q.op != null) { q.op += dt * 1.1; if (q.op >= 1) { q.g.remove(q.g.I); q.g.I.dispose(); q.g.I = null; } else schelp(q, P.o, q.op); } else if (q.g.I && q.tr > 0) { q.tr -= dt; schelp(q, P.o, 0, max(0, q.tr)); }
     if (q.st === 'dicht' || q.st === 'los') { if (d < 13) { q.gz = 1; q.zicht = true; } if (!q.gz && d < dd) { dd = d; dicht = q; } }
