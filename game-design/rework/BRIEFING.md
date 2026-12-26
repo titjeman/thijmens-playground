@@ -88,3 +88,9 @@ Grenzen: 260k driehoeken, 240 tekenopdrachten, 60 beelden per tel is het doel. A
 
 **Verdeling:** kern (wt/kern): afspraak hierboven, de lab-tafel op de basis met niveaus, wat de stoffen doen, en Titan. ijs (wt/ijs): Enceladus en Ceres. rots (wt/rots): Miranda, Bennu, Alfa Centauri en rustige sterren.
 Processen stoppen alleen op eigen proces-id. Een browser tegelijk, via `beurt`. Commit elk kwartier. Zelf je beelden bekijken en streng zijn: is dit een plek waar je een foto van maakt? Niet pushen, versienummer niet ophogen. Verslag hooguit 40 regels: gemeten minuten per wereld, zwaarte, wat niet af of niet getest is, beelden.
+
+**Aanvulling 26 december 10:29**, Thijmen bij een foto van Enceladus (`/tmp/foto/enceladus26.png`): "Ook hier zijn er al veel te veel en te veel op mij gefocust, ook hier wil je gewoon dieren zien die hun ding doen in hun natuurlijke habitat." Geldt voor alle werelden en vervangt eis 7 over dieren:
+- Geen stoet meer achter je aan, geen kring om je heen, niet allemaal naar je kijken. Vanaf de landing zie je hooguit 2 of 3 dieren, op afstand.
+- Dieren wonen ergens en doen iets: eten, graven, slapen, jongen verzorgen, baden bij een bron, glijden, spelen, trekken in een groepje van de ene plek naar de andere. Kleine groepjes van 2 tot 5 op 3 of 4 plekken, elk met een eigen bezigheid.
+- Jij bent bezoek. Ze kijken hooguit even op, een schuwe loopt weg, een nieuwsgierige komt heel soms kort dichterbij en gaat dan verder. Stil zitten kijken wordt beloond (iets bijzonders dat je anders niet ziet, of een monster dat ze achterlaten).
+- Ook bij het feestje geen dansende menigte.

@@ -57,8 +57,10 @@ const naam = p => { const w = bron_(p), n = BT.en && w?.n || p.naam; return n.re
 const steen = i => BT.en && WEET_M[i] || Mineralen.L[i].n;
 // ---- lief, spannend of meester (jagers.js). Over wie er rondloopt staat hier niets (B7)
 function soort(p) { if (p.gas) return null; try { const q = typeof Jagers !== 'undefined' && Jagers.soort?.(p); return q && BT.N['wtS_' + q.k] ? q : null; } catch { return null; } }
-const punten = (k, n) => `<span class="wp" aria-label="${t_(k)} ${t_('wtVan5', {n})}"><small>${t_(k)}</small><i>${[1, 2, 3, 4, 5].map(i => `<u class="${i <= n ? 'ja' : ''}"></u>`).join('')}</i></span>`;
-const insigne = p => { const q = soort(p); return q ? `<div class="ws ${q.k}"><b>${t_('wtS_' + q.k)}</b>${punten('wtGevaar', q.sterren)}${punten('wtBuit', q.buit)}</div>` : ''; };
+// de buit loopt altijd gelijk op met het gevaar: daarom één rij puntjes met een kristal erachter
+const KRIS = '<svg class="wkr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l5 6.500L12 22 2 9.500z" fill="#ffd27a"/><path d="M7 3l5 6.500L17 3zM2 9.500h10V22z" fill="#fff3cf"/></svg>';
+const punten = (k, n, b) => `<span class="wp" aria-label="${t_(k)} ${t_('wtVan5', {n})}${b ? `, ${t_('wtBuit')} ${t_('wtVan5', {n: b})}` : ''}"><small>${t_(k)}</small><i>${[1, 2, 3, 4, 5].map(i => `<u class="${i <= n ? 'ja' : ''}"></u>`).join('')}${b ? KRIS : ''}</i></span>`;
+const insigne = p => { const q = soort(p); return q ? `<div class="ws ${q.k}"><b>${t_('wtS_' + q.k)}</b>${punten('wtGevaar', q.sterren, q.buit)}</div>` : ''; };
 // ---- de rij weetjes
 const strook = p => { const f = van(p).f; return `<div class="wf n${f.length}">${f.map(q => `<button data-tab="2"${q.w.length > 9 ? ' class="lang"' : ''}><b>${teken(q.i)}${q.w}</b><small>${q.l}</small></button>`).join('')}</div>`; };
 
@@ -68,7 +70,7 @@ const verz = v => v ? `<p class="wv"><b>${t_('wtVerz')}</b> ${v}</p>` : '';
 const zien = (p, w) => `<div class="wplaat" style="background-image:url(${Plan.beeld(p)})"></div><p>${w.s}</p>${verz(w.v)}${BT.N['z_' + (p.wereld || p.bron)] ? `<p>${t_('z_' + (p.wereld || p.bron))}</p>` : ''}`;
 function buit(p, w, b, uniek) {
   const l = Object.keys(Mineralen.lijst(p)).sort((a, c) => Mineralen.raar(c) - Mineralen.raar(a));
-  return `${window.HemelScherm?.dubReden(p) || ''}<p>${Tocht.reden(p)}</p><ul class="wb">${l.map(i => { const q = Mineralen.L[i], r = Mineralen.raar(i), ken = Smid.ken(i), nd = q.s ? Rugzak.nodig(q.s).slice(0, 2) : []; return `<li class="${ken ? '' : 'on'}" style="--r:${Mineralen.RKL[r]}">${ken && b ? `<img src="${Mineralen.plaatje(b, i)}" alt="">` : '<em>?</em>'}<span><b>${steen(i)}</b><small><i>${t_('r_' + r)}</i>${ken ? '' : ` ${t_('wtOnb').toLowerCase()}`}</small><small>${q.s ? `<img src="ic/${q.s}.webp" alt=""> ${t_(q.s)}${nd.length && !BT.en ? `. ${t_('wtVoor', {x: nd.join(', ').toLowerCase()})}` : ''}` : t_('wtVerzam')}</small></span></li>`; }).join('')}</ul>${uniek}`;
+  return `${window.HemelScherm?.dubReden(p) || ''}<p>${Tocht.reden(p)}</p><ul class="wb">${l.map(i => { const q = Mineralen.L[i], r = Mineralen.raar(i), ken = Smid.ken(i), nd = q.s ? Rugzak.nodig(q.s).slice(0, 2) : []; return `<li class="${ken ? '' : 'on'}" style="--r:${Mineralen.RKL[r]}">${ken && b ? `<img src="${Mineralen.plaatje(b, i)}" alt="">` : '<em>?</em>'}<span><b>${steen(i)}</b><small><i>${Mineralen.kris(i)}</i>${ken ? '' : ` ${t_('wtOnb').toLowerCase()}`}</small><small>${q.s ? `<img src="ic/${q.s}.webp" alt=""> ${t_(q.s)}${nd.length && !BT.en ? `. ${t_('wtVoor', {x: nd.join(', ').toLowerCase()})}` : ''}` : t_('wtVerzam')}</small></span></li>`; }).join('')}</ul>${uniek}`;
 }
 const jr = j => j < 0 ? `${-j} ${t_('wsVC')}` : j;
 const wie = (p, w) => w.r?.length ? `<ol class="wr ${w.r.some(q => q[0] < 0) ? 'vc' : ''}">${w.r.map(([j, q]) => `<li><b>${jr(j)}</b><span>${q}</span></li>`).join('')}</ol>` : `<p>${t_('wtNiemand')}</p>${w.x ? `<p>${w.x}</p>` : ''}`;
