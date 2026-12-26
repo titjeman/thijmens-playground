@@ -47,3 +47,4 @@
 /* de knopstijl .leeg uit index.html hoort niet op een potje */
 .mpot.leeg{background:none;padding:0;min-height:0;border-radius:0}
 #vbtel[hidden]{display:none}#veld:not(.blijspel) #vblij:has(#vbtel[hidden]) #mrij{top:var(--t)}
+#veld #vblij #mrij i{background:none;border-radius:0;box-shadow:none;border:0;padding:0;margin:0;width:28px;height:28px;min-width:0;flex:none}#veld #vblij #mrij i svg{width:28px;height:28px}#veld #vblij #mrij i.z3{margin-left:5px}
