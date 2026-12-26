@@ -1,6 +1,6 @@
 # Rijke werelden: haalt een speler overal bij, hoe lang is hij bezig, en hoe moeilijk is het verstopte spel?
 # python3 rijktest.py [app] [werelden] [delen]    werelden: vlieg,spuit,tuin,klif,bak,lied   delen: zonder,met,spel,opslag
-# Speelt in sneltreinvaart zonder te tekenen, met dezelfde stok en knop als een vinger. Tijden zijn speeltijd. kijk = drie tellen stilstaan bij elke nieuwe plek is niet meegeteld maar wordt apart genoemd.
+# Speelt in sneltreinvaart zonder te tekenen, met dezelfde stok en knop als een vinger. Tijden zijn speeltijd. De bot kent de wereld niet: hij ziet alleen wat voor hem in beeld is, en kijkt drie tellen rond bij elke nieuwe plek en elk monster.
 import subprocess,time,sys,os,json,shutil
 from playwright.sync_api import sync_playwright
 H=os.path.dirname(os.path.abspath(__file__));D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';WAAR={'vlieg':'m:Titan','spuit':'x:enceladus','tuin':'x:ceres','klif':'x:miranda','bak':'x:bennu','lied':'s:71683'}
@@ -28,9 +28,9 @@ try:
   for w in WW:
    if not g.evaluate("w=>!!Rijk.L[w]",w):print('   ',w,'is nog niet rijk');continue
    for deel in [q for q in('zonder','met') if q in DEEL]:
-    land(w,'niets' if deel=='zonder' else 'alles',deel=='met');speel({'kijk':3,'lui':0,'spel':deel=='met'},900)
+    land(w,'niets' if deel=='zonder' else 'alles',deel=='met');speel({'kijk':3,'lui':.3,'zoek':1,'spel':deel=='met'},1500)
     r=g.evaluate("""()=>{const s=Veld.v,b=s.bl,R=b.rijk,l=Rijk.gebeurd,t=l.map(q=>q.t).sort((a,b)=>a-b);let gat=0;t.reduce((a,c)=>(gat=Math.max(gat,c-a),c),0);return{duur:Math.round(s.duurt),mon:b.mon||[],alle:Monster.van(b.w),plek:R.plekken.filter(q=>q.klaar).length+'/'+R.plekken.length,open:R.plekken.filter(q=>!q.klaar).map(q=>q.id),gat:Math.round(gat),reeks:R.reeksen.map(q=>q.id+' '+q.n+'/'+q.p.length),op:__rb.lijst||[],log:l.map(q=>q.t+' '+q.wat+' '+q.id)}}""")
-    print(f"   {w} {deel} spel: {r['duur']} tellen ({r['duur']/60:.1f} min) en {3*len(r['alle'])+3*int(r['plek'].split('/')[1])} tellen kijken; {len(r['log'])} gebeurtenissen, langste gat {r['gat']}, plekken {r['plek']}, {r['reeks']}");print('     ',' | '.join(r['log'])[:1500]);r['op'] and print('      opgegeven:',r['op'])
+    print(f"   {w} {deel} spel: {r['duur']} tellen ({r['duur']/60:.1f} min) voor wie er voor het eerst is; {len(r['log'])} gebeurtenissen, langste gat {r['gat']}, plekken {r['plek']}, {r['reeks']}");print('     ',' | '.join(r['log'])[:1500]);r['op'] and print('      opgegeven:',r['op'])
     mis=[i for i in r['alle'] if i not in r['mon']];bijz=g.evaluate("w=>Object.keys(Monster.L).filter(i=>Monster.L[i].w===w&&Monster.L[i].z===3)",w)
     if deel=='zonder':ok(w+': alle plekken bereikt',not r['open'],r['open']);ok(w+': bijna alle monsters te halen zonder spel',len(mis)<=2,mis)
     else:ok(w+': met spel en sleutel kan elk monster',not mis or mis==bijz,mis)
