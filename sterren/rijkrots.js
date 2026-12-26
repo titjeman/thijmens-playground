@@ -121,3 +121,5 @@ if (window.Rijk) Rijk.L.bak = {
 };
 // een band van de Melkweg aan een zwarte hemel: één tekening, 1800 punten
 function melkweg(s, tint = 0xffffff) { const n = 1800, a = [], c = [], k = new T.Color, as = new T.Vector3(.45, .55, -.7).normalize(), u = new T.Vector3(0, 1, 0).cross(as).normalize(), w = as.clone().cross(u); for (let i = 0; i < n; i++) { const h = hs(i, 1) * 2 * PI, q = (hs(i, 2) + hs(i, 3) + hs(i, 4) - 1.5) * .32, v = u.clone().multiplyScalar(cos(h)).addScaledVector(w, sin(h)).addScaledVector(as, q).normalize(); if (v.y < -.12) continue; a.push(v.x * 610, v.y * 610, v.z * 610); k.set([0xffe8d0, 0xd0dcff, 0xe0b8ff, 0xffb8c8][i % 4]).multiplyScalar((.16 + .3 * hs(i, 6)) * exp(-((q / .2) ** 2))); c.push(k.r, k.g, k.b); } const g = new T.BufferGeometry; g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); s.hemel.add(new T.Points(g, new T.PointsMaterial({size: 26, map: s.b.gloedT(), vertexColors: true, transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false, fog: false}))); }
+return {vloeren, klont};
+})();

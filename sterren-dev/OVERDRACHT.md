@@ -322,6 +322,11 @@ Botproef per bewoner (3 tochten per keer, dus klein): met kennis bijna overal le
 Nog open: 13 nieuwe keuzemomenten alleen Nederlands, dezelfde grondstoffen per wereld elke keer, temperatuur op plan en landingskaart verschilt, geluid door niemand beluisterd, niets op een echte iPhone gemeten.
 Nagelopen op 280 landingsplekken van 70 sterren: 12 minder mooi (4 steile starts: s:71681/3, s:25336/3, s:45556/3 en camera bij de grond op s:15863/1; de rest een grote plant tussen camera en astronaut bij de bijzondere plek). Oplossen: planten tussen camera en astronaut verbergen, en in `wereldplek.js` een steile start opschuiven.
 
+## Versie 58 (26 dec 2026)
+- **Donkere strook op de iPhone:** `innerHeight` meldt 874, maar er wordt tot `clientHeight` (812) getekend. `scherm.js` rekent nu met de kleinste (`laag()`), de klasse `langer` maakt het document even hoog als het scherm en zet de lagen op `absolute`. Knoppen blijven altijd binnen de 812. Alleen nagebootst, nog niet op een echte iPhone bevestigd.
+- **Zeldzaamheid** staat nergens meer als woord. Eén rij puntjes voor gevaar met een kristal erachter (buit liep altijd gelijk op); mineralen krijgen `Mineralen.kris(id)` in hun eigen kleur.
+- Loopt: ronde "rijke werelden" (BRIEFING.md), takken `v58-kern`, `v58-ijs`, `v58-rots`. Wordt versie 59.
+
 ## Versie 56 (25 dec 2026)
 Bevat ook alles van versie 55 (die ging niet apart live). Notities per onderdeel: `game-design/rework/{tekst,schrik,diepgang}.md`.
 - **Tekst naar beeld** (`prent.js/css`, `korttekst.js`, `infotekst.js`, 73 plaatjes in `ic/`): uitvindingen, doelen, vondsten, bouwen, pak, silo, bord. `woordentest.py` + `woordmax.json` bewaken het aantal woorden per scherm. Maan (497) en Mars (474) in de kijker zijn nog lang.

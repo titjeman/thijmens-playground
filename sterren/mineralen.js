@@ -98,6 +98,8 @@ const zeldzaam = p => { const g = GROOT[p.wereld] || GROOT[p.bron]; if (g) retur
 const RAAR = {oranjeglas: 1, maanijs: 1, gips: 1, olivijn: 1, meteorijzer: 1, anhydriet: 1, so2rijp: 1, co2ijs: 1, peroxide: 1, soda: 1, magnetiet: 1, methaanijs: 1, kwarts: 1,
   ilmeniet: 2, opaal: 2, zwavel: 2, lavaglas: 2, zeezout: 2, silica: 2, zuurstofijs: 2, stikstofijs: 2, pallasiet: 2, sic: 2, marsilmeniet: 3, ventitaan: 3, korund: 3, amethist: 3, rutiel: 3, grotkristal: 3, goudader: 3, diamant: 4, klokijs: 4};
 const raar = id => RAAR[id] || 0, RKL = ['#c4d0cc', '#7fd98a', '#6fb6ff', '#c98aff', '#ffb52e'], AANTAL = [1, .9, .75, .55, .4];
+// in plaats van het woord: een kristal in de kleur van de soort. Voorlezen doet hij wel
+const kris = id => { const n = raar(id); return `<svg class="kris" viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="${BT.t('r_' + n)}" style="vertical-align:-3px"><path d="M7 3h10l5 6.500L12 22 2 9.500z" fill="${RKL[n]}"/><path d="M7 3l5 6.500L17 3zM2 9.500h10V22z" fill="#fff" opacity=".45"/></svg>`; };
 const KG = {kristal: .5, ijzer: 1.4, goud: 1.4, titaan: 1.1};
 const kg = id => KG[L[id]?.s] || .9;
 const stoffen = p => { const u = {}; for (const i in lijst(p)) if (L[i].s) u[L[i].s] = (u[L[i].s] || 0) + lijst(p)[i]; return u; };
@@ -191,5 +193,5 @@ function plaatje(b, id, n = 200, model) { if (plaatjes[id]) return plaatjes[id];
 function omgeving(T, ren, boven, grond, zd, zk) { const S = new T.Scene(), g = new T.SphereGeometry(10, 32, 24), p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const h = p.getY(i) / 10; const k = h > 0 ? boven.map((x, j) => x * (.55 + .45 * h) + .02) : grond.map(x => x * (.5 + .5 * -h)); c.push(...k); } g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); S.add(new T.Mesh(g, new T.MeshBasicMaterial({vertexColors: true, side: T.BackSide}))); const z = new T.Mesh(new T.SphereGeometry(1.1, 16, 12), new T.MeshBasicMaterial({color: new T.Color(...zk.map(x => x * 9))})); z.position.set(...zd).normalize().multiplyScalar(8); S.add(z); const pm = new T.PMREMGenerator(ren), r = pm.fromScene(S, .03); pm.dispose(); S.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); r.texture.rt = r; return r.texture; }
 let kogel = null;
 const meetellen = Object.keys(L);
-return {L, W, raar, RKL, AANTAL, lijst, voor, trek, zeldzaam, kg, stoffen, naarStof, maak, plaatje, omgeving, alle: meetellen};
+return {L, W, raar, kris, RKL, AANTAL, lijst, voor, trek, zeldzaam, kg, stoffen, naarStof, maak, plaatje, omgeving, alle: meetellen};
 })();
