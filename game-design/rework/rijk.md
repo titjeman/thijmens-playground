@@ -82,3 +82,8 @@ Rijk.L.diep = {licht: (p, sc) => ({lo, hi, ga, gb, mk, mist, zk, bodem, geenhori
 
 ### Elke jungle- en kloofster anders (rijkbos.js)
 `zaai(p)` kiest uit `p.hip` (vast per ster): landingsplek (`PLEK`, 4x jungle; `kx`, 3x kloof), spiegeling (`SP`), weer (`WEER`: mist, middag, regen, schemer, nevel), planten (`MIX`: gemengd, varens, bamboe, lianen, reuzenblad), bladkleur, stand van de zon, rotskleur (`KROTS`) en het zaadje `ZD` in `hs()` waarmee elke boom ergens anders staat. Vaste punten staan op een kaart; `wp(x, z)` zet ze om naar de wereld, `lp` terug. Nieuwe vaste coördinaten dus altijd door `wp`/`mp` (jungle) of `Z_(z)` en `SP * k` (kloof). Testen: `STER=s:<hip> python3 sterren-dev/rotstest.py sterren jungle`. Een variant afdwingen: `window.__var = {plek: 3, weer: 3}`.
+
+### Planten als gereedschap en een bos dat opleeft (gereedbos.js, rijkwakker.js)
+- `Gereed.begin(s, b, R, o)` geeft een wereld de vier planten (veer, rank, gloei, lok), de knop, het mikken en het samenspel; zie de kop van `gereedbos.js`. Een andere wereld heeft nodig: `heb`/`kreeg` (opslag), `donker()`, eventueel `dak`, `straal` en `raakt`. Een ding dat op een plant reageert: `G.doel({id, x, y, z, r, wat, doe})`.
+- `rijkwakker.js`: vier slapende plekken, avond, het grote dier, de bloei en de kroon. Opslag: `Smid.s.bos[hip]`. Voor proeven: `window.__uur = 700` (nacht), `window.__dag` (ander seizoen).
+- Hout is vast: `hout(M, punten, straal)` meldt een schuine stam of wortel aan. Meten: `sterren-dev/houtmeet.js` (afstand tot de echte driehoeken). Een heel bezoek: `PAUZE=25 python3 sterren-dev/bostest.py sterren /tmp/uit`.
