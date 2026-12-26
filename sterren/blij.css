@@ -34,7 +34,7 @@
 #mtafel{position:absolute;inset:0;z-index:12;display:grid;place-items:center;background:#1a0f08b8;animation:op .22s ease-out}
 #mtafel .in{position:relative;width:min(760px,calc(100% - 24px));max-height:calc(100% - var(--t) - var(--b) - 12px);overflow:auto;scrollbar-width:none;background:linear-gradient(#a56c3e,#7c4c2a);border:7px solid #5f3820;border-radius:26px;padding:12px 14px 14px;box-shadow:0 14px 50px #000a;box-sizing:border-box}
 #mtafel .toe{position:sticky;float:right;top:0;z-index:2;width:46px;height:46px;border-radius:50%;border:0;background:#fff6e6;color:#5a2a10;display:grid;place-items:center;padding:0;margin:0 0 -46px}
-#mtafel h4{margin:2px 0 0 4px;font:700 17px/1.2 var(--kop,inherit);color:#ffe9c4}
+#mtafel h4{margin:2px 0 18px 4px;font:700 17px/1.2 var(--kop,inherit);color:#ffe9c4}
 #mtafel .plank{display:flex;flex-wrap:wrap;gap:0 2px;justify-content:center;padding:0 2px;margin-bottom:10px;background:repeating-linear-gradient(#0000 0 76px,#d79a5e 76px 81px,#5f3820 81px 86px);border-radius:8px}
 #mtafel .pt{position:relative;width:74px;height:86px;display:grid;justify-items:center;align-items:end;padding:0 0 9px;border:0;background:none;color:#fff6;box-sizing:border-box}
 #mtafel button.pt{color:#fff;cursor:pointer}#mtafel .pt.kan svg{animation:mtw 1.5s ease-in-out infinite}@keyframes mtw{0%,60%,100%{transform:none}70%{transform:rotate(-7deg)}85%{transform:rotate(7deg)}}
