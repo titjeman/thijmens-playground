@@ -7,7 +7,7 @@ Object.assign(BT.N, {
   uzk_zwart: ['zwart', 'black'], uzk_blauw: ['blauw', 'blue'], uzk_lichtblauw: ['lichtblauw', 'pale blue'], uzk_paars: ['paars', 'purple'], uzk_roze: ['roze', 'pink'], uzk_oranje: ['oranje', 'orange'], uzk_geel: ['geel', 'yellow'], uzk_wit: ['wit', 'white'], uzk_groenblauw: ['groenblauw', 'blue-green'], uzk_rood: ['rood', 'red'], uzk_bruin: ['bruin', 'brown'], uzk_groen: ['groen', 'green'],
   uz_geen: ['De hemel is overdag zwart, want hier is geen lucht die licht rondkaatst.', 'The sky is black by day, because there is no air here to scatter light.'],
   uz_gas: ['De lucht is {k}, want gas kaatst blauw licht het vaakst alle kanten op.', 'The sky is {k}, because gas scatters blue light the most.'],
-  uz_laag: ['Hoog is de lucht {k}: gas kaatst blauw licht het vaakst rond. Laag bij de ster is ze {h}, want daar is het blauw onderweg al kwijtgeraakt.', 'High up the sky is {k}: gas scatters blue light the most. Low near the star it is {h}, because the blue got lost along the way.'],
+  uz_laag: ['Gas kaatst blauw licht het vaakst rond, dus hoog is de lucht {k}. Laag is dat blauw onderweg kwijtgeraakt.', 'Gas scatters blue light the most, so high up the sky is {k}. Low down, that blue got lost along the way.'],
   uz_gasrood: ['De lucht is {k}. Gas kaatst blauw het best rond, maar deze ster geeft bijna geen blauw.', 'The sky is {k}. Gas scatters blue best, but this star gives hardly any blue.'],
   uz_gasblauw: ['De lucht is diep {k}: gas kaatst blauw het best rond, en deze hete ster geeft er veel van.', 'The sky is deep {k}: gas scatters blue best, and this hot star gives plenty of it.'],
   uz_stof: ['De lucht is {k}, want roestig stof slikt blauw licht in en kaatst de rest rond.', 'The sky is {k}, because rusty dust absorbs blue light and scatters the rest.'],
@@ -55,7 +55,7 @@ const RAY = [.052, .098, .2];
 const LUCHT = {
   geen: r => ({ray: 0, stof: 0, alb: [1, 1, 1], g: [.5, .5, .5], slik: [0, 0, 0]}),
   gas: r => ({ray: mix(.35, 2.1, r()), stof: mix(.01, .06, r()), alb: [1, 1, 1], g: [.76, .76, .76], slik: [0, .01, 0]}),
-  stof: r => ({ray: .03, stof: mix(.35, .95, r()), alb: [.98, mix(.72, .84, r()), mix(.42, .58, r())], g: [.55, .62, .8], slik: [0, 0, 0]}),
+  stof: r => ({ray: .03, stof: mix(.35, .95, r()), alb: [.98, mix(.72, .84, r()), mix(.42, .58, r())], g: [.5, .54, .6], slik: [0, 0, 0]}),
   as: r => ({ray: mix(1.1, 1.8, r()), stof: mix(.2, .32, r()), alb: [1, .32, .8], g: [.3, .3, .3], slik: [0, .16, .0]}),
   nevel: r => ({ray: .4, stof: mix(1.3, 2.2, r()), alb: [.97, mix(.66, .74, r()), mix(.2, .34, r())], g: [.45, .45, .45], slik: [0, .06, .3]}),
   dik: r => ({ray: mix(9, 14, r()), stof: .5, alb: [1, .9, .7], g: [.5, .5, .5], slik: [0, .28, .95], dik: 1}),
@@ -97,7 +97,7 @@ function maak(q) {
   if (r() < .3 && !dicht) d.maan = {az: -kant * mix(.18, .36, r()), el: mix(.34, .62, r()), r: mix(.02, .11, pow(r(), 1.6)), soort: r() < .45 ? 1 : 0, k: [[.8, .72, .6], [.55, .66, .82], [.72, .7, .68], [.8, .56, .42]][floor(r() * 4)], z: r() * 50, ring: r() < .4};
   d.kijk = [st[0].az * .55, .13]; d.zaad = r() * 1000; d.kl = GRONDKL[d.grond].map(k => k.map(v => v * mix(.9, 1.1, r())));
   // belichting: helder genoeg om te zien, en een dunne lucht blijft donkerder dan een dikke
-  d.licht = 1; { const c = luchtkleur(d, .57, .2, max(.12, sin(st[0].el))), M = max(...c); d.licht = M > 0 ? klem((d.lucht.ray < .6 && d.l === 'gas' ? .5 : 1) * .52 / M, .1, 9) : 1; } d.hemelkl = beeldkleur(d, luchtkleur(d, .57, .3, sin(st[0].el))); d.kleur = d.l === 'geen' ? 'zwart' : naamKleur(d.hemelkl); d.laagkl = beeldkleur(d, luchtkleur(d, .19, .96, sin(st[0].el))); d.laag = d.l === 'geen' ? 'zwart' : naamKleur(d.laagkl);
+  d.licht = 1; { const c = luchtkleur(d, .57, .2, max(.12, sin(st[0].el))), e = luchtkleur(d, .3, .9, max(.12, sin(st[0].el))), M = max(...c) * .6 + max(...e) * .4; d.licht = M > 0 ? klem((d.lucht.ray < .6 && d.l === 'gas' ? .5 : 1) * .52 / M, .1, 9) : 1; } d.hemelkl = beeldkleur(d, luchtkleur(d, .57, .3, sin(st[0].el))); d.kleur = d.l === 'geen' ? 'zwart' : naamKleur(d.hemelkl); d.laagkl = beeldkleur(d, luchtkleur(d, .19, .96, sin(st[0].el))); d.laag = d.l === 'geen' ? 'zwart' : naamKleur(d.laagkl); if (d.l !== 'geen' && !(d.l === 'gas' && /blauw/.test(d.kleur))) d.kleur = naamKleur(d.beeldkl = beeldkleur(d, luchtkleur(d, .34, .9, sin(st[0].el))));
   d.nacht = q.soort === 'kern' ? 3000 * mix(40, 400, r()) : q.soort === 'bol' ? 3000 * mix(8, 40, r()) : 3000 * klem(exp((.45 - q.r) * 3.2), .12, 6) * (q.soort === 'halo' ? .08 : q.soort === 'staart' ? .1 : q.soort === 'buur' ? 1.5 : 1); return d;
 }
 
@@ -140,10 +140,11 @@ void main(){vec3 d=normalize(F*vec3((v*2.-1.)*asp,-1.));float m=am(d.y);vec3 tau
 // een maan of buurplaneet, verlicht door dezelfde ster
 if(maan.w>0.){vec3 x=normalize(cross(vec3(0,1,0),maan.xyz)),y=cross(maan.xyz,x);float z=dot(d,maan.xyz);vec2 p=vec2(dot(d,x),dot(d,y))/maan.w;float r=length(p);if(z>0.){if(r<1.){vec3 n=normalize(x*p.x+y*p.y-maan.xyz*sqrt(1.-r*r));float l=max(0.,dot(n,normalize(zr[0]-maan.xyz*.25)));vec2 q=vec2(dot(n,x),dot(n,y));float b=mz.y>.5?fb(vec3(q.y*7.+fb(vec3(q*2.,mz.x))*.9,q.x*.7,mz.x)):fb(vec3(n*3.+mz.x))*.65+fb(vec3(n*9.+mz.x))*.45;vec3 k=mk.rgb*(.45+.85*b)*zk[0];float rd=smoothstep(1.,.985,r);c=mix(c,k*pow(l,.8)*1.15+k*.006,rd);a=rd;}
 if(mz.z>.5){vec2 q=vec2(p.x*.94+p.y*.34,(-p.x*.34+p.y*.94)*4.2);float e=length(q);if((q.y<0.||r>1.)&&e>1.35&&e<2.3){float g=smoothstep(1.35,1.42,e)*smoothstep(2.3,2.2,e)*(.35+.65*n3(vec3(e*26.,mz.x,0.)))*(1.-.85*smoothstep(.03,.0,abs(e-1.93)));c=mix(c,mk.rgb*zk[0]*.75,g*.8);a=max(a,g*.8);}}}}
-for(int i=0;i<2;i++){if(zd[i]<=0.)continue;float h=acos(clamp(dot(d,zr[i]),-1.,1.)),R=zh[i];vec3 dof=exp(-tau*min(m,9.)*.55),K=zk[i]/max(zk[i].r,max(zk[i].g,zk[i].b));vec3 wit=mix(K,vec3(1.),.62);if(h<R){float e=h/R,l=sqrt(1.-e*e);vec3 k=mix(K,wit,.35+.65*l)*1.25;if(R>.02){vec3 n=(d-zr[i]*cos(h))/sin(R);float f=fb(n*5.+vec3(0.,tijd*.02,float(i)*9.))*.6+fb(n*15.-tijd*.02)*.4;k=mix(K,wit,l*.8)*(.62+.75*f)*(.55+.6*l);}float rd=smoothstep(R,R-max(.0006,R*.025),h);c=mix(c,k*dof,rd);a=max(a,rd);}
-float ster=sqrt(zd[i]),q=max(0.,h-R),g=exp(-q/(.011+R*.3))*.95*step(R,h)+exp(-q*15.)*.34+exp(-q*4.2)*.15;
+for(int i=0;i<2;i++){if(zd[i]<=0.)continue;float h=acos(clamp(dot(d,zr[i]),-1.,1.)),R=zh[i];vec3 dof=exp(-tau*min(m,9.)*.55),K=zk[i]/max(zk[i].r,max(zk[i].g,zk[i].b));vec3 wit=mix(K,vec3(1.),.62);float ster=sqrt(zd[i]),q=max(0.,h-R),g=exp(-q/(.011+R*.3))*.95+exp(-q*15.)*.34+exp(-q*4.2)*.15;
 vec3 ex=normalize(cross(vec3(0,1,0),zr[i])),ey=cross(zr[i],ex);vec2 u=vec2(dot(d,ex),dot(d,ey));float klein=smoothstep(.035,.004,R),sp=0.;for(int k=0;k<3;k++){float w=float(k)*1.0472+.35;vec2 e=vec2(cos(w),sin(w));sp+=exp(-abs(dot(u,vec2(-e.y,e.x)))*520.)*exp(-abs(dot(u,e))*19.);}g+=sp*klein*.6*step(0.,dot(d,zr[i]));
-float zicht=1.-dik*.75-min(.6,stof*.3);c+=mix(K,vec3(1.),exp(-q*60.)*.7)*g*ster*mix(vec3(1.),dof,.8)*smoothstep(-.05,.01,zr[i].y+R)*zicht;}
+float zicht=1.-dik*.75-min(.6,stof*.3);c+=mix(K,vec3(1.),exp(-q*60.)*.7)*g*ster*mix(vec3(1.),dof,.8)*smoothstep(-.05,.01,zr[i].y+R)*zicht;
+if(h<R){float e=h/R,l=sqrt(1.-e*e);vec3 k=mix(K,wit,.35+.65*l)*1.25;if(R>.02){vec3 n=(d-zr[i]*cos(h))/sin(R);float f=fb(n*5.+vec3(0.,tijd*.02,float(i)*9.))*.6+fb(n*15.-tijd*.02)*.4;k=mix(K,wit,l*.8)*(.62+.75*f)*(.55+.6*l);}float rd=smoothstep(R,R-max(.0006,R*.02),h);c=mix(c,max(k*dof,c*.75*step(R,.02)),rd);a=max(a,rd);}
+}
 // poollicht: zuurstof geeft groen licht, hoger ook rood
 if(pool>0.){vec2 q=d.xz/(max(d.y,.0)+.16);float w=fb(vec3(q*.6,tijd*.03)),b=pow(max(0.,1.-abs(n3(vec3(q.x*.8+w*3.,q.y*.45,tijd*.04))*2.-1.)),5.),st=.55+.45*n3(vec3(q*7.+w*3.,tijd*.3));float e=smoothstep(.05,.2,d.y)*smoothstep(.95,.3,d.y);c+=(vec3(.12,1.,.42)*b*st+vec3(.7,.1,.3)*b*b*smoothstep(.3,.7,d.y))*e*pool*.6;}
 float lum=max(s.r,max(s.g,s.b)),al=1.-(1.-clamp(dot(1.-T,vec3(.33))*.75,0.,1.))*(1.-smoothstep(.02,.62,lum));al=max(al,max(a,dagl*.58));c=c+s*(1.-min(1.,max(c.r,max(c.g,c.b)))*.55);c+=(h3(vec3(v*917.,tijd))-.5)*.008;gl_FragColor=vec4(clamp(c,0.,1.),al);}`;
@@ -152,8 +153,8 @@ float schaduw(vec3 p,vec3 l){float s=1.;if(l.y<=0.)return 0.;for(int i=0;i<14;i+
 // jij staat hier ook: een pak met een helm
 vec2 q=-p.xz;float t=dot(q,l.xz)/max(1e-4,dot(l.xz,l.xz));if(t>0.){float d=length(q-l.xz*t),y=p.y+l.y*t,b=y<1.36?.23+.05*sin(y*4.):.0;float k=min(1.,smoothstep(b*.8,b+.02+t*.006,d)+smoothstep(1.34,1.44,y)),e=length(vec2(d,y-1.6));s=min(s,min(k,smoothstep(.17,.21+t*.006,e)));}return s;}
 void main(){vec3 N=normalize(n),V=normalize(vec3(0.,1.7,0.)-w),L0=vec3(0.);float af=length(w-vec3(0.,1.7,0.)),dicht=smoothstep(90.,4.,af);vec3 P=w;float e=.03+af*.004;
-float f=fb(P*.35+Z),g=fb(P*1.7+Z),k=smoothstep(.36,.66,f*.6+g*.4);vec3 al=mix(B,A,k);float water=0.,gloed=0.,ruw=.22;
-if(soort<1.5){float rb=sin((P.x*.8+P.z*.5+fb(P*.22)*5.)*6.);N=normalize(N+vec3(cos(rb)*.0+rb*.09,0.,rb*.05)*dicht);al*=.93+.09*rb*dicht;ruw=.1;}
+float vv=smoothstep(140.,620.,af);float f=mix(fb(P*.35+Z),fb(P*.018+Z),vv),g=mix(fb(P*1.7+Z),fb(P*.05+Z),vv),k=smoothstep(.36,.66,f*.6+g*.4);vec3 al=mix(B,A,k);float water=0.,gloed=0.,ruw=.22;
+if(soort<1.5){float rb=sin((P.x*.8+P.z*.5+fb(P*.22)*5.)*6.);N=normalize(N+vec3(rb*.3,0.,rb*.19)*smoothstep(55.,3.,af)*(.4+.6*g));al*=.93+.09*rb*dicht;ruw=.1;}
 else if(soort<2.5){vec3 q=P*.22;q.xy+=fb(P*.12)*2.;float cr=abs(n3(q+Z)*2.-1.);float bl=smoothstep(.0,.09,cr);al=mix(B*vec3(.5,.8,1.05),al,.35+.65*bl);ruw=.14;}
 else if(soort<3.5){vec2 q=P.xz*.42;q+=vec2(fb(P*.3),fb(P*.3+9.))*.8;vec2 ip=floor(q),fp=fract(q);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),r=o+vec2(h3(vec3(ip+o,1.)),h3(vec3(ip+o,2.)))-fp;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}float rd=smoothstep(.13,.03,sqrt(b)-sqrt(a));al=mix(al,A*1.12,rd*dicht);N=normalize(N+vec3(rd*.25*(h3(vec3(ip,3.))-.5),0.,rd*.2)*dicht);ruw=.09;}
 else if(soort<4.5){float z=abs(fb(P*.16+Z)*2.-1.),y=abs(fb(P*.6+Z+3.)*2.-1.);gloed=(smoothstep(.085,.0,z)*1.5+smoothstep(.05,.0,y)*.7*smoothstep(.4,.05,z))*(.65+.35*sin(tijd*.5+f*20.));ruw=.3;}
@@ -161,11 +162,11 @@ else if(soort<5.5){float y=P.y+(fb(P*.5+Z)-.5)*.5;al*=.75+.5*smoothstep(.35,.65,
 else if(soort<6.5){water=smoothstep(.02,-.02,P.y);al*=mix(.5,1.,smoothstep(.0,.3,P.y));}
 float d1=smoothstep(130.,20.,af),d2=smoothstep(34.,5.,af),d3=smoothstep(9.,2.,af);vec3 X=vec3(1.,0.,0.),Zv=vec3(0.,0.,1.);vec3 du=vec3(0.);
 if(d1>0.)du+=d1*vec3(n3(P*1.3+X*.12+Z)-n3(P*1.3-X*.12+Z),0.,n3(P*1.3+Zv*.12+Z)-n3(P*1.3-Zv*.12+Z))*1.6;if(d2>0.)du+=d2*vec3(n3(P*6.+X*.2)-n3(P*6.-X*.2),0.,n3(P*6.+Zv*.2)-n3(P*6.-Zv*.2))*.85;if(d3>0.)du+=d3*vec3(n3(P*27.+X*.3)-n3(P*27.-X*.3),0.,n3(P*27.+Zv*.3)-n3(P*27.-Zv*.3))*.55;
-N=normalize(N-du*ruw*3.4);al*=1.+(n3(P*7.+Z)-.5)*.35*d2+(n3(P*31.)-.5)*.45*d3+(n3(P*.7+Z)-.5)*.3;
+N=normalize(N-du*ruw*3.4);al*=1.+(n3(P*7.+Z)-.5)*.35*d2+(n3(P*31.)-.5)*.45*d3+(n3(P*.7+Z)-.5)*.3*(1.-vv);
 if(water>.5){vec2 q=P.xz;float a1=tijd*.5,s=smoothstep(260.,6.,af);vec3 r=vec3(n3(vec3(q*.9+a1*.6,a1*.6))-.5,0.,n3(vec3(q*.9-a1*.4,a1*.6+9.))-.5)*.09+vec3(n3(vec3(q*3.1+a1,a1))-.5,0.,n3(vec3(q*3.1-a1,a1+9.))-.5)*.05;N=normalize(vec3(0.,1.,0.)+r*(.25+s));}
-vec3 c=vec3(0.),top=lucht(vec3(0.,1.,0.)),hz=lucht(normalize(vec3(w.x,40.,w.z)));for(int i=0;i<2;i++){if(zd[i]<=0.)continue;vec3 l=normalize(zr[i]+vec3(0.,zh[i]*.5,0.));float ms=am(l.y);vec3 E=zk[i]*sqrt(zd[i])*exp(-(ray*.5+stof*(1.-alb*.6)*.6)*min(ms,9.))*(dik>.5?vec3(.35,.2,.08):vec3(1.))*smoothstep(-.03,.03,zr[i].y+zh[i]*.5);float s=schaduw(P,l);c+=al*E*(max(0.,dot(N,l))*.86+.14*max(0.,dot(N,l)*.5+.5))*s*2.1*gl*(1.-water);
+vec3 c=vec3(0.),top=lucht(vec3(0.,1.,0.)),hz=lucht(normalize(vec3(w.x,40.,w.z)));for(int i=0;i<2;i++){if(zd[i]<=0.)continue;vec3 l=normalize(zr[i]+vec3(0.,zh[i]*.5,0.));float ms=am(l.y);vec3 E=zk[i]*sqrt(zd[i])*exp(-(ray*.5+stof*(1.-alb*.6)*.6)*min(ms,9.))*(dik>.5?vec3(.35,.2,.08):vec3(1.))*smoothstep(-.03,.03,zr[i].y+zh[i]*.5);float s=schaduw(P,l);c+=al*E*(max(0.,dot(N,l))*.94+.06*max(0.,dot(N,l)*.5+.5))*s*2.1*gl*(1.-water);
 if(water>.5||soort>1.5&&soort<3.5){vec3 h=normalize(l+V);float sp=pow(max(0.,dot(N,h)),water>.5?420.:60.)*(water>.5?5.:.35)*s;c+=E*sp;}}
-c+=al*(top*.75+hz*.35)*licht*.62*(1.-water)*(.6+.4*N.y)*mix(1.,gl,.5);
+c+=al*(top*.75+hz*.35)*licht*.4*(1.-water)*(.6+.4*N.y)*mix(1.,gl,.5);
 // het licht van het stelsel zelf, als de ster onder is
 c+=al*gal*(.35+.65*max(0.,dot(N,galr)))*(1.-water);c+=vec3(1.,.27,.04)*gloed*1.7+vec3(1.,.75,.25)*gloed*gloed*.5;
 if(water>.5){vec3 r=reflect(-V,N);r.y=abs(r.y);float fr=.03+.97*pow(1.-max(0.,dot(N,V)),4.);c+=beeld(lucht(r))*fr*.95+gal*fr*pow(max(0.,dot(r,galr)),6.)*2.2+gal*fr*.35+B*top*licht*.12;}
@@ -199,7 +200,7 @@ function toneel(d, hp) {
   // hoeveel licht de nacht geeft, en waarvandaan
   const nh = {kern: .5, bol: .3, kraam: .16, schijf: .085, buur: .09, halo: .06, staart: .05, leeg: .05}[d.q.soort], warm = {kern: [1, .82, .58], bol: [1, .83, .6], kraam: [.95, .5, .66]}[d.q.soort] || [.66, .74, .95]; zet('gal', V3(warm.map(v => v * nh * (d.dicht ? .3 : 1)))); zet('galr', bol(0, d.hart)); zet('A', V3(d.kl[0])); zet('B', V3(d.kl[1])); zet('soort', VSOORT[d.grond]); zet('waas', d.l === 'geen' ? 0 : (d.lucht.ray * .00006 + d.lucht.stof * .0007 + .00004) * (d.lucht.dik ? .9 : 1)); zet('Z', d.zaad % 40); zet('gl', 1);
   // stenen, een stuk of wat groot genoeg voor een schaduw
-  const st = [], glad = ['zout', 'kust', 'lava'].includes(d.vorm), n = d.vorm === 'duin' ? 26 : glad ? 60 : 150; for (let i = 0; i < n; i++) { const a = r() * 6.28, q = 3.4 + 85 * pow(r(), 1.7), s = i < 14 ? mix(.18, .62, r()) * (1 + q * .02) : mix(.05, .3, r() * r()) * (1 + q * .05), x = cos(a) * q, z = sin(a) * q, h = H(x, z) - y0; if (d.vorm === 'kust' && h + y0 < .15) continue; st.push([x, h + s * .22, z, s]); }
+  const st = [], glad = ['zout', 'kust', 'lava'].includes(d.vorm), n = d.vorm === 'duin' ? 18 : glad ? 60 : 230; for (let i = 0; i < n; i++) { const a = r() * 6.28, q = 3.4 + 85 * pow(r(), 1.7), s = i < 14 ? mix(.18, .62, r()) * (1 + q * .02) : mix(.05, .3, r() * r()) * (1 + q * .05), x = cos(a) * q, z = sin(a) * q, h = H(x, z) - y0; if (d.vorm === 'kust' && h + y0 < .15) continue; st.push([x, h + s * .22, z, s]); }
   const water = d.vorm === 'kust', voet = water ? max(.35, y0) : 0, basis = water ? y0 : y0; zet('st', Array.from({length: 14}, (_, i) => new T.Vector4(...(st[i] || [0, -99, 0, 0]))));
   // het land: ringen om je heen, dichtbij fijn en ver weg grof
   const NR = 128, NA = 256, P = new Float32Array((NR + 1) * NA * 3), I = []; for (let i = 0; i <= NR; i++) { const q = i ? 1.1 * pow(4200 / 1.1, i / NR) : 0; for (let j = 0; j < NA; j++) { const a = j / NA * 2 * PI, x = cos(a) * q, z = sin(a) * q; let h = H(x, z); if (water) h = max(h, 0) === 0 ? -.03 : h; P.set([x, water ? h : h - basis, z], (i * NA + j) * 3); if (i < NR) { const k = (j + 1) % NA, o = i * NA; I.push(o + j, o + k, o + j + NA, o + k, o + k + NA, o + j + NA); } } }
@@ -218,7 +219,7 @@ function toneel(d, hp) {
   const c = new T.Vector3(...d.q.p).multiplyScalar(-1); if (c.length() < 1.2) c.set(1, .15, .3); c.normalize(); const w = new T.Vector3(0, 1, 0); if (abs(c.y) > .9) w.set(1, 0, 0); w.addScaledVector(c, -w.dot(c)).normalize().applyAxisAngle(c, d.rol); const up = c.clone().multiplyScalar(sin(d.hart)).addScaledVector(w, cos(d.hart)), f0 = c.clone().multiplyScalar(cos(d.hart)).addScaledVector(w, -sin(d.hart)), re = new T.Vector3().crossVectors(f0, up), draai = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(re, up, f0.clone().negate()));
   // komt de ster wel boven de bergen uit?
   for (const s of S) { let hm = 0; for (let q = 30; q < 4200; q *= 1.12) hm = max(hm, (H(sin(s.az) * q, -cos(s.az) * q) - (water ? 0 : y0) - oog) / q); s.op = max(s.el, Math.atan(hm) + .035 + s.hoek * .55); }
-  { const a = (d.kl[0][0] + d.kl[0][1] + d.kl[0][2]) / 3; U.gl.value = klem(.34 / ((a + .05) * (sin(S[0].op) + .14) * 2.1), .75, 4); }
+  { const a = (d.kl[0][0] + d.kl[0][1] + d.kl[0][2]) / 3; U.gl.value = klem(.62 / ((a + .04) * (sin(S[0].op) + .14) * 2.1), 1, 7); }
   const o = {sc, cam, d, U, draai, ya: d.kijk[0], pi: d.kijk[1], vy: 0, vp: 0, dag: 1, op: 0, dpr: 1.5, t: 0, fov: 62, wacht: 0,
     stap(dt, t, a) { // a: vinger
       o.t += dt; U.tijd.value = o.t % 900; if (o.wacht > 0) o.wacht -= dt; else { const doel = o.dag; o.op += klem(doel - o.op, -dt / 5, dt / 5); } const e = vloei(0, 1, o.op); S.forEach((s, i) => { const el = mix(-.3, s.op, e); U.zr.value[i].copy(bol(s.az, el)); }); U.dagl.value = d.l === 'geen' ? e : 0; U.pool.value = d.l === 'gas' && (S[0].s === 'M' || hash(d.id) % 5 === 0) ? .8 * (1 - e) : 0;
