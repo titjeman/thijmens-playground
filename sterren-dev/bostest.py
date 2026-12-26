@@ -3,7 +3,7 @@
 import subprocess,time,sys,os,shutil,json
 from playwright.sync_api import sync_playwright
 H=os.path.dirname(os.path.abspath(__file__));D,U=sys.argv[1:3];os.makedirs(U,exist_ok=True);ST=os.environ.get('STER','s:71683')
-VOL=(sys.argv[3] if len(sys.argv)>3 else 'veer,stuiter,rank,klimmen,gloei,bron,grot,uit_grot,lok,dieren,dierstuit,combo,wortel,uit_wortel,nest,bloei,kroon,reus').split(',')
+VOL=(sys.argv[3] if len(sys.argv)>3 else 'veer,stuiter,rank,klimmen,gloei,bron,grot,uit_grot,lok,dieren,dierstuit,combo,wortel,uit_wortel,nest,bloei,kroon,reus,zwerm,maan,reiger,tot15').split(',')
 K=f'/tmp/bt{os.getpid()}';shutil.copytree(D,K);t=open(K+'/veld.js').read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
 open(K+'/veld.js','w').write(t.replace(a,'window.__stap=n=>lus(n);function lus(n){if(!v)return;').replace('ren.render(s.S,s.cam)}','if(window.__teken)ren.render(s.S,s.cam)}'))
 P=str(9100+os.getpid()%90);srv=subprocess.Popen(['python3','-m','http.server',P,'-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
@@ -20,7 +20,7 @@ try:
   # foto's op vaste minuten: het spel wordt daar even gestopt
   g.evaluate("""()=>{window.__fm=[60,300,600,900];const o=window.__stap;window.__pos={};window.__stap=n=>{o(n);const s=Veld.v;if(s&&__fm.length&&s.duurt>__fm[0]){const t=__fm.shift();__pos[t]=1;const r=Veld.ren;__teken=1;o(N+=1);__teken=0;try{__pos[t]=r.domElement.toDataURL('image/jpeg',.85)}catch(e){__pos[t]=String(e)}}}}""")
   for n in VOL:
-   r=g.evaluate("n=>[...Bos.doe(n),Hout.klaar()]",n);h=r[-1];print('ok ' if r[1] else 'MIS',r[0],r[2],'tellen',r[3],r[4],'hout',h['mis'],'/',h['tellen'],h['diepst'],h['waar'][:3],'cam',h['cam'],foto(n),flush=True)
+   r=g.evaluate("([n,k])=>{const r=Bos.doe(n);if(k)Bos.pauze(k);return[...r,Hout.klaar()]}",[n,float(os.environ.get('PAUZE','0')) if n in('stuiter','klimmen','gloei','bron','grot','uit_grot','lok','dierstuit','combo','wortel','uit_wortel','nest') else 0]);h=r[-1];print('ok ' if r[1] else 'MIS',r[0],r[2],'tellen',r[3],r[4],'hout',h['mis'],'/',h['tellen'],h['diepst'],h['waar'][:3],'cam',h['cam'],foto(n),flush=True)
   import base64
   for t,q in g.evaluate("()=>__pos").items():
    if str(q).startswith('data'):open(f'{U}/m{int(t)//60}.jpg','wb').write(base64.b64decode(q.split(',')[1]))
