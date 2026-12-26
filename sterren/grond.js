@@ -201,6 +201,7 @@ function maak(T_, {S, H, p, sc, lijn, grond, M = 1}) {
       if (Q === 'Mercury') k.lerp(kl([.5, .5, .54]), stap(.6, .78, f3(x * .03, z * .03 + 5)) * .5);
       if (Q === 'Mars') k.lerp(kl([.17, .1, .08]), stap(.57, .72, f3(x * .018 + 2, z * .018)) * .6);
       if (lijn) { const a = abs(f3(x * .022 + z0, z * .022) - .5), b = abs(ru(x * .05 + 7, z * .02 + 3) - .5); k.lerp(lijn, max(exp(-a * 46) * .85, exp(-b * 60) * .5)); }
+      sc.tint?.(x - ox, z - oz, k); // eigen tint per streek (rijke werelden)
   };
   if (M === 1) { // fijn raster bij de lander, grof aan de rand
     const n = 220, R = 200, as = u => R * (.4 * u + .6 * u * u * u), ps = new Float32Array((n + 1) ** 2 * 3), cs = new Float32Array(ps.length), ix = new Uint32Array(n * n * 6), k = new T.Color;
