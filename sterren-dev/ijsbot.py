@@ -16,8 +16,9 @@ try:
   def land(g,w,kans='',sleutel=0,niv=0):
    g.evaluate("""([w,wn,kans,sl,niv])=>{const L=Rijk.L[w].kansen;for(const i in L)L[i]={p:kans.includes(i)?1:-1,na:99};const Q=Monster.S();Q.nv={geiserspel:niv,tuinspel:niv,kwal:niv,zwerm:niv};Q.ks={};if(sl)Q.sl={ijshart:1,nachtknop:1};Smid.s.vl++;Smid.s.tk=150;Tocht.kies('blij');__sterren.App.veld(Smid.plek({bron:wn,n:wn}),{})}""",[w,WAAR[w],kans.split(','),sleutel,niv]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");g.evaluate("()=>{window.N=Veld.v.t+20;for(let i=0;i<60;i++)__stap(N+=16)}")
   def dicht(g):g.evaluate("()=>{Veld.v.bl.fase='vrij';Veld.einde(true);Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(300)
-  if W==['spel']:
+  if W[0][:4]=='spel':
    for w,sp in (('spuit','geiserspel'),('tuin','tuinspel'),('spuit','kwal'),('tuin','zwerm')):
+    if W[0][4:] and sp not in W[0]:continue
     g=app()
     for niv in (0,1,2):
      land(g,w,sp,0,niv);print(w,sp,'niveau',niv+1,{q:g.evaluate("([id,q,n])=>IJSBOT.spel(id,q,n)",[sp,q,N]) for q in ('onhandig','goed')},flush=True);dicht(g)
