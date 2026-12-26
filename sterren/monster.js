@@ -1,12 +1,12 @@
 // Monsters: wat je op een rijke wereld in een potje stopt, en wat je er thuis aan ontdekt.
 // Een wereld meldt zijn monsters met Monster.L[id] = {w, n, s, kl, z, lv, d, geeft, f} (zie game-design/rework/rijk.md).
-// Opslag in Smid.s.rk = {p: {id: potjes op de plank}, w: {id: hoe vaak onderzocht}, z: {id: klaar om}, st: {stof: aantal}, sl: {sleutel: 1}, g: {wereld: {plek: 1}}, k: {korting: aantal}}
+// Opslag in Smid.s.rk = {p: {id: potjes op de plank}, w: {id: hoe vaak onderzocht}, z: {id: klaar om}, st: {stof: aantal}, sl: {sleutel: 1}, g: {wereld: {plek: 1}}, k: {korting: aantal}, ks: {wereld: {gebeurtenis: landingen zonder}}, ld: {k: landing, u: wat er deze landing is}, nv: {spel: gehaald niveau}}
 const Monster = (() => {
 const {min, max, round, floor, random, sin, cos} = Math, t_ = (...a) => BT.t(...a), $ = i => document.getElementById(i), nu = () => Date.now(), ob = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
 Object.assign(BT.N, {mo_plank: ['Onderzoekstafel', 'Research table'], mo_niv: ['Niveau {n}', 'Level {n}'], mo_dicht: ['Sluiten', 'Close'], mo_onderz: ['Onderzoek', 'Study'], mo_open: ['Kijk', 'Look'], mo_maak: ['Maken', 'Make'], mo_sleutel: ['Hiermee gaat daar iets open', 'This opens something there'], mo_korting: ['Volgende uitvinding voor de helft', 'Next invention at half price'], mo_mee: ['Mee naar huis', 'Bringing home'], mo_sier: ['Voor op je basis', 'For your base']});
 // L: monsters. STOF: nieuwe materialen {n, kl}. MAAK: wat je ervan maakt {in: {stof: n}, uit: {sier|gaaf|korting}}
 const L = {}, STOF = {}, MAAK = {}, POT = 9;
-const S = () => { const q = Smid.s.rk = ob(Smid.s.rk); for (const k of ['p', 'w', 'z', 'st', 'sl', 'g', 'k']) q[k] = ob(q[k]); return q; }, num = x => max(0, +x || 0);
+const S = () => { const q = Smid.s.rk = ob(Smid.s.rk); for (const k of ['p', 'w', 'z', 'st', 'sl', 'g', 'k', 'ks', 'ld', 'nv']) q[k] = ob(q[k]); return q; }, num = x => max(0, +x || 0);
 const heeft = id => num(S().p[id]) > 0 || weet(id) || !!S().z[id], potjes = id => num(S().p[id]), weet = id => num(S().w[id]) > 0, naam = id => { const k = 'rkm_' + id; BT.N[k] ??= L[id]?.n || [id, id]; return t_(k); }, stofnaam = id => { const k = 'rks_' + id; BT.N[k] ??= STOF[id]?.n || [id, id]; return t_(k); }, feit = id => { if (!L[id]?.f) return ''; const k = 'rkf_' + id; BT.N[k] ??= L[id].f; return t_(k); };
 const van = w => Object.keys(L).filter(id => L[id].w === w), sleutel = k => !!S().sl[k], stof = k => num(S().st[k]);
 // ---------------------------------------------------------------- tekenen: een glazen potje met erin wat je vond. dicht = alleen de vorm
@@ -43,9 +43,11 @@ const kanMaken = k => { const q = MAAK[k]; return !!q && Object.entries(q.in).ev
 // de volgende uitvinding voor de helft (eigen.js vraagt dit)
 const korting = () => num(S().k.uitv) > 0 ? .5 : 1, kortingOp = () => { if (S().k.uitv > 0) { S().k.uitv--; Smid.bewaar(); } };
 // een versiering die van een monster komt: sier('naam', {n: [nl, en], r: ruimte, kl: kleur, bouw(V, a)}), V is vorm.js
+// een stof die je buiten rechtstreeks vindt
+const vind = (k, n = 1) => { S().st[k] = stof(k) + n; Smid.bewaar(); };
 function sier(k, {n, r = .8, kl = 0xffffff, bouw}) { Mooi.L[k] = {p: 0, lv: 1, r, s: 'hemel', kijk: 1}; BT.N['m_' + k] = n; MooiModel.KL[k] = kl; MooiModel.G[k] = bouw; }
 const open = () => Object.keys(L).filter(id => klaar(id) || potjes(id) && mag(id) && !loopt(id) && !weet(id)).length, iets = () => Object.keys(L).some(heeft);
 const uitslag = s => s.bl?.mon?.length ? `<section><h4>${t_('mo_mee')}</h4><div class="umon">${s.bl.mon.map(id => `<span>${teken(id, 52)}<small>${naam(id)}</small></span>`).join('')}</div></section>` : '';
-return {L, STOF, MAAK, S, pak, heeft, weet, teken, stofbeeld, naam, stofnaam, feit, van, potjes, sleutel, stof, rij, mag, start, klaar, loopt, rest, uitkomst, maak, kanMaken, korting, kortingOp, sier, open, iets, uitslag, hex};
+return {L, STOF, MAAK, S, pak, heeft, weet, teken, stofbeeld, naam, stofnaam, feit, van, potjes, sleutel, stof, rij, mag, start, klaar, loopt, rest, uitkomst, maak, kanMaken, korting, kortingOp, vind, sier, open, iets, uitslag, hex};
 })();
 window.Monster = Monster;
