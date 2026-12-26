@@ -9,11 +9,11 @@ Object.assign(BT.N, {
   blk_vlieg: ['Klim', 'Climb'], blk_spuit: ['Spring', 'Jump'], blk_tuin: ['Strooi', 'Sprinkle'], blk_klif: ['Hup', 'Hop'], blk_zweef: ['Zweef', 'Float'], blk_til: ['Til op', 'Lift'], blk_gooi: ['Gooi', 'Throw'], blk_lied: ['Spring', 'Jump'], blk_op: ['Vlieg', 'Fly'],
   blw_vlieg: ['{n} m gevlogen zonder te landen', '{n} m flown without landing'], blw_spuit: ['{n} geisers op rij', '{n} geysers in a row'], blw_tuin: ['{n} zoutbloemen in je tuin', '{n} salt flowers in your garden'], blw_klif: ['{n} m ver gesprongen', '{n} m leap'], blw_bak: ['toren van {n} m', 'tower of {n} m'], blw_lied: ['{n} tonen achter elkaar', '{n} notes in a row']});
 const VAST = {Titan: 'vlieg', enceladus: 'spuit', ceres: 'tuin', miranda: 'klif', bennu: 'bak'}, GAVE = {vlieg: 'vlucht', spuit: 'water', tuin: 'kas', klif: 'oven', bak: 'bouw', lied: 'plein'}, BUIT = {vlieg: {koolstof: 6}, spuit: {ijs: 8}, tuin: {ijs: 3, silicium: 4}, klif: {ijs: 5, kristal: 1}, bak: {ijzer: 8}, lied: {koolstof: 5, zuurstof: 3}};
-const soort = p => !p || p.alarm || p.gas ? null : VAST[p.wereld || p.bron] || (p.hip && p.scene && Soorten.lief(p) ? 'lied' : null);
+const soort = p => !p || p.alarm || p.gas ? null : VAST[p.wereld || p.bron] || (p.hip && p.scene && Soorten.lief(p) ? window.STERWERELD?.(p) || 'lied' : null);
 const rec = k => { const s = Smid.s, b = s.blr && typeof s.blr === 'object' && !Array.isArray(s.blr) ? s.blr : (s.blr = {}); return b[k] && typeof b[k] === 'object' ? b[k] : (b[k] = {r: 0, n: 0}); };
 // ---- voor het neerzetten (veld.js)
 function voor(p, opt = {}) { nu = (opt.tocht || (Tocht.eerste(p) ? '' : Tocht.gekozen)) === 'blij' ? soort(p) : null; return nu; }
-const maat = () => nu ? {vlieg: 1.7, klif: 2.4, spuit: 1.15, tuin: 1.15}[nu] || 1 : 0;
+const maat = () => nu ? Rijk.L[nu]?.maat || {vlieg: 1.7, klif: 2.4, spuit: 1.15, tuin: 1.15}[nu] || 1 : 0;
 // licht en kleur: warm, en zonder mist waar geen lucht is
 const LICHT = {vlieg: {lo: [1, .56, .22], hi: [.62, .2, .3], mk: [.98, .5, .22], mist: .0028, ga: [.42, .17, .08], gb: [.95, .46, .16], zk: [1.3, 1, .72], ruw: .55}, spuit: {ga: [.4, .66, .84], gb: [.94, .99, 1], ruw: .22, krater: 0, barst: .5, golf: .3, zk: [1.25, 1.14, 1], zon: [-.75, .5, -.3]}, tuin: {ga: [.2, .1, .3], gb: [.52, .34, .62], ruw: .28, krater: .22, zk: [1.25, 1.12, .95], zon: [-.7, .55, -.2]},
   klif: {ga: [.42, .62, .84], gb: [.94, .98, 1], ruw: .2, krater: 0, golf: 0, barst: 0, zk: [1.2, 1.12, 1.02], zon: [-.6, .6, -.45]}, bak: {ga: [.34, .17, .1], gb: [.78, .48, .28], ruw: .4, krater: .15, bolw: .0012, zk: [1.3, 1.12, .9], zon: [-.7, .55, -.35]}};
