@@ -9,9 +9,9 @@ OUD={'m':{'ijzer':60},'sch':{'schild':2,'motor':2,'warmte':2},'geb':{'zon':1,'si
 LAND="""([k])=>{const A=__sterren.App,o=A.obj[k];Smid.s.tk=300;for(const w in Rijk.L)for(const i in Rijk.L[w].kansen||{})Rijk.dwing[i]=true;Tocht.kies('blij');A.veld(k[0]=='x'?Smid.plek({bron:k.slice(2),n:k.slice(2)}):Smid.plek(k[0]=='s'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{})}"""
 # elk dier dat vaststaat of loopt: zet de speler 2,2 m voor zijn lijf en loop er 1,2 tel recht op af. diep = hoe ver je in zijn lijf komt
 LOOP="""()=>new Promise(klaar=>{const s=Veld.v,uit=[],lijst=[];for(const k of s.S.userData.kuddes||[])if(k.soort!='wapper')for(const p of k.plek)if(p.s>.15)lijst.push([k.soort,()=>[p.x,p.z,.46*p.s]]);
- (s.lijven||[]).forEach((f,i)=>{const l=()=>f()||[];l().slice(0,6).forEach((q,j)=>lijst.push(['groot'+i,()=>{const a=l()[j];return a?[a[0],a[1],a[2]]:null}]))});
+ (s.lijven||[]).forEach((f,i)=>{const l=()=>f()||[];l().slice(0,6).forEach((q,j)=>lijst.push(['groot'+i,()=>{const a=l()[j];return a?[a[0],a[1],a[2],a[3],a[4]]:null}]))});
  const soort={};const kies=lijst.filter(q=>(soort[q[0]]=(soort[q[0]]||0)+1)<=3);let i=-1,t=0,cur=null,diep=0;const volg=()=>{if(cur)uit.push([cur[0],+diep.toFixed(2)]);i++;cur=kies[i];diep=0;if(!cur){s.jy=s.jx=0;return klaar(uit)}const q=cur[1]();if(!q){cur=null;return volg()}const a=i*2.1,r=q[2]+2.2;s.x=q[0]+Math.sin(a)*r;s.z=q[1]+Math.cos(a)*r;s.y=s.H(s.x,s.z);s.wx=s.wz=0;t=performance.now()};volg();
- const tik=()=>{if(!cur)return;const q=cur[1]();if(q){const w=Math.atan2(q[0]-s.x,q[1]-s.z);s.yaw=s.draai=w;s.jy=1;const d=Math.hypot(q[0]-s.x,q[1]-s.z);if(performance.now()-t>250)diep=Math.max(diep,q[2]-d)}if(performance.now()-t>1200)volg();if(cur)requestAnimationFrame(tik)};tik()})"""
+ const tik=()=>{if(!cur)return;const q=cur[1]();if(q){const w=Math.atan2(q[0]-s.x,q[1]-s.z);s.yaw=s.draai=w;s.jy=1;const d=Math.hypot(q[0]-s.x,q[1]-s.z);/* ingegraven of hoog boven je telt niet */if(performance.now()-t>250&&!(q[4]<s.y+.35||q[3]>s.y+1.8))diep=Math.max(diep,q[2]-d)}if(performance.now()-t>1200)volg();if(cur)requestAnimationFrame(tik)};tik()})"""
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
