@@ -322,6 +322,14 @@ Botproef per bewoner (3 tochten per keer, dus klein): met kennis bijna overal le
 Nog open: 13 nieuwe keuzemomenten alleen Nederlands, dezelfde grondstoffen per wereld elke keer, temperatuur op plan en landingskaart verschilt, geluid door niemand beluisterd, niets op een echte iPhone gemeten.
 Nagelopen op 280 landingsplekken van 70 sterren: 12 minder mooi (4 steile starts: s:71681/3, s:25336/3, s:45556/3 en camera bij de grond op s:15863/1; de rest een grote plant tussen camera en astronaut bij de bijzondere plek). Oplossen: planten tussen camera en astronaut verbergen, en in `wereldplek.js` een steile start opschuiven.
 
+## Versie 59 (26 dec 2026)
+Rijke werelden: Titan, Enceladus, Ceres, Miranda, Bennu en Alfa Centauri plus rustige sterren. Uitleg voor bouwers: `game-design/rework/rijk.md` en `blij.md`.
+- `rijk.js` (plekken, strooien in vakken, dieren met een eigen leven via `R.groep`, verstopte spelletjes via `R.kans` en `R.spel`), `monster.js` (potjes, stoffen), `tafel.js` (onderzoekstafel op de basis), `rijktitan.js`, `rijkijs.js`, `rijkrots.js`.
+- 52 monsters, 17 nieuwe versieringen. Je landt vrij; het spelletje ligt verstopt en is er niet elke keer.
+- Tests: `rijktest.py` (speelt als onbekende speler, duurt lang, niet in de cloud), `ijsbot.py`, `rotstest.py`, `tafeltest.py` (wel in de cloud). `rijktest` op Miranda en Bennu haalt met de zoekende bot niet alle plekken: hij kan niet over eilandjes springen. `rotstest` haalt ze wel.
+- Donkere strook: bekende fout in iOS 26 (WebKit 301108). De pagina blijft staand nu altijd zo hoog als het scherm. Helpt dat niet, dan is `status-bar-style` op `black` zetten de zekere weg, maar dan moet de app opnieuw op het beginscherm.
+- Bekend: Enceladus is voor wie de weg weet in 4 tot 5 minuten rond; andere rustige sterren dan Alfa Centauri zijn niet bekeken; geluid en iPhone door niemand gecontroleerd.
+
 ## Versie 58 (26 dec 2026)
 - **Donkere strook op de iPhone:** `innerHeight` meldt 874, maar er wordt tot `clientHeight` (812) getekend. `scherm.js` rekent nu met de kleinste (`laag()`), de klasse `langer` maakt het document even hoog als het scherm en zet de lagen op `absolute`. Knoppen blijven altijd binnen de 812. Alleen nagebootst, nog niet op een echte iPhone bevestigd.
 - **Zeldzaamheid** staat nergens meer als woord. Eén rij puntjes voor gevaar met een kristal erachter (buit liep altijd gelijk op); mineralen krijgen `Mineralen.kris(id)` in hun eigen kleur.
