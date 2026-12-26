@@ -35,6 +35,18 @@ Rijk.L.spuit = {
 - `R.knop(k, doe)`: elke tel opnieuw zeggen zolang de knop iets anders moet doen. Tekst is `BT.N['blk_' + k]`.
 - `R.dicht(sleutel)`: is het geheim nog dicht. `R.zegt(x, y, z, kleur, n)`: vonken met een paar tonen.
 
+## Dieren die hun eigen leven leiden: R.groep
+```js
+R.groep({dier: 'neusje', n: 3, x: 40, z: 10, r: 6, bezigheid: 'baden', kleuren: [0xffffff, 0xffc9dc], maat: 1,
+  grond: (x, z) => hoogte, schuw: 4.5, ver: 95, stof: 0xbfe6ff, laat: 'ijs_veertje', kijktijd: 6});
+```
+- `dier`: `wapper` (vliegt), `glijbuik`, `stuiter`, `neusje`, `slakje`, `toeter`. Eigen dieren: voeg een vorm toe aan `VORM` in `blijdier.js`, plus `VOET` (hoogte van het midden) en zo nodig `LUCHT` (vliegt).
+- `bezigheid`: `eten`, `slapen`, `graven`, `baden`, `spelen` (achter elkaar aan), `trekken` (geef `route: [[x, z], ...]`), `zorgen` (de eerste is de ouder, de rest jongen), `cirkelen` (vliegers, `hoog` is de hoogte).
+- Vanzelf geregeld: op 13 m kijken ze even op en gaan verder, binnen `schuw` meter lopen ze weg en komen ze terug, en hooguit één tegelijk komt kort kijken als je stil blijft staan. Voorbij `ver` meter tekent het niets.
+- Stil kijken (binnen `r + 14` m, `kijktijd` tellen): `laat` legt een monster neer, `beloning(s, G)` doet iets eigens.
+- Kost 3 opdrachten per groepje in beeld. Houd het bij 3 of 4 groepjes van 2 tot 5, en zet er niet meer dan 2 of 3 dieren in zicht van de landing.
+- Haal je oude `b.K` weg uit het spel en uit het feest: geen stoet, geen kring, geen dansende menigte.
+
 ## Na de hoofdactiviteit
 `b.rijk` is R van deze landing (`b.R` was al van Bennu). Het feest duurt ruim vier tellen, daarna is `b.klaar = 1` en ben je gewoon buiten. Heeft je wereld (`BlijWereld.L[w]`) een functie `na(s, b)`, dan blijft `b.fase === 'spel'` en regel jij zelf wat er doorgaat. Zonder `na` wordt het `b.fase = 'vrij'`: gewoon lopen en springen, met linksboven een knop om de hoofdactiviteit nog eens te doen (`opnieuw`).
 Testen: `python3 sterren-dev/rijktest.py`.
