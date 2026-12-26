@@ -370,3 +370,14 @@ Bevat ook alles van versie 55 (die ging niet apart live). Notities per onderdeel
 - **Beesten** (`gezichten.js`, `steltloper.js`, `jagerlijven.js`, `botsen.js`, `reusbots.js`): gezichten, Steltlopers op de wereld zelf, botsing ook in de gasreuzen.
 - **Vrolijke werelden** (`blij*.js`, `gaven.js`, notities `rework/blij.md`): Titan, Enceladus, Ceres, Miranda, Bennu en Alfa Centauri, elk met een eigen bezigheid en functie voor de basis.
 - **Scherm**: labels vrij van het cameragat, beeld tot de rand als iOS de hoogte te kort meldt.
+
+## Versie 63 (27 december, naar aanleiding van Thijmens berichten van die nacht)
+- Rondreis weg: `reis.js` vliegt rechtstreeks (vertrek en doel, een paar tellen). Logboek toont alle dingen in de ruimte zonder dat je ze onderweg moet "ontdekken". Infoblad: is er een foto, dan alleen de foto.
+- Kijken liep vast als iOS het loslaten van een vinger inslikte. Nu wint de nieuwste vinger, en een eerste vinger zet alles eerst los (`veld.js`, `basisloop.js`, `opening.js`, `reus.js`). Test: `reistest.py`.
+- `pronk.js`: grote vondsten zijn geslepen kristallen op een stenen voet; gedragen zitten ze klein en naar achteren op je rug.
+- Adem is een ringetje naast je astronaut (`expeditie.js` `geluidje`, nog steeds `#vlawaai`), alleen zichtbaar als hij niet vol is.
+- `steltloper.js` `voorop()`: hals en kop blijven voor de borst.
+- Tempo: `Stappen.MENS` (.8). `Stappen.tik` geeft `sn` omgerekend terug, zodat alle drempels in andere bestanden gelijk blijven. Jagers rennen even veel langzamer. De pas wordt langer als je harder gaat.
+- Stapgeluid: `zacht()` in `klanken.js`.
+- Rondlopen op de basis is liggend, de camera kijkt over obstakels heen.
+- Testmodus (`?test`, daarna Instellingen): alles op zijn hoogst, ook niveau, pak, gebouwen en uitvindingen (`smid.js` `alles`).

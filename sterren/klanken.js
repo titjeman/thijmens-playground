@@ -14,7 +14,9 @@ const KL = {};
 const zet = (id, b, duur, db, f, o = {}) => { KL[id] = {b, duur, db, f, n: 3, j: .03, ...o}; };
 
 // ---- lopen: elke bodem een eigen stap, vijf uitvoeringen, en elke stap een tikje anders van hoogte
-const stap = (id, f) => zet('stap_' + id, 'buiten', .6, -38, f, {n: 5, j: .07});
+// korrels en harde randjes klinken in een rij als getik: hier worden ze lager, langer en veel zachter gemaakt. Wat overblijft is een doffe, zachte pas
+const zacht = K => ({...K, r: () => K.r(), ruis: o => K.ruis({...o, a: max(.045, o.a || 0), d: (o.d || .1) * 1.25, f: [].concat(o.f).map(x => max(230, min(x, 900) * .75)), q: min(o.q || 1, 1.4)}), toon: o => K.toon({...o, a: max(.03, o.a || 0), lp: min(o.lp || 900, 900), v: (o.v || .3) * (o.f?.[0] < 260 || o.f < 260 ? .4 : .22)}), korrels: o => K.korrels({...o, over: (o.over || .1) * 1.4, f: [].concat(o.f).map(x => min(x, 1300) * .5), q: min(o.q || 1, 1.6), d: (o.d || .04) * 2.4, v: (o.v || .5) * .3})});
+const stap = (id, f) => zet('stap_' + id, 'buiten', .7, -43, K => f(zacht(K)), {n: 5, j: .05});
 stap('poeder', K => { K.ruis({f: [300, 170], q: .8, a: .03, h: .02, d: .16, v: .8}); K.korrels({t: .02, over: .12, n: 9, f: [260, 700], q: 2, d: .04, v: .35}); K.toon({f: [120, 70], a: .02, h: 0, d: .1, v: .3}); });
 stap('zand', K => { K.ruis({f: [900, 500], q: 1, a: .04, h: .03, d: .14, v: .5}); K.korrels({over: .2, n: 22, f: [600, 2100], q: 3, d: .03, v: .6}); K.toon({f: [130, 80], a: .02, h: 0, d: .1, v: .25}); });
 stap('ijs', K => { K.korrels({over: .09, n: 7, f: [1100, 2500], q: 9, d: .03, v: .9, op: 1.4}); S(K, {f: 520 + 160 * K.r(), p: [1, 1.7, 2.9], d: .16, v: .3, lp: 2600}); K.ruis({f: [700, 300], q: 1.2, a: .02, h: 0, d: .08, v: .5}); });

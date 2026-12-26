@@ -8,6 +8,7 @@ const naar = (a, b, dt, tau) => a + (b - a) * (1 - exp(-dt / tau));
 const hoek = a => atan2(sin(a), cos(a));
 // van slenteren naar rennen zonder sprong ertussen (meter per seconde)
 const tempo = j => j < .08 ? 0 : 1.2 + 5.2 * ((j - .08) / .92) ** 1.35;
+const MENS = .8; // Thijmen, 27 december: rennen moet menselijk ogen. Alles in dit spel is afgesteld op het oude tempo; wie buiten dit bestand naar je snelheid kijkt, krijgt hem daarom omgerekend
 const VOL = 7; // zoveel tellen kun je sprinten
 
 // alles waar je niet doorheen kunt: [x, z, straal]
@@ -70,7 +71,7 @@ function tik(s, dt, o) {
   } else {
     // volle duim vooruit: na een tel ga je sprinten, tot je adem op is
     s.lucht_ ??= 1; s.vol = j > .95 && jy > .2 ? (s.vol || 0) + dt : 0; const sprint = s.vol > .3 && !s.moe && !s.zwaar && !nat && !s.krachtrem && !(s.kg > s.max); s.sprint = naar(s.sprint || 0, sprint ? 1 : 0, dt, .18); s.lucht_ = max(0, min(1, s.lucht_ + dt * (sprint ? -1 / VOL : j < .5 ? .22 : .1))); if (s.lucht_ <= 0) s.moe = true; if (s.lucht_ > .35) s.moe = false;
-    const t = (tempo(j) + 2.5 * s.sprint) * (s.stijf ?? 1) * (s.rem ?? 1) * (s.ballonrem ?? 1) * (s.last_ ?? 1) * (1 + .07 * motor) * (vliegt ? 1.7 : 1) * (nat ? .45 : 1) * (s.zwaar ? .72 : 1) * helling(s), licht = 1 - min(1, s.g / 9.81);
+    const t = MENS * (tempo(j) + 2 * s.sprint) * (s.stijf ?? 1) * (s.rem ?? 1) * (s.ballonrem ?? 1) * (s.last_ ?? 1) * (1 + .07 * motor) * (vliegt ? 1.7 : 1) * (nat ? .45 : 1) * (s.zwaar ? .72 : 1) * helling(s), licht = 1 - min(1, s.g / 9.81);
     const tau = vliegt ? .35 : s.op ? (j > .08 ? .1 : .07) * (1 + licht * .25) : j > .08 ? .28 : .9;
     s.wx = naar(s.wx, j > .08 ? sin(wens) * t : 0, dt, tau); s.wz = naar(s.wz, j > .08 ? cos(wens) * t : 0, dt, tau);
   }
@@ -83,7 +84,7 @@ function tik(s, dt, o) {
 
   const weg = hypot(s.x - x0, s.z - z0), sn = dt > 0 ? weg / dt : 0;
   if (!s.rijdt && j > .08) s.draai += hoek(wens - s.draai) * (1 - exp(-dt * 10));
-  s.stap += weg * (1.9 - .5 * min(1, (9.81 - s.g) / 9));
+  s.stap += weg * (1.9 - .5 * min(1, (9.81 - s.g) / 9)) / (s.rijdt ? 1 : 1 + .2 * sn); // hoe harder je gaat, hoe langer je pas: hooguit drie stappen per tel
 
   // omhoog en omlaag
   const g0 = s.H(s.x, s.z) + stenen(s), gr = nat || inMeer && !s.op ? max(g0, s.decor.meerH - .75) : g0; let klap = 0;
@@ -97,7 +98,7 @@ function tik(s, dt, o) {
   }
   // het beeld veert minder dan je benen
   s.cy = s.cy == null || abs(s.y - s.cy) > 6 ? s.y : naar(s.cy, s.y, dt, s.op ? .11 : .06);
-  return {sn, gr, nat, klap};
+  return {sn: s.rijdt ? sn : sn / MENS, gr, nat, klap};
 }
-return {tik, spring, wil, tempo};
+return {tik, spring, wil, tempo, MENS};
 })();

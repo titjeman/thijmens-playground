@@ -1,7 +1,7 @@
-# Loopt op elke rijke wereld tegen de dieren aan: je mag er niet in staan. En: geen lege potjes in beeld. python3 diertest.py [app] [werelden,komma]
+# Loopt op elke rijke wereld tegen de dieren aan: je mag er niet in staan. En: geen lege potjes in beeld. python3 diertest.py [app] [beeldmap] [werelden,komma]
 import subprocess,time,sys,os,json
 from playwright.sync_api import sync_playwright
-D=sys.argv[1] if len(sys.argv)>1 else os.path.dirname(os.path.abspath(__file__))+'/../sterren';W=sys.argv[2].split(',') if len(sys.argv)>2 else ['vlieg','spuit','tuin','klif','bak','jungle','kloof','diep','nacht'];P=8782;F=[]
+D=sys.argv[1] if len(sys.argv)>1 else os.path.dirname(os.path.abspath(__file__))+'/../sterren';W=sys.argv[3].split(',') if len(sys.argv)>3 else ['vlieg','spuit','tuin','klif','bak','jungle','kloof','diep','nacht'];P=8782;F=[]
 WAAR={'vlieg':'m:Titan','spuit':'x:enceladus','tuin':'x:ceres','klif':'x:miranda','bak':'x:bennu','jungle':'s:71683','kloof':'s:9884','diep':'s:24608','nacht':'s:15863'}
 def ok(n,w,x=''):print('ok  ' if w else 'MIS ',n,x,flush=True);w or F.append(n)
 s=subprocess.Popen(['python3','-m','http.server',str(P),'-d',D],stderr=-3,stdout=-3);time.sleep(1)
