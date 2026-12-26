@@ -33,8 +33,8 @@ const P = {vlucht: '<path d="M12 2c4 3 5 8 4 13H8C7 10 8 5 12 2z" fill="#fff1d6"
 const teken_ = (k, n = 24) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" aria-hidden="true">${P[k]}</svg>`;
 // een rijtje op je basis: wat er nu werkt en hoe lang nog. Tik erop en je leest wat het doet
 let el = null; function teken() {
-  if (typeof document === 'undefined') return; const B = document.getElementById('basis'); if (!B?.append) return; if (!el) { el = document.createElement('div'); el.id = 'bgaven'; el.onclick = e => { const k = e.target.closest?.('button')?.dataset.gv; if (k && window.Basis?.g) Basis.g.zeg(tekst(k), '', 4600); else if (k) try { Basis.g.zeg(tekst(k), '', 4600); } catch {} }; B.append(el); }
-  const h = K.filter(aan).map(k => `<button data-gv="${k}" aria-label="${t_('gv_' + k)}">${teken_(k, 26)}<b>${DUUR[k] ? duur(rest(k), 1) : rest(k) + '×'}</b></button>`).join(''); if (el.h !== h) { el.h = h; el.innerHTML = h; } }
+  if (typeof document === 'undefined') return; const B = document.getElementById('basis'); if (!B?.append) return; if (!el) { el = document.createElement('div'); el.id = 'bgaven'; el.onclick = e => { if (e.target.closest?.('[data-tafel]')) return Tafel.open(); const k = e.target.closest?.('button')?.dataset.gv; if (k && window.Basis?.g) Basis.g.zeg(tekst(k), '', 4600); else if (k) try { Basis.g.zeg(tekst(k), '', 4600); } catch {} }; B.append(el); }
+  const h = (window.Tafel ? Tafel.knop() : '') + K.filter(aan).map(k => `<button data-gv="${k}" aria-label="${t_('gv_' + k)}">${teken_(k, 26)}<b>${DUUR[k] ? duur(rest(k), 1) : rest(k) + '×'}</b></button>`).join(''); if (el.h !== h) { el.h = h; el.innerHTML = h; } }
 if (typeof setInterval === 'function') setInterval(() => { const B = document.getElementById('basis'); if (B && B.hidden === false) teken(); }, 1500);
 return {geef, kas, oven, bouw, plein, brandstof, water, gevlogen, gebouwd, rest, aan, tekst, duur, icoon: teken_, teken, K, DUUR, AANTAL};
 })();
