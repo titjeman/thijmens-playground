@@ -3,7 +3,7 @@
 import subprocess,time,sys,os,shutil,json
 from playwright.sync_api import sync_playwright
 H=os.path.dirname(os.path.abspath(__file__));D=sys.argv[1];DEEL=(sys.argv[2] if len(sys.argv)>2 else 'klif,bak,lied').split(',')
-WAAR={'klif':'x:miranda','bak':'x:bennu','lied':os.environ.get('STER','s:71683')};SL={'klif':'miranda','bak':'bennu','lied':'lied'}
+WAAR={'klif':'x:miranda','bak':'x:bennu','lied':os.environ.get('STER','s:71683'),'jungle':os.environ.get('STER','s:71683'),'kloof':os.environ.get('STER','s:71683')};SL={'klif':'miranda','bak':'bennu','lied':'lied','jungle':'jungle','kloof':'kloof'}
 K=f'/tmp/rt{os.getpid()}';shutil.copytree(D,K);t=open(K+'/veld.js').read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
 open(K+'/veld.js','w').write(t.replace(a,'window.__stap=n=>lus(n);function lus(n){if(!v)return;').replace('ren.render(s.S,s.cam)}','}'))
 P=str(9000+os.getpid()%90);srv=subprocess.Popen(['python3','-m','http.server',P,'-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
@@ -22,7 +22,7 @@ try:
    print('==',w,'samen',round(tot/60,1),'minuten; monsters',g.evaluate("()=>Veld.v.bl.mon||[]"),'plekken',g.evaluate("()=>Rijk.gebeurd.filter(q=>q.wat==='plek').length"),flush=True);weg()
    g.evaluate("k=>{Monster.S().sl[k]=1}",SL[w]);land(w);r=g.evaluate("w=>Bot.geheim(w)",w);print(w,'geheim',r,flush=True);weg()
   if any(q.startswith('spel') for q in DEEL):
-   for w,id in (('klif','schansen'),('bak','toren'),('lied','lichtjespad'),('lied','dwaallicht'),('bak','dwaallicht'),('klif','dwaallicht')):
+   for w,id in (('klif','schansen'),('bak','toren'),('lied','lichtjespad'),('lied','dwaallicht'),('bak','dwaallicht'),('klif','dwaallicht'),('jungle','lianen'),('kloof','duik')):
     if 'spel' not in DEEL and 'spel_'+id not in DEEL:continue
     g.evaluate("([w,id])=>{Rijk.L[w].kansen={[id]:{p:1,na:0,eerst:1}}}",[w,id]);land(w);u=[]
     for niv in (1,2,3):
