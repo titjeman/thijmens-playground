@@ -147,7 +147,7 @@ if(h<R){float e=h/R,l=sqrt(1.-e*e);vec3 k=mix(K,wit,.35+.65*l)*1.25;if(R>.02){ve
 }
 // poollicht: zuurstof geeft groen licht, hoger ook rood
 if(pool>0.){vec2 q=d.xz/(max(d.y,.0)+.16);float w=fb(vec3(q*.6,tijd*.03)),b=pow(max(0.,1.-abs(n3(vec3(q.x*.8+w*3.,q.y*.45,tijd*.04))*2.-1.)),5.),st=.55+.45*n3(vec3(q*7.+w*3.,tijd*.3));float e=smoothstep(.05,.2,d.y)*smoothstep(.95,.3,d.y);c+=(vec3(.12,1.,.42)*b*st+vec3(.7,.1,.3)*b*b*smoothstep(.3,.7,d.y))*e*pool*.6;}
-float lum=max(s.r,max(s.g,s.b)),al=1.-(1.-clamp(dot(1.-T,vec3(.33))*.75,0.,1.))*(1.-smoothstep(.02,.34,lum));al=max(al,max(a,max(dagl*.58,mist)));c=c+s*(1.-min(1.,max(c.r,max(c.g,c.b)))*.55);c+=(h3(vec3(v*917.,tijd))-.5)*.008;gl_FragColor=vec4(clamp(c,0.,1.),al);}`;
+float lum=max(s.r,max(s.g,s.b)),al=1.-(1.-clamp(dot(1.-T,vec3(.33))*.75,0.,1.))*(1.-smoothstep(.02,.34,lum));al=max(al,max(a,max(dagl*.76,mist)));c=c+s*(1.-min(1.,max(c.r,max(c.g,c.b)))*.55);c+=(h3(vec3(v*917.,tijd))-.5)*.008;gl_FragColor=vec4(clamp(c,0.,1.),al);}`;
 const GROND = RUIS + `varying vec3 w,n;varying float dk;uniform vec3 A,B,gal,galr;uniform float soort,waas,Z,gl;uniform vec4 st[14];
 float schaduw(vec3 p,vec3 l){float s=1.;if(l.y<=0.)return 0.;for(int i=0;i<14;i++){vec3 c=st[i].xyz-p;float t=dot(c,l);if(t>0.&&st[i].w>0.){float d=length(c-l*t);s=min(s,smoothstep(st[i].w*.62,st[i].w*1.04+t*.012,d));}}
 // jij staat hier ook: een pak met een helm
@@ -157,7 +157,7 @@ float vv=smoothstep(140.,620.,af);float f=mix(fb(P*.35+Z),fb(P*.018+Z),vv),g=mix
 if(soort<1.5){float rb=sin((P.x*.8+P.z*.5+fb(P*.22)*5.)*6.);N=normalize(N+vec3(rb*.3,0.,rb*.19)*smoothstep(55.,3.,af)*(.4+.6*g));al*=.93+.09*rb*dicht;ruw=.1;}
 else if(soort<2.5){vec3 q=P*.22;q.xy+=fb(P*.12)*2.;float cr=abs(n3(q+Z)*2.-1.);float bl=smoothstep(.0,.09,cr);al=mix(B*vec3(.5,.8,1.05),al,.35+.65*bl);ruw=.14;}
 else if(soort<3.5){vec2 q=P.xz*.42;q+=vec2(fb(P*.3),fb(P*.3+9.))*.8;vec2 ip=floor(q),fp=fract(q);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),r=o+vec2(h3(vec3(ip+o,1.)),h3(vec3(ip+o,2.)))-fp;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}float rd=smoothstep(.13,.03,sqrt(b)-sqrt(a));al=mix(al,A*1.12,rd*dicht);N=normalize(N+vec3(rd*.25*(h3(vec3(ip,3.))-.5),0.,rd*.2)*dicht);ruw=.09;}
-else if(soort<4.5){float z=abs(fb(P*.16+Z)*2.-1.),y=abs(fb(P*.6+Z+3.)*2.-1.);gloed=(smoothstep(.085,.0,z)*1.5+smoothstep(.05,.0,y)*.7*smoothstep(.4,.05,z))*(.65+.35*sin(tijd*.5+f*20.));ruw=.3;}
+else if(soort<4.5){float z=abs(fb(P*.16+Z)*2.-1.),y=abs(fb(P*.6+Z+3.)*2.-1.);gloed=(smoothstep(.085,.0,z)*1.5+smoothstep(.05,.0,y)*.7*smoothstep(.4,.05,z))*(1.-smoothstep(90.,520.,af)*.82)*(.65+.35*sin(tijd*.5+f*20.));ruw=.3;}
 else if(soort<5.5){float y=P.y+(fb(P*.5+Z)-.5)*.5;al*=.75+.5*smoothstep(.35,.65,n3(vec3(y*1.3,Z,0.)))+.18*n3(vec3(y*5.,P.x*.05,Z));}
 else if(soort<6.5){water=smoothstep(.02,-.02,P.y);al*=mix(.5,1.,smoothstep(.0,.3,P.y));}
 float d1=smoothstep(130.,20.,af),d2=smoothstep(34.,5.,af),d3=smoothstep(9.,2.,af);vec3 X=vec3(1.,0.,0.),Zv=vec3(0.,0.,1.);vec3 du=vec3(0.);
