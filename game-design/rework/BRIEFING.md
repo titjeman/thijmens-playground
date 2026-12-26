@@ -94,3 +94,12 @@ Processen stoppen alleen op eigen proces-id. Een browser tegelijk, via `beurt`. 
 - Dieren wonen ergens en doen iets: eten, graven, slapen, jongen verzorgen, baden bij een bron, glijden, spelen, trekken in een groepje van de ene plek naar de andere. Kleine groepjes van 2 tot 5 op 3 of 4 plekken, elk met een eigen bezigheid.
 - Jij bent bezoek. Ze kijken hooguit even op, een schuwe loopt weg, een nieuwsgierige komt heel soms kort dichterbij en gaat dan verder. Stil zitten kijken wordt beloond (iets bijzonders dat je anders niet ziet, of een monster dat ze achterlaten).
 - Ook bij het feestje geen dansende menigte.
+
+**Aanvulling 26 december 10:32**, Thijmen over het springen van geiser naar geiser: "Die geisers in dat spel kan er mee door, niet heel lijp maar vooruit, je hebt gewoon te veel tijd en het is niet moeilijk om het te halen, verder moet dit soort dingen juist verstopt zijn en een kans van inspawnen bijvoorbeeld." Geldt voor alle vrolijke werelden:
+- **Het spelletje is niet meer het begin.** Je landt in een levende wereld. Het spel (geisers, rotsen gooien, glijden, bloemen, muziek) ligt verstopt en is er niet elke keer. Op Titan blijft vliegen gewoon je manier van reizen; de bellenvangst daar is het verstopte spel.
+- **Kans per landing** (`R.kans(id, p, {na: 3})`): elke wereld heeft minstens vier verstopte gebeurtenissen, per landing zijn er 1 of 2, op een wisselende plek. Na drie landingen zonder komt hij zeker. Dezelfde landing blijft hetzelfde na opnieuw laden. De eerste keer op een wereld is er altijd minstens een.
+- **Zelf merken, geen bordje, geen gele pijl, geen teller vooraf:** een geluid, een gloed achter een heuvel, een dier dat ernaartoe kijkt. De teller verschijnt pas als je begint.
+- **Echt te halen, niet cadeau.** Tijdsdruk zit in de wereld: geisers doven na elkaar uit, het pad brokkelt af, de wind draait. Drie niveaus die oplopen elke keer dat je het haalt. Richtlijn voor een eerste poging: ongeveer 1 op 3 haalt het, met oefening 3 op 4. Meet met een onhandige en een goede bot. Mislukt is niet erg: je loopt gewoon verder, opnieuw proberen mag.
+- **Beloning past erbij:** het bijzondere monster of de gave krijg je hier, niet voor niks.
+- Dit is geen valse haast: geen aftelklok op het scherm en niets dat verloopt buiten het spel.
+De tien minuten moeten dus uit het verkennen zelf komen, ook als er die keer geen spel is.

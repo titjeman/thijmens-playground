@@ -46,3 +46,4 @@
 .rust #mtafel *{animation:none!important}
 /* de knopstijl .leeg uit index.html hoort niet op een potje */
 .mpot.leeg{background:none;padding:0;min-height:0;border-radius:0}
+#vbtel[hidden]{display:none}#veld:not(.blijspel) #vblij:has(#vbtel[hidden]) #mrij{top:var(--t)}
