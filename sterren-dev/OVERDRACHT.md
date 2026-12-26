@@ -322,6 +322,14 @@ Botproef per bewoner (3 tochten per keer, dus klein): met kennis bijna overal le
 Nog open: 13 nieuwe keuzemomenten alleen Nederlands, dezelfde grondstoffen per wereld elke keer, temperatuur op plan en landingskaart verschilt, geluid door niemand beluisterd, niets op een echte iPhone gemeten.
 Nagelopen op 280 landingsplekken van 70 sterren: 12 minder mooi (4 steile starts: s:71681/3, s:25336/3, s:45556/3 en camera bij de grond op s:15863/1; de rest een grote plant tussen camera en astronaut bij de bijzondere plek). Oplossen: planten tussen camera en astronaut verbergen, en in `wereldplek.js` een steile start opschuiven.
 
+## Versie 62 (26 dec 2026, laat)
+- **Dieren zijn vast** op alle rijke werelden (`botsen.js`, `rijk`): groepjes via `S.userData.kuddes`, grote dieren melden zich aan met `s.lijven.push(() => [[x, z, straal, yOnder, yBoven]])`. In jungle en kloof doen de grondgraver en de reus dat vanaf de volgende versie.
+- **Potjes:** nooit meer lege potjes in beeld of op de plank. Je ziet alleen wat je hebt, even, als je iets vindt.
+- **Stoppen met deze landing** brengt je meteen naar je basis, zonder buit. De ophaaldienst van 45 tellen is weg: die werkte niet op rijke werelden, en gaf daar dus niets.
+- **Tab Wie** heet nu naar wat er echt gebeurde: Wie was hier al (geland), Ontdekt en bezocht (langs gevlogen), Alleen van ver gezien (nooit een sonde).
+- De knop bij een plek op slot legt uit waarom je ergens anders heen moet.
+- Test: `diertest.py`. De iPhone 17 van Thijmen: jungle hapert niet, donkere strook is weg.
+
 ## Versie 61 (26 dec 2026)
 Volwassener en echt verschillend. De 769 rustige sterren zijn vast per ster verdeeld (`STERWERELD` in `rijk.js`): jungle 183 (ook Alfa Centauri), kloof 216, ondergronds 174, nachtwereld 196. De tien weiden van versie 60 zijn weg.
 - `rijkbos.js` (jungle en kloof; plek, spiegeling, weer en planten verschillen per ster), `rijkdiep.js` (ondergronds en nacht). Uitleg in `game-design/rework/rijk.md` en `blij.md`.

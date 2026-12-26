@@ -75,3 +75,4 @@
 #vuit .ulg{display:flex;align-items:center;gap:16px;background:#2a1910d9;border-radius:22px;padding:18px 22px;color:#ffd9a0}#vuit .ulg p{font-size:18px!important;color:#ffe9cc!important}#vuit .ulg svg{flex:none}
 #veld #vuit .vk{grid-column:1/-1;margin:0;padding:6px 0 0;display:flex;gap:8px}#vuit .vk button{flex:0 1 300px;min-height:52px}
 @media(orientation:portrait){#veld:not(.liggend *,.kantel *) #vuit{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:16px;background-position:center}#veld:not(.liggend *,.kantel *) #vuit .vk button{flex:1}#veld:not(.liggend *,.kantel *) #vuit.goed{background:linear-gradient(#1d1210e6 0,#24150fc4 45%,#1d1210e0),url(plan/basis.webp) center/cover}}
+.pga small{display:block;font:600 14px/1.2 "Instrument Sans",sans-serif;margin-top:4px}
