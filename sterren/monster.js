@@ -7,7 +7,7 @@ Object.assign(BT.N, {mo_plank: ['Onderzoekstafel', 'Research table'], mo_niv: ['
 // L: monsters. STOF: nieuwe materialen {n, kl}. MAAK: wat je ervan maakt {in: {stof: n}, uit: {sier|gaaf|korting}}
 const L = {}, STOF = {}, MAAK = {}, POT = 9;
 const S = () => { const q = Smid.s.rk = ob(Smid.s.rk); for (const k of ['p', 'w', 'z', 'st', 'sl', 'g', 'k']) q[k] = ob(q[k]); return q; }, num = x => max(0, +x || 0);
-const heeft = id => num(S().p[id]) > 0 || weet(id) || !!S().z[id], potjes = id => num(S().p[id]), weet = id => num(S().w[id]) > 0, naam = id => { const k = 'mon_' + id; BT.N[k] ??= L[id]?.n || [id, id]; return t_(k); }, stofnaam = id => { const k = 'mos_' + id; BT.N[k] ??= STOF[id]?.n || [id, id]; return t_(k); }, feit = id => { if (!L[id]?.f) return ''; const k = 'mof_' + id; BT.N[k] ??= L[id].f; return t_(k); };
+const heeft = id => num(S().p[id]) > 0 || weet(id) || !!S().z[id], potjes = id => num(S().p[id]), weet = id => num(S().w[id]) > 0, naam = id => { const k = 'rkm_' + id; BT.N[k] ??= L[id]?.n || [id, id]; return t_(k); }, stofnaam = id => { const k = 'rks_' + id; BT.N[k] ??= STOF[id]?.n || [id, id]; return t_(k); }, feit = id => { if (!L[id]?.f) return ''; const k = 'rkf_' + id; BT.N[k] ??= L[id].f; return t_(k); };
 const van = w => Object.keys(L).filter(id => L[id].w === w), sleutel = k => !!S().sl[k], stof = k => num(S().st[k]);
 // ---------------------------------------------------------------- tekenen: een glazen potje met erin wat je vond. dicht = alleen de vorm
 const hex = k => '#' + (k & 0xffffff).toString(16).padStart(6, '0'), meng = (k, m, f) => { const g = i => round((k >> i & 255) * (1 - f) + (m >> i & 255) * f); return hex(g(16) << 16 | g(8) << 8 | g(0)); };
