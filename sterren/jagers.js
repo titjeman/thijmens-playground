@@ -18,7 +18,7 @@ const LIJST = {
   nevelrog: {sc: 2.2, r1: 3.6, n: ['Nevelrog', 'Haze ray'], lijf: 'rog', zin: 'trilling', gang: 'zweef', v: 6, r: .92, k: [0x7a4a1c, 0xf0b060]},
   pluimslang: {n: ['Pluimslang', 'Plume serpent'], lijf: 'worm', zin: 'warmte', gang: 'graaf', v: 6.4, r: 34, k: [0xe4f2f8, 0x3aa0c8]},
   pekelworm: {sc: 1.8, r1: 3, n: ['Pekelworm', 'Brine worm'], lijf: 'worm', zin: 'trilling', gang: 'graaf', v: 6.2, r: .95, k: [0x6c675f, 0xe8e2d0]},
-  scherfzwerm: {n: ['Scherfzwerm', 'Shard swarm'], lijf: 'zwerm', zin: 'radio', gang: 'zweef', v: 6.6, r: 95, k: [0xb4b8bd, 0xffa040], m: 1},
+  scherfzwerm: {n: ['Leeg pak', 'Hollow suit'], lijf: 'hol', zin: 'radio', v: 7.4, r: 95, r1: 2.2, k: [0xb4b8bd, 0xffa040]},
   vorstganger: {sc: 3.2, r1: 4.4, loopt: 1, n: ['Vorstganger', 'Frost walker'], lijf: 'lang', zin: 'warmte', v: 6.9, r: 34, k: [0xb8a898, 0x6fd0ff]},
   trilloper: {sc: 6, r1: 10, onder: 5, n: ['Trilloper', 'Tremor stalker'], lijf: 'tril', zin: 'trilling', v: 7.2, r: 1.1, k: [0x17130f, 0x8fe8c0]},
   roodmantel: {n: ['Roodmantel', 'Red mantle'], lijf: 'lang', zin: 'zicht', v: 6.7, r: 38, k: [0x5a1512, 0xffb060]},
@@ -166,7 +166,7 @@ function voelt(s, e, j, q, sn, klap, d) {
     case 'beweging': return sn > .4 && d < r * (sn > 3 || s.rijdt ? 1 : .6) && vrij(s, j.x, j.z, s.x, s.z);
     case 'warmte': return e.koel < 1.6 + 3 * hijg && d < (sn > 4 ? r : r * .66) && vrij(s, j.x, j.z, s.x, s.z);
     case 'lamp': return s.W?.binnen && d < r * .6 || d < (e.lampAan && e.donker > .3 ? r : s.rijdt ? 30 : 7);
-    case 'radio': return d < 8 || e.ping > 0 && d < r;
+    case 'radio': return d < 8 || e.ping > 0 && d < r || sn > 2.9 && d < (sn > 4.7 ? 46 : 27); // hij hoort je radio, en van dichtbij je stappen
     case 'zon': return s.tun ? d < 12 : d < r && !schaduw(s, s.x, s.z) && vrij(s, j.x, j.z, s.x, s.z);
     case 'kijk': return d < r; }
 }
