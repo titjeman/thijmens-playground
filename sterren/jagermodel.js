@@ -4,7 +4,7 @@ const Jagermodel = (() => {
 const {sin, cos, PI, min, max, abs, floor} = Math; let T = null; const BEWEEGT = {};
 const NIEUW = {};
 // hoeveel licht een donker lijf zelf teruggeeft, zodat je hem ook tegen een zwarte hemel ziet staan
-const ZICHT = {scherfzwerm: .07, zwavelgloeier: .17, stormrog: .08, roedel: .13, vorstganger: .05, spiegelman: .08, trilloper: .06};
+const ZICHT = {scherfzwerm: .07, zwavelgloeier: .17, stormrog: .08, roedel: .13, vorstganger: .05, spiegelman: .08, trilloper: .06, sprinkhaak: .08, nevelrog: .08, pekelworm: .07, pluimslang: .07, lichtkwal: .05};
 const lijst = g => { const l = []; g.traverse(o => l.push(o)); return l; };
 const staat = o => { const m = o.material, p = o.geometry?.attributes?.position; return [o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w, o.scale.x, o.scale.y, o.scale.z, o.visible ? 1 : 0, m?.color?.getHex() ?? 0, m?.opacity ?? 0, m?.emissiveIntensity ?? 0, p?.version ?? 0]; };
 function proef(q, bouw) { const g = bouw(), l = lijst(g), uit = new Set, s = {H: (x, z) => .15 * sin(x) + .1 * cos(z * 1.3), x: 3, z: 6, y: 0, cy: 0, yaw: 0, S: new T.Group, beef: 0, blok: [], p: {}, zd: new T.Vector3(.5, .6, .5), jx: 0, jy: 0, ex: {soort: q, donker: 1, z: 1, J: []}, ov: {}}, j = {g, i: 0, x: 0, z: 0, h: .3, v: 0, st: 'ver', tx: 0, tz: 0, al: 0, t: 0, d: 5, lucht: 0, cd: 0}; g.zet(s, j); let n = 5000; const kijk = v => l.forEach((o, i) => { const w = staat(o); for (let k = 0; k < w.length; k++) if (abs(w[k] - v[i][k]) > 1e-6) { uit.add(i); break; } }), b0 = l.map(staat);
