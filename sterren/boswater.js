@@ -55,7 +55,7 @@ const VLAK_F = `varying highp vec3 P;varying highp vec2 F;varying vec4 D;varying
 // ---------------- vallend water. v4: x in meters, hoe ver gevallen (0 tot 1), dikte, soort (0 plaat, 1 draad, 2 nevel)
 const VAL_V = `attribute vec4 v4;attribute vec3 hoek;varying vec4 V;varying highp vec3 P;varying vec3 H;varying float af;uniform float t,sn;
  void main(){V=v4;H=hoek;vec3 q=position;if(v4.w>1.5&&v4.w<2.5){float a=fract(t*sn*.07+v4.x);V.y=a;vec3 re=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);float m=v4.z*(.55+a);q+=re*hoek.x*m+vec3(0.,hoek.y*m*.8+a*v4.z*1.3,0.);}P=q;vec4 m=viewMatrix*vec4(q,1.);af=-m.z;gl_Position=projectionMatrix*m;}`;
-const VAL_F = `varying vec4 V;varying highp vec3 P;varying vec3 H;varying float af;uniform float stort,sn;
+const VAL_F = `varying vec4 V;varying highp vec3 P;varying vec3 H;varying float af;uniform float stort,sn,dun;
  void main(){if(V.w>2.5){ // de krans waar het neerkomt: schuim dat naar buiten drijft, met kringen eromheen
   vec2 hh=vec2(H.x-clamp(H.x,-V.y,V.y),H.y);float r=length(hh),R=V.z;vec2 q=H.xy*R;vec2 dr=hh/(r+.05);float w=abs(fa.x*2.-1.);vec4 a=mix(texture2D(tx,(q-dr*fa.x*1.5)*.23+V.x),texture2D(tx,(q-dr*fa.y*1.5)*.23+V.x+.37),w);
   float ho=atan(hh.y,hh.x+.001),gr=.62+.3*texture2D(tx,vec2(cos(ho),sin(ho))*.21+V.x+q.x*.06).b;float s=smoothstep(gr+.05,gr*.25,r);float sch=smoothstep(.16,.62,s*.78+a.a*.95-.46+.35*(a.b-.5));
@@ -68,11 +68,14 @@ const VAL_F = `varying vec4 V;varying highp vec3 P;varying vec3 H;varying float 
  float vol=smoothstep(.36,.66,dik+V.z*.3);float dek=smoothstep(.62-.34*vol,.86-.26*vol,sl+.12*u)*(.5+.5*vol);dek=max(dek,vol*.42*V.z);
  float wit=smoothstep(.42,.72,sl+.2*u+.16*smoothstep(.12,.0,abs(u))-.1);
  vec3 k=mix(kv,ks*.97,wit)*(licht+eig.x)+lucht*.12*(1.-wit)+zon*wit*.1*smoothstep(.45,.8,a.b);
- float voet=smoothstep(.86,1.,u);k=mix(k,(licht+eig.x*.6)*ks,voet*.6);float al=dek*rand*(1.-.55*voet)*smoothstep(-.15,-.05,u)*(V.w>.5?.3+.55*V.z+.35*smoothstep(.45,.7,b.b):.96)*smoothstep(stort+.001,stort-.06,u);
+ float voet=smoothstep(.86,1.,u);k=mix(k,(licht+eig.x*.6)*ks,voet*.6);
+ // nog dicht: maar een smalle straal midden over de rand, en de dunne draden aan de zijkant
+ if(dun>0.){float br=mix(3.6,.62+.16*u,dun),mx=V.w>.5?9.:abs(x-.35+.18*sin(u*7.+1.)),hou=V.w>.5?step(30.,abs(x)):smoothstep(br,br*.55,mx+(a.b-.5)*.5);rand=mix(rand,hou*(V.w>.5?rand:1.),dun);dek=mix(dek,max(dek,.55*(1.-.4*u)),dun*step(V.w,.5));}
+ float al=dek*rand*(1.-.55*voet)*smoothstep(-.15,-.05,u)*(V.w>.5?.3+.55*V.z+.35*smoothstep(.45,.7,b.b):.96)*smoothstep(stort+.001,stort-.06,u);
  gl_FragColor=vec4(k,al);${SLOT}}`;
 
 // ---------------- gedeeld door elke wereld: de knoppen van de tekening. kl = {ondiep, diep, schuim, val} als kleurgetal; zonder kl is het junglewater
-function uni({val = [0, 0, 0], kl = {}, eigen = 0, bos = 0, traag = 1, nevel = .3, lucht = null, onder = null} = {}) { const k = (h, d) => ({value: h == null ? new T.Color(...d) : new T.Color(h)}); return {tx: {value: plaatje()}, fa: {value: new T.Vector2}, t: {value: 0}, sn: {value: traag}, peil: {value: 1}, mist: {value: 0}, regen: {value: 0}, mk: {value: new T.Color}, licht: {value: new T.Color}, lucht: {value: new T.Color(lucht ?? 0)}, bos: {value: new T.Color(onder ?? 0)}, zon: {value: new T.Color}, zd: {value: new T.Vector3(0, 1, 0)}, ik: {value: new T.Vector4}, val: {value: new T.Vector3(...val)}, stort: {value: 1.07}, eig: {value: new T.Vector3(eigen, bos, nevel)}, k1: k(kl.ondiep, [.11, .115, .05]), k2: k(kl.diep, [.008, .034, .021]), ks: k(kl.schuim, [.86, .94, .91]), kv: k(kl.val, [.1, .2, .18])}; }
+function uni({val = [0, 0, 0], kl = {}, eigen = 0, bos = 0, traag = 1, nevel = .3, lucht = null, onder = null} = {}) { const k = (h, d) => ({value: h == null ? new T.Color(...d) : new T.Color(h)}); return {tx: {value: plaatje()}, fa: {value: new T.Vector2}, t: {value: 0}, sn: {value: traag}, peil: {value: 1}, mist: {value: 0}, regen: {value: 0}, mk: {value: new T.Color}, licht: {value: new T.Color}, lucht: {value: new T.Color(lucht ?? 0)}, bos: {value: new T.Color(onder ?? 0)}, zon: {value: new T.Color}, zd: {value: new T.Vector3(0, 1, 0)}, ik: {value: new T.Vector4}, val: {value: new T.Vector3(...val)}, stort: {value: 1.07}, dun: {value: 0}, eig: {value: new T.Vector3(eigen, bos, nevel)}, k1: k(kl.ondiep, [.11, .115, .05]), k2: k(kl.diep, [.008, .034, .021]), ks: k(kl.schuim, [.86, .94, .91]), kv: k(kl.val, [.1, .2, .18])}; }
 const stofje = (U, vs, fs, side) => new T.ShaderMaterial({uniforms: U, transparent: true, depthWrite: false, side, vertexShader: 'precision highp float;\n' + vs, fragmentShader: KOP + fs});
 // ================================================================ neerzetten
 // o: {T, J, JG, JR, bed, hs, punten, brok, meng, WEER, VAR}
@@ -150,7 +153,7 @@ function vallen(T_, s, lijst, plons = [], o = {}) { T = T_; const P = [], A = []
 // ================================================================ elke tel: licht, stroming, en jij
 function tik(s, b, M, U, n, o) {
   const dt = klem((n - (M.wn ?? n)) / 1000, 0, .1), S = s.S; M.wn = n; U.t.value = n / 1000 % 628.3185; const f = n / 2400 % 1; U.fa.value.set(f, (f + .5) % 1);
-  const v = klem(1 + M.riv.position.y / 1.05), q = M.vallen[0]; U.peil.value = v; U.stort.value = q.visible ? q.scale.y * 1.07 : 0; U.val.value.z = q.visible ? zacht((q.scale.y - .85) / .15) * (.4 + .6 * v) : 0; M.waterval.visible = q.visible;
+  const v = klem(1 + M.riv.position.y / 1.05), q = M.vallen[0]; U.peil.value = v; U.stort.value = q.visible ? q.scale.y * 1.07 : 0; const dun = U.dun.value = klem(M.dun || 0); U.val.value.z = q.visible ? zacht((q.scale.y - .85) / .15) * (.4 + .6 * v) * (1 - .7 * dun) : 0; M.waterval.visible = q.visible;
   // het licht van dit moment
   if (!M.wh) S.traverse(e => { if (e.isHemisphereLight) M.wh = e; }); const h = M.wh, z = M.zon, F = S.fog; const a = _k.a ??= new T.Color, c = _k.c ??= new T.Color; a.copy(h.color).multiplyScalar(h.intensity * .5); c.setRGB(0, 0, 0); if (z) c.copy(z.color).multiplyScalar(z.intensity * .5);
   U.licht.value.copy(a).multiplyScalar(.72).add(_k.d ??= new T.Color).lerp(c, .25); U.zon.value.copy(c); if (z) U.zd.value.copy(z.position).sub(z.target.position).normalize();
