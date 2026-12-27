@@ -212,5 +212,7 @@ function dubbel(s, dt, n) {
   if (s.schrik) return; const a = atan2(o.doel[0] - o.x, o.doel[1] - o.z), D = hypot(o.doel[0] - o.x, o.doel[1] - o.z), d = hypot(s.x - o.x, s.z - o.z), v = o.t < .6 ? 1.5 : 4.7; o.h += hoek(a - o.h) * min(1, dt * 5); o.x += sin(o.h) * v * dt; o.z += cos(o.h) * v * dt; if (s.tun?.grot) { const p = {x: o.x, z: o.z, wx: 0, wz: 0}; s.tun.grot.duw(p, .5); o.x = p.x; o.z = p.z; } else for (const [x, z, r] of s.blok) if (r > .8) { const l = hypot(o.x - x, o.z - z); if (l < r + .7) { o.x = x + (o.x - x) / (l || 1) * (r + .7) + cos(o.h) * dt * 2; o.z = z + (o.z - z) / (l || 1) * (r + .7) - sin(o.h) * dt * 2; } }
   o.f += v * dt * 1.9; g.position.set(o.x, s.H(o.x, o.z), o.z); g.rotation.set(0, o.h, 0); Reiziger.houding(g, dt, {fase: o.f, sn: v, op: true, g: s.g, n}); const klaar = pak => { o.uit = .001; Schaal.stof(s, o.x, o.z, 1.2); if (!pak) return; for (const k in o.tas) s.tas[k] = (s.tas[k] || 0) + o.tas[k]; s.kg += o.kg; s.o2 = min(1, s.o2 + o.lucht); Veld.borg(); Klank.binnen?.(1); navigator.vibrate?.([20, 40, 20]); }; if (d < 2) klaar(true); else if (D < 4.4 || o.t > 40) klaar(false);
 }
-return {WIE, M, klaarzet, warm, begin, tik, log, plek, strooi, veeg, get dwing() { return dwing; }, set dwing(v) { dwing = v; }};
+// voor grepen in een eigen bestand (gruwels2.js en verder): M, WIE, RUST, MAAK en NODIG aanvullen, en deze hulpjes gebruiken
+const hulp = {licht, voorJe, mens, vizier, camera, strooi, deuk, ding, beweeg, zicht, glas, plek, kop, get X() { return X; }, get W() { return W; }, get H_() { return H; }};
+return {WIE, M, RUST, MAAK, NODIG, hulp, klaarzet, warm, begin, tik, log, plek, strooi, veeg, get dwing() { return dwing; }, set dwing(v) { dwing = v; }};
 })();
