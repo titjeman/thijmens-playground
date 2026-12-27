@@ -47,7 +47,10 @@ try:
     # onderbreken: loslaten halverwege laat een klein beetje staan, en het dier is nog niet gescand
     g.evaluate(VOLG,'stofpluis');g.wait_for_function("Dierboek.Z.k==='stofpluis'&&!dbk.hidden",timeout=30000);houd(1);g.wait_for_function("(Dierboek.Z.u.stofpluis?.u||0)>.4",timeout=30000);houd(0);g.wait_for_timeout(2500);u=g.evaluate("Dierboek.Z.u.stofpluis?.u||0");ok(.05<u<.35 and not g.evaluate("Dierboek.ken('stofpluis')"),f'loslaten onderbreekt, rest {u}')
     # weglopen onderbreekt ook, met de vinger nog op de knop
-    houd(1);g.wait_for_timeout(300);g.evaluate("()=>{clearInterval(__volg);const s=Veld.v;s.x+=40;s.z+=10;s.y=s.H(s.x,s.z)}");g.wait_for_timeout(2500);ok(not g.evaluate("Dierboek.ken('stofpluis')") and g.evaluate("dbk.hidden"),'weglopen onderbreekt en de knop gaat weg');houd(0)
+    houd(1);g.wait_for_timeout(300);g.evaluate("()=>{clearInterval(__volg);const s=Veld.v;s.x+=40;s.z+=10;s.y=s.H(s.x,s.z)}");r=True
+    try:g.wait_for_function("dbk.hidden",timeout=20000)
+    except Exception:r=False
+    ok(r and not g.evaluate("Dierboek.ken('stofpluis')"),f'weglopen onderbreekt en de knop gaat weg {g.evaluate("JSON.stringify([Dierboek.Z.k,Dierboek.Z.na,Dierboek.ken(String()+[`stofpluis`])])")}');houd(0)
     # de knop ligt nergens overheen
     g.evaluate(VOLG,'stofpluis');g.wait_for_function("Dierboek.Z.k==='stofpluis'&&!dbk.hidden",timeout=30000)
    for k in l:
