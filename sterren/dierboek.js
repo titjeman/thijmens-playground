@@ -47,7 +47,7 @@ function knop() {
 }
 const toon = a => { const e = knop(); if (e.hidden === !!a) { e.hidden = !a; if (!a) { Z.houd = 0; e.classList.remove('houd'); } } };
 // het dier dat het dichtst bij het midden van je beeld is en waar je dicht genoeg bij bent
-function kies(s) { let m = 9, b = null; for (const q of zie(s, 40)) { if (ken(q[0])) continue; const d = af(s, q); if (d > ver(q[0]) * (q[0] === Z.k ? 1.12 : 1)) continue; const h = inBeeld(s, q, d); if (h < 0) continue; const f = h + d * .06 - (q[0] === Z.k ? .5 : 0); if (f < m) { m = f; b = q; Z.d = d; } } return b; }
+function kies(s) { s.cam.updateMatrixWorld(); let m = 9, b = null; for (const q of zie(s, 40)) { if (ken(q[0])) continue; const d = af(s, q); if (d > ver(q[0]) * (q[0] === Z.k ? 1.12 : 1)) continue; const h = inBeeld(s, q, d); if (h < 0) continue; const f = h + d * .06 - (q[0] === Z.k ? .5 : 0); if (f < m) { m = f; b = q; Z.d = d; } } return b; }
 function tik(s, dt) {
   if (Z.s !== s) { Z.s = s; Z.k = ''; Z.q = null; Z.u = {}; Z.houd = Z.na = 0; $('dbn')?.classList.remove('aan'); } if (!(dt > 0) || s.af) { if (s.af) toon(0); return; }
   Z.t -= dt; if (Z.t <= 0) { Z.t = Z.q ? .06 : .16; const q = s.schrik || s.dood || s.rijdt ? null : kies(s); if (q) { Z.q = q; Z.k = q[0]; Z.na = .9; } else Z.q = null; }
