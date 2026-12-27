@@ -66,7 +66,20 @@ tekst.winkel = () => {
   const kaart = (k, n) => `<article class="bk_ ${kan(k) ? 'kan' : ''}">${foto('g', k, n)}<div><h3>${bNaam(k)}${Werf.niveau(k) && Werf.VER[k] ? sterren_(Werf.niveau(k), 5) : ''}</h3><p>${t_('gt_' + k)}</p></div>${verbK(k)}</article>`;
   return `<p class="kopt">${t_('bwRobots', {n: Werf.robots() - bz.length, m: Werf.robots()})}</p>${bz.map(q => kaart(q.k, q.n)).join('')}${nw.length ? `<h3 class="wk">${t_('bwNieuw')}</h3>${nw.map(([k]) => kaart(k, 1)).join('')}` : ''}${tr.length ? `<h3 class="wk">${t_('bwGrond')}</h3>${tr.map(k => `<article class="bk_ ${Productie.heb('kr') >= Mooi.TERREIN[k].p ? 'kan' : ''}">${ic('kaart', 'foto')}<div><h3>${t_('te_' + k)}</h3><p>${t_('bwGrondT')}</p></div><div class="verb"><div class="prs">${prijs({kr: Mooi.TERREIN[k].p})}</div><button class="${Productie.heb('kr') >= Mooi.TERREIN[k].p ? 'vol' : 'leeg'}" data-terrein="${k}" ${Productie.heb('kr') >= Mooi.TERREIN[k].p ? '' : 'disabled'}>${t_('bwKoop')}</button></div></article>`).join('')}` : ''}<h3 class="wk">${t_('bwBeter')}</h3>${bt.map(k => kaart(k, Werf.niveau(k) + 1)).join('')}${st_.length ? `<h3 class="wk">${t_('bwStraks')}</h3><div class="nds">${st_.map(([k, q]) => `<div class="nd">${foto('g', k, 1)}<span>${bNaam(k)}<small>${t_('nivK', {n: q.lv})}</small></span></div>`).join('')}</div>` : ''}`;
 };
+// ---- waar heb je iets voor nodig? Rechtstreeks uit de recepten en prijzen gehaald, dus het klopt vanzelf als die veranderen
+const nodig_ = {}, reeks = l => { l = [...new Set(l)].sort(); return l.length > 1 && l.at(-1) - l[0] === l.length - 1 ? `${l[0]} ${t_('wvTot')} ${l.at(-1)}` : l.join(', '); };
+function nodigVoor(k) {
+  return nodig_[k] ??= (() => { const uit = [], G = []; for (const [r, q] of Object.entries(Productie.RECEPT)) if (q.in[k]) G.r = [...(G.r || []), Productie.uitVan(r)]; if (G.r) uit.push({ic: G.r[0], n: 'r', l: G.r});
+    for (const [g, L] of Object.entries(Werf.VER)) for (const n in L) if (L[n][k]) G.push([g, +n]); for (const [g, q] of Object.entries(Smid.BOUW)) if (!q.op && q.k[k]) G.push([g, 1]);
+    const wie = [...new Set(G.map(q => q[0]))]; if (wie.length) uit.push({ic: 'hamer', n: wie.length === 1 ? 'g1' : 'g', g: wie[0], l: G.map(q => q[1])});
+    const pak = Smid.PAK.flatMap(p => (Smid.SCHIP[p]?.k || []).flatMap((q, i) => q[k] ? [i + 1] : [])); if (pak.length) uit.push({ic: 'helm', n: 'p', l: pak});
+    if (window.Reuzen && Object.values(Reuzen.DEEL).flat().some(q => q[k])) uit.push({ic: 'd_romp', n: 'd'}); if (Object.values(Uitrusting.ONTWIKKEL).some(q => q.k[k])) uit.push({ic: 'boek', n: 'u'}); if (Productie.ETEN[k]) uit.push({ic: 'hart', n: 'e', u: Productie.ETEN[k]});
+    const koper = Object.values(Klanten.WIE).find(q => q.wil.includes(k)); uit.push({ic: koper ? 'p_' + koper.p : 'kr', n: koper ? 'v' : 'v0', p: koper?.p, kr: round(Productie.WAARDE[k] * .8)}); return uit; })();
+}
+function wvZin(q) { return q.n === 'r' ? cap(q.l.slice(0, 2).map(x => naam(x).toLowerCase()).join(q.l.length > 2 ? ', ' : ` ${t_('wvEn')} `)) + (q.l.length > 2 ? ` ${t_('wvMeer', {n: q.l.length - 2})}` : '') : q.n === 'g' ? q.l.includes(1) ? t_('wvG0', {n: reeks(q.l.filter(n => n > 1))}) : t_('wvG', {n: reeks(q.l)}) : q.n === 'g1' ? t_('wvG1', {g: bNaam(q.g), n: reeks(q.l)}) : q.n === 'p' ? t_('wvP', {n: reeks(q.l)}) : q.n === 'd' ? t_('wvD') : q.n === 'u' ? t_('wvU') : q.n === 'e' ? t_('wvE', {n: q.u}) : t_(q.n === 'v' ? 'wvV' : 'wvV0', {p: q.p ? t_('n_' + q.p) : '', n: q.kr}); }
+// maken gaat voor verkopen; hooguit vier regels, de koper staat er altijd bij
+const waarvoor = k => { const l = nodigVoor(k), v = l.at(-1), m = l.slice(0, -1).slice(0, 3); return `<span class="wv"><b>${t_('wvK')}</b>${[...m, v].map(q => `<i>${ic(q.ic)}<span>${wvZin(q)}</span></i>`).join('')}</span>`; };
 const TITEL = {niveau: 'nivK', winkel: 'bdBouw', silo: 'g_silo', schip: 'g_schip', sonde: 'g_sonde'}, BOEK = ['taak', 'verz', 'lab'];
 const titel = tab => t_(TITEL[tab], {n: Niveau.nu()});
-return {st, ic, cap, naam, bNaam, nl, tijd, prijs, sterren_, foto, verbK, voorT, ding, XIC, REDEN, GAS, WAAR, volledig, tekst, titel, BOEK};
+return {waarvoor, nodigVoor, wvZin, st, ic, cap, naam, bNaam, nl, tijd, prijs, sterren_, foto, verbK, voorT, ding, XIC, REDEN, GAS, WAAR, volledig, tekst, titel, BOEK};
 })();

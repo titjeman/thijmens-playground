@@ -34,7 +34,7 @@ function klaar(b, v) { const q = van(b); q.n++; voor = null; const rec = v.goed 
 // ---- je toestel verbeteren. Elke stap vraagt het element van de laag die je nu net haalt, en opent zo de volgende
 // romp: dieper voor hij kraakt. vleugel: krapper draaien en sneller klimmen. magneet: gas en elementen komen naar je toe. schild: vangt een klap op en laadt weer bij. kern: stoot die bijna meteen weer klaar is
 const DEEL = {
-  romp: [{plaat: 6, ammoniakijs: 6}, {staal: 5, zwavelijs: 8}, {legering: 3, zwavelijs: 6, diamant: 4}, {legering: 5, helium3: 8, diamant: 6}],
+  romp: [{plaat: 6, ammoniakijs: 6}, {staal: 5, zwavelijs: 8}, {legering: 3, zwavelijs: 6, diamant: 4}, {legering: 5, helium3: 8, diamant: 4, diamantboor: 1}],
   vleugel: [{plaat: 5, methaanijs: 6}, {staal: 5, helium3: 4}], magneet: [{plaat: 4, waterstof: 25, zwavelijs: 5}, {kabel: 4, diamant: 5}], schild: [{glas: 6, zwavelijs: 6}, {lens: 1, helium3: 5}], kern: [{staal: 4, kernvonk: 6}]};
 const romp = () => min(DEEL.romp.length, floor(getal(S().rzr))), trap = k => k === 'romp' ? romp() : min(DEEL[k].length, floor(getal(ob(S().rzo)[k]))), kostDeel = k => DEEL[k][trap(k)] || null, kanDeel = k => !!kostDeel(k) && Productie.kan(kostDeel(k)), delen = () => ({vleugel: trap('vleugel'), magneet: trap('magneet'), schild: trap('schild'), kern: trap('kern')});
 function koopDeel(k) { if (!DEEL[k] || !kanDeel(k)) return false; Productie.betaal(kostDeel(k)); if (k === 'romp') S().rzr = romp() + 1; else { const n = trap(k) + 1; (S().rzo = ob(S().rzo))[k] = n; } Niveau.geef('bouw', 20 * trap(k)); Smid.bewaar(); return true; }

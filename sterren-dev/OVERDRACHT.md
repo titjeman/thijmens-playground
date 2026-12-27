@@ -386,3 +386,8 @@ Bevat ook alles van versie 55 (die ging niet apart live). Notities per onderdeel
 - Jungle (`gereedbos.js`, `rijkwakker.js`, `rijkbos.js`): planten als gereedschap, vier plekken die je wakker maakt, avond en nacht, groot dier, kroon. Bewaard in `Smid.s.bos`. Test: `bostest.py`. Nog leeg: minuut 11 tot 15.
 - Sterrenstelsels (`stelsel.js`, `sterzicht.js`): vrij rondkijken, zwart gat kort, uitleg in lagen, landen bij een willekeurige ster met uitleg over de lucht. Notities: `game-design/rework/stelsel.md`.
 - `Botsen.zetT` wordt nu ook op rijke werelden aangeroepen; daarvoor liep je daar door dieren heen als het je eerste landing was.
+
+## Versie 65 (27 december)
+- Elke kaart in lab, smelterij, keuken en werkplaats toont "Waarvoor": `basispaneel.js` `nodigVoor()` leest dat uit recepten, bouwkosten, pak, gasreuzenschip, eten en klanten. Verandert een prijs, dan klopt de tekst vanzelf.
+- De diamantboor kon je alleen verkopen; nu nodig voor de sterkste romp van het gasreuzenschip.
+- De vijf grijze sterren op een kaart zijn weg tot je er een hebt.
