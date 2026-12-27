@@ -67,7 +67,7 @@ const J = {
   nevelrog: [13, ['Druppels uit de mist', 'Droplets from the mist'], ['Een mantarog heeft het grootste brein van alle vissen.', 'A manta ray has the largest brain of any fish.']],
   pluimslang: [2.8, ['Warme stenen', 'Warm stones'], ['Een groefkopadder voelt met twee kuiltjes in zijn kop waar iets warms is.', 'A pit viper senses anything warm with two pits in its head.']],
   pekelworm: [4, ['Zout slib', 'Salty silt'], ['De bobbitworm wacht in het zand, voelt je langskomen en kan 3 meter lang worden.', 'The bobbit worm waits in the sand, feels you pass, and can grow 3 metres long.']],
-  scherfzwerm: [2.2, ['Lucht uit oude tanks', 'Air from old tanks'], ['Een heremietkreeft heeft zelf geen huis en trekt in een lege schelp van een ander dier.', 'A hermit crab has no shell of its own and moves into the empty shell of another animal.']],
+  scherfzwerm: [3.2, ['Lucht uit oude tanks', 'Air from old tanks'], ['Een heremietkreeft heeft zelf geen huis en trekt in een lege schelp van een ander dier.', 'A hermit crab has no shell of its own and moves into the empty shell of another animal.']],
   vorstganger: [15, ['Warmte', 'Warmth'], ['Onder zijn witte vacht is de huid van een ijsbeer zwart.', 'Under its white fur, a polar bear’s skin is black.']],
   trilloper: [30, ['Trillingen in de bodem', 'Vibrations in the ground'], ['Een schorpioen geeft blauwgroen licht onder een uv-lamp.', 'A scorpion glows blue-green under a UV lamp.']],
   roodmantel: [4.5, ['Stof uit de lucht', 'Dust from the air'], ['De vampierinktvis slaat zijn mantel om als iets hem bedreigt, en eet alleen restjes.', 'The vampire squid wraps itself in its cloak when threatened, and eats only scraps.']],

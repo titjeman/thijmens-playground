@@ -13,13 +13,13 @@ const naam = k => jager(k) ? Jagers.LIJST[k].n[BT.en ? 1 : 0] : BT.N['dbn_' + k]
 const VER = {vlinder: 5, wapper: 8, reuzenwapper: 14, zeilvlies: 8, reuzenkwal: 13, lichtzwerm: 9, zeiler: 14, oorvlerk: 9, gloeiworm: 14, lichtvis: 6, vuurvlieg: 5}, ver = k => VER[k] || (maat(k) > 2.9 ? 8 : 4), DUUR = k => jager(k) ? 3.2 : maat(k) > 2.9 ? 2.5 : 2;
 
 // ---------------------------------------------------------------- wie loopt hier rond? Een lijst van [soort, x, yOnder, z, straal, hoogte]
-let T3 = null; const KUD = {neusje: 'neusje', slakje: 'slakje', glijbuik: 'glijbuik', stuiter: 'stuiter'};
+let T3 = null; const BEKEND = new Set(D.soorten), KUD = {neusje: 'neusje', slakje: 'slakje', glijbuik: 'glijbuik', stuiter: 'stuiter'};
 function tags(s) { const B = s.dbT ??= {t: 0, l: []}; if ((B.t -= 1) < 0) { B.t = 40; B.l = []; s.S.traverse(o => { if (o.userData.dier) B.l.push(o); }); } return B.l; }
 function zie(s, ik = 60) {
-  const u = [], bij = (k, x, y, z, r, h) => { if (k && abs(x - s.x) + abs(z - s.z) < ik && y > -400) u.push([k, x, y, z, r, h]); }, H = (x, z) => s.H(x, z), b = s.bl || {};
+  const u = [], bij = (k, x, y, z, r, h) => { if (BEKEND.has(k) && abs(x - s.x) + abs(z - s.z) < ik && y > -400) u.push([k, x, y, z, r, h]); }, H = (x, z) => s.H(x, z), b = s.bl || {};
   if (s.ex?.J && !s.schrik) for (const j of s.ex.J) { if (!j.g?.visible || j.weg || j.diep > .35) continue; const q = s.ex.soort || {}, sc = q.sc || 1, y = H(j.x, j.z); bij(s.ex.sid, j.x, min(y, j.g.position.y), j.z, q.onder ? sc * .55 : .55 * sc, q.gang === 'zweef' ? max(2, j.g.position.y - y + sc) : 1.6 * sc); }
   if (s.tun) return u;
-  const A = s.dieren; if (A) { for (const a of A.l || []) bij(a.k === 'jong' ? 'sneeuwneus' : a.vorm || a.k, a.x, (a.y_ ?? H(a.x, a.z)) + (a.hop || 0), a.z, .5 * (a.sch || 1), 1.3 * (a.sch || 1)); const W = A.W; if (W && s.decor.meer) { bij('wolkhals', W.x, s.decor.meerH - 1, W.z, 7, 4); if (W.hy != null) bij('wolkhals', W.hx, W.hy - 1.4, W.hz, 1.5, 2.8); } }
+  const A = s.dieren; if (A) { for (const a of A.l || []) bij(a.k === 'jong' || a.vorm === 'jong' ? 'sneeuwneus' : a.vorm || a.k, a.x, (a.y_ ?? H(a.x, a.z)) + (a.hop || 0), a.z, .5 * (a.sch || 1), 1.3 * (a.sch || 1)); const W = A.W; if (W && s.decor.meer) { bij('wolkhals', W.x, s.decor.meerH - 1, W.z, 7, 4); if (W.hy != null) bij('wolkhals', W.hx, W.hy - 1.4, W.hz, 1.5, 2.8); } }
   for (const q of s.steltG?.L || []) bij('steltloper', q.x, H(q.x, q.z), q.z, 6 * q.m, 40 * q.m);
   for (const q of s.dk || []) if (q.s === 'wezen' && q.g) { if (q.id === 'schildloper') bij(q.id, q.x, H(q.x, q.z), q.z, .9, 1.6); else if (q.id === 'zeilvlies') bij(q.id, q.g.position.x, q.g.position.y - .5, q.g.position.z, 2.3, 1); }
   if (s.zeld?.pos && s.zeld.I?.visible) for (const p of s.zeld.pos) bij('trekker', p[0], p[2], p[1], .7 * p[3], 3.4 * p[3]);
