@@ -37,7 +37,7 @@ try:
    for w in ALLEEN or lijst:
     for rust in(0,1):
      for goed in(False,True):
-      z=g.evaluate(ZET,[w,rust]);r=g.evaluate(SPEEL,goed);R[f'{w}/{rust}/{int(goed)}']=r;m=W[w];ok=r.get('m')==m and not r.get('nan') and r['uitslag'] in('los','dood') and r['tijd']<=14.2 and r['grond'] and r['loopt'] and r['schoon'] and not r['af'] and not r['opnieuw'] and(not goed or m=='gezicht' or r['uitslag']=='los')
+      z=g.evaluate(ZET,[w,rust]);r=g.evaluate(SPEEL,goed);R[f'{w}/{rust}/{int(goed)}']=r;m=W[w];ok=r.get('m')==m and not r.get('nan') and r['uitslag'] in('los','dood') and r['tijd']<=14.2 and r['grond'] and r['loopt'] and r['schoon'] and not r['af'] and not r['opnieuw'] and(not goed or m in('gezicht','gil') or r['uitslag']=='los')
       eis(ok,f"{w:14}{'rustig ' if rust else 'gewoon '}{'goede handeling' if goed else 'niets doen     '} {json.dumps(r)}");g.evaluate("Veld.v.dk.filter(q=>q.gelegd).forEach(q=>{q.weg=1;Veld.v.S.remove(q.g);q.straal&&Veld.v.S.remove(q.straal)});Veld.v.dk=Veld.v.dk.filter(q=>!q.weg)")
    json.dump(R,open(U+'/greep.json','w'),indent=1);zonder=sum(R[k]['uitslag']=='los' for k in R if k.endswith('/0/0'));print(f'zonder iets te doen overleef je {zonder} van {len(ALLEEN or lijst)} grepen',flush=True);g.close()
   if DEEL in('dood','alles'):
@@ -62,8 +62,8 @@ try:
     eis(r['nieuw']<=1 and r['raak']<=100 and(not BLIND or r['verschijnt']<60),f'{w}: greep na {r["raak"]} ms, {r["nieuw"]} nieuwe oppervlakken, {r["vormen"]} nieuwe vormen. Beeld gewoon {r["gewoon"]} ms, hij verschijnt {r["verschijnt"]} ms, eerste greepbeelden hooguit {r["greep"]} ms');g.close()
   if DEEL in('beeld','alles'):
    from PIL import Image,ImageDraw,ImageChops,ImageStat
-   PLEK={'gezicht':('roodmantel','s:21421'),'getild':('trilloper','s:91262'),'onder':('ijsduiker','m:Europa'),'slinger':('zonnerad','p:Mercury'),'sleep':('snuffel','p:Mars'),'knip':('wachter','m:Callisto'),'omhuld':('lichtkwal','m:Ganymede'),'zwerm':('scherfzwerm','a:psyche'),'vorst':('vorstganger','p:Pluto'),'spiegel':('spiegelman','s:65474'),'kooi':('klemspin','p:Mars'),'roof':('roedel','s:27989')}
-   MOM={'gezicht':[.2,.5,.8,1.1],'getild':[.6,1.8,3.4,5.2],'onder':[.3,1.4,2.8,4],'slinger':[.3,1.2,2.4,3.8],'sleep':[.4,1.6,3.4,5.6],'knip':[1.1,2.52,3.9,6],'omhuld':[.5,1.6,3.5,6],'zwerm':[1,2.5,4,5.6],'vorst':[1,2.4,3.8,5],'spiegel':[.6,1.3,2.4,3.5],'kooi':[.8,2.6,4.6,6.6],'roof':[.6,1.2,1.9,2.9]}
+   PLEK={'gezicht':('roodmantel','s:21421'),'getild':('trilloper','s:91262'),'onder':('ijsduiker','m:Europa'),'slinger':('zonnerad','p:Mercury'),'sleep':('snuffel','p:Mars'),'knip':('wachter','m:Callisto'),'omhuld':('lichtkwal','m:Ganymede'),'gil':('scherfzwerm','a:psyche'),'vorst':('vorstganger','p:Pluto'),'spiegel':('spiegelman','s:65474'),'kooi':('klemspin','p:Mars'),'roof':('roedel','s:27989')}
+   MOM={'gezicht':[.2,.5,.8,1.1],'getild':[.6,1.8,3.4,5.2],'onder':[.3,1.4,2.8,4],'slinger':[.3,1.2,2.4,3.8],'sleep':[.4,1.6,3.4,5.6],'knip':[1.1,2.52,3.9,6],'omhuld':[.5,1.6,3.5,6],'gil':[.3,.85,1.2,1.6],'vorst':[1,2.4,3.8,5],'spiegel':[.6,1.3,2.4,3.5],'kooi':[.8,2.6,4.6,6.6],'roof':[.6,1.2,1.9,2.9]}
    app=None;rij={0:{},1:{}}
    for m,(w,plek) in PLEK.items():
     if ALLEEN and m not in ALLEEN:continue

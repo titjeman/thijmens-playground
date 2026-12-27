@@ -13,7 +13,7 @@ const WIE = {
   ijsduiker: 'onder', pekelworm: 'onder',
   zonnerad: 'slinger', sprinkhaak: 'slinger', pluimslang: 'slinger',
   snuffel: 'sleep', maaiwagen: 'sleep',
-  wachter: 'knip', lichtkwal: 'omhuld', scherfzwerm: 'zwerm', vorstganger: 'vorst', spiegelman: 'spiegel', klemspin: 'kooi', roedel: 'roof'};
+  wachter: 'knip', lichtkwal: 'omhuld', scherfzwerm: 'gil', vorstganger: 'vorst', spiegelman: 'spiegel', klemspin: 'kooi', roedel: 'roof'};
 const LANG = 14; // langer dan dit duurt geen enkele greep, wat er ook misgaat
 const rust = () => !!Instel.S.rust;
 
@@ -83,6 +83,14 @@ function klaarzet(s) { const e = s.ex; if (!e?.J) return; T = Veld.T; Roep.bak(e
 function warm(s, ren) { const e = s.ex; if (!e?.J) return; const terug = []; for (const g of [...e.J.map(j => j.g), ...Object.values(s.gd || {})]) { terug.push([g, 'visible', g.visible]); g.visible = true; g.traverse(o => { if (o.frustumCulled) { terug.push([o, 'frustumCulled', true]); o.frustumCulled = false; } }); } Jagers.lampen(s); try { ren.compile(s.S, s.cam); ren.render(s.S, s.cam); } catch (o) { console.warn('warm', o?.message); } for (const [o, k, v] of terug) o[k] = v; Jagers.lampen(s); }
 // ---------------------------------------------------------------- de manieren
 const M = {
+  // de klap van het lege pak. Eerst is alles weg: geen geluid, bijna geen licht, niemand te zien. Dan hangt hij ineens in je gezicht, scheef, en gaat zijn kaak open tot hij alles vult
+  gil: {begin(s, e, q) { q.a0 = atan2(q.j.x - s.x, q.j.z - s.z); q.wacht = rust() ? .5 : .42 + .3 * random(); q.uit = 0; q.dr = random() < .5 ? -1 : 1; Geluid.demp?.(.02); navigator.vibrate?.(25); }, tik(s, e, q, dt, n) {
+    const r = rust(), j = q.j, c = s.cam, y0 = s.cy + 1.62; zicht(s, false); glas(); $('vrand').style.opacity = 0; q.w = (q.w || 0) + dt;
+    if (q.w < q.wacht) { j.g.visible = false; const a = q.a0 + PI * .92 * q.dr * (1 - .0 * q.w); s.yaw = s.draai = a; c.position.set(s.x, y0, s.z); c.lookAt(s.x + sin(a) * 6, y0 - .25, s.z + cos(a) * 6); licht(s, 0xfff0e0, s.x, y0, s.z, .3); X.fillStyle = `rgba(0,0,0,${.35 + .5 * klem(q.w / .15)})`; X.fillRect(0, 0, W, H); j.h = a + PI; j.kr_ = .3; j.op__ = .1; q.a = a; return; }
+    if (!q.uit) { q.uit = 1; Geluid.demp?.(1); Jagers.stem(s, e, 'grijp', null, true); navigator.vibrate?.(r ? 60 : [500, 40, 300]); s.beef = r ? 0 : .3; }
+    const t = q.w - q.wacht, in_ = klem(t / (r ? .5 : .09)), ver = meng(2.6, r ? 1.05 : .66, in_ * (2 - in_)) - (r ? 0 : .13 * klem((t - .5) / .7)), F = voorJe(s, e, q, q.a, ver, dt, n, q.V ??= new T.Vector3), tr = r ? 0 : .03 * exp(-t * 2) + .012 * klem(t); j.op__ = r ? .7 : .25 + .75 * klem(t / .22); c.up.set(sin((r ? .1 : .55 * exp(-t * 3) + .12) * q.dr), 1, 0).normalize();
+    c.position.set(s.x + (random() - .5) * tr, F.y - .05 - .1 * klem(t / .5) + (random() - .5) * tr, s.z + (random() - .5) * tr); c.lookAt(F.x, F.y - .03 - .1 * klem(t / .5), F.z); c.up.set(0, 1, 0); licht(s, 0xffeedd, s.x + cos(q.a) * .5, F.y + .35, s.z - sin(q.a) * .5, 1.6); const g_ = X.createRadialGradient(W / 2, H / 2, H * .25, W / 2, H / 2, W * .55); g_.addColorStop(0, 'rgba(0,0,0,0)'); g_.addColorStop(1, 'rgba(0,0,0,.92)'); X.fillStyle = g_; X.fillRect(0, 0, W, H); const eind = r ? 1.6 : 1.35; if (t > eind - .12) { X.fillStyle = `rgba(0,0,0,${klem((t - eind + .12) / .12)})`; X.fillRect(0, 0, W, H); } return t > eind && 'dood'; }},
+
   // zijn gezicht, vlak voor je. Alleen nog voor wie er groot genoeg voor is
   gezicht: {begin(s, e, q) { q.duur = rust() ? 1.7 : e.z ? 1.25 : .9; Jagers.stem(s, e, 'grijp', null, true); navigator.vibrate?.(rust() ? 40 : [400, 60, 200]); }, tik(s, e, q, dt, n) {
     const r = rust(), a = q.a ??= atan2(q.j.x - s.x, q.j.z - s.z), sc = e.soort.sc || 1, wil = max(r ? 2.4 : 1.05, r ? 5.2 - q.n * 1.6 : 4.2 - q.n * 5.2) * (sc > 1.2 ? 1 + (sc - 1) * .55 : 1), F = voorJe(s, e, q, a, wil, dt, n, q.V ??= new T.Vector3); q.j.dg = r ? .3 : .6 + .4 * sin(q.n * 9); s.yaw = s.draai = a; zicht(s, false); const y0 = s.cy + 1.65, y = y0 + (min(F.y - .12, y0 + 1.5 + sc * .35) - y0) * min(1, .25 + q.n * 1.5), tr = r ? 0 : .02 * (1 + q.n), c = s.cam; c.position.set(s.x + (random() - .5) * tr, y + (random() - .5) * tr, s.z + (random() - .5) * tr); c.lookAt(F.x, F.y, F.z); licht(s, 0xfff0e0, s.x, y + .5, s.z, 5); $('vrand').style.opacity = r ? .3 : .55; glas(); X.fillStyle = `rgba(0,0,0,${klem((q.n - q.duur + .45) / .4)})`; X.fillRect(0, 0, W, H); return q.n > q.duur && 'dood'; }},
@@ -180,7 +188,7 @@ const M = {
     mens(s, dt, {op: true, buk: .5 * stoot}); s.ik.position.set(s.x, s.y, s.z); s.ik.rotation.set(r ? 0 : .3 * stoot, s.draai += stoot * dt * 3, 0); s.yaw = q.y0; const af = 5.8 * zacht(q.n + .5); camera(s, s.x - sin(s.yaw) * af, s.cy + 2.9, s.z - cos(s.yaw) * af, s.x + sin(s.yaw) * 4, s.cy + .8, s.z + cos(s.yaw) * 4); licht(s, 0xffe6d0, s.x, s.cy + 4, s.z, 20); return klaar && 'los'; }}
 };
 // hoe lang hij je daarna met rust laat, per manier
-const RUST = {slinger: 22, getild: 20, sleep: 20, kooi: 18, roof: 26, zwerm: 20, vorst: 24, onder: 24, gezicht: 24, knip: 22, omhuld: 24, spiegel: 40};
+const RUST = {slinger: 22, getild: 20, sleep: 20, kooi: 18, roof: 26, zwerm: 20, vorst: 24, onder: 24, gezicht: 24, gil: 26, knip: 22, omhuld: 24, spiegel: 40};
 const REIS = {getild: 1, onder: 1, slinger: 1, sleep: 1, omhuld: 1}; // die hebben de buitenlucht nodig
 
 // ---------------------------------------------------------------- begin, elke tel, en altijd netjes eindigen
