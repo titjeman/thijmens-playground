@@ -400,3 +400,11 @@ Bevat ook alles van versie 55 (die ging niet apart live). Notities per onderdeel
 - Glijspel loopt door tot het eind met een eigen record; aan de Gapper geef je nu iets met een knop.
 - Plan "vijf lieve werelden, de rest spannend": `game-design/rework/PLAN_SPANNING.md`, uitvoerder is de App-werkplaats.
 - Grot achter de waterval en Capella dicht: tekening en botsing lezen dezelfde driehoeken (`boshol.js`, `holtetest.py`).
+
+## Versie 68 (27 december 2026, avond)
+- Versie 67 is nooit live gegaan: `klanktest` keurde de schreeuw van het lege pak af (te schel). Alles van 67 zit in 68.
+- Zes nieuwe monsters: `gruwels2.js` (zwavelgloeier op Io, stormrog, roedel) en `gruwels3.js` (vorstganger op Pluto, spiegelman, trilloper), elk met een wachtende houding, eigen regel, stem en schrikgreep. Hulpjes voor grepen: `Grepen.hulp`.
+- Nog in de oude stijl: drukkrab, wachter, ijsduiker, sprinkhaak, nevelrog, pekelworm, pluimslang, roodmantel, lichtkwal en de machines (maaiwagen, snuffel, zonnerad, klemspin).
+- Dierregister (`dierboek.js`, `dierboektekst.js`): scannen van dichtbij, te lezen op de basis.
+- Ondergronds: botsing uit de echte vormen (`vast.js`), lavapoel die gevaarlijk is (`rijklava.js`), olmen blijven zichtbaar, geode op de grond.
+- Nog niet gedaan: Titan-verbouwing (opdracht in BRIEFING.md).
