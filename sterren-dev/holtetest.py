@@ -19,7 +19,7 @@ function meet(){const kr=b.D?.kr||0,p=[s.x,s.y+1-.55*kr,s.z],w=k=>{u[k]++;const 
  if(vorig&&hypot(p[0]-vorig[0],p[1]-vorig[1],p[2]-vorig[2])<2.5&&snij(vorig,p).length)w('wand');vorig=p; // het lijf ging door een getekend vlak
  const l=snij([s.x,s.y+1.7,s.z],[s.x,s.y-1.2,s.z]).map(t=>s.y+1.7-2.9*t),top=l.length?max(...l):null;if(!(b.D?.kr>.3)&&top!=null&&top<s.y+1.5&&top>s.y+.4){w('voet');u.diepst=max(u.diepst,top-s.y)}else if(J&&s.op&&s.H(s.x,s.z)<s.H0(s.x,s.z)+.3&&J.HOL.some(q=>q.p.some(p=>hypot(s.x-p[0],s.z-p[1])<12))&&(top==null||top<s.y-.45))w('zweef');
  const c=s.cam.position;if(snij([s.x,s.cy+(b.D?kr>.02?.35:1:1.35),s.z],[c.x,c.y,c.z]).length)w('cam')}
-const pas=(jx=0,jy=0,d=0)=>{s.jx=jx;s.jy=jy;s.druk=!!d;if(d)Blij.druk(s);__stap(N+=1000*DT);meet()},naar_=(x,z,k=1)=>{const w=atan2(x-s.x,z-s.z);pas(sin(s.yaw-w)*k,cos(s.yaw-w)*k)};
+const pas=(jx=0,jy=0,d=0)=>{const lv=b.D?.lava;if(lv){lv.cond=1;lv.hitte=0} /* anders gaat de proefpersoon dood in de vuurzaal en meet de rest niets */s.jx=jx;s.jy=jy;s.druk=!!d;if(d)Blij.druk(s);__stap(N+=1000*DT);meet()},naar_=(x,z,k=1)=>{const w=atan2(x-s.x,z-s.z);pas(sin(s.yaw-w)*k,cos(s.yaw-w)*k)};
 const zet=(x,y,z)=>{s.x=x;s.z=z;s.y=s.cy=y;s.vy=0;s.wx=s.wz=0;s.op=true;s.hop=s.sp=false;vorig=null;for(let i=0;i<4;i++){s.jx=s.jy=0;__stap(N+=16)}vorig=null};
 const loop=(x,z,t=12)=>{for(let i=0;i<t/DT&&hypot(x-s.x,z-s.z)>.9;i++)naar_(x,z);return hypot(x-s.x,z-s.z)<1.6};
 const buiten=q=>{const [A,B]=q.p,d=hypot(B[0]-A[0],B[1]-A[1]);return[A[0]-(B[0]-A[0])/d*3.5,A[1]-(B[1]-A[1])/d*3.5]};
@@ -28,7 +28,7 @@ window.Holte={begin2(){s=Veld.v;b=s.bl;R=b.rijk;K={};J=null;N=s.t+20;DT=1/60;u=n
  // Capella: van elke kant het zinkgat in lopen en naar beneden vallen
  vallen(dt){const [X,Z,r]=b.D.gat;let onder=0,n=0;for(let k=0;k<14;k++){const w=k*PI/7+.13;K.nu='val'+k;s.y=9;s.x=X+20;zet(X+sin(w)*(r+5),s.H(X+sin(w)*(r+5),Z+cos(w)*(r+5)),Z+cos(w)*(r+5));s.yaw=s.draai=w+PI+(k%3-1);DT=dt;for(let e=0;e<14/dt&&!(s.y<-36&&s.op);e++)naar_(k%2?X+sin(w+2.2)*r*.6:X,k%2?Z+cos(w+2.2)*r*.6:Z);n++;if(s.y<-30)onder++;DT=1/60}return{n,onder,...klaar()}},
  // en in elke zaal en gang tien kanten op tegen de wand
- rammen2(dt,sprong){let n=0;b.D.zalen.forEach(([x,z],j)=>{for(let k=0;k<10;k++){const w=k*PI/5+j;K.nu='zaal'+j+'/'+k;s.y=-40;s.x=x;s.z=z;zet(x,s.H(x,z),z);s.yaw=s.draai=w+(k%3-1);DT=dt;for(let e=0;e<(j<6?7:2.6)/dt;e++)pas(sin(s.yaw-w),cos(s.yaw-w),sprong&&(e*dt)%.8<dt);n++;DT=1/60}});return{n,...klaar()}},
+ rammen2(dt,sprong){let n=0;b.D.zalen.forEach(([x,z],j)=>{for(let k=0;k<10;k++){const w=k*PI/5+j;K.nu='zaal'+j+'/'+k;s.y=-40;s.x=x;s.z=z;zet(x,s.H(x,z),z);s.yaw=s.draai=w+(k%3-1);DT=dt;for(let e=0;e<(j<6?7:2.6)/dt;e++)pas(sin(s.yaw-w),cos(s.yaw-w),sprong&&(e*dt)%.8<dt);n++;DT=1/60}});return{n,dood:s.af?1:0,...klaar()}},
 begin(){s=Veld.v;b=s.bl;R=b.rijk;K=b.KW;J=RijkBos.J;N=s.t+20;DT=1/60;u=nul();for(let i=0;i<20;i++)__stap(N+=16);for(const k of ['veer','rank','gloei','lok'])K.G.krijg(k);b.J.kud&&(s.lok_=()=>null);window.__uur=100;K.nu='begin';return verzamel()},
  // door de ingang erin, helemaal naar achteren en weer eruit
  heenweer(i,dt){DT=dt;const q=J.HOL[i],p=q.p,o=buiten(q);K.nu='heen';zet(o[0],s.H0(...o),o[1]);let ok=1;for(const a of p)ok&=loop(a[0]+(a===p.at(-1)?2.6:0),a[1]);const diep=s.y<J.boven(s.x,s.z)-2;K.nu='terug';for(const a of [...p].reverse().slice(1))ok&=loop(a[0],a[1]);ok&=loop(...o);DT=1/60;return{ok:!!ok&&diep,eind:s.y>=J.boven(s.x,s.z)-.6,...klaar()}},
@@ -66,7 +66,8 @@ try:
     if w=='24608':
      if keer==1:
       for dt,nm in (('1/60',''),('.1',' bij 10 beelden per tel')):
-       r=H(f'vallen({dt})');lek('zinkgat: van alle kanten erin'+nm,r,r['onder']==r['n'],r['n']) # in de val mag de camera een enkel beeld langs de dakrand schieten;r=H(f'rammen2({dt},1)');lek('zalen en gangen: tegen elke wand'+nm,r)
+       r=H(f'vallen({dt})');lek('zinkgat: van alle kanten erin'+nm,r,r['onder']==r['n'],r['n']) # in de val mag de camera een enkel beeld langs de dakrand schieten
+       r=H(f'rammen2({dt},1)');lek('zalen en gangen: tegen elke wand'+nm,r,not r['dood'])
      g.evaluate("()=>{Veld.v.bl.fase='vrij';Veld.einde(true);Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(500);continue
     # de tweede landing: is het na teruggaan nog steeds dicht
     for i,nm in ((0,'grot'),(1,'wortel')):
