@@ -10,7 +10,7 @@ const klem = (x, a, b) => min(b, max(a, x)), ob = k => Smid.s[k] && typeof Smid.
 const ken = k => !!ob('dbk')[k], jager = k => k in D.J, maat = k => jager(k) ? D.J[k][0] : D.L[k][1], waar = k => t_('dbw_' + D.L[k][0]);
 const naam = k => jager(k) ? Jagers.LIJST[k].n[BT.en ? 1 : 0] : BT.N['dbn_' + k] ? t_('dbn_' + k) : t_('d_' + k);
 // hoe dichtbij: kleine dieren vier meter van hun lijf, grote acht. Wie vliegt of aan het dak hangt, mag iets verder weg zijn
-const VER = {vlinder: 5, wapper: 8, reuzenwapper: 14, zeilvlies: 8, reuzenkwal: 13, lichtzwerm: 9, zeiler: 14, oorvlerk: 9, gloeiworm: 14, lichtvis: 6, vuurvlieg: 5}, ver = k => VER[k] || (maat(k) > 2.9 ? 8 : 4), DUUR = k => jager(k) ? 3.2 : maat(k) > 2.9 ? 2.5 : 2;
+const VER = {vlinder: 5, wapper: 8, reuzenwapper: 14, zeilvlies: 8, reuzenkwal: 13, lichtzwerm: 9, zeiler: 14, oorvlerk: 40, gloeiworm: 40 /* die twee zitten hoog in de grote zaal */, lichtvis: 6, vuurvlieg: 5}, ver = k => VER[k] || (maat(k) > 2.9 ? 8 : 4), DUUR = k => jager(k) ? 3.2 : maat(k) > 2.9 ? 2.5 : 2;
 
 // ---------------------------------------------------------------- wie loopt hier rond? Een lijst van [soort, x, yOnder, z, straal, hoogte]
 let T3 = null; const BEKEND = new Set(D.soorten), KUD = {neusje: 'neusje', slakje: 'slakje', glijbuik: 'glijbuik', stuiter: 'stuiter'};

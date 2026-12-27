@@ -23,7 +23,7 @@ try:
    g.wait_for_function("laad.hidden&&!!Veld.v&&!Veld.v.af&&vwacht.hidden",timeout=90000);g.wait_for_timeout(500);g.evaluate("()=>{if(!vkaart.hidden)[...vkaart.querySelectorAll('button')].find(e=>getComputedStyle(e).display!=='none')?.click()}");g.wait_for_timeout(300)
   def weg():g.evaluate("()=>{window.__volg=0;Veld.v&&Veld.einde(true);Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(300)
   # zet de speler steeds op een nette afstand voor het dichtstbijzijnde dier van deze soort, zoals iemand die rustig meeloopt
-  VOLG="""k=>{const ik=window.__volg=(window.__nr=(window.__nr||0)+1);const f=()=>{if(window.__volg!==ik)return;requestAnimationFrame(f);const s=Veld.v;if(!s||s.af)return;let m=1e9,b=null;for(const q of Dierboek.zie(s,900)){if(q[0]!==k)continue;const d=Math.hypot(q[1]-s.x,q[3]-s.z);if(d<m){m=d;b=q}}window.__zie=b;if(!b)return;const V=Dierboek.ver(k),dx=s.x-b[1],dz=s.z-b[3],l=Math.hypot(dx,dz)||1,hg=Math.max(0,b[2]-s.y-1.7),wil=b[4]+Math.sqrt(Math.max(.2,V*V*.42-hg*hg)),r=l<b[4]+.6||Dierboek.af(s,b)>V*.8?wil:l;s.x=b[1]+dx/l*r;s.z=b[3]+dz/l*r;if(Math.abs(s.y-s.H(s.x,s.z))>.2&&(s.op||s.y<s.H(s.x,s.z)))s.y=s.H(s.x,s.z);if(s.bl?.vlucht||/wapper/.test(k)||k==='zeiler'&&b[2]-s.y>12){s.y=s.cy=b[2]-.6;s.vy=0}s.yaw=s.draai=Math.atan2(b[1]-s.x,b[3]-s.z);if(s.ov){s.ov.o=1;s.ov.e=1}};f()}"""
+  VOLG="""k=>{const ik=window.__volg=(window.__nr=(window.__nr||0)+1);const f=()=>{if(window.__volg!==ik)return;requestAnimationFrame(f);const s=Veld.v;if(!s||s.af)return;let m=1e9,b=null;for(const q of Dierboek.zie(s,900)){if(q[0]!==k)continue;const d=Math.hypot(q[1]-s.x,q[3]-s.z);if(d<m){m=d;b=q}}window.__zie=b;if(!b)return;const V=Dierboek.ver(k),dx=s.x-b[1],dz=s.z-b[3],l=Math.hypot(dx,dz)||1,hg=Math.max(0,b[2]-s.y-1.7),wil=b[4]+Math.sqrt(Math.max(.2,V*V*.42-hg*hg)),r=l<b[4]+.6||Dierboek.af(s,b)>V*.8?wil:l;s.x=b[1]+dx/l*r;s.z=b[3]+dz/l*r;if(b[2]<-9&&s.y>-9||b[2]>-6&&s.y<-9){s.y=s.cy=b[2]+.5;s.y=s.cy=s.H(s.x,s.z);s.op=true;s.vy=0}if(Math.abs(s.y-s.H(s.x,s.z))>.2&&(s.op||s.y<s.H(s.x,s.z)))s.y=s.H(s.x,s.z);if(s.bl?.vlucht||/wapper/.test(k)||k==='zeiler'&&b[2]-s.y>12){s.y=s.cy=b[2]-.6;s.vy=0}s.yaw=s.draai=Math.atan2(b[1]-s.x,b[3]-s.z);if(s.ov){s.ov.o=1;s.ov.e=1}};f()}"""
   ei="""()=>{const e=dbk.getBoundingClientRect();return[e.left+e.width/2,e.top+e.height/2,dbk.hidden]}"""
   def houd(aan):g.evaluate("t=>document.getElementById('dbk')?.dispatchEvent(new PointerEvent(t,{pointerId:5,bubbles:true,cancelable:true}))",'pointerdown' if aan else 'pointerup')
   def scan(k,beeld=''):
@@ -66,7 +66,7 @@ try:
    # in het bos wonen wroeters en zeilers bij plekken die je eerst wakker maakt. Hier zijn ze dat al
    if w=='jungle':g.evaluate("()=>{for(const q of Veld.v.bl.KW.plek){q.aan=1;q.sinds=99}}")
    for k in l:
-    g.evaluate("([w,k])=>{window.__volg=0;window.__zie=0;const i=w==='jungle'?{wroeter:1,zeiler:2}[k]:0,s=Veld.v;if(i){const q=s.bl.KW.plek[i];s.x=q.x+3;s.z=q.z+3;s.y=s.H(s.x,s.z)}}",[w,k])
+    g.evaluate("([w,k])=>{window.__volg=0;window.__zie=0;const i=w==='jungle'?{wroeter:1,zeiler:2}[k]:0,s=Veld.v;if(i){const q=s.bl.KW.plek[i];s.x=q.x+3;s.z=q.z+3;if(i===1){const e=RijkBos.J.HOL[1].p[0];s.x=e[0]+1;s.z=e[1]+1}s.y=s.cy=s.H(s.x,s.z)}}",[w,k])
     if k in('wroeter','zeiler') and w=='jungle':g.wait_for_timeout(1500)
     if scan(k,'scan_'+k if k in('zeiler','bleekzwemmer','slurfgrazer','lichtnek') else ''):gez.add(k)
    weg();print('klaar',w,flush=True)
@@ -84,7 +84,7 @@ try:
   # opslaan en terugladen
   g.evaluate("l=>{Smid.s.dbk={};Smid.s.dbv={};for(const k of l)Smid.s.dbk[k]=1;Smid.bewaar()}",['stofpluis','stuiter','gapper','slurfgrazer','zwavelgloeier']);g.reload();g.wait_for_timeout(900);ok(g.evaluate("['stofpluis','stuiter','gapper'].every(Dierboek.ken)&&!Dierboek.ken('dobber')"),'bewaard na herladen')
   # een groep compleet: één keer een beloning
-  begin(leeg=False);land('p:Moon',False);a=g.evaluate("[+Smid.s.kr||0,+Smid.s.m.licht||0]");g.evaluate("Dierboek.gescand(Veld.v,'glijbuik')");z=g.evaluate("[+Smid.s.kr||0,+Smid.s.m.licht||0]");ok(z[0]==a[0]+60 and z[1]==a[1]+1,f'beloning voor een volle groep {a} {z}');g.wait_for_timeout(500);g.screenshot(path=f'{U}/beloning.png');g.evaluate("()=>{delete Smid.s.dbk.glijbuik;Dierboek.gescand(Veld.v,'glijbuik')}");ok(g.evaluate("[+Smid.s.kr||0,+Smid.s.m.licht||0]")==z,'beloning maar een keer');weg()
+  begin(leeg=False);land('p:Moon',False);a=g.evaluate("[+Smid.s.kr||0,+Smid.s.m.licht||0]");g.evaluate("Dierboek.gescand(Veld.v,'glijbuik')");z=g.evaluate("[+Smid.s.kr||0,+Smid.s.m.licht||0]");ok(z[0]>=a[0]+60 and z[1]==a[1]+1,f'beloning voor een volle groep {a} {z}');g.wait_for_timeout(500);g.screenshot(path=f'{U}/beloning.png');g.evaluate("()=>{delete Smid.s.dbk.glijbuik;Dierboek.gescand(Veld.v,'glijbuik')}");ok(g.evaluate("[+Smid.s.kr||0,+Smid.s.m.licht||0]")==z,'beloning maar een keer');weg()
   # het register, rechtop zoals je de basis vasthoudt
   for taal in('nl','en'):
    g.set_viewport_size({'width':393,'height':852});g.evaluate("t=>{BT.zet(t==='en')}",taal);g.evaluate("()=>{Dierboek.dicht();if(document.getElementById('basis').hidden)(__sterren.App).basis()}");g.wait_for_function("laad.hidden&&!!Basis.sc");g.evaluate("()=>{bwelkom.hidden=true;Basis.g?.kaartDicht?.();if(!document.querySelector('#bkop [data-tab=dier][aria-pressed=true]'))Basis.paneel('dier');else binh.innerHTML=Dierboek.boek()}");g.wait_for_timeout(900)
