@@ -11,7 +11,7 @@ const LIJST = {
   zonnerad: {sc: 2.3, r1: 3, n: ['Zonnerad', 'Sun wheel'], lijf: 'wiel', zin: 'zon', gang: 'rol', v: 8.2, r: 46, k: [0xc9a45a, 0x1d2f6a], m: 1},
   drukkrab: {sc: 2.4, r1: 4.6, n: ['Drukkrab', 'Pressure crab'], lijf: 'krab', zin: 'beweging', v: 4.7, r: 26, k: [0x4a2a1a, 0xff7a2a], m: 1},
   klemspin: {sc: 1.3, n: ['Klemspin', 'Clamp spider'], lijf: 'spin', zin: 'trilling', gang: 'spring', v: 3.6, r: .8, k: [0x8d9399, 0xe9582c], m: 1},
-  zwavelgloeier: {sc: 10, r1: 13, onder: 5, n: ['Zwavelgloeier', 'Sulfur ember'], lijf: 'gloeier', zin: 'warmte', v: 6.1, r: 32, k: [0x1c1512, 0xff5a14]},
+  zwavelgloeier: {sc: 10, r1: 13, onder: 5, n: ['Zwavelgloeier', 'Sulfur ember'], lijf: 'gruwel', zin: 'warmte', v: 6.1, r: 32, k: [0x1c1512, 0xff5a14]},
   ijsduiker: {sc: 2.6, r1: 3, n: ['IJsduiker', 'Ice diver'], lijf: 'worm', zin: 'beweging', gang: 'graaf', v: 6.5, r: 28, k: [0x8fc4d8, 0x1d4a66]},
   lichtkwal: {sc: 3, r1: 3.6, n: ['Poollichtkwal', 'Aurora jelly'], lijf: 'kwal', zin: 'lamp', gang: 'zweef', v: 6.2, r: 62, k: [0x58e0b8, 0x6a7cff], donker: .62},
   wachter: {sc: 3.6, r1: 4.4, loopt: 1, n: ['Kraterwachter', 'Crater watcher'], lijf: 'beeld', zin: 'kijk', v: 6.8, r: 58, k: [0x2a2420, 0xbfd4dc]},
@@ -22,9 +22,9 @@ const LIJST = {
   vorstganger: {sc: 3.2, r1: 4.4, loopt: 1, n: ['Vorstganger', 'Frost walker'], lijf: 'lang', zin: 'warmte', v: 6.9, r: 34, k: [0xb8a898, 0x6fd0ff]},
   trilloper: {sc: 6, r1: 10, onder: 5, n: ['Trilloper', 'Tremor stalker'], lijf: 'tril', zin: 'trilling', v: 7.2, r: 1.1, k: [0x17130f, 0x8fe8c0]},
   roodmantel: {n: ['Roodmantel', 'Red mantle'], lijf: 'lang', zin: 'zicht', v: 6.7, r: 38, k: [0x5a1512, 0xffb060]},
-  roedel: {sc: .6, n: ['Schemerroedel', 'Dusk pack'], lijf: 'klein', zin: 'trilling', v: 6.9, r: .95, aantal: 3, k: [0x241a20, 0xff6a8a]},
+  roedel: {n: ['Schemerroedel', 'Dusk pack'], lijf: 'gruwel', zin: 'trilling', v: 6.9, r: .95, aantal: 3, k: [0x241a20, 0xff6a8a]},
   spiegelman: {n: ['Stille wachter', 'Silent watcher'], lijf: 'beeld', zin: 'kijk', v: 8.2, r: 78, k: [0x10141c, 0x9fc4ff]},
-  stormrog: {sc: 4.4, r1: 5, n: ['Stormrog', 'Storm ray'], lijf: 'rog', zin: 'lamp', gang: 'zweef', v: 7.3, r: 66, k: [0x1a2238, 0x7fb4ff]},
+  stormrog: {sc: 4.4, r1: 5, n: ['Stormrog', 'Storm ray'], lijf: 'gruwel', zin: 'lamp', gang: 'zweef', v: 7.3, r: 66, k: [0x1a2238, 0x7fb4ff]},
   sprinkhaak: {sc: 1.7, r1: 2.8, n: ['Haakspringer', 'Hook leaper'], lijf: 'spin', zin: 'beweging', gang: 'spring', v: 5.4, r: 34, k: [0x2c3a2a, 0xd8f070]}};
 // waar hij hoort, staat in jagersoort.js. Op een lieve wereld is er geen jager en geeft van() niets
 const id = p => { const k = Soorten.wie(p); return LIJST[k] ? k : null; }, van = p => LIJST[id(p)];

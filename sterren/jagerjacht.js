@@ -16,6 +16,7 @@ function pas(s, e, j, q, dt, {d, sn, rest, G}) {
   else if (k === 'draai') { U.st = jaagt ? .5 : .8; U.v = jaagt ? 1.12 : 1; }
   else if (k === 'rots' && !G && !(rest > 0) && (jaagt || j.st === 'zoekt') && d < 20) { let b = null; for (const r of s.blok) if (r[2] >= 1.1 && hypot(r[0] - s.x, r[1] - s.z) < r[2] + 1.7) b = r; if (b) { const a = atan2(j.x - b[0], j.z - b[1]) + .55, R = b[2] + 3.6; j.tx = b[0] + sin(a) * R; j.tz = b[1] + cos(a) * R; U.v = .85; U.st = 1.6; } }
   else if (k === 'stier' && !G) stier(s, e, j, dt, d, jaagt && !(rest > 0));
+  if (!G) window.Gruwels2?.regel[e.sid]?.(s, e, j, dt, U, {d, sn, rest});
   return U;
 }
 // mikken, rennen, uitblazen. Tijdens het rennen stuurt hij niet. Raakt hij een rots, dan ligt hij even stil
