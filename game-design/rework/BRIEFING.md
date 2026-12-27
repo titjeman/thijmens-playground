@@ -159,3 +159,14 @@ Woorden van Thijmen: "Titan mag een iets grotere rework, het vliegen is wel leuk
 - E. *Gevaar:* iets dat in de kloof woont en omhoog hapt als je laag en langzaam vliegt; geen uitleg vooraf, wel tekenen (schaduw, rimpels, stilte). Geraakt worden kost je lading en hoogte.
 - F. *Einddoel:* vier dingen (de tuin water geven, Huygens heel, het jong thuis, door de bui) laten de reuzenknop opengaan; daaruit stijgt de reuzenwapper op en je vliegt op zijn rug een ronde over het hele land. Bij een volgend bezoek is Titan blijvend anders: wat je liet groeien staat er nog.
 **Maat:** minstens 12 minuten steeds iets nieuws voor een speler die de weg niet kent, zonder dat iets alleen wachten is. Alles in beeld uitgelegd, geen teksten. Botsing op alles, geen zwevende of afgesneden modellen, watervallen niet aankomen (die maakt de waterbouwer). Hooguit 260k driehoeken en 240 opdrachten.
+
+## Gruwels: echt enge monsters (27 december, 09:47)
+Woorden van Thijmen bij de oude scherfzwerm op Psyche: "Dit beest is niet eng en heeft geen jumpscare, totaal niet moeilijk voor het moeilijkste level, ga voor echt angstaanjagende monsters, niet een rood lichtje die iets sneller kan lopen."
+
+**Maatstaf: het lege pak** in `sterren/gruwels.js` (sid `scherfzwerm`), met greep `gil` in `grepen.js`. Bekijk het eerst: `python3 sterren-dev/monsterstudio.py <app> uit.jpg scherfzwerm` (vier houdingen: jacht, greep, wachtend, dichtbij). Nieuwe lijven komen als functie in een eigen bestand per bouwer (`gruwels2.js`, `gruwels3.js`), aangemeld via `Jagermodel.NIEUW[sid]`.
+
+**Wat eng maakt:** lijkt op iets bekends en klopt net niet. Te lange ledematen, te veel gewrichten, een mond die te ver opengaat, ongelijke tanden, diepe zwarte kassen met één dof puntje. Stil staan en dan ineens te snel. Eerst iets dat gewoon lijkt, dan pas zien wat het is. **Wat niet:** grote ogen, felle kleuren, gloeiende patronen over het hele lijf, hoorntjes, insect-uit-een-tekenfilm, een lichtbol. Geen bloed, geen naakt, geen kinderen.
+
+**Per monster nodig:** (1) lijf op ware grootte dat van ver een herkenbaar silhouet heeft, (2) een wachtende houding (`j.slp`) die je op het verkeerde been zet, (3) een beweging die niemand anders heeft, (4) een eigen schrikgreep: stilte, dan de klap; geen twee gelijk, (5) een eigen stem in `jagergeluid.js` die iets betekent, geen piepjes, (6) een regel waardoor je hem niet verslaat met alleen wegrennen, maar altijd eerlijk en met twee manieren om weg te komen, (7) `greeptest.py <app> <map> regels <sid>` en `jagersoorttest.py` groen, (8) hooguit 25 duizend driehoeken en 60 tekenopdrachten.
+
+**Verdeling.** Bouwer rots: zwavelgloeier (Io, 10 keer mensgroot), stormrog (Spica), roedel (Antares-achtige sterren). Bouwer ijs: vorstganger (Pluto), spiegelman, trilloper. Daarna de spannende werelden: drukkrab, wachter, ijsduiker, sprinkhaak, nevelrog, pekelworm, pluimslang.
