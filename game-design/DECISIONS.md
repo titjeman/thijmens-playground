@@ -72,3 +72,6 @@ Daarnaast: zeldzaamheid oplossen door het label aan te passen, of door de kans o
 ## Geschrapt
 - Een basis op meerdere werelden (B15).
 - Stenen gooien in de oude vorm (B9). Afleiden komt terug als een middel met een eigen prikkel (MONSTERS §5).
+
+## B-besluit 27 december 2026: vijf lieve werelden
+Thijmen: hoogstens vijf lieve bestemmingen, de rest spannend tot horror. Lief: Maan, Titan, Enceladus, Ceres, Alfa Centauri (de keuze van deze vijf is van Claude, Thijmen kan ruilen). Uitwerking en stappen: `rework/PLAN_SPANNING.md`. Vervangt "een derde van alle bestemmingen lief" van 25 december.
