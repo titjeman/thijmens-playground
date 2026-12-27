@@ -411,3 +411,9 @@ Bevat ook alles van versie 55 (die ging niet apart live). Notities per onderdeel
 - Na controle door een aparte agent: grepen van zwavelgloeier (tilt je op tot voor zijn gezicht), stormrog (klap is nu het echte gezicht), roedel en vorstganger korter en dichterbij; donkere lijven geven zelf iets licht terug (`ZICHT` in `jagermodel.js`); plaatjes in het register opnieuw gemaakt (na elk nieuw lijf `dierplaat.py` draaien).
 - Open uit die controle: `holtetest.py` regel 69 slaat `rammen2` over (staat achter een `#`), kruipgang x -54, z -45 nakijken; je kunt aan drie kanten zonder springen over de lava; de waterval in het bos loopt pas als je de bron wakker maakt.
 - Dierregister: in de cloud draait alleen `dierboektest-jagers`. De volledige test is nog rood op wroeter (jungle), oorvlerk (grote zaal) en soms vlinder: de scanknop komt daar niet. Uitzoeken of een speler ze echt niet kan scannen; de gloeiworm had dat probleem en heeft nu een scanafstand van 40.
+
+## Versie 69 (27 december 2026, laat): Capella haperde
+- Gemeten: het beeld waarin je onder y -9 kwam laadde 25 tekenprogramma's en 38 vormen tegelijk (4246 ms tegen 550 voor een gewoon beeld, zonder grafische kaart). `DIEP.warm` (rijkdiep.js, aangeroepen in veld.js) doet dat nu tijdens het laadscherm: 0 en 0.
+- Zon en helmlamp zijn nooit meer allebei aan (elk met schaduw kost rekenwerk op elk beeldpunt); schaduw om het andere beeld; Capella start op scherpte 1,4 en `kwaliteit.js` gaat vanzelf omhoog of omlaag.
+- Niet gemeten op een echte telefoon. Als het nog traag is: eerst boven de grond kijken, dat is ongeveer twee keer zo zwaar als beneden.
+- Let op bij meten: controleer dat er geen oude testserver op dezelfde poort draait.
