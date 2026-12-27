@@ -79,7 +79,7 @@ grond: H0 => { const h = () => D.y0; const f = (x, z) => { const d = hypot(x - S
   D.loop = (x, z) => { const a = atan2(x - S0.x, z - S0.z), e = hypot(x - S0.x, z - S0.z) - rand0(a); if (e >= 7.4) return f(x, z); if (e < 0) return -64; f(x, z); return D.vlak + zacht((7.4 - e) / 2.6) * (.42 + .5 * (ru(x * .3, z * .3) - .5)) - .55 * max(0, 1 - e / .8) ** 2; }; D.y0 = gemH(H0, S0.x, S0.z, 22); D.ruw = f; return f; }};
 const D = {}, rand0 = a => S0.r + 1.1 * sin(a * 3);
 // de wand van de schacht: straal bij hoek a en hoogte u (0 boven, 1 onder). Bovenaan sluit hij aan op de lip, onderaan verdwijnt hij boven het dak van de zaal
-const wandR = (a, u) => max(S0.r - 1.2, rand0(a) + zacht(u / .1) * (-1.2 + 2.6 * ru(sin(a) * 2.2 + 9, cos(a) * 2.2 + u * 7) + .9 * (floor(u * 9 + .6 * ru(a * 2, 3)) % 2)));
+const wandR = (a, u) => u > .72 ? meng(wandR_(a, u), S0.r + .15, zacht((u - .72) / .2)) : wandR_(a, u), wandR_ = (a, u) => max(S0.r - 1.2, rand0(a) + zacht(u / .1) * (-1.2 + 2.6 * ru(sin(a) * 2.2 + 9, cos(a) * 2.2 + u * 7) + .9 * (floor(u * 9 + .6 * ru(a * 2, 3)) % 2)));
 // bladeren verdwijnen als de camera er vlakbij komt
 const wijk = m => { const was = m.onBeforeCompile, sl = m.customProgramCacheKey?.() || ''; m.onBeforeCompile = (h, r) => { was?.call(m, h, r); h.vertexShader = h.vertexShader.replace('#include <project_vertex>', '#ifdef USE_INSTANCING\n{ vec3 bl_=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz; vec3 mi_=(modelMatrix*instanceMatrix*vec4(0.,transformed.y,0.,1.)).xyz; float wk_=smoothstep(2.,5.2,min(distance(mi_,cameraPosition),distance(bl_,cameraPosition)+.8)); transformed.xz*=wk_; }\n#endif\n#include <project_vertex>'); }; m.customProgramCacheKey = () => sl + 'wijk'; return m; };
 BlijWereld.L.diep = {lamp: 0xffd2a0, k: 'lied', kl: [0x8fd8c0, 0xffc27a, 0xd8e0a0, 0x7ab8d8], hemi: .8, slot: 1, altijd: 1, feestcam: [6, 1.6, 1.4], begin(s, b) { Damp.zetT(T_()); s.g = 2.6; b.max = 5; staat(s, 5, 9, -.16); }, opnieuw() {}, vrij: () => [[5, 9, 5], [S0.x, S0.z, 19]], druk(s) { if (Stappen.wil(s)) { Stappen.spring(s); Klank.stap(1); } }, tik() {}, doel: () => null, score: (s, b) => b.best || 0};
@@ -123,7 +123,7 @@ const Q = Rijk.L.diep; Q.begin = (s, b, R) => { T = BlijWereld.T; Damp.zetT(T); 
   for (const o of [...M.boven]) if (o === M.schacht) M.boven.splice(M.boven.indexOf(o), 1); const boven = new Set(M.boven); M.vak0 = R.vakken.filter(v => boven.has(v.I)); const na = S.children.length;
 
   // ================ beneden
-  s.H = VL; const huid_ = huid(R, s); M.huid = huid_; for (const m of huid_) S.add(m);
+  s.H = VL; const huid_ = huid(R, s); M.huid = huid_; M.zalen = [...Object.values(ZAAL).map(q => [q.x, q.z]), ...GANG.flatMap(g => g.dicht ? [] : g.p.slice(1).flatMap((q, i) => [.25, .75].map(u => [meng(g.p[i][0], q[0], u), meng(g.p[i][1], q[1], u)])))]; M.gat = [S0.x, S0.z, S0.r]; for (const m of huid_) S.add(m);
   // licht: een lamp op je helm die schaduw werpt, daglicht in de schacht, en één zwevende gloed voor de zaal waar je bent
   { const l = M.sp = new T.SpotLight(0xffe2b8, 0, 62, .72, 1, .8); l.castShadow = Instel.S.kwal !== 'zuinig'; l.shadow.mapSize.set(1024, 1024); l.shadow.camera.near = .5; l.shadow.camera.far = 50; l.shadow.bias = -.002; l.shadow.normalBias = .08; S.add(l, l.target); M.dag = licht(R, 0xdce8c0, 0, 40, S0.x, V + 15, S0.z); M.gloed = licht(R, 0xffb060, 0, 40, 0, V, 0); }
   // de lichtbundel onder het gat, met stof erin
