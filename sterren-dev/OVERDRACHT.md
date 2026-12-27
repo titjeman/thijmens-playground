@@ -391,3 +391,11 @@ Bevat ook alles van versie 55 (die ging niet apart live). Notities per onderdeel
 - Elke kaart in lab, smelterij, keuken en werkplaats toont "Waarvoor": `basispaneel.js` `nodigVoor()` leest dat uit recepten, bouwkosten, pak, gasreuzenschip, eten en klanten. Verandert een prijs, dan klopt de tekst vanzelf.
 - De diamantboor kon je alleen verkopen; nu nodig voor de sterkste romp van het gasreuzenschip.
 - De vijf grijze sterren op een kaart zijn weg tot je er een hebt.
+
+## Versie 67 (27 december 2026)
+- Scherfzwerm is vervangen door het lege pak (`gruwels.js`, greep `gil`): staat met zijn rug naar je toe, draait zijn hoofd om, valt op vier handen. Hoort je radio en van dichtbij je stappen. Gemeten met `nieuweling.py` op Io: blind doorlopen 0 van 6 overleefd, oplettend 5 van 6.
+- Ogen van alle jagers: zwarte kassen met een klein punt in plaats van grote gele ogen.
+- `monsterstudio.py` tekent jagers in een donkere studio naast een mens. Maatstaf voor de rest: BRIEFING.md "Gruwels".
+- Water en watervallen opnieuw (`boswater.js`), op alle rijke werelden.
+- Glijspel loopt door tot het eind met een eigen record; aan de Gapper geef je nu iets met een knop.
+- Plan "vijf lieve werelden, de rest spannend": `game-design/rework/PLAN_SPANNING.md`, uitvoerder is de App-werkplaats.
