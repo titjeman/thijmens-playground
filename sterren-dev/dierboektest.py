@@ -19,7 +19,7 @@ try:
    if leeg:g.evaluate("t=>{localStorage.clear();if(t==='en')localStorage.setItem('sterren.taal','en')}",taal);g.reload();g.wait_for_timeout(700)
    g.evaluate("()=>{const S=Smid.s;S.vl=9;S.leer=9;S.bh=1;S.bas=2;S.les2=9;S.kr=S.kr||0;Klank.zet(false);document.getElementById('zonder').click();Opening.nodig=()=>false}")
   def land(doel,blij,w='',wie=''):
-   g.evaluate("""([d,bl,w,wie])=>{Smid.s.tk=150;for(const i in Rijk.dwing)delete Rijk.dwing[i];const ka=Rijk.L[w]?.kansen||{};for(const i in ka)Rijk.dwing[i]=true;if(!bl){Zelden.dwing=d[0]==='s'?'kudde':null}if(w==='jungle'||w==='avond'){Rijk.dwing.regen=false}window.__uur=w==='avond'?700:undefined;const A=__sterren.App,o=A.obj[d];const q=d[0]=='x'?Smid.plek({bron:d.slice(2),n:d.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o});if(wie){const was=Bewoner.kies_??=Soorten.wie;Soorten.wie=()=>wie}if(bl)Tocht.kies('blij');A.veld(q,{})}""",[doel,blij,w,wie])
+   g.evaluate("""([d,bl,w,wie])=>{Smid.s.tk=150;for(const i in Rijk.dwing)delete Rijk.dwing[i];const ka=Rijk.L[w]?.kansen||{};for(const i in ka)Rijk.dwing[i]=true;if(!bl){Zelden.dwing=d[0]==='s'?'kudde':null}if(w==='jungle'||w==='avond'){Rijk.dwing.regen=false}window.__uur=w==='avond'?700:undefined;const A=__sterren.App,o=A.obj[d];const q=d[0]=='x'?Smid.plek({bron:d.slice(2),n:d.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o});Bewoner.dwing=wie?{wie,dreig:null}:null;Verloop.dwing=wie?'direct':null;if(wie){Soorten.wie=()=>wie;Grepen.begin=()=>{}}if(bl)Tocht.kies('blij');A.veld(q,{})}""",[doel,blij,w,wie])
    g.wait_for_function("laad.hidden&&!!Veld.v&&!Veld.v.af&&vwacht.hidden",timeout=90000);g.wait_for_timeout(500);g.evaluate("()=>{if(!vkaart.hidden)[...vkaart.querySelectorAll('button')].find(e=>getComputedStyle(e).display!=='none')?.click()}");g.wait_for_timeout(300)
   def weg():g.evaluate("()=>{window.__volg=0;Veld.v&&Veld.einde(true);Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(300)
   # zet de speler steeds op een nette afstand voor het dichtstbijzijnde dier van deze soort, zoals iemand die rustig meeloopt
@@ -73,6 +73,7 @@ try:
   if doe('jagers'):
    for i,k in enumerate(g.evaluate("Object.keys(DierTekst.J)")):
     land(g.evaluate("k=>{for(const w of['Mars','Mercury','Venus'])if(Object.values(Soorten.L[w]).includes(k))return'p:'+w;return'p:Mars'}",k),False,'',k)
+    g.evaluate("()=>{const e=Veld.v.ex;if(e?.vloop)e.vloop.t=1}") # niet wachten tot hij uit zichzelf komt
     if g.evaluate("Veld.v.ex?.sid")!=k:ok(False,f'jager {k} niet op de plek: {g.evaluate("Veld.v.ex?.sid")}');weg();continue
     # B7: zolang hij niet gescand is, noemt niets hem bij naam
     if not i:g.evaluate("Dierboek.dicht()");h=g.evaluate("Dierboek.boek()");ok(all(x not in h for x in g.evaluate("Object.values(Jagers.LIJST).flatMap(q=>q.n)")),'geen jagernaam in het boek vooraf')
