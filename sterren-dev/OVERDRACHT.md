@@ -399,3 +399,4 @@ Bevat ook alles van versie 55 (die ging niet apart live). Notities per onderdeel
 - Water en watervallen opnieuw (`boswater.js`), op alle rijke werelden.
 - Glijspel loopt door tot het eind met een eigen record; aan de Gapper geef je nu iets met een knop.
 - Plan "vijf lieve werelden, de rest spannend": `game-design/rework/PLAN_SPANNING.md`, uitvoerder is de App-werkplaats.
+- Grot achter de waterval en Capella dicht: tekening en botsing lezen dezelfde driehoeken (`boshol.js`, `holtetest.py`).
