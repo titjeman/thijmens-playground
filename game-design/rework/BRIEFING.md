@@ -170,3 +170,16 @@ Woorden van Thijmen bij de oude scherfzwerm op Psyche: "Dit beest is niet eng en
 **Per monster nodig:** (1) lijf op ware grootte dat van ver een herkenbaar silhouet heeft, (2) een wachtende houding (`j.slp`) die je op het verkeerde been zet, (3) een beweging die niemand anders heeft, (4) een eigen schrikgreep: stilte, dan de klap; geen twee gelijk, (5) een eigen stem in `jagergeluid.js` die iets betekent, geen piepjes, (6) een regel waardoor je hem niet verslaat met alleen wegrennen, maar altijd eerlijk en met twee manieren om weg te komen, (7) `greeptest.py <app> <map> regels <sid>` en `jagersoorttest.py` groen, (8) hooguit 25 duizend driehoeken en 60 tekenopdrachten.
 
 **Verdeling.** Bouwer rots: zwavelgloeier (Io, 10 keer mensgroot), stormrog (Spica), roedel (Antares-achtige sterren). Bouwer ijs: vorstganger (Pluto), spiegelman, trilloper. Daarna de spannende werelden: drukkrab, wachter, ijsduiker, sprinkhaak, nevelrog, pekelworm, pluimslang.
+
+## Ronde versie 69 (27 december, 22:39)
+Thijmen: "Begin, verdeel het werk onder meerdere agents zo nodig en maak het goed eng".
+Verdeling: **kern** Titan-verbouwing (opdracht hierboven). **rots** drukkrab (Venus), wachter (Callisto), ijsduiker (Europa), roodmantel. **ijs** sprinkhaak, nevelrog, pekelworm, pluimslang, lichtkwal. **stelsel** herstel: scannen, lava, kruipgang, en daarna de machines (maaiwagen, snuffel, zonnerad, klemspin).
+
+Lessen uit de controle van versie 68, gelden voor elk nieuw monster:
+- Beoordeel het IN HET SPEL op zijn eigen wereld, op 14 tot 22 meter en in de greep, niet alleen in de studio. Zwart op zwart telt niet: zet hem in `ZICHT` (`jagermodel.js`).
+- In de greep vult het gezicht minstens de halve beeldhoogte, niets hangt ervoor, en de klap komt binnen 3 tot 4 tellen. Altijd een echte klap dichtbij, nooit alleen uitdoven.
+- Je eigen lamp brandt van dichtbij alles wit: zet `e.lampf` laag tijdens de greep en daarna terug.
+- Geen twee grepen hetzelfde, geen kopie van een bestaand gezicht. Elk monster een ander soort angst.
+- Geluid door `klanktest.py` (niet te schel, geen piepjes).
+- Een wachtende houding die je op het verkeerde been zet, en iets kleins dat al op afstand niet klopt.
+- Geen bloed, geen kinderen, geen naakt, geen bestaande figuren uit films of spellen.
