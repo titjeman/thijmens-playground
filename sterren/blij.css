@@ -48,3 +48,7 @@
 .mpot.leeg{background:none;padding:0;min-height:0;border-radius:0}
 #vbtel[hidden]{display:none}#veld:not(.blijspel) #vblij:has(#vbtel[hidden]) #mrij{top:var(--t)}
 #veld #vblij #mrij i{background:none;border-radius:0;box-shadow:none;border:0;padding:0;margin:0;width:28px;height:28px;min-width:0;flex:none}#veld #vblij #mrij i svg{width:28px;height:28px}#veld #vblij #mrij i.z3{margin-left:5px}
+/* Titan: pakken, loslaten of gieten */
+#vblij #vtlaat{pointer-events:auto!important;position:absolute;right:calc(var(--r,0px) + 132px);bottom:calc(var(--b) + 96px);width:76px;height:76px;border-radius:50%;border:4px solid var(--k,#fff6e6);background:#fff8ec;padding:0;display:grid;place-items:center;box-shadow:0 4px 14px #0006;touch-action:none;animation:mvin2 .3s cubic-bezier(.2,1.7,.4,1)}#vblij #vtlaat[hidden]{display:none}#vblij #vtlaat:active{transform:scale(.9)}#vblij #vtlaat svg{overflow:visible;pointer-events:none}@keyframes mvin2{from{transform:scale(.3)}}
+
+#vtzwart{position:absolute;inset:0;background:#030102;opacity:0;pointer-events:none;z-index:3;transition:opacity .07s}
