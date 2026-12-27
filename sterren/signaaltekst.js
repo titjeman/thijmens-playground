@@ -5,6 +5,7 @@ Object.assign(BT.N, {
   inOpen: ['Opening opnieuw spelen', 'Replay the opening'], opSpeel: ['Speel', 'Play'], inOpenT: ['Je spel verandert niet', 'Your game stays as it is'],
   // het lied op de basis
   sgK: ['Het lied', 'The song'], sgN: ['{n} van {m} tonen', '{n} of {m} tones'], sgVerz: ['Dit lied is verzonnen. De werelden zijn echt.', 'This song is made up. The worlds are real.'], sgHoor: ['Speel het lied', 'Play the song'], sgGa: ['Ga erheen', 'Go there'], sgOp: ['Op pad', 'Set out'],
+  sgRing: ['Elke steen om je basis hoort bij één wereld. Breng het zingende ding van die wereld thuis en de steen gaat branden. Bij 19 stenen gebeurt er iets.', 'Each stone around your base belongs to one world. Bring home the singing thing from that world and the stone lights up. At 19 stones, something happens.'],
   sgLeeg: ['Op 19 werelden ligt een ding dat zingt.', 'On 19 worlds lies a thing that sings.'], sgAf: ['Het lied is af.', 'The song is complete.'],
   sgM1: ['Ze stonden er al.', 'They were already here.'], sgM2: ['Alles wijst naar binnen.', 'Everything points inward.'], sgM3: ['Jij was het midden.', 'You were the centre.'],
   // één volgend doel, onderin je basis

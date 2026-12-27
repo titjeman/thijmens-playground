@@ -33,7 +33,7 @@ function waarom(k) {
   if (lijst().length >= robots()) return 'wfRobot'; return kan(kosten(k)) ? '' : 'mist';
 }
 const vanaf = k => EIGEN[k] ? EIGEN[k][niveau(k) + 1] : Smid.BOUW[k]?.lv || 1;
-const kosten = k => { const n = niveau(k); return n ? VER[k]?.[n + 1] : Smid.BOUW[k]?.k; }, duur = k => { const n = niveau(k); return Begin.kort(n ? TB[min(5, n + 1)] || 0 : Smid.BOUW[k]?.d || TB[1]) * snel() * Gaven.bouw(); };
+const kosten = k => { const n = niveau(k); return n ? VER[k]?.[n + 1] : Smid.BOUW[k]?.k; }, duur = k => { const n = niveau(k); return Productie.mooi(Begin.kort(n ? TB[min(5, n + 1)] || 0 : Smid.BOUW[k]?.d || TB[1]) * snel()) * Gaven.bouw(); };
 function start(k) {
   if (waarom(k)) return false; const n = niveau(k) + 1, d = duur(k) * 1000; betaal(kosten(k)); S()[S().bw ? 'bw2' : 'bw'] = {k, n, b: nu(), e: nu() + d}; Gaven.gebouwd();
   // wat er liep, wacht tot het gebouw klaar is
@@ -49,7 +49,7 @@ const af_ = [], gereed = () => { check(); return af_.shift() || null; };
 // het pak: één onderdeel tegelijk in de werkplaats. Tot het klaar is, land je met het oude niveau
 const pakMax = () => min(5, kop() + 1);
 function pakWaarom(k) { const l = Smid.lvl(k), v = Smid.SCHIP[k]?.k[l]; if (pw()) return pw().k === k ? 'wfBezig' : 'wfBank'; if (!v || l >= 5) return 'wfMax'; if (l >= pakMax()) return 'wfKoepel'; return kan(v) ? '' : 'mist'; }
-const pakDuur = k => Begin.kort(TP[min(4, Smid.lvl(k))]) * snel();
+const pakDuur = k => Productie.mooi(Begin.kort(TP[min(4, Smid.lvl(k))]) * snel());
 function pak(k) { if (pakWaarom(k)) return false; const l = Smid.lvl(k); betaal(Smid.SCHIP[k].k[l]); S().pw = {k, b: nu(), e: nu() + pakDuur(k) * 1000}; Smid.telt('smeed'); Smid.bewaar(); check(); return true; }
 // op welke werelden houd je het uit zonder dat iets je zeker doodt
 const haalbaar = () => Smid.bekend().filter(p => { try { return Overleven.gevaren(p).every(g => g.o < 2); } catch { return true; } });

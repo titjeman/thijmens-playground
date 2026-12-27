@@ -35,7 +35,9 @@ const verkoopprijs = (k, n = 5) => max(1, floor(WAARDE[k] * n * .4)); function v
 
 // ---- gebouwen
 const niveau = w => max(1, Werf.niveau(w)), plekken = w => w === 'kas' ? bedden() : 1 + niveau(w), bedden = () => min(9, 2 + niveau('kas') + Niveau.tel('x_bed'));
-const fit = () => (+S().fit || 0) > Date.now(), duur = r => Begin.kort(RECEPT[r].d) * .87 ** (niveau(RECEPT[r].w) - 1) * (RECEPT[r].w === 'kas' ? Gaven.kas() : Gaven.oven(RECEPT[r].w)) * (fit() ? .75 : 1) * (1 - .04 * sterren(uitVan(r))) * SEC * (Proef.aan ? .1 : 1), open_ = r => Niveau.vrij(RECEPT[r]);
+// ronde tijden: tellen per 5, dan hele minuten, vanaf een kwartier per 5, vanaf een uur per kwartier, vanaf 3 uur per half uur
+const mooi = s => { const st = s < 55 ? 5 : s < 900 ? 60 : s < 3600 ? 300 : s < 10800 ? 900 : 1800; return max(5, round(s / st) * st); };
+const fit = () => (+S().fit || 0) > Date.now(), echt = r => mooi(Begin.kort(RECEPT[r].d) * .87 ** (niveau(RECEPT[r].w) - 1) * (fit() ? .75 : 1) * (1 - .04 * sterren(uitVan(r)))) * (RECEPT[r].w === 'kas' ? Gaven.kas() : Gaven.oven(RECEPT[r].w)) * SEC, duur = r => Proef.aan ? mooi(echt(r) / SEC / 10) * SEC : echt(r), open_ = r => Niveau.vrij(RECEPT[r]);
 const beds = () => { if (!Array.isArray(S().bed)) S().bed = []; const b = S().bed; while (b.length < bedden()) b.push(null); return b; };
 // wat er loopt: in de kas een bed per plant naast elkaar, in de andere gebouwen een rij achter elkaar
 const rij = w => w === 'kas' ? beds().filter(Boolean) : Array.isArray(ob('pr')[w]) ? S().pr[w] : (S().pr[w] = []);
@@ -102,7 +104,7 @@ function koopStof(k) { if (!KOOP[k]) return false; const p = prijsVan(k); if (he
 // waar heb je iets voor nodig? recepten, verbeteringen en altijd: bestellingen
 function voor(k) { const u = []; for (const [r, R] of Object.entries(RECEPT)) if (R.in[k] && !u.includes(uitVan(r))) u.push(uitVan(r)); return u; }
 const klaarTotaal = () => WERK.reduce((a, w) => a + (Smid.geb(w) ? klaar(w).length : 0), 0);
-return {WERK, SPUL, RECEPT, WAARDE, ERV, CAP, KOOP, ETEN, uitVan, isSpul, heb, geef, bij, kan, betaal, cap, inhoud, plek, wachtend, schuif, verkoop, verkoopprijs, begin, rechtzetten, zetAan, plant, kanPlanten, beds, bedden, oogstBed, klaar, klaarTotaal, oogst, voortgang, ronde, niveau, plekken, duur, rij, open_, put, putMax, putLeeg, putTijd, haal, haalN, haalKan, haalMax, PUTT, BAKT, bakTijd, bak, bakN, bakMax, bakLeeg, eet, fit, STER, sterren, tel: tel_, meld, nieuws, koopStof, prijsVan, voor,
+return {mooi, echt, WERK, SPUL, RECEPT, WAARDE, ERV, CAP, KOOP, ETEN, uitVan, isSpul, heb, geef, bij, kan, betaal, cap, inhoud, plek, wachtend, schuif, verkoop, verkoopprijs, begin, rechtzetten, zetAan, plant, kanPlanten, beds, bedden, oogstBed, klaar, klaarTotaal, oogst, voortgang, ronde, niveau, plekken, duur, rij, open_, put, putMax, putLeeg, putTijd, haal, haalN, haalKan, haalMax, PUTT, BAKT, bakTijd, bak, bakN, bakMax, bakLeeg, eet, fit, STER, sterren, tel: tel_, meld, nieuws, koopStof, prijsVan, voor,
   // doorgegeven aan klanten.js, zodat oude aanroepen blijven werken
   bestellingen: () => Klanten.lijst(), anders: i => Klanten.anders(i), lever: i => Klanten.lever(i), teLeveren: () => Klanten.teLeveren()};
 })();
