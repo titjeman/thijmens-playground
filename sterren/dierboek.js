@@ -5,12 +5,12 @@
 // Een nieuwe soort heeft ook een rij in dierboektekst.js nodig en een vakje in plan/dieren.webp (sterren-dev/dierplaat.py maakt dat).
 // Opslag: Smid.s.dbk = {soort: 1}, Smid.s.dbv = {groep: 1} voor een beloning die al gegeven is.
 const Dierboek = (() => {
-const $ = i => document.getElementById(i), {min, max, hypot, abs, ceil, sin, cos} = Math, t_ = BT.t, KOL = 8, LOON = 60, D = DierTekst;
+const $ = i => document.getElementById(i), {min, max, hypot, abs, ceil, sin, cos, atan2} = Math, t_ = BT.t, KOL = 8, LOON = 60, D = DierTekst;
 const klem = (x, a, b) => min(b, max(a, x)), ob = k => Smid.s[k] && typeof Smid.s[k] === 'object' && !Array.isArray(Smid.s[k]) ? Smid.s[k] : (Smid.s[k] = {});
 const ken = k => !!ob('dbk')[k], jager = k => k in D.J, maat = k => jager(k) ? D.J[k][0] : D.L[k][1], waar = k => t_('dbw_' + D.L[k][0]);
 const naam = k => jager(k) ? Jagers.LIJST[k].n[BT.en ? 1 : 0] : BT.N['dbn_' + k] ? t_('dbn_' + k) : t_('d_' + k);
 // hoe dichtbij: kleine dieren vier meter van hun lijf, grote acht. Wie vliegt of aan het dak hangt, mag iets verder weg zijn
-const VER = {vlinder: 5, wapper: 8, reuzenwapper: 14, zeilvlies: 8, reuzenkwal: 13, lichtzwerm: 9, zeiler: 14, bosvogel: 14, oorvlerk: 9, gloeiworm: 14, lichtvis: 6, vuurvlieg: 5}, ver = k => VER[k] || (maat(k) > 2.9 ? 8 : 4), DUUR = k => jager(k) ? 3.2 : maat(k) > 2.9 ? 2.5 : 2;
+const VER = {vlinder: 5, wapper: 8, reuzenwapper: 14, zeilvlies: 8, reuzenkwal: 13, lichtzwerm: 9, zeiler: 14, oorvlerk: 9, gloeiworm: 14, lichtvis: 6, vuurvlieg: 5}, ver = k => VER[k] || (maat(k) > 2.9 ? 8 : 4), DUUR = k => jager(k) ? 3.2 : maat(k) > 2.9 ? 2.5 : 2;
 
 // ---------------------------------------------------------------- wie loopt hier rond? Een lijst van [soort, x, yOnder, z, straal, hoogte]
 let T3 = null; const KUD = {neusje: 'neusje', slakje: 'slakje', glijbuik: 'glijbuik', stuiter: 'stuiter'};
@@ -20,7 +20,7 @@ function zie(s, ik = 60) {
   if (s.ex?.J && !s.schrik) for (const j of s.ex.J) { if (!j.g?.visible || j.weg || j.diep > .35) continue; const q = s.ex.soort || {}, sc = q.sc || 1, y = H(j.x, j.z); bij(s.ex.sid, j.x, min(y, j.g.position.y), j.z, q.onder ? sc * .55 : .55 * sc, q.gang === 'zweef' ? max(2, j.g.position.y - y + sc) : 1.6 * sc); }
   if (s.tun) return u;
   const A = s.dieren; if (A) { for (const a of A.l || []) bij(a.k === 'jong' ? 'sneeuwneus' : a.vorm || a.k, a.x, (a.y_ ?? H(a.x, a.z)) + (a.hop || 0), a.z, .5 * (a.sch || 1), 1.3 * (a.sch || 1)); const W = A.W; if (W && s.decor.meer) { bij('wolkhals', W.x, s.decor.meerH - 1, W.z, 7, 4); if (W.hy != null) bij('wolkhals', W.hx, W.hy - 1.4, W.hz, 1.5, 2.8); } }
-  for (const q of s.steltG?.L || []) bij('steltloper', q.x, H(q.x, q.z), q.z, 2.2 * q.m, 10 * q.m);
+  for (const q of s.steltG?.L || []) bij('steltloper', q.x, H(q.x, q.z), q.z, 6 * q.m, 40 * q.m);
   for (const q of s.dk || []) if (q.s === 'wezen' && q.g) { if (q.id === 'schildloper') bij(q.id, q.x, H(q.x, q.z), q.z, .9, 1.6); else if (q.id === 'zeilvlies') bij(q.id, q.g.position.x, q.g.position.y - .5, q.g.position.z, 2.3, 1); }
   if (s.zeld?.pos && s.zeld.I?.visible) for (const p of s.zeld.pos) bij('trekker', p[0], p[2], p[1], .7 * p[3], 3.4 * p[3]);
   for (const k of s.S.userData.kuddes || []) if (k.zie) for (const p of k.plek) if (p.s > .15) bij(k.soort === 'wapper' ? p.s > 3 ? 'reuzenwapper' : 'wapper' : KUD[k.soort], p.x, p.y - .5 * p.s, p.z, .45 * p.s, p.s);
@@ -37,7 +37,7 @@ function zie(s, ik = 60) {
 const rij = (I, f) => { const a = I.instanceMatrix.array; for (let i = 0; i < I.count; i++) { const j = i * 16; if (a[j + 13] > -400 && abs(a[j]) + abs(a[j + 1]) + abs(a[j + 2]) > .02) f(a[j + 12], a[j + 13], a[j + 14], i); } };
 const af = (s, q) => hypot(max(0, hypot(q[1] - s.x, q[3] - s.z) - q[4]), max(0, q[2] - s.y - 1.7, s.y - q[2] - q[5]));
 // in beeld? Van heel dichtbij past een groot dier niet op het scherm, dan is ervoor staan genoeg
-function inBeeld(s, q, d) { const v = T3 ??= s.cam.position.clone(); v.set(q[1], q[2] + q[5] * .5, q[3]).project(s.cam); if (v.z < 1 && abs(v.x) < 1.02 && abs(v.y) < 1.1) return hypot(v.x, v.y * .6); return d < 3 && v.z < 1 && q[4] > .8 ? 1 : -1; }
+function inBeeld(s, q, d) { const v = T3 ??= s.cam.position.clone(); v.set(q[1], klem(s.y + 1.6, q[2] + q[5] * .3, q[2] + q[5] * .7), q[3]).project(s.cam); if (v.z < 1 && abs(v.x) < 1.02 && abs(v.y) < 1.1) return hypot(v.x, v.y * .6); if (q[4] < .8) return -1; const a = atan2(q[1] - s.x, q[3] - s.z) - s.yaw; return abs(atan2(sin(a), cos(a))) < 1.1 ? 1.2 : -1; }
 
 // ---------------------------------------------------------------- scannen
 const Z = {k: '', q: null, d: 0, houd: 0, na: 0, u: {}, t: 0, s: null}; let knopEl = null, kaartT = 0;
