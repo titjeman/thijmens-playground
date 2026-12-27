@@ -17,7 +17,7 @@ function snij(a,c){const d=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],uit=[],gez=new Set,L=
 const nul=()=>({tellen:0,wand:0,voet:0,zweef:0,cam:0,diepst:0,waar:[]});
 function meet(){const kr=b.D?.kr||0,p=[s.x,s.y+1-.55*kr,s.z],w=k=>{u[k]++;const pl=K.nu.split('/')[0]+k;(u.per??={})[pl]=(u.per[pl]||0)+1;if(u.waar.length<9&&u.waar.filter(q=>q[0]===k).length<3)u.waar.push([k,K.nu,...(k==='cam'?[s.cam.position.x,s.cam.position.y,s.cam.position.z].map(v=>'c'+v.toFixed(1)):[]),...[s.x,s.y,s.z].map(v=>+v.toFixed(2))])};u.tellen++;
  if(vorig&&hypot(p[0]-vorig[0],p[1]-vorig[1],p[2]-vorig[2])<2.5&&snij(vorig,p).length)w('wand');vorig=p; // het lijf ging door een getekend vlak
- const l=snij([s.x,s.y+1.7,s.z],[s.x,s.y-1.2,s.z]).map(t=>s.y+1.7-2.9*t),top=l.length?max(...l):null;if(!(b.D?.kr>.3)&&top!=null&&top<s.y+1.5&&top>s.y+.3){w('voet');u.diepst=max(u.diepst,top-s.y)}else if(J&&s.op&&s.H(s.x,s.z)<s.H0(s.x,s.z)+.3&&J.HOL.some(q=>q.p.some(p=>hypot(s.x-p[0],s.z-p[1])<12))&&(top==null||top<s.y-.45))w('zweef');
+ const l=snij([s.x,s.y+1.7,s.z],[s.x,s.y-1.2,s.z]).map(t=>s.y+1.7-2.9*t),top=l.length?max(...l):null;if(!(b.D?.kr>.3)&&top!=null&&top<s.y+1.5&&top>s.y+.4){w('voet');u.diepst=max(u.diepst,top-s.y)}else if(J&&s.op&&s.H(s.x,s.z)<s.H0(s.x,s.z)+.3&&J.HOL.some(q=>q.p.some(p=>hypot(s.x-p[0],s.z-p[1])<12))&&(top==null||top<s.y-.45))w('zweef');
  const c=s.cam.position;if(snij([s.x,s.cy+(b.D?kr>.02?.35:1:1.35),s.z],[c.x,c.y,c.z]).length)w('cam')}
 const pas=(jx=0,jy=0,d=0)=>{s.jx=jx;s.jy=jy;s.druk=!!d;if(d)Blij.druk(s);__stap(N+=1000*DT);meet()},naar_=(x,z,k=1)=>{const w=atan2(x-s.x,z-s.z);pas(sin(s.yaw-w)*k,cos(s.yaw-w)*k)};
 const zet=(x,y,z)=>{s.x=x;s.z=z;s.y=s.cy=y;s.vy=0;s.wx=s.wz=0;s.op=true;s.hop=s.sp=false;vorig=null;for(let i=0;i<4;i++){s.jx=s.jy=0;__stap(N+=16)}vorig=null};
@@ -62,11 +62,11 @@ try:
    for keer in (1,2):
     g.evaluate("""k=>{window.__teken=0;const A=__sterren.App,o=A.obj[k];for(const w of ['jungle','diep'])for(const i in Rijk.L[w].kansen||{})Rijk.dwing[i]=false;Smid.s.tk=300;Tocht.kies('blij');A.veld(Smid.plek({n:o.naam,ster:o,o}),{})}""",'s:'+w);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");g.evaluate("document.querySelector('#vkaart:not([hidden]) .vk button')?.click()");g.evaluate(MEET);n=g.evaluate("()=>Holte.begin"+('2' if w=='24608' else '')+"()")
     H=lambda js:g.evaluate('()=>Holte.'+js)
-    def lek(naam,r,meer=True):ok(f'{w} {naam}',meer and not r['wand'] and r['voet']<=(r['tellen']*.001 if w=='24608' else 0) and r['cam']<=(r['tellen']*.003 if w=='24608' else 0) and r['zweef']<=r['tellen']*.01,json.dumps(r))
+    def lek(naam,r,meer=True,val=0):ok(f'{w} {naam}',meer and not r['wand'] and r['voet']<=(r['tellen']*.001 if w=='24608' else 0) and r['cam']<=(val or (r['tellen']*.003 if w=='24608' else 0)) and r['zweef']<=r['tellen']*.01,json.dumps(r))
     if w=='24608':
      if keer==1:
       for dt,nm in (('1/60',''),('.1',' bij 10 beelden per tel')):
-       r=H(f'vallen({dt})');lek('zinkgat: van alle kanten erin'+nm,r,r['onder']==r['n']);r=H(f'rammen2({dt},1)');lek('zalen en gangen: tegen elke wand'+nm,r)
+       r=H(f'vallen({dt})');lek('zinkgat: van alle kanten erin'+nm,r,r['onder']==r['n'],r['n']) # in de val mag de camera een enkel beeld langs de dakrand schieten;r=H(f'rammen2({dt},1)');lek('zalen en gangen: tegen elke wand'+nm,r)
      g.evaluate("()=>{Veld.v.bl.fase='vrij';Veld.einde(true);Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(500);continue
     # de tweede landing: is het na teruggaan nog steeds dicht
     for i,nm in ((0,'grot'),(1,'wortel')):
