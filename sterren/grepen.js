@@ -188,7 +188,7 @@ const M = {
     mens(s, dt, {op: true, buk: .5 * stoot}); s.ik.position.set(s.x, s.y, s.z); s.ik.rotation.set(r ? 0 : .3 * stoot, s.draai += stoot * dt * 3, 0); s.yaw = q.y0; const af = 5.8 * zacht(q.n + .5); camera(s, s.x - sin(s.yaw) * af, s.cy + 2.9, s.z - cos(s.yaw) * af, s.x + sin(s.yaw) * 4, s.cy + .8, s.z + cos(s.yaw) * 4); licht(s, 0xffe6d0, s.x, s.cy + 4, s.z, 20); return klaar && 'los'; }}
 };
 // hoe lang hij je daarna met rust laat, per manier
-const RUST = {slinger: 22, getild: 20, sleep: 20, kooi: 18, roof: 26, zwerm: 20, vorst: 24, onder: 24, gezicht: 24, gil: 26, knip: 22, omhuld: 24, spiegel: 40};
+const RUST = {ruit: 24, handen: 26, oor: 24, slinger: 22, getild: 20, sleep: 20, kooi: 18, roof: 26, zwerm: 20, vorst: 24, onder: 24, gezicht: 24, gil: 26, knip: 22, omhuld: 24, spiegel: 40};
 const REIS = {getild: 1, onder: 1, slinger: 1, sleep: 1, omhuld: 1}; // die hebben de buitenlucht nodig
 
 // ---------------------------------------------------------------- begin, elke tel, en altijd netjes eindigen
@@ -213,6 +213,6 @@ function dubbel(s, dt, n) {
   o.f += v * dt * 1.9; g.position.set(o.x, s.H(o.x, o.z), o.z); g.rotation.set(0, o.h, 0); Reiziger.houding(g, dt, {fase: o.f, sn: v, op: true, g: s.g, n}); const klaar = pak => { o.uit = .001; Schaal.stof(s, o.x, o.z, 1.2); if (!pak) return; for (const k in o.tas) s.tas[k] = (s.tas[k] || 0) + o.tas[k]; s.kg += o.kg; s.o2 = min(1, s.o2 + o.lucht); Veld.borg(); Klank.binnen?.(1); navigator.vibrate?.([20, 40, 20]); }; if (d < 2) klaar(true); else if (D < 4.4 || o.t > 40) klaar(false);
 }
 // voor grepen in een eigen bestand (gruwels2.js en verder): M, WIE, RUST, MAAK en NODIG aanvullen, en deze hulpjes gebruiken
-const hulp = {licht, voorJe, mens, vizier, camera, strooi, deuk, ding, beweeg, zicht, glas, plek, kop, get X() { return X; }, get W() { return W; }, get H_() { return H; }};
+const hulp = {licht, voorJe, mens, vizier, camera, strooi, deuk, ding, beweeg, zicht, glas, plek, kop, schoon, ijsbloem, maat: () => [W, H], get X() { return X; }, get W() { return W; }, get H_() { return H; }};
 return {WIE, M, RUST, MAAK, NODIG, hulp, klaarzet, warm, begin, tik, log, plek, strooi, veeg, get dwing() { return dwing; }, set dwing(v) { dwing = v; }};
 })();
