@@ -62,8 +62,8 @@ try:
     eis(r['nieuw']<=1 and r['raak']<=100 and(not BLIND or r['verschijnt']<60),f'{w}: greep na {r["raak"]} ms, {r["nieuw"]} nieuwe oppervlakken, {r["vormen"]} nieuwe vormen. Beeld gewoon {r["gewoon"]} ms, hij verschijnt {r["verschijnt"]} ms, eerste greepbeelden hooguit {r["greep"]} ms');g.close()
   if DEEL in('beeld','alles'):
    from PIL import Image,ImageDraw,ImageChops,ImageStat
-   PLEK={'gezicht':('roodmantel','s:21421'),'getild':('trilloper','s:91262'),'onder':('ijsduiker','m:Europa'),'slinger':('zonnerad','p:Mercury'),'sleep':('snuffel','p:Mars'),'knip':('wachter','m:Callisto'),'omhuld':('lichtkwal','m:Ganymede'),'gil':('scherfzwerm','a:psyche'),'vorst':('vorstganger','p:Pluto'),'spiegel':('spiegelman','s:65474'),'kooi':('klemspin','p:Mars'),'roof':('roedel','s:27989')}
-   MOM={'gezicht':[.2,.5,.8,1.1],'getild':[.6,1.8,3.4,5.2],'onder':[.3,1.4,2.8,4],'slinger':[.3,1.2,2.4,3.8],'sleep':[.4,1.6,3.4,5.6],'knip':[1.1,2.52,3.9,6],'omhuld':[.5,1.6,3.5,6],'gil':[.3,.85,1.2,1.6],'vorst':[1,2.4,3.8,5],'spiegel':[.6,1.3,2.4,3.5],'kooi':[.8,2.6,4.6,6.6],'roof':[.6,1.2,1.9,2.9]}
+   PLEK={'gezicht':('roodmantel','s:21421'),'getild':('nevelrog','m:Io'),'oor':('trilloper','s:91262'),'onder':('ijsduiker','m:Europa'),'slinger':('zonnerad','p:Mercury'),'sleep':('snuffel','p:Mars'),'knip':('wachter','m:Callisto'),'omhuld':('lichtkwal','m:Ganymede'),'gil':('scherfzwerm','a:psyche'),'ruit':('vorstganger','p:Pluto'),'handen':('spiegelman','s:65474'),'kooi':('klemspin','p:Mars'),'roof':('roedel','s:27989')}
+   MOM={'gezicht':[.2,.5,.8,1.1],'getild':[.6,1.8,3.4,5.2],'onder':[.3,1.4,2.8,4],'slinger':[.3,1.2,2.4,3.8],'sleep':[.4,1.6,3.4,5.6],'knip':[1.1,2.52,3.9,6],'omhuld':[.5,1.6,3.5,6],'gil':[.3,.85,1.2,1.6],'ruit':[1.2,3.55,3.9,5.6],'handen':[.9,1.8,2.5,3.2],'oor':[1.6,4,7.3,7.8],'kooi':[.8,2.6,4.6,6.6],'roof':[.6,1.2,1.9,2.9]}
    app=None;rij={0:{},1:{}}
    for m,(w,plek) in PLEK.items():
     if ALLEEN and m not in ALLEEN:continue
