@@ -381,3 +381,8 @@ Bevat ook alles van versie 55 (die ging niet apart live). Notities per onderdeel
 - Stapgeluid: `zacht()` in `klanken.js`.
 - Rondlopen op de basis is liggend, de camera kijkt over obstakels heen.
 - Testmodus (`?test`, daarna Instellingen): alles op zijn hoogst, ook niveau, pak, gebouwen en uitvindingen (`smid.js` `alles`).
+
+## Versie 64 (27 december)
+- Jungle (`gereedbos.js`, `rijkwakker.js`, `rijkbos.js`): planten als gereedschap, vier plekken die je wakker maakt, avond en nacht, groot dier, kroon. Bewaard in `Smid.s.bos`. Test: `bostest.py`. Nog leeg: minuut 11 tot 15.
+- Sterrenstelsels (`stelsel.js`, `sterzicht.js`): vrij rondkijken, zwart gat kort, uitleg in lagen, landen bij een willekeurige ster met uitleg over de lucht. Notities: `game-design/rework/stelsel.md`.
+- `Botsen.zetT` wordt nu ook op rijke werelden aangeroepen; daarvoor liep je daar door dieren heen als het je eerste landing was.
