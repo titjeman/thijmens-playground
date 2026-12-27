@@ -43,8 +43,8 @@ function stofM(U) { return new T.ShaderMaterial({uniforms: U, side: 2, vertexSha
 void main(){ if(e.x<-.05||e.z>.02&&distance(p.xz,hg.xy)<hg.z&&n.y<.2)discard; vec3 N=normalize(n);vec3 w=abs(N);w=w*w*w;w/=w.x+w.y+w.z;
  vec4 a=texture2D(tB,p.xz*.19)*w.y+texture2D(tB,p.zy*vec2(.19,.25))*w.x+texture2D(tB,p.xy*vec2(.19,.25))*w.z, b=texture2D(tB,p.xz*.61+.3)*w.y+texture2D(tB,p.zy*.61+.3)*w.x+texture2D(tB,p.xy*.61+.3)*w.z; float h=a.b*.6+b.b*.4;
  float vl=smoothstep(.55,.85,N.y),dk=smoothstep(.3,.75,-N.y),la=.5+.3*sin(p.y*4.6+a.b*3.+p.x*.3)+.2*sin(p.y*9.7+p.z*.4);
- vec3 k=mix(mix(vec3(.26,.24,.2),vec3(.5,.42,.31),la),vec3(.5,.41,.27),vl);k=mix(k,vec3(.22,.22,.21),dk);k=mix(k,vec3(.2,.27,.12),smoothstep(.62,.8,a.a+e.y*.25)*(1.-dk)*.6);k*=.35+1.15*h;
- k*=mix(1.,.55,(1.-vl)*(1.-dk)*smoothstep(.34,0.,e.z)*0.+vl*smoothstep(.62,.3,e.z)); // donkere naad waar de vloer in de wand overgaat
+ vec3 k=mix(mix(vec3(.26,.24,.2),vec3(.5,.42,.31),la),vec3(.5,.41,.27),vl);k=mix(k,vec3(.22,.22,.21),dk);k=mix(k,vec3(.2,.27,.12),smoothstep(.62,.8,a.a+e.y*.25)*(1.-dk)*.6);k*=(.35+1.15*h)*.3;
+ k*=mix(1.,.5,vl*smoothstep(.62,.3,e.z)); // donkere naad waar de vloer in de wand overgaat
  vec3 M=normalize(N+vec3(a.x-.5,(a.y-.5)*.6,b.x-.5)*.9);
  vec3 L=vec3(.3,.34,.36)*(.72+.42*M.y);
  vec3 d=pak-p;float r=length(d);L+=helm*vec3(1.5,1.32,1.02)*(.22+.78*max(0.,dot(M,d/r)))/(1.+.055*r*r);
@@ -82,10 +82,11 @@ function tik(s, b, K, dt) { const J = RijkBos.J, L = K.hl, sprong = hypot(s.x - 
         if (g && c && s.y > c.y + c.C - LANG) { const e = hypot(s.x - g[0], s.z - g[1]), r = GAT - .5; if (e > r && e < GAT + .6 && (!d || s.y > d.c - LANG + .3)) { s.x = g[0] + (s.x - g[0]) / e * r; s.z = g[1] + (s.z - g[1]) / e * r; } }
         const d2 = J.dicht(s.x, s.z); if (d2 && s.y > d2.c - LANG) { s.y = max(d2.v, d2.c - LANG); s.vy = min(0, s.vy); } if (!c || c.e > .3 || hypot(s.x - x, s.z - z) > 2.5) fout = 1; }
       else if (s.y < t - .7 && c && c.e < 9 && !(c.e < 0 && s.y > s.H0(s.x, s.z) - .3)) fout = 1; }
-  K.fout = fout ? (K.fout || 0) + dt : 0; if (K.fout > .25) { [s.x, s.y, s.z] = K.goed; s.cy = s.y; s.vy = 0; s.wx = s.wz = 0; s.op = true; s.hop = s.sp = false; K.fout = 0; K.in = 0; K.net = (K.net || 0) + 1; }
+  if (!dood && c && c.e > .4 && c.e < 9 && s.y < t - 2.5 && (K.was || !sprong)) K.fout = 9; // diep in de rots: meteen terug, voor de grond je naar boven duwt
+  K.was = K.in; K.fout = fout || K.fout > 1 ? (K.fout || 0) + dt : 0; if (K.fout > .25) { [s.x, s.y, s.z] = K.goed; s.cy = s.y; s.vy = 0; s.wx = s.wz = 0; s.op = true; s.hop = s.sp = false; K.fout = 0; K.in = 0; K.net = (K.net || 0) + 1; }
   if (!fout && s.op && !dood && (K.gt = (K.gt || 0) + dt) > .25) { K.gt = 0; K.goed = [s.x, s.y, s.z]; } K.hl = [s.x, s.y, s.z]; }
 // de camera blijft in dezelfde ruimte als jij: hij schuift naar je toe zodra er rots tussen zit
-function cam(s, b, dt) { const K = b.KW, J = RijkBos.J, c = s.cam.position; if (!J.vrij || !bij(J, s.x, s.z) && !bij(J, c.x, c.z)) return; const x = s.x, y = s.cy + 1.4, z = s.z, dx = c.x - x, dy = c.y - y, dz = c.z - z, n = 26; let f = 1; for (let i = 1; i <= n; i++) if (!J.vrij(x + dx * i / n, y + dy * i / n, z + dz * i / n, .24)) { f = (i - 1) / n; break; } if (!K.in && f < .12) f = max(f, J.vrij(c.x, c.y, c.z, .1) ? 1 : 0); K.cf = f < (K.cf ?? 1) ? f : naar(K.cf ?? 1, f, dt, .45); if (K.cf < .995) c.set(x + dx * K.cf, y + dy * K.cf, z + dz * K.cf); }
+function cam(s, b, dt) { const K = b.KW, J = RijkBos.J, c = s.cam.position; if (!J.vrij || !bij(J, s.x, s.z) && !bij(J, c.x, c.z)) return; const x = s.x, y = s.cy + 1.4, z = s.z, dx = c.x - x, dy = c.y - y, dz = c.z - z, n = 26; if (!K.in && !J.vrij(x, y, z, .1)) return; let f = 1; for (let i = 1; i <= n; i++) if (!J.vrij(x + dx * i / n, y + dy * i / n, z + dz * i / n, .24)) { f = (i - 1) / n; break; } K.cf = f < (K.cf ?? 1) ? f : naar(K.cf ?? 1, f, dt, .45); if (K.cf < .995) c.set(x + dx * K.cf, y + dy * K.cf, z + dz * K.cf); }
 // het licht binnen: je helmlamp, het daglicht bij de uitgang, gloeimos en de wakkere plek
 function licht(s, K, lamp, mist, nacht) { const U = K.hU, q = K.plek; U.pak.value.set(s.x + sin(s.draai) * .5, s.y + 1.7, s.z + cos(s.draai) * .5); U.helm.value = K.gr; U.dag.value.copy(mist).multiplyScalar(1.5 - .2 * nacht); U.dag.value.r += .12; U.dag.value.g += .16; U.dag.value.b += .2; U.lp.value.copy(lamp.position); U.lk.value.copy(lamp.color).multiplyScalar(lamp.kind === 'helm' ? 0 : lamp.intensity * .11); const p = K.in ? RijkBos.J.bij(s.x, s.z)?.q.id : ''; const d = q.find(a => a.id === p); if (d) { U.wp.value.set(d.x, RijkBos.J.HOL.find(a => a.id === p).p.at(-1)[2] + 2.2, d.z, d.aan ? 1 : 0); U.wk.value.set(p === 'grot' ? 0x8f8aff : 0xffb050).multiplyScalar(1.1); } }
 return {vorm, begin, gat, tik, cam, licht, holte, GAT};
