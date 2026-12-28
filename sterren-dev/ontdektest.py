@@ -7,7 +7,7 @@ srv=subprocess.Popen(['python3','-m','http.server','8247','-d',D],stderr=subproc
 def ok(n,v,x=''):
  print('ok  ' if v else 'MIS ',n,'' if v else str(x)[:900],flush=True)
  if not v:F.append(n)
-SMID="localStorage.getItem('sterren.smid')";STAAT="!loop.hidden||!!window.Staan?.aan";KAART="info.classList.contains('open')"
+SMID="localStorage.getItem('sterren.smid')";STAAT="!loop.hidden||(typeof Staan!=='undefined'&&Staan.aan)";KAART="info.classList.contains('open')"
 W=['p:Moon','p:Mercury','p:Venus','p:Mars','m:Io','m:Europa','m:Ganymede','m:Callisto','m:Titan','p:Pluto','m:enceladus','m:miranda','m:ceres','m:bennu']
 GEB={'m':{'ijzer':60,'ijs':50},'sch':{'schild':2},'geb':{k:1 for k in'zon kas garage haven smelter museum'.split()},'klaar':{},'begonnen':20400,'vl':9,'kr':900,'les2':9,'nvl':4,'erv':200,'nvq':[],'min':{'hematiet':3}}
 try:
@@ -27,6 +27,10 @@ try:
     # je plek pas bij Wijs aan, één keer, en daarna gaat het vanzelf verder
     g.tap('#werelden [data-i="p:Mars"]');g.wait_for_timeout(500);g.locator('#wijsaan').tap();g.wait_for_function("plekv.classList.contains('open')");g.wait_for_timeout(500);g.locator('#plgoed').tap();g.wait_for_timeout(900);ok('Wijs aan vraagt één keer je plek en wijst daarna aan',g.evaluate("!document.querySelector('.vel.open')&&__sterren.App.doel()?.id==='p:Mars'"))
     g.tap('#werelden [data-i="p:Moon"]');g.wait_for_timeout(500);g.locator('#wijsaan').tap();g.wait_for_timeout(700);ok('de tweede keer vraagt hij niets',g.evaluate("!document.querySelector('.vel.open')&&__sterren.App.doel()?.id==='p:Moon'"))
+    if g.evaluate("typeof Staan!=='undefined'"):
+     # met staan.js erbij: Mars én een kleine wereld openen echt Sta op de grond, niet de terugval
+     for i,n in(('p:Mars','Mars'),('m:enceladus','Enceladus')):
+      g.evaluate(f"__sterren.App.open(__sterren.App.obj['{i}'])");g.wait_for_timeout(600);s1=g.evaluate(SMID);g.locator('#sta').tap();g.wait_for_function('Staan.aan');g.wait_for_timeout(1500);ok(n+': Staan opent, spel ongemoeid',g.evaluate(SMID)==s1);g.screenshot(path=f'{U}/staan-{n}.png');g.evaluate("history.back()");g.wait_for_timeout(900);ok(n+': terug op de kaart',g.evaluate(f"!({STAAT})&&{KAART}&&tekst.innerText.includes('{n}')"));g.evaluate("history.back()");g.wait_for_timeout(700)
    c.close()
   # getallen: kaart tegen het planscherm en werelden.js, vaste volgorde, en geen gat in de tekst
   c,g=nieuw(390,844)
