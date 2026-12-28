@@ -43,6 +43,9 @@ const ruis = (x, z) => { const h = (a, b) => { const s = sin(a * 127.1 + b * 311
 function tint(p, yaw) { const c = cos(yaw), e = sin(yaw), zacht = (a, b, x) => { const q = max(0, min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
   if (p.wereld === 'Venus') return (x, z, k) => { const l = x * c - z * e, v = x * e + z * c, w = 9 * ruis(l * .06, v * .06) + 4 * ruis(l * .2 + 3, v * .2), m = -5 + l * .22 + .0016 * l * l, d = abs(v - m) + w - 4, f = zacht(11, 7.5, d); k.r *= 1 - .8 * f; k.g *= 1 - .84 * f; k.b *= 1 - .8 * f; };
   if (p.wereld === 'Titan') return (x, z, k) => { const l = x * c - z * e, v = x * e + z * c, q = v * .075 + l * .02 + 1.3 * ruis(l * .03, v * .03), s = q - Math.floor(q), f = zacht(.4, .7, s) * zacht(1, .9, s) * zacht(150, 60, hypot(x, z)); k.r *= 1 - .86 * f; k.g *= 1 - .89 * f; k.b *= 1 - .88 * f; };
+  // Ceres: wit zout uit de diepte in aderen en vlekken, en hier en daar roestbruin. Dat bruin is echt: bij de krater Ernutet vond de sonde Dawn stoffen met koolstof
+  if (p.bron === 'ceres') { const [ox, oz] = nu?.off || [0, 0], n = (a, b, d) => Rotsen.n3(a, d, b), V = [[-7, 17, 6.5], [9, 30, 8], [-20, 34, 9]]; return (x, z, k) => { const X = x + ox, Z = z + oz, l = -x * c + z * e, v = x * e + z * c, w = n(X * .11, Z * .11, 2) - .5, r = .8 * zacht(.6, .72, n(X * .03, Z * .03, 21)); k.r += (.2 - k.r) * r; k.g += (.115 - k.g) * r; k.b += (.07 - k.b) * r;
+    let u = max(zacht(.05, .012, abs(n(X * .034, Z * .034, 4) - .5 + .05 * w)), zacht(.62, .7, n(X * .045, Z * .045, 13) + .12 * w)); for (const [a, b, q] of V) u = max(u, zacht(1.12, .72, hypot(l - a, v - b) / q + .9 * w)); u *= .75 + .5 * n(X * .7, Z * .7, 6); u = min(1, u); k.r += (.7 - k.r) * u; k.g += (.8 - k.g) * u; k.b += (.92 - k.b) * u; }; }
   return null; }
 
 // ---------------------------------------------------------------- dagdeel: ochtend, laag licht, middag en avond. Waar lucht is, kleurt die mee

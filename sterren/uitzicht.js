@@ -26,7 +26,7 @@ const KAAL = [[[.5, .47, .44], [.24, .22, .21], [.6, .56, .5]], [[.62, .68, .72]
 const EIGENKL = {24608: [[.8, .44, .21], [.96, .76, .48], [.42, .2, .1]], 71683: [[.5, .58, .42], [.19, .27, .21], [.74, .74, .55]]};
 // licht, omvang en jaar bij een ster. De planeet staat waar het zo warm is als de meter zegt
 function ster(p) {
-  const o = p.o || p.ster, d = o && Diepte.ster(o); if (!d?.T || !d.L) return null; const [w, s] = Metingen.van(p), Tp = 273 + (w + s) / 2, a = sqrt(d.L) * (288 / Tp) ** 2, M = d.M || max(.3, min(40, d.T > 9000 || d.R < 4 ? d.L ** .29 : 1.8)); return {o, d, a, jaar: sqrt(a ** 3 / M), breed: d.R / a};
+  const o = p.o || p.ster, d = o && Diepte.ster(o); if (!d?.T || !d.L) return null; const [w, s] = Soorten.temp(p) || Metingen.van(p), Tp = 273 + (w + s) / 2, a = sqrt(d.L) * (288 / Tp) ** 2, M = d.M || max(.3, min(40, d.T > 9000 || d.R < 4 ? d.L ** .29 : 1.8)); return {o, d, a, jaar: sqrt(a ** 3 / M), breed: d.R / a};
 }
 function omgeving(p) {
   const k = p.wereld || p.bron; if (B[k]) return B[k]; if (!p.hip) return []; const h = p.hip, g = EIGENKL[h] || GAS[h % 5], m = EIGENKL[h] || KAAL[h % 3], m2 = KAAL[(h + 1) % 3], l = [];
