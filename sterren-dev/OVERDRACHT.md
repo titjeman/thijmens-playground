@@ -428,3 +428,4 @@ Plan en metingen: `game-design/CEO_ANALYSE.md` en `CEO_WERKPLAN.md`. Alles gemet
 - Testen op Windows: `sterren-dev/win.py`. `ZACHT=1` tekent zonder grafische kaart, zoals GitHub. Een rode test zet zijn foutregels nu openbaar bij de uitslag op GitHub.
 - Tests wachten op het spel en niet op de klok. Klik in een test nooit een knop van een verborgen kaart aan: de inhoud van de vorige kaart staat er nog.
 - Nog open: laden duurt in totaal soms langer (Maan 10 naar 14,6 s bij viervoudige vertraging), het eerste beeld van de allereerste landing 1,2 tot 2,2 s, eerste bezoek 287 verzoeken (doel 220).
+- Terugknop: `history.go` komt pas later aan. Een nieuwe pagina in die tussentijd gooide je bij de volgende 'terug' uit het spel. Gebruik in app.js daarom `duw`, `hap(n)` en `stapTerug`, nooit rechtstreeks `history.go` of `back`.
