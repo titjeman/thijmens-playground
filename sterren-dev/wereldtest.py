@@ -28,10 +28,10 @@ try:
    if r['om']:ok(n+': de planeet hangt links in het eerste beeld, half of meer verlicht',bool(r['held']) and 60<r['held'][0]<430 and 0<r['held'][1]<200 and r['vol']>=.55,f"{r['held'] and [round(x) for x in r['held']]} {r['vol']:.2f} verlicht")
    ok(n+': de lander staat rechts',bool(r['la']) and 430<r['la'][0]<844,str(r['la'] and round(r['la'][0])))
    # de schemer: het spel loopt door, en geen beeld mag lang duren
-   g.evaluate("(()=>{__H.rust();const d=Veld.v.dn;Dagnacht.spring(Veld.v,d.snel?0:d.tel*.86);if(!d.snel)d.vlug=1;__H.gat=0})()")
+   g.evaluate("(()=>{__H.rust();const d=Veld.v.dn;if(!d.snel)d.vlug=1;__H.gat=0})()")
    g.evaluate("(()=>{const t=setInterval(()=>{const s=Veld.v,d=s?.dn;if(!d||d.nacht>.97){clearInterval(t);return}d.t+=d.snel?.1:1.6},50)})()");g.wait_for_function("Veld.v.dn.nacht>.97",timeout=60000);g.evaluate("__H.rust()");g.wait_for_timeout(1500);gat=g.evaluate("__H.gat");l1,p1,li1=g.evaluate("__H.lamp()"),g.evaluate("__H.p"),foto(g,n+'-nacht')
    ok(n+': evenveel lampen en geen nieuw tekenprogramma',l0==l1 and p1==p0,f'{l0} {l1} programma {p0} {p1} '+str(g.evaluate('n=>(__H.l||[]).slice(n)',p0)))
-   if not ZACHT:ok(n+': geen stilstand in de schemer',gat<400,f'{gat:.0f} ms')
+   if not ZACHT:ok(n+': geen hapering terwijl de tijd vanzelf verschuift',gat<100,f'{gat:.0f} ms')
    ok(n+": 's nachts donkerder, maar nog te zien",li1<li0*.85 and li1>9,f'{li0:.0f} naar {li1:.0f}');c.close()
   # aantikken op drie maten
   for w,h in((390,844),(844,390),(667,375)):
