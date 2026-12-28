@@ -328,5 +328,5 @@ function dingen(q) {
 const kan = k => !!K[k] && Staanhemel.kan(k) || !!SS?.kan(k);
 // opent als laag, zodat de terugknop van de telefoon werkt. terug: wat er daarna moet gebeuren
 function open(k, {terug} = {}) { const A = window.__sterren?.App; if (!kan(k) || !A) return false; A.loop(k, terug); return true; }
-return {kan, open, begin, dicht, kijk(da, db) { if (s && !s.vinger && !s.wijs) { s.yaw -= da; s.p_ = max(-.7, min(1.52, s.p_ + db)); } }, get aan() { return !!el; }, get st() { return s; }, get ren() { return ren; }, tik: (x, y) => tik(x, y), lus: n => lus(n), naam: b_ => naam(b_), beeld: (...a) => beeld(...a), K};
+return {kan, open, model: (n, T_) => { T ??= T_; return MODEL[n](Bundel); }, begin, dicht, kijk(da, db) { if (s && !s.vinger && !s.wijs) { s.yaw -= da; s.p_ = max(-.7, min(1.52, s.p_ + db)); } }, get aan() { return !!el; }, get st() { return s; }, get ren() { return ren; }, tik: (x, y) => tik(x, y), lus: n => lus(n), naam: b_ => naam(b_), beeld: (...a) => beeld(...a), K};
 })();
