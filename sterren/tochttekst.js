@@ -1,5 +1,6 @@
 // Teksten van tocht.js, foto.js, het planscherm en het eindscherm, in twee talen. Over wie er rondloopt staat hier bewust niets (B7).
 Object.assign(BT.N, {
+  vertrekU: ['Ze moeten 26 tellen warm draaien. Dat hoor je kilometers ver.', 'They need 26 seconds to warm up. You can hear it for miles.'],
   // het planscherm, rechtop en plat
   plBegin: ['Goed begin', 'Good start'], plZwaar: ['Met dit pak houd je het hier ongeveer {n} vol. Alleen voor durfals.', 'You last about {n} here with this suit. Only for the daring.'], plEerst: ['Kies {n}', 'Choose {n}'],
   plLeegT: ['Te weinig brandstof voor {n}. De maan haal je altijd, en daar ligt ijs voor je tank.', 'Not enough fuel for {n}. You can always reach the Moon, and it has ice for your tank.'], plNaarMaan: ['Eerst naar de maan', 'To the Moon first'], plEersteK: ['Je eerste tocht', 'Your first trip'],
