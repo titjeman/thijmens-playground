@@ -149,7 +149,11 @@ with sync_playwright() as p:
   @deel('spel komt later binnen')
   def _(g,fout):
    # de scripts van het spel hangen: het beginscherm moet er staan, een tik wordt onthouden, en er gaat niets stuk
-   S.v='970';S.traag={r'^(veld|basis)\.js':22};t=time.time();g.goto(S.url,wait_until='commit');g.wait_for_selector('#start:not([hidden])');t1=time.time()-t;ok('knoppen staan er voor het spel binnen is',t1<15 and g.evaluate("typeof Basis==='undefined'"),round(t1,1));g.wait_for_timeout(600);f=g.evaluate("+/scaleX\\((.*)\\)/.exec(document.querySelector('#stlaad u').style.transform)[1]");ok('laadbalk staat bijna, niet helemaal vol',.9<f<1,f)
+   S.v='970';S.traag={r'^(veld|basis)\.js':22};t=time.time();g.goto(S.url,wait_until='commit');g.wait_for_selector('#start:not([hidden])');t1=time.time()-t;ok('knoppen staan er voor het spel binnen is',t1<15 and g.evaluate("typeof Basis==='undefined'"),round(t1,1));lees=lambda:g.evaluate("+(/scaleX\\((.*)\\)/.exec(document.querySelector('#stlaad u')?.style.transform)?.[1]??-1)");f=lees();stil=0
+   # wachten tot de balk een tel stilstaat: dan is alles binnen behalve de twee die hangen (die houden het 22 tellen vol)
+   while stil<5 and time.time()-t<20:
+    g.wait_for_timeout(200);n=lees();stil=stil+1 if n==f else 0;f=n
+   ok('laadbalk staat bijna, niet helemaal vol',.9<f<1,f)
    g.click('#metbasis');g.wait_for_timeout(500);ok('tik onthouden, met uitleg',g.evaluate("metbasis.classList.contains('wacht')&&stlaad.innerText.trim().length>3&&!document.body.classList.contains('laag')"));g.screenshot(path=W+'/wacht.png');g.wait_for_timeout(15500);ok('geen fouten tijdens het wachten',not fout,fout[:3]);g.wait_for_function("typeof Basis!=='undefined'",timeout=40000);g.wait_for_function("document.body.classList.contains('laag')",timeout=15000);ok('daarna gaat het spel vanzelf open',g.evaluate("!opening.hidden||!basis.hidden"));ok('balk weg, geen fouten',g.evaluate("stlaad.hidden") and not fout,fout[:3])
    # een oude speler met van alles in zijn opslag, en geen enkel spelscript binnen: alles wat het beginscherm doet moet het zonder kunnen
    for wat,st in(('open tas',"{...%s,open:{ijzer:3},openG:{k:'p:Mars',x:1,z:2,tas:{ijs:2}},erv:4600,vl:40,sonde:{v:0}}"%STAND),('tocht teruggedraaid',"{...%s,vl:9}"%STAND)):
