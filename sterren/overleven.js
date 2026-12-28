@@ -50,9 +50,9 @@ const kou = (t, rho = 0) => min(1.4, max(0, -40 - t) / 190 * (rho > 2 ? 1.05 : 1
 const rust = .0008, stook_ = () => .0034 * (Nest.meester('hart') ? .5 : 1), tast_ = P => (P.tast || 0) * (Bezig.heeft('hoos') ? .67 : 1), vlam = () => kan.straal() * (Bezig.heeft('vlamvang') ? .5 : 1); // energie per tel: gewoon verbruik, en voor volle verwarming of koeling
 // kou en hitte winnen het niet meer van de spanning: overal ruim half zo snel, behalve op de twee plekken die daar juist om draaien
 const TRAAG = P => P === PROFIEL.Venus ? 1 : P === PROFIEL.Pluto ? .36 : P === PROFIEL.Titan || P === PROFIEL.enceladus ? .15 : P === PROFIEL.Mercury ? .36 : .2;
-// De eerste vijf tochten bouwen straling en vallende brokken langzamer op, en noodtape dicht een lek helemaal. Daarna is de wereld zoals hij is (B4).
+// De eerste vijf tochten bouwen straling en vallende brokken langzamer op, loopt je zuurstof trager weg door een lek, en noodtape dicht een lek helemaal. Daarna is de wereld zoals hij is (B4).
 // 1 tot en met je derde tocht, dan in twee stappen naar 0. In de zwaarste stand meteen 0. Het planscherm rekent hier niet mee: dat zegt wat je pak kan
-const MILD = {straal: .4, brok: .4, pauze: .5}, nieuw = () => Doelen.zwaar() ? 0 : klem((6 - (+Smid.s.vl || 0)) / 3);
+const MILD = {straal: .4, brok: .55, pauze: .9, lek: .35}, nieuw = () => Doelen.zwaar() ? 0 : klem((6 - (+Smid.s.vl || 0)) / 3);
 // je thermostaat: heb je het al te warm, dan doet de kou buiten het werk en staat je verwarming uit. Omgekeerd net zo met koelen
 const stookt = (ti, w, c) => (ti > 22 ? 0 : w) + (ti < 20 ? 0 : c);
 const KOUD = 10, WARM = 32, TEKOUD = 6, TEWARM = 36;
@@ -158,7 +158,7 @@ function tik(s, dt, n, sn, j, klap) {
   // weer
   if (!storm_ && !s.tun && s.ex) { o.weer -= dt; if (o.weer < 0) { o.weer = P.weer[1] * (.7 + random() * .7); const vroeg = !Uitrusting.heeft('weer') && random() < .3; Expeditie.begStorm(s, Uitrusting.heeft('weer') ? 30 : vroeg ? 12 : 18, vroeg); } }
   if (s.tun?.grot) instort(s, dt, n, sn); werk(s, dt, sn); if (o.kd) drone(s, dt); laden(s);
-  const b = $('vkou'), kl = af || dT && (o.ti < KOUD || o.ti > WARM) ? o.ti < 21 ? 'kou' : 'hitte' : o.dosis > .7 || o.terug > 0 ? 'straling' : P.gif && o.lek ? 'gif' : '', st = max(1 - o.cond, o.ti < 14 ? (14 - o.ti) / 14 : 0, o.ti > 30 ? (o.ti - 30) / 10 : 0, o.dosis > .7 ? (o.dosis - .7) * 1.6 : 0, o.terug > 0 ? (.12 + .2 * o.terug) * (.6 + .4 * sin(n / 420)) : 0); if (kl && b.className !== kl) b.className = kl; o.ro = naar(o.ro || 0, min(1, st), dt, .6); b.style.opacity = o.ro.toFixed(2);
+  const b = $('vkou'), kl = af || dT && (o.ti < KOUD || o.ti > WARM) ? o.ti < 21 ? 'kou' : 'hitte' : o.dosis > .7 || o.terug > 0 && !(P.gif && o.lek) ? 'straling' : P.gif && o.lek ? 'gif' : '', st = max(1 - o.cond, o.ti < 14 ? (14 - o.ti) / 14 : 0, o.ti > 30 ? (o.ti - 30) / 10 : 0, o.dosis > .7 ? (o.dosis - .7) * 1.6 : 0, o.terug > 0 ? (.12 + .2 * o.terug) * (.6 + .4 * sin(n / 420)) : 0); if (kl && b.className !== kl) b.className = kl; o.ro = naar(o.ro || 0, min(1, st), dt, .6); b.style.opacity = o.ro.toFixed(2);
   if (n - (o.ht || 0) > 200) { o.ht = n; hud(s); }
 }
 const laden = s => { const o = s.ov; if (veilig(s) && o.lek && bijLander(s) && !o.werk) { o.lek = 0; o.tape = 0; o.heel = max(o.heel, .6); s.meldw(t_('lekLander'), 3000); Klank.bouw(); } };
@@ -176,7 +176,7 @@ function terug(s, o, dt, n, v) {
 const voelt = g => .7 + .3 * min(1.15, g / 9.81), druk_ = s => s.kg / s.max * voelt(s.g) * (Nest.meester('anker') ? .5 : 1); // op de maan weegt je rugzak minder, maar zijn massa blijft: afremmen en draaien is net zo zwaar
 const last = s => { const b = druk_(s); return (b > .5 ? 1 - min(.5, (b - .5) * .75) : 1) * (set() === 'licht' ? 1.1 : set() === 'lood' ? .93 : 1); };
 const adem = s => { const o = s.ov; if (!o) return 1; return (1 + max(0, druk_(s) - .3) * .55 + (o.ti < KOUD || o.ti > WARM ? .25 : 0) + (o.cond < .5 ? .2 : 0)) * (cabine(s) ? .45 : 1) * (Bezig.heeft('bloem') ? .88 : 1); };
-const lekt = s => { const o = s.ov; return o ? o.lek * (o.tape ? .0014 : .0036) : 0; };
+const lekt = s => { const o = s.ov; return o ? o.lek * (o.tape ? .0014 : .0036) * (1 - MILD.lek * o.nieuw) : 0; };
 function schokLucht(s, rate, dt) { const o = s.ov; if (o) o.o2v = o.o2v ? naar(o.o2v, rate, dt, 5) : rate; }
 
 // ---------------------------------------------------------------- onder de grond: lawaai maakt het plafond los
