@@ -21,9 +21,9 @@ try:
   g.goto(f'http://localhost:{P}/');g.wait_for_function("document.readyState==='complete'&&typeof Meet!=='undefined'");g.evaluate("document.getElementById('zonder').click()");g.wait_for_timeout(500)
   g.evaluate("()=>{Smid.s.vl=9;Smid.s.tk=88;Smid.bewaar();window.geteld=[];for(const k of['telt','bewaar','begin','geef'])if(typeof Smid[k]==='function'){const o=Smid[k];Smid[k]=(...a)=>{geteld.push(k);return o(...a)}}}");voor=g.evaluate("localStorage.getItem('sterren.smid')");eis('er is een opslag om te vergelijken',bool(voor) and len(voor)>50)
   for w in WE:
-   t=time.time();eis(w+': opent',g.evaluate("k=>Staan.open(k)",w));g.wait_for_function(OPEN);print('   laden %.1f s'%(time.time()-t));g.wait_for_timeout(500)
+   t=time.time();eis(w+': opent',g.evaluate("k=>Staan.open(k)",w));g.wait_for_function(OPEN);print('   laden %.1f s'%(time.time()-t));g.wait_for_function("!document.getElementById('stkaart').hidden")
    for W,H in((390,844),(844,390),(667,375)):
-    g.set_viewport_size({'width':W,'height':H});g.wait_for_timeout(250);r=g.evaluate(RAAK);eis(f'{w}: niets over elkaar op {W}x{H}, met uitleg',not r,r)
+    g.set_viewport_size({'width':W,'height':H});g.wait_for_timeout(250);r=g.evaluate(RAAK);r=r if g.evaluate("!document.getElementById('stkaart').hidden") else r+['de uitleg was al weg'];eis(f'{w}: niets over elkaar op {W}x{H}, met uitleg',not r,r)
    g.evaluate("document.querySelector('#stkaart [data-weg]')?.click()");r=g.evaluate(ROND);eis(w+': tekenwerk onder 150.000 driehoeken en 120 aanroepen',r[0]<150000 and r[1]<120,r)
    r=g.evaluate(SCHUIF);print('   schuiven',r)
    # werk = tijd in onze eigen code en tekenopdrachten. Een hapering daarbuiten (drukke computer) mag, als hij de tweede keer weg is
