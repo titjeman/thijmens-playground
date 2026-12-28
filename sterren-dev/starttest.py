@@ -20,7 +20,7 @@ try:
   def nieuw(save=None):
    c=b.new_context(viewport={'width':W_,'height':H_},has_touch=True,is_mobile=True,locale='nl-NL',timezone_id='Europe/Amsterdam',service_workers='block');g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:(F.append(str(e)),print('FOUT',str(e)[:300],(e.stack or '')[:300],flush=True)))
    g.add_init_script("if(!localStorage.getItem('sterren.smid')&&%s){const S=%s,n=Date.now();for(const k of['put','bak'])if(k in S)S[k]+=n;for(const q of S.bed||[]){q.b+=n;q.e+=n}localStorage.setItem('sterren.smid',JSON.stringify(S))};localStorage.setItem('sterren.taal','nl')"%('true' if save else 'false',json.dumps(save or {})))
-   g.goto('http://localhost:8198/');g.wait_for_selector('#start:not([hidden])');g.evaluate("Hemel.gebeurtenis=()=>null;Klanten.gast=()=>null");g.tap('#metbasis');return c,g
+   g.goto('http://localhost:8198/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("Hemel.gebeurtenis=()=>null;Klanten.gast=()=>null");g.tap('#metbasis');return c,g
   sh=lambda g,n:g.screenshot(path=f'{U}/{n}.png')
   tik=lambda g,q:g.touchscreen.tap(q[0],q[1])
   def rust(g):  # wacht tot het beeld stilstaat

@@ -113,6 +113,6 @@ with sync_playwright() as p:
         for naam,down,rtt,cpu in(('4g',9e6,60,CPU),('traag4g',1.6e6,150,CPU)):
             c,g,cd=nieuw(None);N={'n':0,'b':0,'js':0};cd.send('Network.enable');cd.on('Network.loadingFinished',lambda e:N.update(n=N['n']+1,b=N['b']+e['encodedDataLength']))
             cd.send('Network.emulateNetworkConditions',{'offline':False,'latency':rtt,'downloadThroughput':down/8,'uploadThroughput':down/16});cd.send('Emulation.setCPUThrottlingRate',{'rate':cpu});t=time.time();g.goto(URL,wait_until='commit');g.wait_for_selector('#start:not([hidden])');r={'start':round(time.time()-t,1),'verzoeken_start':N['n'],'MB_start':round(N['b']/1e6,2)}
-            g.wait_for_function("!document.getElementById('opstart')");g.evaluate("document.getElementById('metbasis').click()");g.wait_for_function("opening.classList.contains('er')&&!!Opening.v");r.update(speelbaar=round(time.time()-t,1),verzoeken=N['n'],MB=round(N['b']/1e6,2));schrijf(naam,r);c.close()
+            g.wait_for_timeout(300);tik=time.time();g.evaluate("document.getElementById('metbasis').click()");g.wait_for_function("opening.classList.contains('er')&&!!Opening.v");r.update(speelbaar=round(time.time()-t,1),na_tik=round(time.time()-tik,1),verzoeken=N['n'],MB=round(N['b']/1e6,2));schrijf(naam,r);c.close()
     R['fouten']=F;json.dump(R,open(UIT,'w',encoding='utf8'),ensure_ascii=False,indent=1);print('fouten:',len(F),F[:5]);b.close()
 srv.shutdown()

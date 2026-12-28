@@ -1,4 +1,6 @@
 // Nederlandse uitleg. t = korte uitleg, h = zo herken je het, r = render
+// Proxima Centauri is te zwak voor de sterrenlijst, maar hij is onze buurvrouw en krijgt dus wel een pagina. Waarden: Gaia DR3 en de lijst van dichtstbijzijnde sterren (helderheid 11,13)
+STERREN.push([217.4289,-62.6795,11.13,1.82,70890,"Proxima Centauri","","Cen",4.25,-3782,770,-22]);
 const PLANETEN={
 Moon:{naam:'Maan',type:'Maan van de aarde',groot:'3.474 km doorsnede',r:{k:'maan'},bron:'NASA-foto (Apollo), vanuit een iets andere hoek dan vanaf de aarde',t:'Onze enige natuurlijke maan. De donkere vlekken zijn vlaktes van gestolde lava, de lichte delen zijn ouder en vol kraters.',h:'De grens tussen licht en donker is het mooiste stuk: daar werpen kraters lange schaduwen.'},
 Mercury:{naam:'Mercurius',type:'Rotsplaneet',groot:'4.879 km doorsnede',r:{k:'rots',c:[.62,.58,.54]},t:'De kleinste planeet en het dichtst bij de zon. Overdag is het er ruim 400 °C, ’s nachts bijna 180 graden onder nul.',h:'Altijd laag boven de horizon, kort na zonsondergang of vlak voor zonsopkomst.'},
@@ -12,6 +14,7 @@ Pluto:{naam:'Pluto',type:'Dwergplaneet',groot:'2.377 km doorsnede',r:{k:'gas'},t
 Sun:{naam:'Zon',type:'Ster',groot:'1,39 miljoen km doorsnede',r:{k:'ster',c:[1,.86,.5]},t:'De ster waar wij omheen draaien. Het licht dat je nu ziet, vertrok ruim acht minuten geleden.',h:'Kijk nooit rechtstreeks in de zon en richt er geen verrekijker of telescoop op.'}};
 const STERTEKST={
 32349:['De helderste ster van de nachthemel, en ook een van onze naaste buren. Er draait een witte dwerg omheen: het restant van een opgebrande ster.','Volg de gordel van Orion naar linksonder. Hij flonkert vaak in alle kleuren.'],
+70890:['Na de zon onze allernaaste ster. Een kleine rode dwerg, veel te zwak voor je oog. Er draait een planeet omheen die ongeveer zo zwaar is als de aarde.','Vlak bij Alfa Centauri. Niet te zien vanuit Nederland, en je hebt er een telescoop voor nodig.'],
 69673:['Een oranje reuzenster die het einde van zijn leven nadert. Ongeveer 25 keer zo groot als de zon.','Volg de boog van de steel van de Grote Beer.'],
 91262:['Een jonge, snel draaiende witblauwe ster. Over ongeveer 12.000 jaar is Vega onze nieuwe poolster.','De helderste punt van de Zomerdriehoek.'],
 24608:['Wat één ster lijkt, zijn er vier: twee gele reuzen dicht om elkaar heen, met twee zwakke rode dwergen op afstand.','In Nederland gaat hij nooit onder. In de winter staat hij bijna recht boven je.'],

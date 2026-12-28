@@ -60,6 +60,10 @@ function open() {
 }
 function naar(k) { const p = G.plekVan(k); Basis.paneel('pad'); if (p) Plan.kies(p.naam); }
 
+const klein = t => t[0].toLowerCase() + t.slice(1);
+// naar een plek die op je wacht. Op een vrolijke wereld ligt die alleen bij een gewone tocht
+function naarPlek(p) { Basis.paneel('pad'); Plan.kies(p.naam); if (Blij.soort(p)) document.querySelector('#bplan [data-tocht="ontdek"]')?.click(); }
+
 // in het begin: wat er nu op je basis kan, en waarvoor (begin.js). Loopt alles al, dan wijst de balk naar je volgende tocht
 // waar haal je dit? Waar het genoeg ligt en waar je pak het langst meegaat. Is dat gelijk, dan de wereld waarvan je de toon nog mist, en anders de eerste op je pad (LIED)
 function waarLigt(k) { let b = null, m = 0; for (const w of G.LIED) { const p = G.plekVan(w); if (!p || !Smid.haalt(p)) continue; const l = Mineralen.lijst(p); let n = 0, som = 0; for (const i in l) { som += l[i]; if (Mineralen.L[i]?.s === k) n += l[i]; } if (n < .12 * som) continue; const t = Overleven.schat(p).t; if (t < 330) continue; const v = t + (['Moon', 'Mars'].includes(w) ? 40 : 0) + (G.heeft(w) ? 0 : 20); if (v > m) { m = v; b = p; } } return b; }
@@ -76,7 +80,7 @@ function doel(bouwbaar) {
   // leveren kan nog niet: wijs naar wat er nu wel kan, en als alles al loopt naar buiten
   if (l === 2 || l === 3) { const q = stapNu(); if (q) return q; }
   { const d = S.dz; if (d) { if (Smid.lvl(d.k) > d.l || Werf.pw?.k === d.k) { delete S.dz; } else if (S.vl > 1 && !Werf.pakWaarom(d.k)) return {s: 'ic', k: 'helm', bij: 'schip', t: t_('dlPak', {n: t_('sch_' + d.k).toLowerCase()}), doe: () => Basis.paneel('schip')}; } }
-  if (bouwbaar && S.vl > 1) return {s: 'g', k: bouwbaar, bij: bouwbaar, t: t_('dlBouw', {n: BasisPaneel.bNaam(bouwbaar)}), doe: () => Basis.kies(bouwbaar)}; { const q = S.vl > 1 && Begin.vroeg() ? stapNu() : null; if (q) return q; } const v = G.volgende(), p = v && G.plekVan(v); if (!p) return null; return {s: 'w', k: v, p, t: t_('dlToon', {n: G.naam(v)}), doe: () => S.op1 && S.vl === 1 ? $('bpad').click() : naar(v)};
+  if (bouwbaar && S.vl > 1) return {s: 'g', k: bouwbaar, bij: bouwbaar, t: t_('dlBouw', {n: BasisPaneel.bNaam(bouwbaar)}), doe: () => Basis.kies(bouwbaar)}; { const q = S.vl > 1 && Begin.vroeg() ? stapNu() : null; if (q) return q; } const v = G.volgende(), p = v && G.plekVan(v); { const r = Plekopen.raad(p), w = r?.p; if (w) return {s: 'w', k: Uitrusting.sleutel(w), p: w, t: t_('dlPlek', {w: Weet.naam(w).replace(/^de /, ''), d: klein(t_(r.plek ? 'po_' + (w.wereld || w.bron) : 'ue_' + Bezig.soort(w)))}), doe: () => naarPlek(w)}; } if (!p) return null; return {s: 'w', k: v, p, t: t_('dlToon', {n: G.naam(v)}), doe: () => S.op1 && S.vl === 1 ? $('bpad').click() : naar(v)};
 }
 return {zet, tik, komt, klaar, raak, raakSteen, tikOp, open, get uit() { return uit; }, doel, get bezig() { return !!m; }, get m() { return m; }, get plek() { return plek; }};
 })();

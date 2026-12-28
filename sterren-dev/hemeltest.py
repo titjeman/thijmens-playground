@@ -25,7 +25,7 @@ try:
    if init:g.add_init_script(init)
    for n,v in(('smid',save),('log',log),('plek',plek),('tip1',1)):
     if v:g.add_init_script("if(!localStorage.getItem('sterren.%s'))localStorage.setItem('sterren.%s',%s)"%(n,n,json.dumps(json.dumps(v))))
-   g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.wait_for_timeout(400);return g
+   g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.wait_for_timeout(400);return g
   sh=lambda g,n:g.screenshot(path=f'{U}/{n}.png');E=lambda g,s:g.evaluate(s)
   def klaar(g):g.wait_for_function("laad.hidden&&!!Basis.sc");g.wait_for_timeout(700)
   def vrij(g,s):

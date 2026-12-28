@@ -5,7 +5,7 @@
 const Signaal = (() => {
 const $ = i => document.getElementById(i), {sin, cos, PI, min, max, hypot, atan2, abs, floor} = Math, t_ = BT.t;
 // de volgorde van het lied: van dichtbij naar ver, zoals je ze kunt halen
-const LIED = ['Moon', 'Mars', 'Mercury', 'bennu', 'Venus', 'Io', 'Europa', 'Ganymede', 'Callisto', 'ceres', 'psyche', 'enceladus', 'Pluto', 'h21421', 'h27989', 'h91262', 'h65474', 'h24436', 'h32349'], N = LIED.length, KLEUR = 0x8ff5dc;
+const LIED = ['Moon', 'Mars', 'Mercury', 'bennu', 'Venus', 'Europa', 'Ganymede', 'Io', 'Callisto', 'ceres', 'psyche', 'enceladus', 'Pluto', 'h21421', 'h27989', 'h91262', 'h65474', 'h24436', 'h32349'], N = LIED.length, KLEUR = 0x8ff5dc;
 const heeft = k => Nest.heeft(k), aantal = () => LIED.filter(heeft).length, fase = (n = aantal()) => n >= N ? 3 : n >= 9 ? 2 : n >= 3 ? 1 : 0;
 // welke plek op de kaart hoort bij een sleutel
 const plekVan = k => Smid.bekend().find(p => Uitrusting.sleutel(p) === k), naam = k => { const p = plekVan(k); return p ? Weet.naam(p).replace(/^de /, '') : ''; };

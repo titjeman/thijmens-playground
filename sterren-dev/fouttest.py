@@ -12,7 +12,7 @@ try:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
   for w,h in((390,844),(375,667)):
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block',permissions=['clipboard-read','clipboard-write']);g=c.new_page();net=[];g.on('request',lambda r:net.append(r.url) if 'localhost' not in r.url and not r.url.startswith(('blob','data')) else 0)
-   g.goto('http://localhost:8197/?geheim=1');g.wait_for_selector('#start:not([hidden])');v=g.evaluate("Fouten.V");ok('versie bekend',v.isdigit(),v);ok('schone start: geen fouten bewaard',g.evaluate("Fouten.lijst().length")==0,g.evaluate("Fouten.lijst()"))
+   g.goto('http://localhost:8197/?geheim=1');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");v=g.evaluate("Fouten.V");ok('versie bekend',v.isdigit(),v);ok('schone start: geen fouten bewaard',g.evaluate("Fouten.lijst().length")==0,g.evaluate("Fouten.lijst()"))
    # kijker
    g.tap('#zonder');g.wait_for_timeout(500);g.evaluate("menuknop.click()");g.tap('#menu [data-m=inst]');g.wait_for_timeout(500);g.evaluate("fmeld.scrollIntoView({block:'end'})");g.wait_for_timeout(300);g.screenshot(path=f'{U}/kijker{w}.png');ok('versie onderaan instellingen van de kijker',f'Versie {v}' in g.inner_text('#fmeld'));m=g.evaluate(MAAT,'#opties');ok('knoppen groot genoeg en in beeld',len(m)==2 and all(q[0]>=44 and q[1] and q[2] for q in m),m)
    # soorten fouten
@@ -22,11 +22,11 @@ try:
    # de link zoals hij is op het moment van tikken, zonder echt een mailprogramma te openen
    g.evaluate("document.addEventListener('click',e=>{const a=e.target.closest('a[data-fm]');if(a){e.preventDefault();window.__mail=a.href}})");g.tap('#fmeld [data-fm=mail]');k=g.evaluate("__mail");t=urllib.parse.unquote(k);ok('mail staat klaar met versie, toestel en fout',k.startswith('mailto:') and f'Versie {v}' in t and 'nr 29' in t and 'Mozilla' in t and 'Wat deed je' in t,t[:300]);ok('maillink niet te lang',len(k)<2000,len(k))
    g.tap('#fmeld [data-fm=kopie]');g.wait_for_timeout(200);ok('kopie heeft alle 20',g.evaluate("navigator.clipboard.readText()").count(' nr ')==20);ok('knop zegt dat het lukte','Gekopieerd' in g.inner_text('#fmeld'))
-   g.reload();g.wait_for_selector('#start:not([hidden])');ok('blijft na herstart',g.evaluate("Fouten.lijst().length")==20)
+   g.reload();g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");ok('blijft na herstart',g.evaluate("Fouten.lijst().length")==20)
    # spel: gekanteld instellingenscherm
    g.evaluate("Smid.s.welkom=1;Opening.nodig=()=>false");g.tap('#metbasis');g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc",timeout=90000);g.wait_for_timeout(1500);g.evaluate("Instel.toon(false)");g.wait_for_timeout(400);g.evaluate("document.querySelector('#pauze .fmv').scrollIntoView({block:'end'})");g.screenshot(path=f'{U}/spel{w}.png');ok('versie in de instellingen van het spel',f'Versie {v}' in g.inner_text('#pauze'));m=g.evaluate(MAAT,'#pauze');ok('knoppen in het spel groot genoeg',len(m)==2 and all(q[0]>=44 and q[2] for q in m),m);g.evaluate("Instel.dicht();Instel.mis('proef')");g.wait_for_timeout(300);g.screenshot(path=f'{U}/mis{w}.png');ok('foutscherm heeft de meldknop',g.evaluate("!!document.querySelector('#mis [data-fm=mail]')"));ok('foutscherm staat zelf in de lijst',g.evaluate("Fouten.lijst().at(-1).m").startswith('foutscherm'))
    c.close()
   # kapotte opslag mag het bewaren niet breken
-  c=b.new_context(service_workers='block');g=c.new_page();g.add_init_script("localStorage.setItem('sterren.fouten','{kapot')");g.goto('http://localhost:8197/');g.wait_for_selector('#start:not([hidden])');g.evaluate("console.warn(Error('na'))");ok('kapotte lijst begint opnieuw',g.evaluate("Fouten.lijst().length")==1);b.close()
+  c=b.new_context(service_workers='block');g=c.new_page();g.add_init_script("localStorage.setItem('sterren.fouten','{kapot')");g.goto('http://localhost:8197/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("console.warn(Error('na'))");ok('kapotte lijst begint opnieuw',g.evaluate("Fouten.lijst().length")==1);b.close()
 finally:srv.kill()
 print('KLAAR, fouten:',len(F));sys.exit(1 if F else 0)

@@ -12,7 +12,7 @@ $('pauze').onclick = e => { const b = e.target.closest('button'); if (!b) return
 $('pauze').oninput = e => { const k = e.target.dataset.i; if (!k) return; if (k === 'proef') { Smid.wisselProef(); dispatchEvent(new Event('proefwissel')); return; } S[k] = e.target.type === 'checkbox' ? +e.target.checked : +e.target.value; if (k === 'vol') { if (S.vol > 0 !== Klank.aan) { Klank.zet(S.vol > 0); const o = $('oKlank'); if (o) o.checked = Klank.aan; } } zet(); if (k === 'plat' && !$('basis').hidden) Scherm.recht(true); };
 $('pauze').onchange = e => { if (e.target.dataset.i === 'vol') { Klank.stilte(false); Klank.binnen(0); setTimeout(() => open && Klank.stilte(true), 800); } };
 // ga je even uit het spel, dan staat het stil tot je zelf verdergaat
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (Veld.v && !Veld.v.af && $('laad').hidden) Veld.pauze(); else if (Reus.bezig) Reus.pauze(); else { Klank.stilte(true); Geluid.stilte(true); } } else if (!open) { Klank.stilte(false); Geluid.stilte(false); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (Veld.v && !Veld.v.af && $('laad').hidden) Veld.pauze(); else if (typeof Reus !== 'undefined' && Reus.bezig) Reus.pauze(); else { Klank.stilte(true); Geluid.stilte(true); } } else if (!open) { Klank.stilte(false); Geluid.stilte(false); } });
 addEventListener('pagehide', () => { try { Veld.borg(); } catch {} });
 
 // ---- het misgaat: nooit een bevroren scherm zonder uitleg
