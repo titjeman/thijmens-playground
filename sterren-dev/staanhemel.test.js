@@ -24,4 +24,6 @@ for (const k of Object.keys(S.PLEK)) { const s = S.stand(k, nu), m = S.draai(s.f
 { const f = S.voet('Mars', require(p.resolve(process.argv[2] || p.join(__dirname, '../sterren'), 'astronomy.js')).MakeTime(nu)), h = Math.asin(S.lokaal(f, f.a.N)[1]) * 180 / Math.PI; ok('Mars: hemelpool op de breedte van de plek', h, 18.39, 18.41); }
 // Io verdwijnt elke dag even in de schaduw van Jupiter
 { let w = 0; for (let i = 0; i < 400; i++) if (S.stand('Io', D(+nu + i * S.dagms('Io') / 400)).zon.deel < .02) w++; ok('Io: uren zonder zon door Jupiter', w / 400 * 42.476, 1.7, 2.6); }
+// de kromme tussen de rekenpunten wijkt niet zichtbaar af van de echte baan
+{ const A = require(p.resolve(process.argv[2] || p.join(__dirname, '../sterren'), 'astronomy.js')); let w = 0; for (const b of ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Pluto']) for (let i = 0; i < 40; i++) { const q = A.MakeTime(D(+nu + i * 53.7 * H)), a = A.HelioVector(b, q), c = S.baan(b, q); w = Math.max(w, Math.hypot(a.x * 149597870.7 - c[0], a.y * 149597870.7 - c[1], a.z * 149597870.7 - c[2]) / (Math.hypot(a.x, a.y, a.z) * 149597870.7) * 57.3); } ok('banen: grootste afwijking in graden', w, 0, .01); }
 console.log(`${n - mis} van ${n} goed`); process.exit(mis ? 1 : 0);

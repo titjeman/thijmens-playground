@@ -34,7 +34,7 @@ const eigen = (k, t) => { const q = DRAAI[k], T = t.tt / 36525; return as(q[0], 
 // het assenstelsel van een wereld: N = noordpool, X = lengte 0 op de evenaar, Y = 90 graden oost
 function assen(k, t) {
   if (DRAAI[k]) return eigen(k, t);
-  if (LANGS[k]) { const q = A.JupiterMoons(t)[LANGS[k]], r = [q.x, q.y, q.z], N = een(uitp(r, [q.vx, q.vy, q.vz])), X = maal(een(r), -1); return {N, X, Y: uitp(N, X)}; }
+  if (LANGS[k]) { const q = manen(t)[LANGS[k]], r = [q.x, q.y, q.z], N = een(uitp(r, [q.vx, q.vy, q.vz])), X = maal(een(r), -1); return {N, X, Y: uitp(N, X)}; }
   if (k === 'Charon') { const p = assen('Pluto', t); return {N: p.N, X: maal(p.X, -1), Y: maal(p.Y, -1)}; }
   const q = A.RotationAxis(k === 'Sun' ? 'Sun' : k, t); return as(q.ra * 15, q.dec, q.spin);
 }
@@ -44,13 +44,21 @@ function kepler(k, t) {
   return maal([X, Y * cos(ep) - Z * sin(ep), Y * sin(ep) + Z * cos(ep)], AE);
 }
 // plaats van het midden van een wereld ten opzichte van de zon, in km
-function plaats(k, t) {
+let plT = NaN, plM = {}, jmT = NaN, jm = null; // één tijdstip vraagt vaak dezelfde plaats
+const manen = t => { if (t.ut !== jmT) { jm = A.JupiterMoons(t); jmT = t.ut; } return jm; };
+function plaats(k, t) { if (t.ut !== plT) { plT = t.ut; plM = {}; } return plM[k] ??= plaats_(k, t); }
+function plaats_(k, t) {
   if (k === 'Sun') return [0, 0, 0]; if (BAAN[k]) return kepler(k, t);
-  if (k === 'Moon') return plus(v3(A.HelioVector('Earth', t)), v3(A.GeoMoon(t)));
-  if (LANGS[k]) { const q = A.JupiterMoons(t)[LANGS[k]]; return plus(v3(A.HelioVector('Jupiter', t)), v3(q)); }
+  if (k === 'Moon') return plus(baan('Earth', t), v3(A.GeoMoon(t)));
+  if (LANGS[k]) { const q = manen(t)[LANGS[k]]; return plus(baan('Jupiter', t), v3(q)); }
   if (k === 'Charon') return plus(plaats('Pluto', t), maal(assen('Pluto', t).X, 19596));
   if (DRAAI[k]) { const om = {Titan: 'Saturn', enceladus: 'Saturn', miranda: 'Uranus', Phobos: 'Mars', Deimos: 'Mars'}[k]; return plus(plaats(om, t), maal(eigen(k, t).X, -DRAAI[k][5])); }
-  return v3(A.HelioVector(k, t));
+  return baan(k, t);
+}
+// planeten bewegen traag: om de twee dagen echt rekenen en ertussen een kromme leggen (fout onder 0,01 graad). Anders kost elk beeld tijdens het schuiven milliseconden
+const knoop = new Map; function baan(k, t) {
+  const d = t.ut / 2, i = floor(d), f = d - i, P = [-1, 0, 1, 2].map(j => { const n = k + (i + j); let q = knoop.get(n); if (!q) { if (knoop.size > 1200) knoop.clear(); q = v3(A.HelioVector(k, A.MakeTime((i + j) * 2))); knoop.set(n, q); } return q; });
+  const w = [-f * (f - 1) * (f - 2) / 6, (f + 1) * (f - 1) * (f - 2) / 2, -(f + 1) * f * (f - 2) / 2, (f + 1) * f * (f - 1) / 6]; return [0, 1, 2].map(j => P[0][j] * w[0] + P[1][j] * w[1] + P[2][j] * w[2] + P[3][j] * w[3]);
 }
 const PLAN = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'], ZIEN = {Moon: [], Mars: ['Phobos', 'Deimos'], Io: ['Europa', 'Ganymede', 'Callisto'], Europa: ['Io', 'Ganymede', 'Callisto'], Ganymede: ['Io', 'Europa', 'Callisto'], Callisto: ['Io', 'Europa', 'Ganymede'], Titan: [], enceladus: ['Titan'], miranda: [], Pluto: ['Charon']};
 const BENADERD = {Titan: 1, enceladus: 1, miranda: 1, Phobos: 1, Deimos: 1, ceres: 1, bennu: 1};
@@ -66,13 +74,13 @@ function stand(k, d) {
   const t = tijd(d), f = voet(k, t), zie = (naam, pos) => { const r = min_(pos, f.ik), af = hypot(...r), v = lokaal(f, maal(r, 1 / af)); return {b: naam, v, afst: af, breed: 2 * asin(min(1, STRAAL[naam] / af)) / G, hoogte: asin(klem(v[1])) / G, kompas: rond(atan2(-v[0], v[2]) / G, 360), benaderd: !!(BENADERD[naam] || PLEK[k].ca && (PLEK[k].om === naam || BAAN[k]))}; };
   const zon = zie('Sun', [0, 0, 0]), l = [], om = PLEK[k].om;
   for (const b of [...PLAN, ...(k === 'Moon' ? [] : ['Moon']), ...(ZIEN[k] || [])]) {
-    if (b === k || k !== 'Moon' && b === 'Moon' && 0) continue; const pos = plaats(b, t), q = zie(b, pos), zr = hypot(...pos); q.zon = lokaal(f, maal(pos, -1 / zr)); // richting naar de zon, gezien vanaf dat lichaam
+    if (b === k) continue; const pos = plaats(b, t), q = zie(b, pos), zr = hypot(...pos); q.zon = lokaal(f, maal(pos, -1 / zr)); // richting naar de zon, gezien vanaf dat lichaam
     const fase = acos(klem(-inp(q.v, q.zon))); q.fase = fase / G; q.vol = (1 + cos(fase)) / 2; q.dicht = b === om || (ZIEN[k] || []).includes(b);
     const lam = max(1e-4, (sin(fase) + (PI - fase) * cos(fase)) / PI); q.mag = HELD[b] == null ? 9 : HELD[b] + 5 * log10(zr / AE * q.afst / AE) - 2.5 * log10(lam);
     if (q.dicht && b !== om && om && om !== 'Charon' && om !== 'Earth' || k === 'Mars' && q.dicht) { const pl = plaats(k === 'Mars' ? 'Mars' : om, t), r = min_(pos, pl), z = een(maal(pl, -1)), langs = inp(r, z); q.schaduw = langs < 0 && hypot(...min_(r, maal(z, langs))) < STRAAL[k === 'Mars' ? 'Mars' : om]; }
-    // staat er iets groots voor? Dan zie je hem niet
     l.push(q);
   }
+  // staat er iets groots voor? Dan zie je hem niet
   for (const q of l) q.achter = l.some(o => o !== q && o.dicht && o.afst < q.afst && acos(klem(inp(o.v, q.v))) / G < o.breed / 2 - q.breed / 2 * .5);
   // hoeveel van de zon je nog ziet als er een planeet of maan voor schuift: 1 = alles, 0 = helemaal weg
   let deel = 1, wie = null; for (const q of l) { if (q.breed < .02) continue; const a = acos(klem(inp(q.v, zon.v))) / G, r = zon.breed / 2, R = q.breed / 2; if (a >= r + R) continue; const o = a <= abs(R - r) ? min(1, (R / r) ** 2) : min(1, (r + R - a) / (2 * r)) * min(1, (R / r) ** 2); if (1 - o < deel) { deel = 1 - o; wie = q.b; } }
@@ -100,7 +108,7 @@ function temp(k, hoogte, u, deel = 1) {
   const K = x => x + 273.15; if (hoogte > 0 && deel > .02) { const T = max(K(sch) + 4, K(w) * (sin(hoogte * G) * deel) ** .25) - 273.15; return {zon: T, schaduw: min(sch, T), nacht: false}; }
   const n = rond(u - 18, 24) / 12, T = K(sch) + (K(kd) - K(sch)) * min(1, sqrt(max(0, n))); return {zon: T - 273.15, schaduw: T - 273.15, nacht: true};
 }
-const uit = {PLEK, STRAAL, TEMP, stand, voet, lokaal, draai, ster, stand3, assen, plaats, uur, opUur, dagms, dagloop, temp, kan: k => !!PLEK[k]};
+const uit = {PLEK, STRAAL, TEMP, stand, voet, lokaal, draai, ster, stand3, assen, plaats, uur, opUur, dagms, dagloop, temp, baan, kan: k => !!PLEK[k]};
 if (typeof module !== 'undefined' && module.exports) module.exports = uit;
 return uit;
 })();
