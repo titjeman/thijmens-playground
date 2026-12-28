@@ -24,15 +24,22 @@ const nr = p => p.hip || p.nr || (p.naam || '').length;
 // en een oranje reus tot twintig keer de zon: die is ook miljarden jaren oud en brandt heel gelijkmatig, zoals Arcturus en Pollux
 function rustig(p) { if (!['ster', 'rood'].includes(p.k) || !p.scene) return false; try { if (!p.o?.lj) return false; const q = Diepte.ster(p.o); return p.k === 'ster' ? q.T < 7000 : q.T > 4300 && q.R < 20; } catch { return false; } }
 const onthoud = new Map;
+// een rustige ster met een grot eronder: boven is alles vriendelijk, onder de grond luistert er iets (rijkgevaar.js). Op het planscherm heet zo'n ster dus spannend; rij en lief gaan over de bovengrond, en die blijft lief
+const diep = p => !!p.hip && !!window.RijkGevaar?.L.diep?.aan && window.Rijk?.sterVan(p) === 'diep';
 function rij(p) { const s = p.wereld || p.bron || p.hip; if (!p.alarm && L[s]) return L[s]; if (p.alarm) return ['meester', 5, 5, BUITEN.rest[1]]; const sl = p.k + ':' + (s || p.naam); if (onthoud.has(sl)) return onthoud.get(sl);
   const b = BUITEN[p.k] || BUITEN.puin, wie = b[nr(p) % b.length], r = rustig(p) ? ['lief', 2, 3, 'gapper'] : p.k === 'blauw' ? ['meester', 5, 5, wie] : p.k === 'rest' ? ['meester', 5, 5, wie] : p.k === 'puin' ? ['spannend', 2, 2, wie] : ['spannend', 3, 3, wie]; onthoud.set(sl, r); return r; }
 // De vijf die lief blijven (besluit 27 december). De andere lieve plekken worden pas spannend als hun eigen gevaar werkt en getest is (rijkgevaar.js)
 const LIEF5 = ['Moon', 'Titan', 'enceladus', 'ceres', 71683];
 // rijk: een wereld vol plekken en geheimen (rijk*.js). Dat staat los van lief: een rijke wereld mag gevaarlijk zijn
 const RIJK = new Set(['Titan', 'enceladus', 'ceres', 'miranda', 'bennu', 71683]), rijk = p => { if (p.alarm) return false; const s = p.wereld || p.bron || p.hip; return RIJK.has(s) || !L[s] && rustig(p); };
-const lief = p => rij(p)[0] === 'lief', meester = p => rij(p)[0] === 'meester', wie = p => p.bew?.wie || rij(p)[3]; // p.bew: wie er deze landing is (bewoner.js)
+const onder = p => { const s = p.wereld || p.bron || p.hip; return !p.alarm && !L[s] && rustig(p) && diep(p); }, lief = p => rij(p)[0] === 'lief', meester = p => rij(p)[0] === 'meester', wie = p => p.bew?.wie || rij(p)[3]; // p.bew: wie er deze landing is (bewoner.js)
 // planten en grazers alleen waar lucht en licht is
-const groen = p => !!p.scene && (p.scene.mist || 0) > .002 && ['ster', 'rood', 'blauw'].includes(p.k);
+// en nooit waar het warmer is dan kokend water: geen enkel leven dat we kennen houdt het daar uit (de grens ligt bij 122 graden, voor een microbe in de diepzee)
+const groen = p => !!p.scene && (p.scene.mist || 0) > .002 && ['ster', 'rood', 'blauw'].includes(p.k) && !heet(p), heet = p => { try { return Overleven.temp(p)[0] > 100; } catch { return false; } };
+// hoe warm het is waar iets leeft: [in de zon, in de schaduw] in graden, vast per ster. Verbeeld, want geen telescoop heeft deze grond gezien, maar zo dat planten en dieren er kunnen bestaan.
+// Niets terug: dan geldt de gewone meting (metingen.js)
+// Op de andere sterren blijft het zoals het was, maar nooit boven de 96 graden: ook daar groeit en loopt iets
+function temp(p) { if (!p?.hip || p.alarm || !p.scene) return null; const h = p.hip % 9973, z = 15 + h * 7 % 16; if (rijk(p)) return [z, z - 6 - h % 5]; let a; try { const e = Overleven.profiel(p).heet || 0; a = Metingen.van(p).slice(0, 2).map(q => q + e); } catch { return null; } const top = 82 + z % 15; return a[0] <= top ? null : [top, min(a[1], top - 18)]; }
 
 // ---- meebewegen. Per wereld onthouden hoe het ging: m loopt langzaam op als je levend terugkomt en sneller af als je doodgaat.
 // Nooit onder een ondergrens, en een meesterwereld blijft een meesterwereld. Opslag: Smid.s.jg[sleutel] = {m, g: goed, d: dood}
@@ -46,6 +53,6 @@ function klaar(p, hoe, buiten = 99) { if (hoe === 'op' || hoe === 'goed' && buit
 function nu(p) { const [k, st, , , eig] = rij(p), m = stand(p), v = pak(); if (k === 'lief') return {k, gv: 0, buit: 1 + .12 * m + .2 * v, m};
   const basis = k === 'meester' ? 1.15 + .1 * (st - 3) : eig ?? [.8, .8, .88, .94][st], gv = basis + .07 * m + .12 * v; return k === 'meester' ? {k, gv: max(1.2, min(1.65, gv)), buit: 2 + .3 * (st - 3) + .25 * m + .5 * v, m} : {k, gv: max(.65, min(1.15, gv)), buit: 1 + .12 * (st - 2) + .16 * m + .3 * v, m}; }
 // wat het planscherm mag laten zien. Zakt een wereld omdat het tegenzat, dan staat dat hier niet
-function soort(p) { const [k, st, b] = rij(p), m = max(0, stand(p)), hoog = k === 'spannend' ? 3 : k === 'lief' ? 2 : 5; return {k, sterren: min(hoog, st + (m >= 2 ? 1 : 0)), buit: min(5, b + (m >= 1.5 ? 1 : 0)), naam: t_('js_' + k), tekst: t_('jst_' + k)}; }
-return {soort, rij, lief, rijk, LIEF5, meester, wie, groen, stand, nu, klaar, L};
+function soort(p) { const [k_, st, b] = rij(p), k = onder(p) ? 'spannend' : k_, m = max(0, stand(p)), hoog = k === 'spannend' ? 3 : k === 'lief' ? 2 : 5; return {k, sterren: min(hoog, st + (m >= 2 ? 1 : 0)), buit: min(5, b + (m >= 1.5 ? 1 : 0)), naam: t_('js_' + k), tekst: t_('jst_' + k)}; }
+return {soort, rij, lief, rijk, LIEF5, meester, wie, groen, temp, onder, stand, nu, klaar, L};
 })();
