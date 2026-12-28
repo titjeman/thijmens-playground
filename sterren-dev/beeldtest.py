@@ -8,8 +8,8 @@ def eis(n,w,x=''):
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);c=b.new_context(viewport={'width':844,'height':390},permissions=['clipboard-read','clipboard-write']);g=c.new_page();g.on('pageerror',lambda e:fout.append(str(e)[:300]))
-  g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);eis('zonder ?meet staat er niets',g.evaluate("!document.getElementById('meet')&&Meet===null"))
-  g.goto(f'http://localhost:{P}/?meet');g.wait_for_timeout(2600);eis('meetstand in de kijker',g.evaluate("document.getElementById('meet')?.textContent.includes('kijker')"),g.evaluate("document.getElementById('meet')?.textContent.slice(0,90)"))
+  g.goto(f'http://localhost:{P}/');g.wait_for_function("document.readyState==='complete'&&typeof Meet!=='undefined'",timeout=60000);g.wait_for_timeout(900);eis('zonder ?meet staat er niets',g.evaluate("!document.getElementById('meet')&&Meet===null"))
+  g.goto(f'http://localhost:{P}/?meet');g.wait_for_function("document.readyState==='complete'&&typeof Meet!=='undefined'",timeout=60000);g.wait_for_timeout(2600);eis('meetstand in de kijker',g.evaluate("document.getElementById('meet')?.textContent.includes('kijker')"),g.evaluate("document.getElementById('meet')?.textContent.slice(0,90)"))
   g.screenshot(path=U+'/meet_kijker.png')
   # regeling: nagespeelde beeldtijden
   r=g.evaluate("""()=>{const oud=Instel.S.kwal;Instel.S.kwal='auto';const speel=f=>{const v={},l=[];let n=1e6,px=1.75;for(let i=0;i<9000;i++){const dt=f(px,i);n+=dt*1000;Kwaliteit.tik(v,dt,n,1.75,(p)=>{if(p!==px)l.push([Math.round((n-1e6)/1000),p]);px=v.kwal=p})}return{l,px}};const r={snel:speel(()=>1/60),traag:speel(px=>.012+.014*px*px),rand:speel((px,i)=>px>1.3?.034:.0166),schok:speel((px,i)=>i%200<3?.3:1/60)};Instel.S.kwal=oud;return r}""")
