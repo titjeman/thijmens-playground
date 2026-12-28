@@ -18,7 +18,7 @@ try:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader'])
   for w in WL:
    for i in range(N):
-    c=b.new_context(viewport={'width':844,'height':390},service_workers='block');g=c.new_page();g.set_default_timeout(240000);g.goto(f'http://localhost:{PORT}/');g.wait_for_selector('#start:not([hidden])')
+    c=b.new_context(viewport={'width':844,'height':390},service_workers='block');g=c.new_page();g.set_default_timeout(240000);g.goto(f'http://localhost:{PORT}/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'")
     try:
      g.evaluate("i=>{Smid.s.welkom=1;Smid.s.vl=9;Smid.s.leer=9;Smid.s.uitl={};window.__nr=i;document.getElementById('zonder').click()}",i);g.evaluate("([w,i])=>{const A=__sterren.App,n=w.slice(2),o=A.obj[w];Tocht.kies('expeditie');const p=o?(o.soort==='ster'?Smid.plek({n:o.naam,ster:o,o}):Smid.plek({n:o.naam,w:o.b,o})):Smid.plek({bron:n,n});A.veld(p,{zaad:i*77+5})}",[w,i]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");print(w,json.dumps(g.evaluate(M)),flush=True)
     except Exception as x:print(w,'FOUT',str(x)[:200],flush=True)

@@ -17,7 +17,7 @@ try:
    c=b.new_context(viewport={'width':W,'height':H},device_scale_factor=1,has_touch=True,is_mobile=True,locale='nl-NL' if taal=='nl' else 'en-GB',service_workers='block');g=c.new_page();g.set_default_timeout(120000);g.on('pageerror',lambda e:ok(False,'fout: '+str(e)[:200]))
    g.on('console',lambda m:'stelsel' in m.text.lower()[:9] and ok(False,'console: '+m.text[:200]))
    if taal=='en':g.add_init_script("localStorage.setItem('sterren.taal','en')")
-   g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])')
+   g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'")
    if taal=='en':g.evaluate("BT.zet&&BT.zet('en')")
    return c,g
   start="i=>{const A=__sterren.App;A.reis(A.obj['d:'+i],{})}"
@@ -108,7 +108,7 @@ try:
   ok(KL[1]>=KL[0]*.6,f'te vaak een buurkleur {KL}');print('uitzichten:',len(gez),'verschillend; kleur in beeld gelijk aan tekst:',KL[1],'van',KL[0],'(de rest een buurkleur)')
   m=g.evaluate(tel);g.evaluate("__sterren.App.terug()");g.wait_for_timeout(400);m=g.evaluate(tel);ok(m[0]<=basis[0] and m[1]<=basis[1],f'uitzichten laten resten achter {m} {basis}')
   # bewaard na herladen, en op het blad van het stelsel
-  g.reload();g.wait_for_selector('#start:not([hidden])');g.evaluate("i=>__sterren.App.open(__sterren.App.obj['d:'+i])",KIES[0]);g.wait_for_timeout(700);ok(g.evaluate("document.querySelectorAll('.stalbum i.ja').length")>=3,'album op het blad na herladen');g.screenshot(path=f'{U}/album.png')
+  g.reload();g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("i=>__sterren.App.open(__sterren.App.obj['d:'+i])",KIES[0]);g.wait_for_timeout(700);ok(g.evaluate("document.querySelectorAll('.stalbum i.ja').length")>=3,'album op het blad na herladen');g.screenshot(path=f'{U}/album.png')
   # een bewaard uitzicht openen: je staat er meteen weer
   g.evaluate("document.querySelector('[data-stk]').click()");g.wait_for_function("laad.hidden&&Stelsel.st?.fase==='uz'");k=g.evaluate("[Stelsel.st.uz.d.i,Stelsel.kaarten(Stelsel.st.g)[0].q.i,Stelsel.st.uz.d.id]");ok(k[0]==k[1],f'ansichtkaart {k}');g.evaluate("Stelsel.proef(3);Stelsel.terug();Stelsel.proef(2)");ok(g.evaluate("Stelsel.st.fase==='vlieg'"),'van ansichtkaart terug naar het stelsel');g.evaluate("__sterren.App.terug()");g.wait_for_timeout(700)
   # een ander doel houdt zijn gewone reis

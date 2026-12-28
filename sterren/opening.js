@@ -73,7 +73,7 @@ let bezig = false; function einde() { if (bezig) return; if (window.OPSTART?.wac
 
 // Een nieuwe speler haalt eerst alleen het beginscherm en de opening op (index.html, OPSTART). Zo loop je op een trage verbinding tellen eerder. De rest komt binnen terwijl je speelt.
 // Is iemand eerder klaar dan het ophalen, dan zegt het zwarte scherm dat
-function wachtRest(f) { OPSTART.rest(); $('ozwart').classList.add('aan'); $('odoe').hidden = true; $('ozin').textContent = t_('stLaden'); $('ozin').hidden = false; const i = setInterval(() => { if (OPSTART.mis()) return clearInterval(i); if (OPSTART.wacht) return; clearInterval(i); $('ozin').hidden = true; f(); }, 60); }
+function wachtRest(f) { OPSTART.rest(); $('opening').classList.add('vast'); $('ozwart').classList.add('aan'); $('odoe').hidden = true; $('ozin').textContent = t_('stLaden'); $('ozin').hidden = false; const i = setInterval(() => { if (OPSTART.mis()) return clearInterval(i); if (OPSTART.wacht) return; clearInterval(i); $('ozin').hidden = true; f(); }, 60); }
 const vroeg = () => { $('metbasis').classList.remove('wacht'); $('metbasis').onclick(); };
 if (window.OPSTART) {
   // zonder vraag: speelt iemand de opening al? 'begin': alles voor het beginscherm en de opening is binnen

@@ -14,7 +14,7 @@ try:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
   def nieuw(oud=None,taal='nl'):
    c=b.new_context(viewport={'width':W_,'height':H_},has_touch=True,is_mobile=True,locale='nl-NL',timezone_id='Europe/Amsterdam',service_workers='block');g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:(F.append(str(e)),print('FOUT',str(e)[:300],(e.stack or '')[:300],flush=True)))
-   g.add_init_script("if(!localStorage.getItem('sterren.smid')&&%s)localStorage.setItem('sterren.smid',JSON.stringify(%s));localStorage.setItem('sterren.taal','%s')"%('true' if oud else 'false',json.dumps(oud or {}),taal));g.goto('http://localhost:8197/');g.wait_for_selector('#start:not([hidden])');g.evaluate("Hemel.gebeurtenis=()=>null");g.evaluate(TEL);return c,g
+   g.add_init_script("if(!localStorage.getItem('sterren.smid')&&%s)localStorage.setItem('sterren.smid',JSON.stringify(%s));localStorage.setItem('sterren.taal','%s')"%('true' if oud else 'false',json.dumps(oud or {}),taal));g.goto('http://localhost:8197/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("Hemel.gebeurtenis=()=>null");g.evaluate(TEL);return c,g
   def sh(g,n):
    g.screenshot(path=f'{U}/{n}.png')
    if g.evaluate("document.body.classList.contains('kantel')"): Image.open(f'{U}/{n}.png').rotate(90,expand=True).save(f'{U}/{n}.png')
@@ -47,7 +47,7 @@ try:
    basis(g);ok('de basis komt erna',True);ok('opgeslagen: knoop en eerste vlucht',g.evaluate("Smid.s.rel.Moon===1&&Smid.s.vl===1&&Smid.s.op1>0"));ok('de basis laadde zonder woorden',g.evaluate("laad.classList.contains('stil_')&&['ldnaam','ldtip','ldstap'].every(i=>getComputedStyle(document.getElementById(i)).visibility==='hidden')"))
    g.wait_for_function("SignaalBasis.bezig");g.wait_for_timeout(1800);sh(g,'b1_plein_'+taal);g.wait_for_function("!SignaalBasis.bezig");g.wait_for_timeout(1500);ok('daarna de kas, met een reden',g.evaluate("(Smid.s.les2|0)===0&&/uurstof|xygen/.test(bdoel.innerText)&&!bdoel.hidden"),g.evaluate("bdoel.innerText"));ok('één knop onderin',g.evaluate("[...bbar.children].filter(e=>e.offsetWidth).length===1"));sh(g,'b2_kas_'+taal);ok('geen lege of onbekende tekst',g.evaluate("!/undefined|NaN|\\{[a-z]\\}/.test(document.getElementById('basis').innerText)&&![...(BT.mist||[])].length"),str(g.evaluate("[(document.getElementById('basis').innerText.match(/.{0,30}(undefined|NaN|\\{[a-z]\\}).{0,20}/)||[])[0],[...(BT.mist||[])]]")))
    if taal=='nl':
-    g.reload();g.wait_for_selector('#start:not([hidden])');g.tap('#metbasis');g.wait_for_function("!document.getElementById('basis').hidden||!opening.hidden");ok('de tweede keer geen opening',g.evaluate("opening.hidden"))
+    g.reload();g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.tap('#metbasis');g.wait_for_function("!document.getElementById('basis').hidden||!opening.hidden");ok('de tweede keer geen opening',g.evaluate("opening.hidden"))
    c.close()
   # ---- overslaan, ook terwijl hij nog laadt
   c,g=nieuw();g.tap('#metbasis');g.wait_for_timeout(150);g.locator('#oover').tap();basis(g);ok('overslaan tijdens het laden',g.evaluate("Smid.s.op1>0&&Smid.s.rel.Moon===1&&!Opening.v"));g.wait_for_timeout(3000);ok('niets blijft hangen',g.evaluate("opening.hidden&&!Opening.v"));c.close()

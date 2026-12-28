@@ -34,6 +34,7 @@ document.addEventListener('load',q=>{if(q.target.tagName==='SCRIPT'&&q.target.sr
 try{if(localStorage.getItem('sterren.taal')==='en'){e.querySelector('p').textContent='Not everything could load. Check your connection.';e.querySelector('button').textContent='Try again'}}catch(x){}
 /* OPSTART.toon: het beginscherm staat er. OPSTART.klaar: alles is binnen, geeft onwaar als er iets mislukte */
 /* later: 0 = gewoon alles achter elkaar, 1 = de rest wacht nog, 2 = de rest komt binnen, 3 = alles is er */
+for(const s of['deviceorientation','deviceorientationabsolute'])addEventListener(s,q=>{if(OPSTART.wacht)q.stopImmediatePropagation()},true); /* app.js vraagt daar naar een script dat dan nog niet binnen is */
 window.OPSTART={get wacht(){return later===1||later===2},
 later(){const s=$('later').innerHTML;let nieuw=false;try{nieuw=self===top&&!localStorage.getItem('sterren.smid')}catch(x){}if(!nieuw){document.write(s);return}later=1},
 rest(){if(later!==1)return;later=2;w=setTimeout(mis,30000);const l=[...$('later').content.querySelectorAll('link,script')];let n=l.filter(q=>q.src).length;
