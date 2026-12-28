@@ -22,6 +22,8 @@ function geef(k) {
     // wat er al groeit of loopt, gaat ook sneller
     if (!was && (k === 'kas' || k === 'oven')) for (const w of k === 'kas' ? ['kas'] : ['smelter', 'werkplaats']) { let v = t; for (const o of Productie.rij(w)) if (o.e > t) { if (w === 'kas') { o.b = t - (t - o.b) / 2; o.e = t + (o.e - t) / 2; } else { const d = (o.e - max(o.b, t)) / 2; o.b = o.b > t ? v : t - (t - o.b) / 2; o.e = v + d; v = o.e; } } }
     if (k === 'water') { q.wt = t; Smid.s.put = t - 72 * UUR; } } else if (AANTAL[k]) q[k] = AANTAL[k];
+  // wie door de pluim van Enceladus sprong, houdt er ook de fles aan over (bezig.js, pluim)
+  if (k === 'water' && !Smid.s.ger?.pluim) { (Smid.s.ger = Smid.s.ger || {}).pluim = 1; const s = typeof Veld === 'undefined' ? null : Veld.v; if (s) { s.gerNw = 'pluim'; setTimeout(() => Veld.v === s && s.meldw?.(t_('bz_ger', {n: t_('ger_pluim'), t: t_('gert_pluim')}), 6000), 1800); } }
   if (k === 'plein') bergop('zingbloem', 6); if (k === 'bouw' && !n) bergop('ballenbak', 1); (q.n && typeof q.n === 'object' ? q.n : (q.n = {}))[k] = n + 1; Smid.bewaar(); teken();
 }
 // een versiering die nergens te koop is, in de berging
