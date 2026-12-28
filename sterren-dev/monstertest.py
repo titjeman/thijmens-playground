@@ -80,6 +80,21 @@ try:
    g.evaluate("BodemBasis.open()");g.wait_for_timeout(500);g.screenshot(path=f'{UIT}/{n}2.jpg',type='jpeg',quality=62) if UIT else 0;ok('  kaart past',g.evaluate(P));g.evaluate("document.querySelector('[data-leg=klei]').click()");ok('  klei loopt',g.evaluate("Bodem.bezig()[0]==='klei'"));g.wait_for_timeout(1200);g.screenshot(path=f'{UIT}/{n}3.jpg',type='jpeg',quality=62) if UIT else 0
    g.evaluate("BodemBasis.open()");g.wait_for_timeout(400);g.screenshot(path=f'{UIT}/{n}4.jpg',type='jpeg',quality=62) if UIT else 0;g.evaluate("localStorage.setItem('__extra',25*36e5)");g.wait_for_selector('.bouit.op');g.wait_for_timeout(2300);g.screenshot(path=f'{UIT}/{n}5.jpg',type='jpeg',quality=62) if UIT else 0
    ok('  uitslag past en is vertaald',g.evaluate(P) and g.evaluate("document.querySelector('.bouit h2').textContent")=={'nl':'Hier lag een meer','en':'There was a lake here'}[taal],g.evaluate("(e=>[e.scrollHeight,e.clientHeight])(document.querySelector('.bouit>div:last-child'))"));g.evaluate("document.querySelector('[data-dicht]').click()");g.wait_for_timeout(300);ok('  daarna wacht de volgende',g.evaluate("Bodem.stand('klei').s===3&&!!document.querySelector('[data-leg=glas]:not(:disabled)')"));c.close()
+  # met een echte vinger op een telefoon die rechtop staat: het spel ligt dan een kwartslag gedraaid
+  if len(sys.argv)<4 or 'Europa' in sys.argv[3]:
+   c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,service_workers='block',locale='nl-NL');g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:(F.append(str(e)),print('FOUT',str(e)[:300],flush=True)));g.add_init_script("if(!localStorage.getItem('sterren.smid'))localStorage.setItem('sterren.smid',%s);localStorage.setItem('sterren.taal','nl')"%json.dumps(json.dumps(SAVE)));laad(g)
+   MID="q=>{const r=document.querySelector(q).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.left,r.top,r.right,r.bottom]}"
+   land(g,'Mars');bij(g,'klei');ok('gedraaid: het spel ligt op zijn kant',g.evaluate("Scherm.kantel()"));g.evaluate("vdoe.click()");g.evaluate("__st(.1)");m=g.evaluate(MID,'#vbod .vast');ok('  knop in beeld en groot genoeg',m[2]>=0 and m[3]>=0 and m[4]<=390 and m[5]<=844 and m[4]-m[2]>=44,[round(x) for x in m]);foto(g,'duim-klei');g.mouse.move(m[0],m[1])
+   for _ in range(14):
+    if g.evaluate("!Veld.v.bo.h"):break
+    g.mouse.down();g.evaluate("__st(1.7)");g.mouse.up();g.evaluate("__st(1.3)")
+   ok('  boren met je duim',g.evaluate("Bodem.stand('klei').s===1"))
+   land(g,'Europa');bij(g,'zout');g.evaluate("vdoe.click()");g.evaluate("__st(.1)");m=g.evaluate(MID,'#vbod canvas');g.mouse.move(m[2]+20,m[1]);g.mouse.down()
+   for i in range(80):
+    if g.evaluate("!Veld.v.bo.h"):break
+    g.mouse.move(m[2]+20+i*3.4,m[1]);g.evaluate("__st(.09)")
+   g.mouse.up();ok('  een kern omhoog vegen',g.evaluate("Bodem.stand('zout').s===1"),i)
+   land(g,'Mars',1);g.evaluate("Smid.s.bod={}");bij(g,'mijs');g.evaluate("vdoe.click();__st(.2);Veld.v.jx=1;__st(.6);Veld.v.jx=0");ok('  weglopen kan altijd',g.evaluate("!Veld.v.bo.h&&!veld.classList.contains('bodem')&&Bodem.stand('mijs').s===0"));c.close()
   b.close()
 finally:srv.kill();shutil.rmtree(K,ignore_errors=True)
 print('KLAAR, fouten:',len(F),F[:9]);sys.exit(1 if F else 0)
