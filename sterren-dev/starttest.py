@@ -54,7 +54,7 @@ try:
    if not g.evaluate("!!BasisWereld.PLAATS[Basis.gekozen]&&bkaart.hidden"): return
    rust(g);q=g.evaluate("[Basis.gekozen,Basis.zicht(Basis.gekozen)]");(q[1]<.9) and slecht.append(q)
   naar=lambda k:(dicht(g),kaarten(g),g.evaluate("k=>Basis.kijk(BasisWereld.PLAATS[k][0],BasisWereld.PLAATS[k][1],36)",k),rust(g),tik(g,g.evaluate("k=>Basis.punt(k)",k)),g.wait_for_timeout(650),beeld())
-  while time.time()-t0<420 and len(gebouwd)<3:
+  while time.time()-t0<840 and len(gebouwd)<3: # een kwartier is de belofte; deze machine doet er per handeling een paar tellen langer over dan een speler
    n+=1;k=kijkt();kaarten(g)
    for m in (20,60,120,200,300):
     if time.time()-t0>m and m not in foto_: foto_.add(m);sh(g,f'a_{m:03d}')
@@ -90,7 +90,7 @@ try:
    if k!='ijsput' and k!='kas': X,Y=W_/2,190;veeg(g,cd,[[X,Y],[X-150,Y+60]]);g.wait_for_timeout(700);rust(g)
    ok(f'{k}: minstens 90 procent zichtbaar, ook na wegschuiven',z>=.9 and g.evaluate("k=>Basis.gekozen!==k||Basis.zicht(k)>=.9",k),f'{z:.2f}')
   dicht(g);g.wait_for_timeout(300);rust(g);ok('na sluiten weer overzicht',g.evaluate("Math.abs(Basis.C.dx)<3&&Basis.C.dR>45"));sh(g,'z_dicht')
-  ok('drie gebouwen in het eerste kwartier',len(gebouwd)>=3,json.dumps(gebouwd)+f' tellen, {len(op)} handelingen');ok('geen dood moment langer dan 20 tellen',not dood,str(dood));ok('water uit de put, meteen',not water or all(z>v for v,z in water),str(water));ok('geen fout scherm open',g.evaluate("!document.getElementById('basis').hidden"));c.close()
+  ok('drie gebouwen in het eerste kwartier',len(gebouwd)>=3,json.dumps(gebouwd)+f' tellen, {len(op)} handelingen: '+' '.join(f'{k}x{op.count(k)}' for k in dict.fromkeys(op))+f', laatste {op[-6:]}');ok('geen dood moment langer dan 20 tellen',not dood,str(dood));ok('water uit de put, meteen',not water or all(z>v for v,z in water),str(water));ok('geen fout scherm open',g.evaluate("!document.getElementById('basis').hidden"));c.close()
 
   # ---- 2. leeg na de tweede landing: de put
   c,g=nieuw(NAMARS);cd=c.new_cdp_session(g);g.wait_for_function(BASIS);g.wait_for_function("!SignaalBasis.bezig");g.wait_for_timeout(900);kaarten(g);rust(g)
