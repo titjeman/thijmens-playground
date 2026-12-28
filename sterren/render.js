@@ -1,8 +1,8 @@
 // Tekent één object in WebGL: ster, nevel, stelsel of sterrenhoop
 const Render=(()=>{
 const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-const FS=()=>`precision highp float;
-uniform vec2 R;uniform float T,seed,incl,glow,cel,plat;uniform vec4 bg;uniform vec3 bk;uniform int K;uniform vec3 C,D;
+const FS=k=>`precision highp float;
+uniform vec2 R;uniform float T,seed,incl,glow,cel,plat;uniform vec4 bg;uniform vec3 bk;const int K=${k};uniform vec3 C,D;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21)+seed);p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float h3(vec3 p){p=fract(p*.3183+.1+seed*.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
@@ -55,16 +55,18 @@ if(K==4){
 }
 c=pow(clamp(c,0.,1.),vec3(.92));gl_FragColor=vec4(c,1.);}`;
 const KIND={ster:4,nevel:5,stelsel:6,open:7,bol:8,gat:9,puls:10,planeet:11,ring:12};
-let gl,pr,U={},raf=0,cv;
-function init(c){cv=c;gl=c.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});if(!gl)return false;
- pr=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS()]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(pr,o)}
- gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
- c.addEventListener('webglcontextlost',()=>{stop();gl=null;c.dispatchEvent(new Event('kapot'))},{once:true});const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
- for(const n of['R','T','seed','incl','glow','K','C','D','cel','plat','bg','bk'])U[n]=gl.getUniformLocation(pr,n);return true}
+let gl,pr,U={},raf=0,cv,PR={}; // PR: per soort een eigen programma. Alles in een programma met K als waarde kostte op Windows 30 tellen vertalen, zo 2,6
+
+function init(c){cv=c;gl=c.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});if(!gl)return false;PR={};gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ c.addEventListener('webglcontextlost',()=>{stop();gl=null;c.dispatchEvent(new Event('kapot'))},{once:true});return true}
+function kies(k){if(PR[k]){({pr,U}=PR[k]);gl.useProgram(pr);return}
+ pr=gl.createProgram();U={};for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS(k)]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(pr,o)}
+ gl.linkProgram(pr);gl.useProgram(pr);const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ for(const n of['R','T','seed','incl','glow','C','D','cel','plat','bg','bk'])U[n]=gl.getUniformLocation(pr,n);PR[k]={pr,U}}
 function stop(){cancelAnimationFrame(raf);raf=0}
-function toon(c,r,seed){stop();if(!gl&&!init(c))return false;
+function toon(c,r,seed){stop();if(!gl&&!init(c))return false;kies(KIND[r.k]);
  const d=Math.min(devicePixelRatio||1,2)*(r.k==='gat'?.55:1);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;gl.viewport(0,0,cv.width,cv.height);
  const C=r.c||[1,.85,.65],D=r.c2||[.5,.7,1],t0=performance.now(),stil=matchMedia('(prefers-reduced-motion:reduce)').matches;let vorig=0;
- gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1i(U.K,KIND[r.k]);gl.uniform3fv(U.C,C);gl.uniform3fv(U.D,D);gl.uniform1f(U.seed,seed||.3);gl.uniform1f(U.incl,r.kantel||.5);gl.uniform1f(U.glow,r.gloed||0);gl.uniform1f(U.cel,r.cel??.4);gl.uniform1f(U.plat,r.plat||1);gl.uniform4fv(U.bg,r.bij||[0,0,0,1]);gl.uniform3fv(U.bk,r.bijkl||[1,1,1]);
+ gl.uniform2f(U.R,cv.width,cv.height);gl.uniform3fv(U.C,C);gl.uniform3fv(U.D,D);gl.uniform1f(U.seed,seed||.3);gl.uniform1f(U.incl,r.kantel||.5);gl.uniform1f(U.glow,r.gloed||0);gl.uniform1f(U.cel,r.cel??.4);gl.uniform1f(U.plat,r.plat||1);gl.uniform4fv(U.bg,r.bij||[0,0,0,1]);gl.uniform3fv(U.bk,r.bijkl||[1,1,1]);
  (function f(n){raf=requestAnimationFrame(f);if(n-vorig<30||document.body.classList.contains('laag'))return;vorig=n;gl.uniform1f(U.T,stil?3:3+(n-t0)/1000);gl.drawArrays(gl.TRIANGLES,0,3)})(performance.now()+40);return true}
 return{toon,stop}})();
