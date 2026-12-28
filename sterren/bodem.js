@@ -3,7 +3,7 @@
 //   id      naam van het proefje (uniek)          v     hoe de plek eruitziet (BUITEN)       doe   wat je met je handen doet: boor, schep of kern
 //   kl      kleuren van het proefje, onder naar boven    beeld  wat je onder de kijker ziet: laag, bol of ijs          uit   wat er daarna kan (UIT)     o   instellingen daarvoor
 // Er staat nergens dat je iets mist. Openingen van andere gereedschappen (plekopen.js) blijven precies zoals ze waren.
-// Opslag: Smid.s.bod = {[id]: {s: 1 mee, 2 in onderzoek, 3 bekend, b: begin, e: eind, u: hoe vaak gedaan}}
+// Opslag: Smid.s.bod = {[id]: {s: 1 mee, 2 in onderzoek, 3 bekend, b: begin, e: eind, u: hoe vaak gedaan, p: {landingsplaats: [x, z, en het midden van die plaats]}}}
 // Aanroep: Bodem.voor(s) na Eigen.begin, Bodem.tik elke tel (Eigen.tik), knop, naam en doe via Klussen (q.bo). De basis staat in bodembasis.js.
 const Bodem = (() => {
 const {sin, cos, PI, min, max, hypot, atan2, floor, round, abs, sqrt, random} = Math, t_ = BT.t, $ = i => document.getElementById(i); let T = null;
@@ -66,9 +66,15 @@ function plek(s, q, nr) {
     for (const l of V.L || []) if (l && hypot(l[0] - x, l[1] - z) < 13 + R) k += 60; if (s.po && hypot(s.po.x - x, s.po.z - z) < 14) k += 80; if (s.W?.koud && hypot(s.W.koud[0] - x, s.W.koud[1] - z) < s.W.koud[2] + 3) k += 60; for (const o of s.dk) if (o.g && o.s === 'plaats' && hypot(o.x - x, o.z - z) < R + 12) k += 60; /* losse vondsten liggen elke landing anders en tellen dus niet mee, anders verhuist de plek */ for (const o of s.blok) if (o[2] > 1.4 && hypot(o[0] - x, o[1] - z) < R + o[2]) k += 14; if (m && hypot(m[0] - x, m[1] - z) < m[2] + R + 3) k += 300; if (k < bs) { bs = k; best = [x, z]; } }
   return best;
 }
+// Losse stenen liggen elke landing anders. De eerst gekozen plek wordt daarom bewaard, per landingsplaats, zodat hij nooit verhuist
+function vastePlek(s, q, nr) {
+  if (q.bij) return plek(s, q, nr); const V = s.vast || {}, k = (V.nr || 0) + (s.tocht === 'ontdek' ? 'o' : ''), off = (V.off || [0, 0]).map(round), P = stand(q.id).p, w = ob(P) ? P[k] : null;
+  if (Array.isArray(w) && w.length === 4 && w.every(isFinite) && w[2] === off[0] && w[3] === off[1] && hypot(w[0], w[1]) < 90) return [w[0], w[1]];
+  const b = plek(s, q, nr); if (!b) return null; const r = b.map(n => round(n * 10) / 10); zet(q.id, {p: {...(ob(P) ? P : {}), [k]: [...r, ...off]}}); return r;
+}
 function voor(s) {
   const l = W[sl(s.p)]; if (!l || s.bo || s.bl || s.tocht === 'eerste' || s.p.alarm || !s.H || !s.land) return; T = Veld.T; Vulling.zetT(T); const B = s.bo = {l: [], h: null, e: null, t: 0, warm: []};
-  l.forEach((q, nr) => { const P = plek(s, q, nr); if (!P) return; const [x, z] = P, g = new T.Group(), o = {q, x, z, g, h: atan2(-x, -z), ver: 2.6, blok: []}; s.land.vrij(x, z, 4.4); for (let i = s.blok.length - 1; i >= 0; i--) if (hypot(s.blok[i][0] - x, s.blok[i][1] - z) < 4.4 && !s.blok[i][3]) s.blok.splice(i, 1);
+  l.forEach((q, nr) => { const P = vastePlek(s, q, nr); if (!P) return; const [x, z] = P, g = new T.Group(), o = {q, x, z, g, h: atan2(-x, -z), ver: 2.6, blok: []}; s.land.vrij(x, z, 4.4); for (let i = s.blok.length - 1; i >= 0; i--) if (hypot(s.blok[i][0] - x, s.blok[i][1] - z) < 4.4 && !s.blok[i][3]) s.blok.splice(i, 1);
     // vlekken volgen de grond en mogen dus niet draaien. Wat een voorkant heeft, kijkt naar je lander
     const draait = /lagen|platen|rug/.test(q.v), binnen = new T.Group(); BUITEN[q.v](s, o, binnen); if (draait) { for (const k of [...binnen.children]) if (!k.userData.grond) g.add(k); const c = cos(o.h), d = sin(o.h); g.rotation.y = o.h; for (const [a, b, r] of o.blok) s.blok.push([x + a * c + b * d, z - a * d + b * c, r, 1]); binnen.rotation.y = -o.h; g.add(binnen); } else g.add(binnen);
     g.position.set(x, s.H(x, z), z); s.S.add(g); o.d = {s: 'exp', kl: 1, bo: 1, id: q.id, o, x, z, g, ver: o.ver, zicht: true}; s.dk.push(o.d); B.l.push(o); if (q.uit === 'spiegel' && stand(q.id).s === 3) spiegel(s, o); if (q.uit === 'put' && stand(q.id).u) putOpen(s, o, 1); if (q.uit === 'duik' && stand(q.id).u) gat(s, o, 1); teken(s, o); if (stand(q.id).s === 3) warm(s, o); if (stand(q.id).s === 0 || stand(q.id).s === 3) Veld.baken(o.d); });
