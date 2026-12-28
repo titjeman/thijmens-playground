@@ -105,7 +105,7 @@ function sfeer(p, sc) { const q = SFEER[soortSter(p)] || SFEER.ster, m = max(...
 const vooruit = (s, d, u) => [s.x + sin(s.yaw + u) * d, s.z + cos(s.yaw + u) * d];
 const EERST = {
   // een familie tapirs met een korte slurf, die van jong blad naar jong blad loopt
-  jungle: (T_, s) => { const q = window.RijkBos?.kudde(T_, s, [vooruit(s, 24, -.42), vooruit(s, 33, -.75), vooruit(s, 30, .5)]); return q && ((dt, n) => q(dt, n)); },
+  jungle: (T_, s) => { const q = window.RijkBos?.kudde(T_, s, [vooruit(s, 14, -.72), vooruit(s, 26, -1), vooruit(s, 32, -.66)]); return q && ((dt, n) => q(dt, n)); },
   // een zwerm wappers die boven een plek cirkelt: daar komt warme lucht uit de grond
   diep: (T_, s) => { const [x, z] = vooruit(s, 46, -.34), G = BlijDier.groep(T_, s, {dier: 'wapper', n: 11, x, z, r: 15, bezigheid: 'cirkelen', kleuren: [0x2c2530, 0x4a3426, 0x3a2c3c], maat: 1.9, hoog: 15, ver: 200}); return (dt, n) => G.tik(dt, n); },
   // een lange rij slakjes met een huis van zout, elk met een eigen kleur licht
