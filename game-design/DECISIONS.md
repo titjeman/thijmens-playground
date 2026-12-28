@@ -82,3 +82,6 @@ Thijmen: hoogstens vijf lieve bestemmingen, de rest spannend tot horror. Lief: M
 - Beide staan vanaf het begin open (B2) en zijn vanaf dezelfde planeet te bereiken. Uitwerking: `CEO_RONDE2.md`.
 - Thijmen gaf de rol "CEO" (Claude) tot 1 januari 2027 de keuzes in handen, binnen de besluiten hierboven.
 - Grens voor zwaarte op stand midden: 170k driehoeken en 160 tekenopdrachten, piek 260k en 240. De expedities op 24608 en 15863 halen dat nog niet.
+
+## 28 december 2026: één wereld (antwoorden van Thijmen, vervangt "Ontdek en Speel zijn gescheiden werelden")
+De landing vanuit de basis is één wereld waarin echt en verzonnen samenkomen. Scannen en opzoeken geeft een informatief wereldje zonder jagers en grondstoffen. Wat echt of verzonnen is, staat erbij als je iets aantikt. Echte plekken, omstandigheden en onderzoek tellen mee. Dag en nacht verschillen per wereld, zonder keuze voor de speler. Uitwerking: `CEO_EENWERELD.md`.
