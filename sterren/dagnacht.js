@@ -23,31 +23,38 @@ const SCHIJN = {Earth: [[.72, .84, 1], .3], Jupiter: [[1, .88, .74], .36], Satur
 
 const met = (k, q, f) => { const oud = S_.PLEK[k]; if (q) S_.PLEK[k] = {...oud, b: q[0], l: q[1]}; try { return f(); } finally { S_.PLEK[k] = oud; } };
 const stand = (d, ms) => met(d.k, d.plek, () => S_.stand(d.k, ms));
-// hoeveel tellen je hebt tot de zon weg is. Hoe langer de echte dag, hoe langer het duurt
-const tellen = u => max(200, 270 + 94 * (log10(u) - 1.392)), rond = u => 80 + (u - 4.2) * 3, SNEL = 12;
+// Hoeveel tellen je hebt tot de zon weg is, hangt af van hoelang jij het hier volhoudt (lucht en pak), zodat je de avond ook echt haalt: gemeten met tochtduur.py.
+// Hoe snel de zon zakt, hangt alleen af van de wereld: hoe langer de echte dag, hoe trager. Op een trage wereld land je dus later op de middag.
+const SNEL = 12, rond = u => 80 + (u - 4.2) * 3, traag = u => max(0, log10(max(1, u)) - 1.392), graad = u => .135 - .02 * traag(u);
+const lucht = p => (190 + 36 * Smid.lvl('zuurstof')) / (1 + max(0, (p.h || .08) - .08) * 1.2), urenVan = p => { const k = p.wereld || p.bron; return S_.PLEK[k]?.zondag || ZONDAG[k] || 0; };
+function tellen(p, u) { let t = 1.05 * lucht(p) * [1, 1.15, 1.35][Expeditie.zwaarte(p)]; try { t = min(t, .62 * Overleven.schat(p, 1).t); } catch {} return max(75, min(420, t)) * (1 + .04 * traag(u || 24)); }
+// voor het pakadvies: hoe ver de zon op tel t weg is, dus hoeveel van de nachtkou er dan is (0 tot 1). null: hier valt geen nacht
+function plan(p) { const k = p.wereld || p.bron; if (p.alarm || p.gas || VAST.includes(k)) return null; const u = urenVan(p); if (u > 0 && u < SNEL) { const r = rond(u); return {tel: round(r / 2), kou: t => zacht(8, -14, 60 * sin(2 * PI * t / r + .37))}; } const tel = round(tellen(p, u)); return {tel, kou: t => zacht(8, -14, 20 * (1 - t / tel))}; }
 
 // ---------------------------------------------------------------- bij het neerzetten (veld.js), voordat het licht er is
 // geeft null als hier niets verandert. sc.zon krijgt de richting van de echte zon, gedraaid zodat de planeet staat waar het kader hem wil
 function voor(p, vast, kd, sc, o = {}) {
-  try { if (o.eerste || o.bl && !['vlieg', 'spuit', 'tuin', 'klif', 'bak', 'lied'].includes(o.bl) || p.alarm || VAST.includes(p.bron)) return null; const k = p.wereld || p.bron, d = {k, t: 0, nacht: 0, donker: 0, kou: 0, h: 20, dag: 1, uit: 0, lucht: LUCHT[k] || ((sc.mist || 0) > .002 && p.scene ? 3 : 0), uren: S_.PLEK[k]?.zondag || ZONDAG[k] || 0, bl: o.bl, zw: Expeditie.zwaarte(p)};
-    d.snel = d.uren > 0 && d.uren < SNEL; if (PLEK[k] && S_.kan(k)) echt(d, vast, kd, sc); else nep(d, p, sc); return d;
+  try { if (o.eerste || o.bl && !['vlieg', 'spuit', 'tuin', 'klif', 'bak', 'lied'].includes(o.bl) || p.alarm || VAST.includes(p.bron)) return null; const k = p.wereld || p.bron, d = {k, t: 0, nacht: 0, donker: 0, kou: 0, h: 20, dag: 1, uit: 0, lucht: LUCHT[k] || ((sc.mist || 0) > .002 && p.scene ? 3 : 0), uren: urenVan(p), bl: o.bl, zw: Expeditie.zwaarte(p)};
+    d.snel = d.uren > 0 && d.uren < SNEL; if (PLEK[k] && S_.kan(k)) echt(d, vast, kd, sc, p); else nep(d, p, sc); return d;
   } catch (e) { console.warn('dagnacht', e?.message); return null; }
 }
-function echt(d, vast, kd, sc) {
+function echt(d, vast, kd, sc, p) {
   const {k} = d, q = d.plek = PLEK[k][(vast.nr || 0) % PLEK[k].length], nu = Date.now(), dag = S_.dagms(k), om = d.om = S_.PLEK[k].om, uur = u => met(k, q, () => +S_.opUur(k, nu, u)); let t0;
   if (om) t0 = uur(q[2]); else { // na de middag, als de zon laag genoeg staat. Op een wereld die snel draait juist in de ochtend: dan zie je hem over je heen trekken
     const doel = k === 'Mercury' || k === 'Mars' ? 17 : 22; let u = d.snel ? 6 : 12; for (let i = 0; i < 240; i++, u += .05) { const h = stand(d, uur(u)).zon.hoogte; if (d.snel ? h > doel || u > 11.9 : h < doel) break; } t0 = uur(u);
-    if (k === 'Mars') { let bs = -1; const t = t0; for (let i = 0; i < 24; i++) { const l = stand(d, t + i * dag), f = l.l.find(o => o.b === 'Phobos'), s = f.hoogte < 8 || f.schaduw ? 0 : 40 - abs(f.hoogte - 34); if (s > bs) { bs = s; t0 = t + i * dag; } } } } // een dag waarop Phobos boven je staat
+  }
   let u = .1; for (; u < 13; u += .1) if (stand(d, t0 + u * dag / 24).zon.hoogte < 0) break;
-  d.echt = 1; d.t0 = t0; d.tel = d.snel ? 0 : tellen(d.uren); d.tempo = d.snel ? dag / 1000 / rond(d.uren) : u * dag / 24 / 1000 / d.tel; d.stap = d.snel ? .4 : 2; // echte seconden per tel in het spel, en om de hoeveel tellen we rekenen
+  d.tel = 0; if (!d.snel) { d.tel = tellen(p, d.uren); const w = d.tel * graad(d.uren) / 15; if (w < u || !om) { t0 += (u - w) * dag / 24; u = w; } } // land zoveel later op de middag dat de zon op tijd onder is
+  if (k === 'Mars') { let bs = -1; const t = t0; for (let i = 0; i < 24; i++) { const l = stand(d, t + i * dag), f = l.l.find(o => o.b === 'Phobos'), s = f.hoogte < 8 || f.schaduw ? 0 : 40 - abs(f.hoogte - 34); if (s > bs) { bs = s; t0 = t + i * dag; } } } // een dag waarop Phobos boven je staat
+  d.echt = 1; d.t0 = t0; d.tempo = d.snel ? dag / 1000 / rond(d.uren) : u * dag / 24 / 1000 / d.tel; d.stap = d.snel ? .4 : 2; // echte seconden per tel in het spel, en om de hoeveel tellen we rekenen
   const A = stand(d, t0), hero = om && A.l.find(o => o.b === om); let a;
   if (hero) { d.heldaz = atan2(hero.v[0], hero.v[2]); a = vast.yaw + kd.a * G - d.heldaz; } else { const z = sc.zon || [-.7, .35, .6]; a = atan2(z[0], z[2]) - atan2(A.zon.v[0], A.zon.v[2]); d.zonaz = atan2(A.zon.v[0], A.zon.v[2]) + a - vast.yaw; }
   d.psi = a; const v = draai(A.zon.v, a); sc.zon = [v[0], max(.16, v[1]), v[2]];
 }
 // bij een andere ster of een kei zonder berekende hemel: de zon loopt een schuine boog, zoals overal waar je niet op de evenaar staat
 function nep(d, p, sc) {
-  const z = sc.zon || [-.7, .35, .6], l = hypot(...z), a = atan2(z[0], z[2]), e = min(.5, asin(z[1] / l)), y = max(.26, e), S = [sin(a) * cos(y), sin(y), cos(a) * cos(y)], f = .55; d.S0 = S; d.as = [cos(a) * cos(f), sin(f), -sin(a) * cos(f)]; sc.zon = [...S];
-  if (p.k === 'puin' || !p.hip) d.uren ||= 30; d.snel = d.uren > 0 && d.uren < SNEL; d.tel = d.snel ? 0 : d.uren ? tellen(d.uren) : d.zw === 2 ? 200 : 285 + (p.hip * 7 % 40); if (boog(d, .02)[1] > S[1]) d.as = d.as.map(x => -x);
+  const z = sc.zon || [-.7, .35, .6], l = hypot(...z), a = atan2(z[0], z[2]), e = min(.5, asin(z[1] / l)); if (p.k === 'puin' || !p.hip) d.uren ||= 30; d.snel = d.uren > 0 && d.uren < SNEL; d.tel = d.snel ? 0 : tellen(p, d.uren); const y = d.snel || !d.uren ? max(.26, e) : max(.12, min(.6, d.tel * graad(d.uren) * G * .85)), S = [sin(a) * cos(y), sin(y), cos(a) * cos(y)], f = .55; d.S0 = S; d.as = [cos(a) * cos(f), sin(f), -sin(a) * cos(f)]; sc.zon = [...S];
+  if (boog(d, .02)[1] > S[1]) d.as = d.as.map(x => -x);
   if (d.snel) d.w = 2 * PI / rond(d.uren); else { let h = 0; while (h < 3 && boog(d, h)[1] > 0) h += .01; d.w = h / d.tel; }
 }
 const boog = (d, h) => { const [x, y, z] = d.S0, [a, b, c] = d.as, C = cos(h), S = sin(h), i = (a * x + b * y + c * z) * (1 - C); return [x * C + (b * z - c * y) * S + a * i, y * C + (c * x - a * z) * S + b * i, z * C + (a * y - b * x) * S + c * i]; };
@@ -118,17 +125,20 @@ function tik(s, dt) {
 // hoe koud het wordt: van de temperatuur van nu naar de echte nachttemperatuur (gemeten uitersten uit staanhemel.js), bij een andere ster een schatting
 const temp = (s, nu, schaduw) => { const d = s.dn; if (d.uit) return nu; const q = !s.p.hip && Metingen.van(s.p)[3], n = Number.isFinite(q) ? min(schaduw, q) : schaduw - 14; return nu + (n - nu) * d.kou; };
 // ---------------------------------------------------------------- wat je alleen 's nachts vindt
-// Spannende werelden: een paar stenen die overdag niet opvallen en 's nachts licht geven. Lieve werelden: alleen lichtjes boven de grond, om naar te kijken. Alles staat al klaar vanaf het laden
+// Spannende werelden: vijf stenen die 's nachts gaan gloeien, van het zeldzaamste dat hier ligt en twee keer zoveel als in een gewone steen. Twee ervan komen op waar jij op dat moment loopt. Lieve werelden: alleen lichtjes boven de grond, om naar te kijken. Alles staat al klaar vanaf het laden
 function vondsten(s, d) {
-  if (s.bl || !(+Smid.s.vl > 1) || s.tocht === 'eerste') return; if (!s.ex?.lief) { d.glim = []; for (let i = 0; i < 5; i++) { const [x, z] = s.plek(s.rand * (.14 + .07 * i), s.rand * (.24 + .08 * i)), q = s.erts(Mineralen.zeldzaam(s.p), 3, x, z, {glim2: 1, groot: 1.15, vast: 1}), g = s.b.gloed(0x5fd4f0, 5.6); g.position.y = .9; q.g.add(g); q.gl = g; q.weg = true; q.g.visible = false; d.glim.push(q); } return; }
+  if (s.bl || !(+Smid.s.vl > 1) || s.tocht === 'eerste') return; if (!s.ex?.lief) { d.glim = []; for (let i = 0; i < 5; i++) { const [x, z] = s.plek(s.rand * (.14 + .07 * i), s.rand * (.24 + .08 * i)), q = s.erts(Mineralen.zeldzaam(s.p), 6, x, z, {glim2: 1, groot: 1.1, vast: 1}), g = s.b.gloed(0x5fd4f0, 5.6), h = s.b.gloed(0x5fd4f0, 1); g.position.y = .9; h.scale.set(1.5, 15, 1); h.position.y = 5; q.g.add(g, h); q.gz = h; q.gl = g; q.weg = true; q.g.visible = false; d.glim.push(q); } return; }
   const n = 150, a = new Float32Array(n * 3), P = d.stipP = []; for (let i = 0; i < n; i++) { const r = 6 + 50 * (Math.random()), h = Math.random() * 2 * PI, x = s.x + cos(h) * r, z = s.z + sin(h) * r; P.push([x, z, .3 + 2.2 * Math.random() ** 2, Math.random() * 9]); a.set([x, s.H(x, z) + .5, z], i * 3); }
   const g = new T.BufferGeometry; g.setAttribute('position', new T.BufferAttribute(a, 3)); const p = d.stip = new T.Points(g, new T.PointsMaterial({size: .62, map: s.b.gloedT(), color: 0xb8fff0, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending})); p.frustumCulled = false; s.S.add(p);
 }
+function dichtbij(s, q, i) { // schuin voor je, vrij van stenen en van de lander
+  for (let k = 0; k < 40; k++) { const a = s.yaw + (i ? -1 : 1) * (.18 + .03 * k * Math.random()), r = 22 + 12 * i + Math.random() * 8, x = s.x + sin(a) * r, z = s.z + cos(a) * r; if (hypot(x, z) > s.rand - 8 || hypot(x, z) < 12 || s.blok.some(b => hypot(b[0] - x, b[1] - z) < b[2] + 2.5) || s.dk.some(o => o !== q && !o.weg && hypot(o.x - x, o.z - z) < 5)) continue; q.x = x; q.z = z; q.g.position.set(x, s.H(x, z) - .06, z); return; }
+}
 function vondstTik(s, d) {
-  const aan = d.nacht > .7; if (d.glim) for (const q of d.glim) { if (aan && !q.op) { q.op = 1; q.weg = false; q.g.visible = true; } else if (!aan && q.op && !q.weg) { q.op = 0; q.weg = true; q.g.visible = false; } if (q.op && !q.weg) { q.gl.material.opacity = .8 + .2 * sin(d.t * 1.7 + q.x); } }
+  const aan = d.nacht > .7; if (d.glim) for (const q of d.glim) { if (aan && !q.op) { q.op = 1; if (!s.tun && d.glim.indexOf(q) < 2) dichtbij(s, q, d.glim.indexOf(q)); q.weg = false; q.g.visible = true; } else if (!aan && q.op && !q.weg) { q.op = 0; q.weg = true; q.g.visible = false; } if (q.op && !q.weg) { q.gl.material.opacity = .8 + .2 * sin(d.t * 1.7 + q.x); q.gz.material.opacity = .34 + .1 * sin(d.t * 1.7 + q.x); } }
   if (d.stip) { d.stip.material.opacity = zacht(.4, .9, d.nacht); if (d.nacht > .4) { const a = d.stip.geometry.attributes.position; for (let i = 0; i < d.stipP.length; i++) { const [x, z, h, f] = d.stipP[i]; a.setXYZ(i, x + .8 * sin(d.t * .5 + f), a.getY(i), z + .8 * cos(d.t * .4 + f * 2)); if (i % 6 === d.stapje) a.setY(i, s.H(x, z) + h + .25 * sin(d.t * .9 + f)); } d.stapje = ((d.stapje || 0) + 1) % 6; a.needsUpdate = true; } }
 }
 // alleen voor tests en beelden: meteen naar tel t
 const spring = (s, t) => { const d = s.dn; if (!d) return; d.t = t; d.i = null; d.B = null; zet(s, d); licht(s, d); };
-return {voor, begin, kader, tik, temp, spring, PLEK, ZONDAG, VAST, tellen, rond};
+return {voor, begin, kader, tik, temp, spring, PLEK, ZONDAG, VAST, tellen, rond, lucht, plan, traag};
 })();
