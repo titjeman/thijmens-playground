@@ -67,7 +67,9 @@ function stapDoel(q) {
 }
 // ---------------------------------------------------------------- één volgend doel, altijd zichtbaar. bouwbaar: het gebouw dat nu kan
 function doel(bouwbaar) {
-  const S = Smid.s, l = S.les2 | 0; if (S.op1 && l === 0) return {s: 'ic', k: 'zuurstof', t: t_('dlOogst'), doe: () => Basis.kijk(W.PLAATS.kas[0], W.PLAATS.kas[1], 32)}; if (S.op1 && l === 1) return {s: 'ic', k: 'zuurstof', t: t_('dlPlant'), doe: () => Basis.kies('kas')}; if (l === 2 || l === 3) return {s: 'ic', k: 'pakket', t: t_('dlLever'), doe: () => Basis.kies('bord')}; if (!S.op1 && l < 4) return null;
+  const S = Smid.s, l = S.les2 | 0; if (S.op1 && l === 0) return {s: 'ic', k: 'zuurstof', t: t_('dlOogst'), doe: () => Basis.kijk(W.PLAATS.kas[0], W.PLAATS.kas[1], 32)}; if (S.op1 && l === 1 && Productie.heb('ijs') < 1 && Productie.haalKan()) return stapDoel({d: 'put', k: 'ijs'}); if (S.op1 && l === 1) return {s: 'ic', k: 'zuurstof', t: t_('dlPlant'), doe: () => Basis.kies('kas')}; if ((l === 2 || l === 3) && Productie.teLeveren()) return {s: 'ic', k: 'pakket', t: t_('dlLever'), doe: () => Basis.kies('bord')}; if (!S.op1 && l < 2) return null;
+  // leveren kan nog niet: wijs naar wat er nu wel kan, en als alles al loopt naar buiten
+  if (l === 2 || l === 3) { const q = stapDoel(Begin.stap()); if (q) return q; }
   if (bouwbaar && S.vl > 1) return {s: 'g', k: bouwbaar, t: t_('dlBouw', {n: BasisPaneel.bNaam(bouwbaar)}), doe: () => Basis.kies(bouwbaar)}; { const q = S.vl > 1 && Begin.vroeg() ? stapDoel(Begin.stap()) : null; if (q) return q; } const v = G.volgende(), p = v && G.plekVan(v); if (!p) return null; return {s: 'w', k: v, p, t: t_('dlToon', {n: G.naam(v)}), doe: () => S.op1 && S.vl === 1 ? $('bpad').click() : naar(v)};
 }
 return {zet, tik, komt, klaar, raak, raakSteen, tikOp, open, get uit() { return uit; }, doel, get bezig() { return !!m; }, get m() { return m; }, get plek() { return plek; }};
