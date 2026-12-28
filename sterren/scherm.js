@@ -2,7 +2,7 @@
 // De basis (recht) blijft zoals je je telefoon vasthoudt, want daar kijk je even in met één hand.
 const Scherm = (() => {
 const vinger = matchMedia('(pointer:coarse)'); let spel = false, op = false;
-const kantel = () => spel && !op && vinger.matches && innerHeight > innerWidth;
+const kantel_ = () => spel && !op && vinger.matches && innerHeight > innerWidth;
 // Op het beginscherm van een iPhone meldt Safari het scherm soms te kort (precies de statusbalk mist), terwijl het web wel tot de onderrand loopt: dan bleef daar een zwarte strook.
 // Alleen daar rekenen we met het echte scherm. Android en Safari met balken kennen navigator.standalone niet of zeggen false
 // Soms klopt innerHeight wel, maar tekent Safari toch maar tot de hoogte van het document (clientHeight): op Thijmens foto 812 van de 874 punten. Daarom telt de kleinste van de twee
@@ -11,11 +11,15 @@ const hoog = () => { const h = innerHeight; if (navigator.standalone !== true ||
 // Bekende fout in iOS 26 (WebKit 301108): een app op het beginscherm krijgt te weinig hoogte zolang de pagina niet hoger is dan het zichtbare deel. Daarom blijft de pagina
 // staand altijd zo hoog als het scherm. Niet uitzetten zodra de hoogte klopt: dan valt hij meteen weer terug
 const langer = () => { if (navigator.standalone !== true || innerWidth > innerHeight) return false; const k = Math.max(screen.width, screen.height) - laag(); return k >= 0 && k <= 70; };
-const W = () => kantel() ? hoog() : innerWidth, H = () => kantel() ? innerWidth : hoog();
+// De maat opvragen dwingt de telefoon om de hele pagina opnieuw uit te rekenen, en het spel vraagt hem tientallen keren per beeld (gemeten: 12% van alle rekentijd tijdens lopen).
+// Daarom onthouden we hem. Hij vervalt bij draaien, een andere maat, volledig scherm en een wissel van stand; en voor de zekerheid elke tel, want iOS meldt niet elke wijziging
+let maat = null, mt = 0; const vers = () => { maat = null; }, meet = () => { const n = performance.now(); if (maat && n - mt < 1000) return maat; mt = n; const k = kantel_(), h = hoog(), b = innerWidth; return maat = {k, W: k ? h : b, H: k ? b : h, b}; };
+const kantel = () => meet().k, W = () => meet().W, H = () => meet().H;
+for (const e of ['resize', 'orientationchange', 'pageshow', 'fullscreenchange', 'visibilitychange']) addEventListener(e, vers, true); self.visualViewport?.addEventListener('resize', vers); vinger.addEventListener?.('change', vers);
 // de rand waar het cameragat en de thuisbalk zitten, zoals het spel hem ziet (dus al gedraaid): [links, rechts, boven, onder]
 let zone = null; const vz = () => { if (zone) return zone; const v = document.getElementById('veld'); if (!v) return [0, 0, 0, 0]; let e = document.getElementById('vzone'); if (!e) { e = document.createElement('i'); e.id = 'vzone'; e.hidden = true; e.style.cssText = 'padding:var(--t) var(--r) var(--b) var(--l)'; v.append(e); } const c = getComputedStyle(e), n = k => parseFloat(c[k]) || 0; return zone = [n('paddingLeft'), n('paddingRight'), n('paddingTop'), n('paddingBottom')]; };
 // vingerpositie omrekenen naar het gedraaide beeld
-const xy = e => kantel() ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
+const xy = e => kantel() ? [e.clientY, meet().b - e.clientX] : [e.clientX, e.clientY];
 // een korte aanwijzing om de telefoon te draaien. Er wordt niets mee tegengehouden en hij gaat vanzelf weg, ook zodra je echt draait
 let vorig = false, dt = 0;
 function draai(plat) {
@@ -25,8 +29,8 @@ function draai(plat) {
 }
 const weg = () => { const e = document.getElementById('draai'); clearTimeout(dt); if (e) e.hidden = true; };
 // even wachten: bij het openen van de basis wisselt de stand twee keer in hetzelfde moment, en op Android draait het scherm vaak zelf al
-let kt = 0; const kijk = () => { clearTimeout(kt); kt = setTimeout(() => { const nu = kantel(); if (nu === vorig) return; vorig = nu; if (nu) draai(true); else if (op && innerHeight > innerWidth) draai(false); else weg(); }, spel && !op ? 350 : 40); };
-function zet() { zone = null; setTimeout(() => { zone = null; }, 400); kijk(); document.documentElement.classList.toggle('langer', langer()); const b = document.body.classList, s = document.documentElement.style; b.toggle('kantel', kantel()); b.toggle('liggend', spel && W() > H() && H() < 620); s.setProperty('--sw', W() + 'px'); s.setProperty('--sh', H() + 'px'); s.setProperty('--kort', hoog() - laag() + 'px'); }
+let kt = 0; const kijk = () => { clearTimeout(kt); kt = setTimeout(() => { vers(); const nu = kantel(); if (nu === vorig) return; vorig = nu; if (nu) draai(true); else if (op && innerHeight > innerWidth) draai(false); else weg(); }, spel && !op ? 350 : 40); };
+function zet() { zone = null; vers(); setTimeout(() => { zone = null; vers(); }, 400); kijk(); document.documentElement.classList.toggle('langer', langer()); vers(); /* 'langer' verandert de hoogte */ const b = document.body.classList, s = document.documentElement.style; b.toggle('kantel', kantel()); b.toggle('liggend', spel && W() > H() && H() < 620); s.setProperty('--sw', W() + 'px'); s.setProperty('--sh', H() + 'px'); s.setProperty('--kort', hoog() - laag() + 'px'); }
 addEventListener('resize', zet, true); addEventListener('pageshow', () => setTimeout(zet, 300)); addEventListener('scroll', () => { if (document.documentElement.classList.contains('langer') && (scrollY || scrollX)) scrollTo(0, 0); }); vinger.addEventListener?.('change', zet);
 // op Android kan het scherm echt draaien; lukt dat niet, dan doet de kanteling hierboven het werk
 async function aan() { spel = true; op = false; zet(); if (!vinger.matches) return; try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI: 'hide'}); await slot(); } catch {} }
