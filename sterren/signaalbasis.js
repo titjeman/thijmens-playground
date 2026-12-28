@@ -32,7 +32,7 @@ function zet(b_, W_) { b = b_; T = b.T; W = W_; sc = W.sc; bouw(); }
 function komt() {
   if (!g || m) return !!m; const S = Smid.s, n = G.aantal(), f = G.fase(n); if (n <= (+S.sga || 0) && f <= (+S.sg || 0)) return false; m = {f: f > (+S.sg || 0) ? f : 0, k: 0, h: heb(), n}; S.sga = n; S.sg = max(f, +S.sg || 0); if (S.op1 === 1) { S.op1 = 2; m.eerst = 1; } Smid.bewaar(); $('basis').classList.add('moment'); if (stand !== heb().join()) bouw(); if (m.f === 1) stenen(0, -1); if (m.f) Basis.kijk(0, m.f > 1 ? -4 : -1, 99); else Basis.kijk(plek[0] + .4, plek[1] + 1.4, 22); kaart.lijn(0); return true;
 }
-function klaar() { if (!m) return; const f = m.f, eerst = m.eerst; m = null; $('basis').classList.remove('moment'); $('bmoment').hidden = true; golf.visible = false; G.stil(); stenen(G.fase() ? 1 : 0, 9); kaart.lijn(1); if (eerst && (Smid.s.les2 | 0) < 2) Basis.kijk(W.PLAATS.kas[0], W.PLAATS.kas[1], 32); else if (f) Basis.kijk(0, -2.6, 60); if (f === 3) open(); }
+function klaar() { if (!m) return; const f = m.f, eerst = m.eerst; m = null; $('basis').classList.remove('moment'); $('bmoment').hidden = true; golf.visible = false; G.stil(); stenen(G.fase() ? 1 : 0, 9); kaart.lijn(1); if (eerst && (Smid.s.les2 | 0) < 2) Basis.kijk(W.PLAATS.kas[0], W.PLAATS.kas[1], 32); else if (f) Basis.kijk(0, -2.6, 60); if (f) open(); }
 const zin = k => { const e = $('bmoment'); e.textContent = t_(k); e.hidden = false; };
 const DUUR = [4.6, 9.5, 10.5, 19];
 function verloop(dt) {
@@ -54,13 +54,18 @@ const raakSteen = p => !!p && !!g && op_ > .5 && STEEN.some(([x, z]) => hypot(p[
 // eerste tik: de schijf gaat even open en het lied klinkt. Nog een tik: het hele lied op een kaart
 function tikOp() { if (uit > 0 || !G.aantal()) { uit = 0; return open(); } uit = 6.5; Basis.kijk(plek[0], plek[1] + 1.2, 26); kaart.lijn(1); G.lied(i => kaart.flits(i)); }
 // de kaart van het lied: hoeveel je hebt, waar de volgende ligt, en dat het verzonnen is
+const roep = () => { for (let i = G.fase(); i > 0; i--) if (!G.hoorde(i)) return i; return 0; }; // op welke wereld een kring op je wacht
 function open() {
-  const n = G.aantal(), v = G.volgende(), p = v && G.plekVan(v); Basis.g.kaart(`<div class="sgb">${G.svg(1)}<h2>${t_('sgK')}</h2><p>${n >= N ? t_('sgAf') : n ? t_('sgN', {n, m: N}) : t_('sgLeeg')}</p>${G.fase() ? `<p>${t_('sgRing')}</p>` : ''}${p ? `<p class="sgv">${t_('dlToon', {n: G.naam(v)})}</p>` : ''}<small>${t_('sgVerz')}</small></div><div class="tw_">${n ? `<button class="leeg" data-hoor="1">${t_('sgHoor')}</button>` : ''}<button class="vol" data-ga="${p ? 1 : ''}">${t_(p ? 'sgGa' : 'dicht')}</button></div>`, (d, el) => { if (d.hoor) { const s = $('bkaart').querySelector('.sgk'); G.lied(i => { const c = s?.querySelector(`[data-n="${i}"]`); c?.classList.remove('flits'); void c?.getBBox?.(); c?.classList.add('flits'); }); return; } G.stil(); Basis.g.kaartDicht(); if (d.ga) naar(v); }); Basis.g.sluitbaar();
+  const n = G.aantal(), v = G.volgende(), p = v && G.plekVan(v); Basis.g.kaart(`<div class="sgb">${G.svg(1)}<h2>${t_('sgK')}</h2><p>${n >= N ? t_('sgAf') : n ? t_('sgN', {n, m: N}) : t_('sgLeeg')}</p>${roep() ? `<p class="sgv">${t_('sgW' + roep())}</p>` : G.fase() ? `<p>${t_('sgRing')}</p>` : ''}${p ? `<p class="sgv">${t_('dlToon', {n: G.naam(v)})}</p>` : ''}<small>${t_('sgVerz')}</small></div><div class="tw_">${n ? `<button class="leeg" data-hoor="1">${t_('sgHoor')}</button>` : ''}<button class="vol" data-ga="${p ? 1 : ''}">${t_(p ? 'sgGa' : 'dicht')}</button></div>`, (d, el) => { if (d.hoor) { const s = $('bkaart').querySelector('.sgk'); G.lied(i => { const c = s?.querySelector(`[data-n="${i}"]`); c?.classList.remove('flits'); void c?.getBBox?.(); c?.classList.add('flits'); }); return; } G.stil(); Basis.g.kaartDicht(); if (d.ga) naar(v); }); Basis.g.sluitbaar();
 }
 function naar(k) { const p = G.plekVan(k); Basis.paneel('pad'); if (p) Plan.kies(p.naam); }
 
 // in het begin: wat er nu op je basis kan, en waarvoor (begin.js). Loopt alles al, dan wijst de balk naar je volgende tocht
+// waar ligt dit het meest, op een wereld waar je heen kunt en die je pak aankan? Een wereld waarvan je de toon nog mist, gaat voor
+function waarLigt(k) { let b = null, m = 0; for (const w of G.LIED) { const p = G.plekVan(w); if (!p || !Smid.haalt(p) || Overleven.schat(p).t < 330) continue; const l = Mineralen.lijst(p); let n = 0; for (const i in l) if (Mineralen.L[i]?.s === k) n += l[i]; if (n > .1 && (n += G.heeft(w) ? 0 : .2) > m) { m = n; b = p; } } return b; }
+const stapNu = () => stapDoel(Begin.stap()) || stapDoel(Begin.stap(true));
 function stapDoel(q) {
+  if (q?.d === 'tocht') { const p = waarLigt(q.k), a = p && t_('dlHaal', {g: BasisPaneel.naam(q.k).toLowerCase(), w: Weet.naam(p).replace(/^de /, '')}); return p ? {s: 'ic', k: q.k, p, t: t_('bgVoor', {a, g: BasisPaneel.bNaam(q.voor).toLowerCase()}), doe: () => { Basis.paneel('pad'); Plan.kies(p.naam); }} : null; }
   if (!q) return null; const {naam, cap, bNaam} = BasisPaneel; if (q.d === 'bouw') return {s: 'g', k: q.k, bij: q.k, t: t_(Smid.geb(q.k) || Werf.niveau(q.k) ? 'bgVer' : 'dlBouw', {n: bNaam(q.k)}), doe: () => q.k === 'silo' ? Basis.paneel('silo') : Basis.kies(q.k)};
   const a = q.d === 'lever' ? t_('dlLever') : q.d === 'put' ? t_('bgPut') : t_({oogst: q.w === 'kas' ? 'bgOogst' : 'bgHaal', plant: 'bgPlant', maak: 'bgMaak', bak: 'bgBak', koop: 'bgKoop'}[q.d], {n: naam(q.k)});
   const bij = {lever: 'bord', put: 'ijsput', bak: 'robot', koop: 'silo'}[q.d] || q.w; return {s: 'ic', k: q.k, bij, t: q.voor ? t_('bgVoor', {a, g: bNaam(q.voor).toLowerCase()}) : a, doe: () => q.d === 'koop' ? Basis.paneel('silo') : (Basis.kies(q.d === 'lever' ? 'bord' : q.d === 'put' ? 'ijsput' : q.d === 'bak' ? 'robot' : q.w), q.d === 'plant' && Basis.zaai(q.r))};
@@ -69,8 +74,9 @@ function stapDoel(q) {
 function doel(bouwbaar) {
   const S = Smid.s, l = S.les2 | 0; if (S.op1 && l === 0) return {s: 'ic', k: 'zuurstof', t: t_('dlOogst'), doe: () => Basis.kijk(W.PLAATS.kas[0], W.PLAATS.kas[1], 32)}; if (S.op1 && l === 1 && Productie.heb('ijs') < 1 && Productie.haalKan()) return stapDoel({d: 'put', k: 'ijs'}); if (S.op1 && l === 1) return {s: 'ic', k: 'zuurstof', t: t_('dlPlant'), doe: () => Basis.kies('kas')}; if ((l === 2 || l === 3) && Productie.teLeveren()) return {s: 'ic', k: 'pakket', bij: 'bord', t: t_('dlLever'), doe: () => Basis.kies('bord')}; if (!S.op1 && l < 2) return null;
   // leveren kan nog niet: wijs naar wat er nu wel kan, en als alles al loopt naar buiten
-  if (l === 2 || l === 3) { const q = stapDoel(Begin.stap()); if (q) return q; }
-  if (bouwbaar && S.vl > 1) return {s: 'g', k: bouwbaar, bij: bouwbaar, t: t_('dlBouw', {n: BasisPaneel.bNaam(bouwbaar)}), doe: () => Basis.kies(bouwbaar)}; { const q = S.vl > 1 && Begin.vroeg() ? stapDoel(Begin.stap()) : null; if (q) return q; } const v = G.volgende(), p = v && G.plekVan(v); if (!p) return null; return {s: 'w', k: v, p, t: t_('dlToon', {n: G.naam(v)}), doe: () => S.op1 && S.vl === 1 ? $('bpad').click() : naar(v)};
+  if (l === 2 || l === 3) { const q = stapNu(); if (q) return q; }
+  { const d = S.dz; if (d) { if (Smid.lvl(d.k) > d.l || Werf.pw?.k === d.k) { delete S.dz; } else if (S.vl > 1 && !Werf.pakWaarom(d.k)) return {s: 'ic', k: 'helm', bij: 'schip', t: t_('dlPak', {n: t_('sch_' + d.k).toLowerCase()}), doe: () => Basis.paneel('schip')}; } }
+  if (bouwbaar && S.vl > 1) return {s: 'g', k: bouwbaar, bij: bouwbaar, t: t_('dlBouw', {n: BasisPaneel.bNaam(bouwbaar)}), doe: () => Basis.kies(bouwbaar)}; { const q = S.vl > 1 && Begin.vroeg() ? stapNu() : null; if (q) return q; } const v = G.volgende(), p = v && G.plekVan(v); if (!p) return null; return {s: 'w', k: v, p, t: t_('dlToon', {n: G.naam(v)}), doe: () => S.op1 && S.vl === 1 ? $('bpad').click() : naar(v)};
 }
 return {zet, tik, komt, klaar, raak, raakSteen, tikOp, open, get uit() { return uit; }, doel, get bezig() { return !!m; }, get m() { return m; }, get plek() { return plek; }};
 })();
