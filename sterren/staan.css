@@ -27,7 +27,7 @@
 #sttijd input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-8px;border-radius:50%;background:var(--ink);border:4px solid var(--acc);box-sizing:border-box}
 #sttijd input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--ink);border:4px solid var(--acc);box-sizing:border-box}
 #stkaart{position:absolute;left:14px;right:14px;bottom:calc(var(--b) + var(--r) + 140px);max-width:460px;margin:0 auto;box-sizing:border-box;padding:14px 16px;border-radius:18px;background:var(--ink);color:#0b1f23;font-size:15px;line-height:1.4;max-height:38vh;overflow:auto;-webkit-overflow-scrolling:touch}
-#stkaart>b{display:block;font:800 23px/1.1 var(--kop);margin-bottom:4px}#stkaart p{margin:0 0 6px}#stkaart .kn{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+#stkaart>b{display:block;font:800 23px/1.1 var(--kop);margin-bottom:4px}#stkaart p{margin:0 0 6px}#stkaart .kn{display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:-14px;margin:6px -16px -14px;padding:4px 16px 12px;background:linear-gradient(#eef4ec00,var(--ink) 14px)}
 #stkaart button{min-height:44px;padding:0 16px;border-radius:22px;background:#0b1f231f;font-weight:600}#stkaart .vol{background:#0b1f23;color:var(--ink)}
 #stkaart table{width:100%;border-collapse:collapse;margin:2px 0 8px;font-size:15px}#stkaart th{font-weight:500;text-align:left;padding:3px 0}#stkaart td{font-weight:700;padding:3px 0}
 #stwat{position:absolute;inset:0;overflow:auto;background:#07161a;touch-action:pan-y}#stwat>div{position:relative;max-width:620px;margin:0 auto;padding:calc(var(--t) + 8px) 20px calc(var(--b) + 24px)}
