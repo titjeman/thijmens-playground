@@ -19,7 +19,7 @@ function meet(){const kr=b.D?.kr||0,p=[s.x,s.y+1-.55*kr,s.z],w=k=>{u[k]++;const 
  if(vorig&&hypot(p[0]-vorig[0],p[1]-vorig[1],p[2]-vorig[2])<2.5&&snij(vorig,p).length)w('wand');vorig=p; // het lijf ging door een getekend vlak
  const l=snij([s.x,s.y+1.7,s.z],[s.x,s.y-1.2,s.z]).map(t=>s.y+1.7-2.9*t),top=l.length?max(...l):null;if(!(b.D?.kr>.3)&&top!=null&&top<s.y+1.5&&top>s.y+.4){w('voet');u.diepst=max(u.diepst,top-s.y)}else if(J&&s.op&&s.H(s.x,s.z)<s.H0(s.x,s.z)+.3&&J.HOL.some(q=>q.p.some(p=>hypot(s.x-p[0],s.z-p[1])<12))&&(top==null||top<s.y-.45))w('zweef');
  const c=s.cam.position;if(snij([s.x,s.cy+(b.D?kr>.02?.35:1:1.35),s.z],[c.x,c.y,c.z]).length)w('cam')}
-const pas=(jx=0,jy=0,d=0)=>{s.jx=jx;s.jy=jy;s.druk=!!d;if(d)Blij.druk(s);__stap(N+=1000*DT);meet()},naar_=(x,z,k=1)=>{const w=atan2(x-s.x,z-s.z);pas(sin(s.yaw-w)*k,cos(s.yaw-w)*k)};
+const pas=(jx=0,jy=0,d=0)=>{s.jx=jx;s.jy=jy;s.druk=!!d;if(d)Blij.druk(s);__stap(N+=1000*DT);meet()},naar_=(x,z,k=1)=>{const w=atan2(x-s.x,z-s.z),y=s.yaw+(s.kr||0);pas(sin(y-w)*k,cos(y-w)*k)}/* s.kr: de camera draait achter je terwijl de duim blijft gelden */;
 const zet=(x,y,z)=>{s.x=x;s.z=z;s.y=s.cy=y;s.vy=0;s.wx=s.wz=0;s.op=true;s.hop=s.sp=false;vorig=null;for(let i=0;i<4;i++){s.jx=s.jy=0;__stap(N+=16)}vorig=null};
 const loop=(x,z,t=12)=>{for(let i=0;i<t/DT&&hypot(x-s.x,z-s.z)>.9;i++)naar_(x,z);return hypot(x-s.x,z-s.z)<1.6};
 const buiten=q=>{const [A,B]=q.p,d=hypot(B[0]-A[0],B[1]-A[1]);return[A[0]-(B[0]-A[0])/d*3.5,A[1]-(B[1]-A[1])/d*3.5]};
