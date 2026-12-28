@@ -7,6 +7,8 @@ def ok(n,v,x=''):
  print('ok  ' if v else 'MIS ',n,x,flush=True)
  if not v:F.append(n)
 NLW=re.compile(r"\b(de|het|een|van|niet|ster|sterren|zon|naar|aan|graden|jaar|keer|ook|hij|dit|dat|wat|waar|voor|uit|bij|maar|dan|lichtjaar|aarde|maan|kijk|vanaf|geen|zijn|wordt|deze|ongeveer|onze|heeft|hier|nog|nu|hoog|laag|noord|zuid|oost|geschat|gemeten|berekend|verbeeld|bronnen|weetjes|afstand)\b",re.I)
+SCHUIF="""async()=>{const b=document.querySelector('#sttijd input'),l=[];Staan.st.werk=0;let t=performance.now();for(let i=0;i<40;i++){await new Promise(requestAnimationFrame)}t=performance.now();for(let i=0;i<=300;i++){b.value=i/300*24;b.oninput();await new Promise(requestAnimationFrame);const n=performance.now();l.push(n-t);t=n}l.sort((a,c)=>a-c);return{werk:Math.round(Staan.st.werk),max:Math.round(l.at(-1)),p95:Math.round(l[285]),mid:+l[150].toFixed(1)}}"""
+ROND="""async()=>{const s=Staan.st,i=Staan.ren.info.render;let t=0,c=0;s.wijs=null;s.p_=0;for(let k=0;k<16;k++){s.yaw+=Math.PI/8;await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);t=Math.max(t,i.triangles);c=Math.max(c,i.calls)}return[t,c]}"""
 TIEN=[32349,91262,27989,70890,37279,71683,11767,69673,102098,746]
 try:
  with sync_playwright() as p:
@@ -32,8 +34,11 @@ try:
    for n,h in[('Sirius',32349),('Vega',91262),('Betelgeuze',27989),('Proxima',70890),('Procyon',37279)]:
     g.evaluate("document.getElementById('zoek').click()");g.fill('#q',n);g.wait_for_timeout(250);voor=g.evaluate(OPS);t=time.time();g.locator('#rijen button[data-i]').first.click();g.locator('#sta').click();g.wait_for_function(OP,timeout=60000);t=time.time()-t
     s=g.evaluate("()=>({k:Staan.st.k,w:Staan.st.werk})");ok(f'{n}: in twee tikken op de grond, binnen 5 tellen',s['k']==f's:{h}' and t<5,(s['k'],round(t,1)))
-    g.wait_for_timeout(3000);w=g.evaluate("()=>{const i=Staan.R?.info?.render||{};return[i.triangles,i.calls]}");print('   werk',s['w'],w)
-    schot(g,f'grond-{h}');g.evaluate("__sterren.App.terug()");g.wait_for_timeout(600);ok(f'{n}: opslag van het spel is gelijk gebleven',g.evaluate(OPS)==voor);g.evaluate("__sterren.App.sluit()");g.wait_for_timeout(300)
+    g.wait_for_timeout(3000);schot(g,f'grond-{h}');g.evaluate("document.querySelector('#stkaart [data-weg]')?.click()");w=g.evaluate(ROND);ok(f'{n}: onder 150.000 driehoeken en 120 aanroepen',w[0]<150000 and w[1]<120,w)
+    # vijf keer de hele dag schuiven. Telt alleen als onze eigen code werk had: een drukke computer mag haperen, maar niet twee keer op dezelfde plek
+    if h in(32349,27989):
+     r=[g.evaluate(SCHUIF) for _ in range(5)];ok(f'{n}: vijf keer schuiven, geen beeld boven 100 ms','ZACHT' in os.environ or max(q['max'] for q in r)<=100,[(q['max'],q['p95'],q['werk']) for q in r])
+    g.evaluate("__sterren.App.terug()");g.wait_for_timeout(600);ok(f'{n}: opslag van het spel is gelijk gebleven',g.evaluate(OPS)==voor);g.evaluate("__sterren.App.sluit()");g.wait_for_timeout(300)
   ok('geen fouten',not fout,fout[:3]);b.close()
 finally:srv.kill()
 print('KLAAR, fouten:',len(F),F);sys.exit(1 if F else 0)

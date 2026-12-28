@@ -52,8 +52,8 @@ if (typeof BT === 'undefined') { if (typeof module !== 'undefined' && module.exp
 
 // ---------------------------------------------------------------- teksten
 Object.assign(BT.N, {
-  zsPlek: ['Bij {n}', 'Near {n}'], zsNaam: ['Denkbeeldige planeet', 'Imagined planet'], zsWaar: ['{a} keer de afstand aarde–zon', '{a} times the Earth–Sun distance'], zsDruk: ['verbeeld, zoals thuis', 'imagined, like at home'],
-  zsT: ['Op deze afstand is een planeet even warm als de aarde. {n} is hier {b}. {j}De grond is verbeeld.', 'At this distance a planet is as warm as Earth. {n} looks {b} here. {j}The ground is imagined.'],
+  zsPlek: ['Bij {n}', 'Near {n}'], zsNaam: ['Denkbeeldige planeet', 'Imagined planet'], zsDruk: ['verbeeld, zoals thuis', 'imagined, like at home'],
+  zsT: ['Je staat {a} keer zo ver van {n} als de aarde van de zon. Daar is het even warm als thuis. {n} is hier {b}. {j}De grond is verbeeld.', 'You stand {a} times as far from {n} as Earth is from the Sun. It is as warm there as at home. {n} looks {b} here. {j}The ground is imagined.'],
   zsJaar: ['Eén rondje duurt {j}. ', 'One orbit takes {j}. '], zsB: ['{x} keer zo breed als de zon thuis', '{x} times as wide as our Sun from home'], zsG: ['even breed als de zon thuis', 'as wide as our Sun from home'], zsJ: ['{n} jaar', '{n} years'], zsD: ['{n} dagen', '{n} days'],
   zsZoek: ['Zoek onze zon', 'Find our Sun'], zsThuis: ['Onze zon', 'Our Sun'], zsThuisZ: ['Onze zon (te zwak voor je oog)', 'Our Sun (too faint for your eye)'],
   zsDaar: ['Daar is onze zon', 'There is our Sun'], zsDaarM: ['Helderheid {m}: {h}.', 'Magnitude {m}: {h}.'], zsDaarB: ['Hij staat in {b}.', 'It is in {b}.'], zsDaarL: ['Het licht dat je hier ziet, vertrok {n} jaar geleden. De aarde staat er vlak naast, maar die zie je niet.', 'The light you see here left {n} years ago. Earth is right beside it, but too faint to see.'],
@@ -70,8 +70,8 @@ Object.assign(BT.N, {
 const t_ = BT.t, nl = (x, d = 0) => x.toLocaleString(BT.en ? 'en-GB' : 'nl-NL', {maximumFractionDigits: d}).replace('-', '−'), get2 = x => nl(+x.toPrecision(2), x < .1 ? 3 : x < 1 ? 2 : x < 10 ? 1 : 0), breed = P => { const x = P.breed / .533; return x > .93 && x < 1.07 ? t_('zsG') : t_('zsB', {x: get2(x)}); };
 const jaar = P => P.jaar == null ? '' : P.jaar < 2 ? t_('zsD', {n: nl(+(P.jaar * 365.25).toPrecision(3))}) : t_('zsJ', {n: get2(P.jaar)});
 // de wereld zoals staan.js hem in zijn tabel K heeft staan
-function wereld(k) { const o = ster(k), d = Diepte.ster(o), sc = {...Diepte.sterLand(o).scene}; delete sc.zongr; return {g: 9.81, lucht: 4, ster: o, d, k: 'aards', sc, uur: 17.1, kijk: 0}; }
-function tekst(k) { const o = ster(k), P = planeet(Diepte.ster(o)), n = naam(o), j = jaar(P); return {naam: t_('zsNaam'), plek: t_('zsPlek', {n}), waar: t_('zsWaar', {a: get2(P.au)}), druk: t_('zsDruk'), t: t_('zsT', {n, b: breed(P), j: j && t_('zsJaar', {j})}), foto: 0}; }
+function wereld(k) { const o = ster(k), d = Diepte.ster(o), sc = {...Diepte.sterLand(o).scene}; delete sc.zongr; return {g: 9.81, lucht: 4, ster: o, d, k: 'aards', sc, uur: 17.4, kijk: 0}; }
+function tekst(k) { const o = ster(k), P = planeet(Diepte.ster(o)), n = naam(o), j = jaar(P); return {naam: t_('zsNaam'), plek: t_('zsPlek', {n}), waar: '', druk: t_('zsDruk'), t: t_('zsT', {n, a: get2(P.au), b: breed(P), j: j && t_('zsJaar', {j})}), foto: 0}; }
 const hoeHelder = m => t_(m < 1.5 ? 'zsH0' : m < 3 ? 'zsH1' : m < 5 ? 'zsH2' : m < 6.3 ? 'zsH3' : 'zsH4'), beeldNaam = s => BT.en ? FIGUREN[s]?.[0] || s : BEELDNL[s] || s;
 function overThuis(o) { const h = thuis(o); return [t_('zsDaarM', {m: nl(h.m, 1), h: hoeHelder(h.m)}), h.d < 40 ? t_('zsDaarB', {b: beeldNaam(h.beeld)}) : '', t_('zsDaarL', {n: nl(h.d, h.d < 100 ? 1 : 0)})].filter(Boolean).join(' '); }
 function overSter(q, o) { if (q.vast) return t_('zsVast'); const x = 10 ** ((q.o.m - q.m) / 2.5); return `${t_('zsSter', {d: get2(q.d), l: nl(lj(q.o), lj(q.o) < 100 ? 1 : 0)})} ${x > 1.15 ? t_('zsFel', {x: get2(x)}) : x < .87 ? t_('zsZwak', {x: get2(1 / x)}) : t_('zsGelijk')}`; }

@@ -129,7 +129,7 @@ function botsen(q) {
 }
 
 // ---- sterren: de echte plaatsen, gedraaid naar deze plek en dit moment. Bij een andere ster staan ze waar je ze vandaar ziet (staanster.js)
-const SR = 590, rd = (r, d) => [cos(d * G) * cos(r * G), cos(d * G) * sin(r * G), sin(d * G)], MWP = rd(192.859, 27.128), MWC = rd(266.405, -28.936), MW = .075, STERLICHT = [.3, .34, .3, .3, .34], NACHT = [.3, .26, .26, .3, .26]; // pool en midden van de Melkweg
+const SR = 590, rd = (r, d) => [cos(d * G) * cos(r * G), cos(d * G) * sin(r * G), sin(d * G)], MWP = rd(192.859, 27.128), MWC = rd(266.405, -28.936), MW = .055, STERLICHT = [.42, .34, .3, .3, .34], NACHT = [.3, .26, .26, .3, .26]; // pool en midden van de Melkweg
 const sterNaam = o => SS ? SS.naam(o) : o.naam.replace(/ \(.*/, '');
 // overdag, of onder dichte wolken, is er boven je niets te zien. Een bordje zegt dan waar de zon staat
 const WIND_ = [['noorden', 'north'], ['noordoosten', 'north-east'], ['oosten', 'east'], ['zuidoosten', 'south-east'], ['zuiden', 'south'], ['zuidwesten', 'south-west'], ['westen', 'west'], ['noordwesten', 'north-west']];
@@ -219,7 +219,7 @@ function camera(dt) {
 }
 function hud(vers) {
   const q = s; if (!q || !E.sthud) return; const S0 = q.st, h = S0.zon.hoogte; q.sch = h > 0 && (q.w.lucht || 0) !== 2 && Metingen.schaduw(q); const t = H_.temp(q.k, h, S0.uur, S0.zon.deel), doel = q.sch ? t.schaduw : t.zon; q.temp = q.temp == null || vers && !q.op_ ? doel : q.temp + (doel - q.temp) * .35; q.op_ = 1;
-  const wat = q.w.ster ? 'zsLucht' : q.w.lucht === 2 ? 'sogOveral' : q.k === 'Mars' ? 'sogLucht' : S0.zon.achter ? null : t.nacht ? 'sogNacht' : q.sch ? 'sogSchaduw' : 'sogZon', gw = 100 * q.g / 9.81, tx = `<div><b>${nl(round(q.temp))} °C</b><span>${wat ? t_(wat) : t_('sogVerduisterd', {n: naam(S0.zon.achter)})}</span></div><div><b>${gw < .01 ? '0,0006'.replace(',', BT.en ? '.' : ',') : nl(gw, gw < 10 ? 1 : 0)}%</b><span>${t_('sogGewicht')}</span></div>`; if (q.hudt !== tx) { q.hudt = tx; E.sthud.innerHTML = tx; const w = over(q.k); E.kopb.textContent = w.plek; E.stkop.lastChild.textContent = `${w.naam}, ${w.waar}`; }
+  const wat = q.w.ster ? 'zsLucht' : q.w.lucht === 2 ? 'sogOveral' : q.k === 'Mars' ? 'sogLucht' : S0.zon.achter ? null : t.nacht ? 'sogNacht' : q.sch ? 'sogSchaduw' : 'sogZon', gw = 100 * q.g / 9.81, tx = `<div><b>${nl(round(q.temp))} °C</b><span>${wat ? t_(wat) : t_('sogVerduisterd', {n: naam(S0.zon.achter)})}</span></div><div><b>${gw < .01 ? '0,0006'.replace(',', BT.en ? '.' : ',') : nl(gw, gw < 10 ? 1 : 0)}%</b><span>${t_('sogGewicht')}</span></div>`; if (q.hudt !== tx) { q.hudt = tx; E.sthud.innerHTML = tx; const w = over(q.k); E.kopb.textContent = w.plek; E.stkop.lastChild.textContent = w.waar ? `${w.naam}, ${w.waar}` : w.naam; }
 }
 
 // ---------------------------------------------------------------- namen en aantikken
