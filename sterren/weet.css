@@ -28,3 +28,16 @@
 #bplan .pf:has(.bbol){background:radial-gradient(1px 1px at 12% 22%,#fff,#0000),radial-gradient(1.5px 1.5px at 31% 9%,#fffc,#0000),radial-gradient(1px 1px at 46% 38%,#fffb,#0000),radial-gradient(1.5px 1.5px at 8% 61%,#fff9,#0000),radial-gradient(1px 1px at 88% 52%,#fff9,#0000),radial-gradient(1px 1px at 24% 47%,#fff8,#0000),#04060a}
 /* laadscherm */
 #ldweet:empty{display:none}#ldweet{margin:6px 0 0;max-width:34em}#ldweet b{display:block;font-size:20px;line-height:1.3;font-weight:600}#ldweet span{display:flex;align-items:center;flex-wrap:wrap;gap:0 7px;margin-top:9px;font-size:17px}#ldweet svg{color:#ffd27a}#ldweet em{font:800 28px/1 var(--kop);color:#ffd27a}#ldtip{font-size:16px!important;color:#c4d6d4}
+/* ---- de kaart van een wereld (app.js wereldKaart, diepte.js planeet) */
+#info.wereld #beeld{height:min(36vh,310px)}#info.wereld #onderschrift small{font-size:14px;line-height:1.3}
+#info.wereld #tekst{padding-top:14px}#info.wereld h2{font-size:46px;line-height:.95}#info.wereld .ty{margin:2px 0 12px}
+.wdoe{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.wdoe button{min-height:56px;padding:0 10px;font-size:17px;font-weight:600;line-height:1.15;text-align:center}
+#info dl.zes{gap:1px;padding:0;margin:18px 0;border:0;border-radius:18px;overflow:hidden;background:#ffffff1c}.zes div{background:var(--vlak);padding:12px 14px}#info .zes dd{font:800 25px/1.05 var(--kop);font-variant-numeric:tabular-nums}.zes dt{margin-top:4px;line-height:1.3}
+.kijkz{margin:26px 0 8px}.kijkz h3{font-size:31px}#info .kijkz dl{margin:10px 0 4px;padding:12px 0;border:0}.kijkz .doe{margin:16px 0}
+.dl{border-top:1px solid #ffffff1f}#diep .dl:last-child{border-bottom:1px solid #ffffff1f;margin-bottom:28px}.dl summary{display:grid;grid-template-columns:1fr 24px;align-items:center;gap:2px 12px;min-height:68px;padding:12px 20px;cursor:pointer;list-style:none}.dl summary::-webkit-details-marker{display:none}.dl summary b{font:800 27px/1 var(--kop)}.dl summary span{grid-column:1;font-size:15px;color:var(--zacht);line-height:1.3}
+.dl summary::after{content:"";grid-column:2;grid-row:1/3;width:10px;height:10px;margin:-6px auto 0;border:solid var(--acc);border-width:0 2.500px 2.500px 0;transform:rotate(45deg);transition:transform .2s}.dl[open] summary::after{transform:rotate(-135deg);margin-top:6px}.dl .d{background:none;padding:18px 20px 26px}.dl .d+.d,.dl .land+.d{border-top:1px solid #ffffff12}
+/* de rij Werelden onder de hemel */
+#werelden{display:flex;gap:4px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}#werelden[hidden]{display:none}#werelden::-webkit-scrollbar{display:none}#werelden button{flex:none;display:grid;justify-items:center;gap:4px;width:74px;padding:6px 0;font-size:14px;line-height:1.1}#werelden img{width:44px;height:44px;object-fit:contain}#werelden b{font-weight:600;text-shadow:0 1px 4px #000}
+@media(orientation:landscape) and (max-height:560px){#info.wereld #beeld{height:100%}#info.wereld h2{font-size:38px}#info.wereld dl.zes{grid-template-columns:repeat(3,minmax(0,1fr))}#info.wereld #tekst{padding-top:10px}.wdoe button{min-height:50px}}
+/* beginscherm: Ontdek en Speel zijn de deuren, de rest is een regel eronder */
+.deur2 #metcam b{font-weight:inherit}
