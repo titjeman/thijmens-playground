@@ -205,7 +205,7 @@ const leer = lijst => { const wil = new Set(Object.keys(alle()).filter(k => !boe
 // vier beurten: een plek die op je wacht, een klus die gereedschap geeft, weer een plek, en de volgende toon (die wijst je vluchtplan ook al aan). toon = de wereld van die toon, of niets. Uit: {p: wereld, plek of klus: 1}
 function raad(toon, lijst) { if (!(+Smid.s.vl > 3)) return null; const u = beurt() % 4; if (toon && u === 3) return null; const a = () => { const p = wacht(lijst); return p && {p, plek: 1}; }, b = () => { const p = leer(lijst); return p && {p, klus: 1}; }; return u === 1 ? b() || a() : a() || b(); }
 // voor plekopen2.js
-const hulp = {plek, gat, rand, steen, kristal, deur, na, ms, mt, licht, steentje, zet_, gaatOpen, erin, ijsId, stand};
+const hulp = {zetT: q => { T = q; }, plek, gat, rand, steen, kristal, deur, na, ms, mt, licht, steentje, zet_, gaatOpen, erin, ijsId, stand};
 return {W, van, alle, voor, tik, knop, naam, doe, boek, plek, zet: zet_, wacht, leer, raad, klaarVoor, rustDag, dag: vandaag, hulp};
 })();
 window.Plekopen = Plekopen;
