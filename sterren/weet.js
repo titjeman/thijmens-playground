@@ -1,7 +1,7 @@
 // Weet: alles wat je over een bestemming wilt weten voor je vertrekt. Teksten staan in weettekst.js, hier staan het rekenwerk en de kaarten.
 // Van elke bestemming komt altijd iets terug: een echte wereld heeft een eigen verhaal, een ster wordt uit zijn metingen opgebouwd.
 Object.assign(BT.N, {
-  wtSprong: ['hoog spring je', 'high you can jump'], wtLicht: ['doet licht erover', 'for light to get here'], wtJr: ['jaar', 'years'], wtMeer: ['Meer', 'More'], wtAlles: ['Alles over {n}', 'All about {n}'], wtNl: ['', 'in Dutch'],
+  wtSprong: ['hoog spring je', 'high you can jump'], wtLicht: ['doet licht erover', 'for light to get here'], wtJr: ['jaar', 'years'], wtMeer: ['Meer', 'More'], wtAlles: ['Alles over {n}', 'All about {n}'], wtNl: ['', 'in Dutch'], wtBekijk: ['Bekijk', 'Look'], wtBekijkL: ['Bekijk deze wereld', 'Look at this world'],
   wt_zien: ['Zien', 'See'], wt_buit: ['Buit', 'Loot'], wt_wie: ['Wie', 'Who'], wt_jij: ['Jij', 'You'], wt_bol: ['Bol', 'Globe'], wt_gevaar: ['Gevaar', 'Danger'],
   wtk_zien: ['Wat zie je hier', 'What you see here'], wtk_buit: ['Wat haal je hier', 'What you find here'], wtk_wie: ['Wie was hier al', 'Who came before you'], wtk_langs: ['Ontdekt en bezocht', 'Found and visited'], wtk_kijk: ['Alleen van ver gezien', 'Only seen from afar'], wtk_gebeurd: ['Wat er gebeurde', 'What happened'], wt_langs: ['Bezoek', 'Visits'], wt_kijk: ['Gezien', 'Seen'], wt_gebeurd: ['Verhaal', 'Story'],
   wtNooitB: ['Hier is nog nooit een sonde geweest.', 'No probe has ever been here.'], wtk_jij: ['Wat jij hier deed', 'What you did here'], wtk_bol: ['Van een afstand', 'From a distance'], wtk_gevaar: ['Waar je op let', 'What to watch for'],
@@ -34,7 +34,7 @@ function km(p) {
 }
 // een groot aantal jaren: het woord jaar gaat naar de uitleg, zodat het getal past
 const inJaren = (j, k) => j >= 1e4 ? {w: j >= 1e9 ? getal(j / 1e9, 'wuMljd') : j >= 1e6 ? getal(j / 1e6, 'wuMln') : nl(rond2(j)), l: `${t_('wtJr')} ${t_(k)}`} : {w: jaren(j), l: t_(k)}, inLicht = p => { const s = km(p) / C; return {i: 'licht', ...(s < 3.2e7 ? {w: duur(s), l: t_('wtLicht')} : inJaren(s / 3.15576e7, 'wtLicht'))}; };
-const sprong = g => .45 * 9.81 / g, hoog = g => { const h = sprong(g); return h < 1 ? round(h * 100) + ' cm' : nl(h, h < 10 ? 1 : 0) + ' m'; };
+const hoog = Feit.hoog;
 const kleur = T => T < 4000 ? 'rood' : T < 5300 ? 'oranje' : T < 6200 ? 'geel' : T < 8500 ? 'wit' : 'blauw', K = k => t_('wsc_' + k);
 const keer = x => nl(rond2(x), x < 10 ? 1 : 0) + '×', graden = T => nl(round((T - 273) / 100) * 100) + '°';
 // ---- een ster: alles uit de metingen
@@ -49,9 +49,11 @@ function ster(p) {
   return {k: `${k} ${t_('wsk_' + soort)}`.replace(/^./, c => c.toUpperCase()), z, f: f.slice(0, 6), s: t_('wsS', {k}), v: t_('wsV'), r: null, x: o.lj ? t_('wtVoy', {n: jaren(km(p) / 61000 / 8766)}) : '', ster: q};
 }
 const bron_ = p => p.gas ? WEET_W[p.gas] : p.alarm ? WEET_A[p.alarm.i] : WEET_W[p.wereld] || WEET_W[p.bron];
+// dag en temperatuur van een echte wereld komen uit werelden.js, dezelfde bron als de planeetkaart
+const getalVan = (p, q) => { const b = !p.alarm && (p.gas || p.wereld || p.bron), f = b && WERELD[b] && ['dag', 'warm', 'koud'].includes(q[0]) && Feit[q[0]]; return f ? f(b) : q[1 + TL()]; };
 function van(p) {
   const w = bron_(p); if (!w) return ster(p); const a = p.alarm ? WEET_AS : w;
-  const f = w.f.map(q => q === 'S' ? {i: 'sprong', w: hoog(p.g || WERELD[p.wereld]?.g || 9.81), l: t_('wtSprong')} : q === 'L' ? inLicht(p) : {i: q[0], w: q[1 + TL()], l: q[3 + TL()]});
+  const f = w.f.map(q => q === 'S' ? {i: 'sprong', w: hoog(WERELD[p.wereld || p.bron]?.g || p.g || 9.81), l: t_('wtSprong')} : q === 'L' ? inLicht(p) : {i: q[0], w: getalVan(p, q), l: q[3 + TL()]});
   return {k: L(w.k), z: L(w.z), f, s: L(a.s), v: L(a.v), r: w.r?.map(q => [q[0], q[1 + TL()]]), x: L(w.x)};
 }
 const naam = p => { const w = bron_(p), n = BT.en && w?.n || p.naam; return n.replace(/ \(.*/, '').replace(/^(Planetoïde|Dwergplaneet|Komeet) /, ''); };
@@ -85,11 +87,11 @@ function jij(p) {
   const T = [[q.n, 'wtTocht'], [q.l ? tijd(q.l) : '–', 'wtLang'], [q.d != null ? nl(max(1, round(q.d))) + ' m' : '–', 'wtDicht'], [`${af}/${v.l.length}`, 'wtVond']];
   return `<div class="wt">${T.map(([a, k]) => `<div><b>${a}</b><small>${t_(k)}</small></div>`).join('')}</div>${nog.length ? `<h4>${t_('wtNogV')}</h4><ul class="wn">${nog.map(a => `<li>${a[0] === 'bk_min' ? steen(a[3]) : a[0] === 'bk_nest' ? t_('relNog') : a[0] === 'bk_plek' && BT.en ? t_('tp_' + Tocht.sleutel(p)) : a[2]}</li>`).filter((a, i, l) => l.indexOf(a) === i).join('')}</ul>` : ''}`;
 }
-const infoId = p => p.gas ? 'p:' + p.gas : p.wereld ? (obj('p:' + p.wereld) ? 'p:' : 'm:') + p.wereld : p.hip ? 's:' + p.hip : '';
+const infoId = p => p.gas ? 'p:' + p.gas : p.wereld ? (obj('p:' + p.wereld) ? 'p:' : 'm:') + p.wereld : WERELD[p.bron] ? 'm:' + p.bron : p.hip ? 's:' + p.hip : '';
 const ruimteBol = p => { const w = p.gas || p.wereld; return MET_TEX[w] ? `<div class="wbol ${w}" data-tex="tex/${MET_TEX[w]}.jpg">${w === 'Saturn' ? '<s></s>' : ''}<i></i>${w === 'Saturn' ? '<s class="voor"></s>' : ''}</div>` : BRONBEELD.has(p.bron) ? `<div class="wfoto" style="background-image:url(plan/b-${p.bron}.webp)"></div>` : p.o?.c ? `<div class="wster" style="--c:rgb(${p.o.c})"></div>` : ''; };
 function bol(p, w) {
   const W_ = WERELD[p.gas || p.wereld], f = W_ && W_.straal / 6371, m = f ? f >= 1 ? t_('wtBreed', {n: nl(f, 1)}) : t_('wtSmal', {n: nl(1 / f, 1)}) : w.ster?.R ? t_('wtSterG', {n: nl(rond2(w.ster.R), w.ster.R < 10 ? 1 : 0)}) : '', id = infoId(p);
-  return `${ruimteBol(p)}${m ? `<p>${m}</p>` : ''}${w.x ? `<p>${w.x}</p>` : ''}${id && obj(id) ? `<button class="walles" data-hm="info:${esc(id)}">${t_('wtAlles', {n: esc(naam(p))})}${BT.en ? ` <small>${t_('wtNl')}</small>` : ''}</button>` : ''}`;
+  return `${ruimteBol(p)}${m ? `<p>${m}</p>` : ''}${w.x ? `<p>${w.x}</p>` : ''}${id && obj(id) ? `<button class="walles" data-hm="info:${esc(id)}">${t_('wtAlles', {n: esc(naam(p))})}${BT.en && p.hip ? ` <small>${t_('wtNl')}</small>` : ''}</button>` : ''}`;
 }
 // o.uniek en o.gevaar maakt plan.js, want daar staan de regels over je pak
 function kaarten(p, b, o) {
@@ -105,6 +107,6 @@ const spring = (e, i) => { const q = e.querySelector('.wks'); q?.scrollTo({left:
 function bij(s, goed) { try { const k = Uitrusting.sleutel(s.p), q0 = Smid.s.wr, A = q0 && typeof q0 === 'object' && !Array.isArray(q0) ? q0 : (Smid.s.wr = {}), oud = log(s.p).n, q = A[k] = A[k] && typeof A[k] === 'object' ? A[k] : {n: max(0, oud - 1)}, m = s.ex?.jager ? s.ex.dichtst : null; q.n = (+q.n || 0) + 1; if (goed) q.l = max(+q.l || 0, round(s.duurt || 0)); if (Number.isFinite(m) && m < 200 && (s.ex.ontk || s.ex.gejaagd > 0)) q.d = q.d == null ? round(m) : min(q.d, round(m)); Smid.bewaar(); } catch (e) { console.warn('weet', e); } }
 // ---- voor het laadscherm: waar ga je heen, en één ding om te onthouden
 let beurt = 0; const laad = p => { const w = van(p), q = w.f[beurt++ % w.f.length]; return `<b>${w.z}</b><span>${teken(q.i, 22)}<em>${q.w}</em> ${q.l}</span>`; };
-return {van, naam, steen, km, soort, insigne, strook, kaarten, voor, luister, spring, bij, laad, log, BRONBEELD};
+return {infoId, van, naam, steen, km, soort, insigne, strook, kaarten, voor, luister, spring, bij, laad, log, BRONBEELD};
 })();
 window.Weet = Weet;
