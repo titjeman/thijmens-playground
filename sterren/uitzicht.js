@@ -22,12 +22,14 @@ const ZONB = {Moon: 1, Mercury: 2.6, Venus: 1.4, Mars: .66, Io: .19, Europa: .19
 const DUBBEL = {71683: ['Alpha Centauri B', 0xffc98a], 71681: ['Alpha Centauri A', 0xfff0d0], 32349: ['Sirius B', 0xdfe8ff], 36850: ['Castor B', 0xe8eeff], 24608: ['Capella B', 0xffedc0], 14576: ['Algol B', 0xffc890], 65378: ['Mizar B', 0xeef2ff], 95947: ['Albireo B', 0x9fc0ff], 65474: ['Spica B', 0xb8d0ff], 60718: ['Acrux B', 0xb8d0ff], 80763: ['Antares B', 0xc8dcff], 24436: ['Rigel B', 0xc8dcff], 37279: ['Procyon B', 0xe8eeff]};
 const GAS = [[[.72, .55, .36], [.9, .8, .62], [.5, .27, .16]], [[.22, .42, .62], [.55, .74, .86], [.12, .25, .46]], [[.62, .5, .66], [.85, .76, .82], [.36, .25, .42]], [[.5, .6, .42], [.82, .84, .62], [.28, .38, .27]], [[.75, .38, .26], [.93, .66, .44], [.4, .14, .12]]];
 const KAAL = [[[.5, .47, .44], [.24, .22, .21], [.6, .56, .5]], [[.62, .68, .72], [.32, .42, .5], [.85, .88, .9]], [[.52, .33, .22], [.25, .15, .11], [.7, .5, .34]]];
+// rijke werelden met een eigen palet krijgen een bol die daarbij past: terracotta met roomkleurige banden, en een mosgroene maan
+const EIGENKL = {24608: [[.8, .44, .21], [.96, .76, .48], [.42, .2, .1]], 71683: [[.5, .58, .42], [.19, .27, .21], [.74, .74, .55]]};
 // licht, omvang en jaar bij een ster. De planeet staat waar het zo warm is als de meter zegt
 function ster(p) {
   const o = p.o || p.ster, d = o && Diepte.ster(o); if (!d?.T || !d.L) return null; const [w, s] = Metingen.van(p), Tp = 273 + (w + s) / 2, a = sqrt(d.L) * (288 / Tp) ** 2, M = d.M || max(.3, min(40, d.T > 9000 || d.R < 4 ? d.L ** .29 : 1.8)); return {o, d, a, jaar: sqrt(a ** 3 / M), breed: d.R / a};
 }
 function omgeving(p) {
-  const k = p.wereld || p.bron; if (B[k]) return B[k]; if (!p.hip) return []; const h = p.hip, g = GAS[h % 5], m = KAAL[h % 3], m2 = KAAL[(h + 1) % 3], l = [];
+  const k = p.wereld || p.bron; if (B[k]) return B[k]; if (!p.hip) return []; const h = p.hip, g = EIGENKL[h] || GAS[h % 5], m = EIGENKL[h] || KAAL[h % 3], m2 = KAAL[(h + 1) % 3], l = [];
   if (DUBBEL[h]) l.push({n: DUBBEL[h][0], punt: DUBBEL[h][1], breed: .5, a: -23, h: 12.5, dubbel: 1});
   switch (h % 4) {
     case 0: l.push({n: t_('zGas'), soort: 1, kl: g, breed: 17, a: -32, h: 9.5, ring: .34, gas: 1}); break;
