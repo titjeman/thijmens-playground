@@ -5,7 +5,7 @@
 //  - index.html komt eerst van het netwerk. Daar staan de versienummers in, dus een nieuwe versie is er bij de eerstvolgende start.
 //  - Elke versie heeft een eigen vak. Een bestand met ?v=70 komt alleen uit vak 70, nooit uit een ander: oud en nieuw raken niet gemengd.
 //  - Een nieuwe service worker neemt het pas over als alles binnen is en index.html hetzelfde nummer heeft.
-const K='sterren-70',
+const K='sterren-71',
 // nodig zonder bereik, maar niet als tag in index.html
 B=['plan/opening.webp','plan/dieren.webp','three.module.min.js','letter/is400.woff2','letter/is500.woff2','letter/is600.woff2','letter/ss600.woff2','letter/ss800.woff2'],
 // plaatjes: worden aangevuld als er even niet gespeeld wordt (app.js vraagt erom)
@@ -20,7 +20,7 @@ async function samen(l,n,f){l=[...l];await Promise.all(Array.from({length:n},asy
 
 addEventListener('install',e=>{skipWaiting();e.waitUntil((async()=>{
  const c=await vak(N),vers=async()=>{const r=await fetch(vol('index.html'),{cache:'no-cache'});if(r.status!==200)throw Error('index '+r.status);const t=await r.clone().text();if(nrVan(t)!==N)throw Error(`index.html is versie ${nrVan(t)}, deze is ${N}`);return[r,t]};
- const[i,t]=await vers(),L=[...new Set([...[...t.matchAll(/(?:src|href)="([\w.\/-]+\?v=\d+)"/g)].map(q=>q[1]),...B])];await samen(L,8,u=>haal(c,u));
+ const[i,t]=await vers(),L=[...new Set([...[...t.matchAll(/(?:src|href)="([\w.\/-]+\?v=\d+)"/g)].map(q=>q[1]),`staan.css?v=${N}`,...B])];await samen(L,8,u=>haal(c,u));
  // GitHub laat ?v= weg in zijn eigen tussenopslag: vlak na een publicatie kan daar nog een oud bestand uit komen. Alles van één publicatie heeft daar dezelfde datum,
  // dus wat ouder is dan index.html halen we opnieuw. Blijft het oud, dan bewaren we het niet en proberen we het bij een volgende start weer
  if(i.headers.get('server')==='GitHub.com'){const dag=r=>Date.parse(r?.headers.get('last-modified'))||0,oude=async()=>{const o=[];for(const u of L)if(dag(await c.match(vol(u),UIT))<dag(i)-6e4){o.push(u);await c.delete(vol(u))}return o};

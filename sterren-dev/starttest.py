@@ -122,12 +122,13 @@ try:
    kaarten(g);dicht(g);g.wait_for_timeout(450);q=g.evaluate("(()=>{const s=Begin.stap();return[bdoel.innerText,s&&s.d,s&&Begin.klopt(s)]})()");gezien.append(q[0])
    if q[1] and not q[2]: fout.append(q)
    if not q[1]: ok('loopt alles, dan wijst de balk naar een tocht','toon' in q[0],q[0]);break
+   if q[1]=='tocht': ok('ligt het buiten, dan noemt de balk wat en waar',q[0].startswith('Haal '),q[0]);break
    g.locator('#bdoel').tap();g.wait_for_timeout(700)
    if i==1: sh(g,'d1_balk')
    e=g.locator('#bdok [data-wf]:not(:disabled),#bdok [data-lev]:not(:disabled)') if q[1] in('bouw','lever') else g.locator('#bdok .rc [data-rec]:not(:disabled)')
    if q[1] in('bouw','lever','maak') and e.count(): e.first.scroll_into_view_if_needed();e.first.tap();g.wait_for_timeout(400)
    if q[1]=='plant' and g.evaluate("Basis.gekozen==='kas'"): rust(g);[tik(g,z) for z in g.evaluate("[0,1,2].map(i=>Basis.bedPunt(i).slice(0,2))")];g.wait_for_timeout(300)
-  ok('elke stap op de balk kan meteen',not fout,str(fout));ok('de balk brengt je echt verder',len(set(gezien))>3,' > '.join(gezien));sh(g,'d2_na');c.close()
+  ok('elke stap op de balk kan meteen',not fout,str(fout));ok('de balk brengt je echt verder',len(set(gezien))>3 or gezien[-1].startswith('Haal '),' > '.join(gezien));sh(g,'d2_na');c.close()
 
   # ---- 4. oude opslag: niets minder dan voorheen
   c,g=nieuw(OUD);g.wait_for_function(BASIS);g.wait_for_timeout(1500);g.evaluate("SignaalBasis.bezig&&SignaalBasis.klaar()");g.wait_for_timeout(900);kaarten(g)
