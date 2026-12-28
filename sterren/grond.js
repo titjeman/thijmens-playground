@@ -14,49 +14,51 @@ function ruis(f, zaad) {
   const g = new Float32Array(f * f); for (let i = 0; i < f * f; i++) g[i] = hs(i % f + zaad * 7.3, floor(i / f) + zaad * 3.1);
   const o = new Float32Array(N * N); for (let y = 0; y < N; y++) { const v = y * f / N, j = v | 0, w = gl(v - j), a = j * f, b = ((j + 1) % f) * f; for (let x = 0; x < N; x++) { const u = x * f / N, i = u | 0, k = gl(u - i), i2 = (i + 1) % f, p = g[a + i] + (g[a + i2] - g[a + i]) * k, q = g[b + i] + (g[b + i2] - g[b + i]) * k; o[y * N + x] = p + (q - p) * w; } } return o;
 }
-function wolk(f, n, zaad, af = .5) { const o = new Float32Array(N * N); let a = 1, t = 0; for (let i = 0; i < n && f <= N; i++) { const r = ruis(f, zaad + i); for (let k = 0; k < o.length; k++) o[k] += r[k] * a; t += a; a *= af; f *= 2; } for (let k = 0; k < o.length; k++) o[k] /= t; return o; }
+function* wolk(f, n, zaad, af = .5) { const o = new Float32Array(N * N); let a = 1, t = 0; for (let i = 0; i < n && f <= N; i++) { const r = ruis(f, zaad + i); for (let k = 0; k < o.length; k++) o[k] += r[k] * a; yield; t += a; a *= af; f *= 2; } for (let k = 0; k < o.length; k++) o[k] /= t; return o; }
 // cellen: afstand tot de rand tussen twee cellen, en een vast getal per cel. Een beetje verbogen met ruis b.
-function cellen(f, zaad, b, sterk = 0) {
+function* cellen(f, zaad, b, sterk = 0) {
   const px = new Float32Array(f * f), pz = new Float32Array(f * f); for (let i = 0; i < f * f; i++) { px[i] = hs(i + zaad, 1.7); pz[i] = hs(i + zaad, 9.2); }
   const rand = new Float32Array(N * N), id = new Float32Array(N * N);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const n = y * N + x, w = b ? (b[n] - .5) * sterk : 0, u = x * f / N + w, v = y * f / N + (b ? (b[(n * 7 + 991) % b.length] * 0 + b[((y + 131) % N) * N + x] - .5) * sterk : 0), i = floor(u), j = floor(v); let a = 9, c = 9, q = 0;
+  for (let y = 0; y < N; y++) { if (y % 32 === 31) yield; for (let x = 0; x < N; x++) { const n = y * N + x, w = b ? (b[n] - .5) * sterk : 0, u = x * f / N + w, v = y * f / N + (b ? (b[(n * 7 + 991) % b.length] * 0 + b[((y + 131) % N) * N + x] - .5) * sterk : 0), i = floor(u), j = floor(v); let a = 9, c = 9, q = 0;
     for (let dj = -1; dj < 2; dj++) for (let di = -1; di < 2; di++) { const k = ((j + dj + f * 2) % f) * f + (i + di + f * 2) % f, dx = i + di + px[k] - u, dz = j + dj + pz[k] - v, d = dx * dx + dz * dz; if (d < a) { c = a; a = d; q = k; } else if (d < c) c = d; }
-    rand[n] = sqrt(c) - sqrt(a); id[n] = hs(q, zaad); }
+    rand[n] = sqrt(c) - sqrt(a); id[n] = hs(q, zaad); } }
   return {rand, id};
 }
 // rondjes (kraters, stenen) die over de rand doorlopen
-function rondjes(o, n, r1, r2, zaad, f) { for (let k = 0; k < n; k++) { const cx = hs(k, zaad) * N, cy = hs(k, zaad + 5) * N, r = r1 + (r2 - r1) * hs(k, zaad + 9) ** 3, R = r * 1.5 | 0; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = hypot(x, y) / r; if (d < 1.5) { const i = ((cy + y + N) % N | 0) * N + ((cx + x + N) % N | 0); o[i] = f(o[i], d, hs(k, zaad + 2), r); } } } }
+function* rondjes(o, n, r1, r2, zaad, f) { for (let k = 0; k < n; k++) { if (k % 40 === 39) yield; const cx = hs(k, zaad) * N, cy = hs(k, zaad + 5) * N, r = r1 + (r2 - r1) * hs(k, zaad + 9) ** 3, R = r * 1.5 | 0; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = hypot(x, y) / r; if (d < 1.5) { const i = ((cy + y + N) % N | 0) * N + ((cx + x + N) % N | 0); o[i] = f(o[i], d, hs(k, zaad + 2), r); } } } }
 const kuil = (diep = 1) => (h, d, q, r) => h + diep * r * .004 * (d < 1 ? -1 + 1.45 * d * d : .45 * exp(-(d - 1) * 7));
 const steen = (hoog = 1) => (h, d, q, r) => d < 1 ? max(h, h * .4 + hoog * r * .011 * sqrt(1 - d * d) * (.6 + q * .6) + .25) : h;
 
 const SOORT = {
   // stof vol inslagen, met losse steentjes
-  regoliet() { const h = wolk(6, 6, 3), f = wolk(64, 3, 8); for (let i = 0; i < h.length; i++) h[i] = h[i] * .6 + f[i] * .13; rondjes(h, 150, 5, 46, 4, kuil(1)); rondjes(h, 520, 1.6, 6, 7, kuil(1.6)); rondjes(h, 260, 1.2, 5, 12, steen(1.5)); return h; },
+  *regoliet() { const h = yield* wolk(6, 6, 3), f = yield* wolk(64, 3, 8); for (let i = 0; i < h.length; i++) h[i] = h[i] * .6 + f[i] * .13; yield* rondjes(h, 150, 5, 46, 4, kuil(1)); yield* rondjes(h, 520, 1.6, 6, 7, kuil(1.6)); yield* rondjes(h, 260, 1.2, 5, 12, steen(1.5)); return h; },
   // puin zonder stof: alles is steen
-  puin() { const h = wolk(8, 5, 31); for (let i = 0; i < h.length; i++) h[i] *= .45; rondjes(h, 900, 2, 9, 33, steen(1.2)); rondjes(h, 260, 6, 30, 35, steen(.8)); rondjes(h, 1500, 1, 3, 37, steen(2)); return h; },
+  *puin() { const h = yield* wolk(8, 5, 31); for (let i = 0; i < h.length; i++) h[i] *= .45; yield* rondjes(h, 900, 2, 9, 33, steen(1.2)); yield* rondjes(h, 260, 6, 30, 35, steen(.8)); yield* rondjes(h, 1500, 1, 3, 37, steen(2)); return h; },
   // gesteente: lagen en scherpe breuken
-  rots() { const w = wolk(4, 5, 41), f = wolk(32, 4, 47), c = cellen(7, 43, w, 1.6), d = cellen(19, 44, w, 1.4), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .3 * w[i] + .28 * c.id[i] + .13 * d.id[i] + .22 * f[i] - .35 * exp(-c.rand[i] * 26) - .16 * exp(-d.rand[i] * 18); return h; },
+  *rots() { const w = yield* wolk(4, 5, 41), f = yield* wolk(32, 4, 47), c = yield* cellen(7, 43, w, 1.6), d = yield* cellen(19, 44, w, 1.4), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .3 * w[i] + .28 * c.id[i] + .13 * d.id[i] + .22 * f[i] - .35 * exp(-c.rand[i] * 26) - .16 * exp(-d.rand[i] * 18); return h; },
   // windribbels: flauwe loefzijde, steile lijzijde, met korrels
-  zand() { const w = wolk(3, 4, 51), f = wolk(128, 2, 55), m = wolk(3, 2, 57), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = y / N * 26 + (w[i] - .5) * 9 + sin(x / N * 2 * PI) * .5, s = p - floor(p); h[i] = (s < .72 ? gl(s / .72) : 1 - gl((s - .72) / .28)) * (.05 + .5 * stap(.46, .64, m[i])) + f[i] * .16 + w[i] * .34; } rondjes(h, 90, 1.2, 5, 58, steen(1.6)); return h; },
+  *zand() { const w = yield* wolk(3, 4, 51), f = yield* wolk(128, 2, 55), m = yield* wolk(3, 2, 57), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = y / N * 26 + (w[i] - .5) * 9 + sin(x / N * 2 * PI) * .5, s = p - floor(p); h[i] = (s < .72 ? gl(s / .72) : 1 - gl((s - .72) / .28)) * (.05 + .5 * stap(.46, .64, m[i])) + f[i] * .16 + w[i] * .34; } yield* rondjes(h, 90, 1.2, 5, 58, steen(1.6)); return h; },
   // platte platen gestolde lava met donkere voegen
-  platen() { const w = wolk(5, 5, 61), f = wolk(48, 4, 65), c = cellen(6, 63, w, 1.1), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .5 + .22 * c.id[i] + .1 * f[i] + .06 * w[i] - .5 * exp(-c.rand[i] * 20); rondjes(h, 160, 1.2, 5, 66, steen(1.2)); return h; },
+  *platen() { const w = yield* wolk(5, 5, 61), f = yield* wolk(48, 4, 65), c = yield* cellen(6, 63, w, 1.1), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .5 + .22 * c.id[i] + .1 * f[i] + .06 * w[i] - .5 * exp(-c.rand[i] * 20); yield* rondjes(h, 160, 1.2, 5, 66, steen(1.2)); return h; },
   // zwavel: zachte korsten over elkaar, met putjes
-  zwavel() { const w = wolk(4, 5, 71), f = wolk(40, 4, 75), c = cellen(9, 73, w, 2.2), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) { const t = w[i] * 5, r = t - floor(t); h[i] = .18 * (floor(t) + stap(.55, 1, r)) * .5 + .2 * f[i] + .16 * c.id[i] - .16 * exp(-c.rand[i] * 12); } rondjes(h, 230, 2, 8, 77, kuil(2)); return h; },
+  *zwavel() { const w = yield* wolk(4, 5, 71), f = yield* wolk(40, 4, 75), c = yield* cellen(9, 73, w, 2.2), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) { const t = w[i] * 5, r = t - floor(t); h[i] = .18 * (floor(t) + stap(.55, 1, r)) * .5 + .2 * f[i] + .16 * c.id[i] - .16 * exp(-c.rand[i] * 12); } yield* rondjes(h, 230, 2, 8, 77, kuil(2)); return h; },
   // lavakorst: touwen en scherpe schollen
-  korst() { const w = wolk(4, 5, 81), c = cellen(8, 83, w, 1.5), f = wolk(32, 4, 87), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; h[i] = .32 * c.id[i] + .3 * (.5 + .5 * sin((w[i] * 15 + c.id[i] * 20) * 2 * PI * .5)) * stap(.1, .4, c.rand[i]) + .25 * f[i] - .5 * exp(-c.rand[i] * 14); } return h; },
+  *korst() { const w = yield* wolk(4, 5, 81), c = yield* cellen(8, 83, w, 1.5), f = yield* wolk(32, 4, 87), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; h[i] = .32 * c.id[i] + .3 * (.5 + .5 * sin((w[i] * 15 + c.id[i] * 20) * 2 * PI * .5)) * stap(.1, .4, c.rand[i]) + .25 * f[i] - .5 * exp(-c.rand[i] * 14); } return h; },
   // ijs: glad, met lange kruisende barsten en vage vlekken
-  ijs() { const w = wolk(4, 5, 91), f = wolk(24, 5, 95), a = cellen(3, 93, w, 1.2), c = cellen(8, 96, w, 1.3), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .62 + .16 * w[i] + .14 * f[i] + .05 * a.id[i] - .5 * exp(-a.rand[i] * 60) + .12 * exp(-(((a.rand[i] - .07) / .03) ** 2)) - .2 * exp(-c.rand[i] * 42) * stap(.45, .62, w[i]); return h; },
+  *ijs() { const w = yield* wolk(4, 5, 91), f = yield* wolk(24, 5, 95), a = yield* cellen(3, 93, w, 1.2), c = yield* cellen(8, 96, w, 1.3), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .62 + .16 * w[i] + .14 * f[i] + .05 * a.id[i] - .5 * exp(-a.rand[i] * 60) + .12 * exp(-(((a.rand[i] - .07) / .03) ** 2)) - .2 * exp(-c.rand[i] * 42) * stap(.45, .62, w[i]); return h; },
   // gegroefd ijs: evenwijdige ruggen
-  groef() { const w = wolk(3, 4, 101), f = wolk(32, 4, 105), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = y / N * 11 + (w[i] - .5) * 2.2, s = abs(p - floor(p) - .5) * 2, q = y / N * 34 + (w[i] - .5) * 4; h[i] = .26 * s ** 1.4 * (.35 + w[i]) + .05 * (.5 + .5 * sin(q * 2 * PI)) + .34 * f[i] + .3 * w[i]; } rondjes(h, 90, 3, 18, 107, kuil(1.4)); return h; },
+  *groef() { const w = yield* wolk(3, 4, 101), f = yield* wolk(32, 4, 105), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = y / N * 11 + (w[i] - .5) * 2.2, s = abs(p - floor(p) - .5) * 2, q = y / N * 34 + (w[i] - .5) * 4; h[i] = .26 * s ** 1.4 * (.35 + w[i]) + .05 * (.5 + .5 * sin(q * 2 * PI)) + .34 * f[i] + .3 * w[i]; } yield* rondjes(h, 90, 3, 18, 107, kuil(1.4)); return h; },
   // poedersneeuw: zachte bulten en korrels. Zonder harde lijnen, anders lijkt het op houtnerf
-  sneeuw() { const w = wolk(4, 4, 111), f = wolk(90, 3, 115), r = wolk(12, 3, 117), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = (x + y * 2) / N * 5 + (w[i] - .5) * 6; h[i] = .4 * w[i] + .26 * r[i] + .24 * f[i] + .06 * sin(p * 6.283 + r[i] * 5) * r[i]; } return h; },
+  *sneeuw() { const w = yield* wolk(4, 4, 111), f = yield* wolk(90, 3, 115), r = yield* wolk(12, 3, 117), h = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, p = (x + y * 2) / N * 5 + (w[i] - .5) * 6; h[i] = .4 * w[i] + .26 * r[i] + .24 * f[i] + .06 * sin(p * 6.283 + r[i] * 5) * r[i]; } return h; },
   // stikstofijs: bolle veelhoeken met een geul ertussen
-  veelhoek() { const w = wolk(6, 4, 121), f = wolk(32, 4, 125), c = cellen(5, 123, w, .5), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .3 + .45 * stap(0, .5, c.rand[i]) + .1 * f[i] + .06 * w[i] - .25 * exp(-c.rand[i] * 30) + .1 * exp(-(((c.rand[i] - .1) / .04) ** 2)); rondjes(h, 160, 2, 7, 127, kuil(1.4)); return h; },
+  *veelhoek() { const w = yield* wolk(6, 4, 121), f = yield* wolk(32, 4, 125), c = yield* cellen(5, 123, w, .5), h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = .3 + .45 * stap(0, .5, c.rand[i]) + .1 * f[i] + .06 * w[i] - .25 * exp(-c.rand[i] * 30) + .1 * exp(-(((c.rand[i] - .1) / .04) ** 2)); yield* rondjes(h, 160, 2, 7, 127, kuil(1.4)); return h; },
 };
-function kaart(n) {
-  if (cache.has(n)) return cache.get(n); const h = SOORT[n](); let lo = 9, hi = -9; for (const q of h) { if (q < lo) lo = q; if (q > hi) hi = q; } const s = 1 / (hi - lo), d = new Uint8Array(N * N * 4);
+// De plaatjes zijn in stappen uit te rekenen (elke yield is een plek om even te pauzeren), zodat het laadscherm blijft bewegen. kaart rekent alles in één keer uit
+function kaart(n) { if (!cache.has(n)) for (const _ of teken(n)); return cache.get(n); }
+function* teken(n) {
+  const h = yield* SOORT[n](); let lo = 9, hi = -9; for (const q of h) { if (q < lo) lo = q; if (q > hi) hi = q; } const s = 1 / (hi - lo), d = new Uint8Array(N * N * 4);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, a = h[y * N + (x + 1) % N], b = h[y * N + (x + N - 1) % N], c = h[((y + 1) % N) * N + x], e = h[((y + N - 1) % N) * N + x], q = (h[i] - lo) * s, v = klem((a + b + c + e - 4 * h[i]) * s * -5, -.3, .3); d[i * 4] = klem((b - a) * s * 5 + .5) * 255; d[i * 4 + 1] = klem((e - c) * s * 5 + .5) * 255; d[i * 4 + 2] = klem(.36 + q * .52 + v) * 255; d[i * 4 + 3] = q * 255; }
-  const t = new T.DataTexture(d, N, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; cache.set(n, t); return t;
+  const t = new T.DataTexture(d, N, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; cache.set(n, t);
 }
 
 // ---------------------------------------------------------------- per wereld
@@ -180,23 +182,54 @@ function toren(z) { const R = 22, S = 17, p = [], ix = []; for (let j = 0; j <= 
 
 // ---------------------------------------------------------------- grote werelden: de grond in tegels van 60 meter
 // Dichtbij één punt per meter, verder weg grover. Per beeld wordt hooguit één tegel gemaakt, dus het hapert niet.
-function tegels(S, H, mat, kleur, R) {
-  const D = 60, N = [60, 20, 8], L = [], k = new T.Color, m = Math.ceil(R / D), idx = {};
+const D = 60, NT = [60, 20, 8]; // tegelmaat en punten per tegel, van fijn naar grof
+const hoogten = (H, X, Z, lv) => { const n = NT[lv], w = n + 3, s = D / n, h = new Float32Array(w * w); for (let j = 0, i = 0; j < w; j++) for (let q = 0; q < w; q++, i++) h[i] = H(X + (q - 1) * s, Z + (j - 1) * s); return h; };
+function tegels(S, H, mat, kleur, R, klaar) {
+  const L = [], k = new T.Color, m = Math.ceil(R / D), idx = {};
   const index = n => idx[n] ??= (() => { const w = n + 3, a = []; for (let j = 0; j < n + 2; j++) for (let i = 0; i < n + 2; i++) { const q = j * w + i; a.push(q, q + w, q + 1, q + 1, q + w, q + w + 1); } return new T.BufferAttribute(new Uint16Array(a), 1); })();
   // de buitenste rij punten hangt omlaag: zo zie je geen kier tussen fijne en grove tegels
-  const bouw = (t, lv) => { const n = N[lv], w = n + 3, s = D / n, ps = new Float32Array(w * w * 3), ns = new Float32Array(ps.length), cs = new Float32Array(ps.length), h = new Float32Array(w * w); for (let j = 0, i = 0; j < w; j++) for (let q = 0; q < w; q++, i++) h[i] = H(t.x + (q - 1) * s, t.z + (j - 1) * s);
+  const bouw = (t, lv) => { const n = NT[lv], w = n + 3, s = D / n, ps = new Float32Array(w * w * 3), ns = new Float32Array(ps.length), cs = new Float32Array(ps.length), h = klaar?.get(t.x + '|' + t.z + '|' + lv) || hoogten(H, t.x, t.z, lv);
     for (let j = 0, i = 0; j < w; j++) for (let q = 0; q < w; q++, i++) { const a = max(1, min(w - 2, q)), b = max(1, min(w - 2, j)), o = b * w + a, x = t.x + (a - 1) * s, z = t.z + (b - 1) * s, y = h[o], rand = a !== q || b !== j; ps.set([x, y - (rand ? 1.2 + lv * 1.4 : 0), z], i * 3); const nx = (h[o - 1] - h[o + 1]) / (2 * s), nz = (h[o - w] - h[o + w]) / (2 * s), l = sqrt(nx * nx + nz * nz + 1); ns.set([nx / l, 1 / l, nz / l], i * 3); kleur(x, z, y, k); cs.set([k.r, k.g, k.b], i * 3); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(ps, 3)); g.setAttribute('normal', new T.BufferAttribute(ns, 3)); g.setAttribute('color', new T.BufferAttribute(cs, 3)); if (lv === 2) return [ps, ns, cs]; g.setIndex(index(n)); const q = new T.Mesh(g, mat); q.receiveShadow = true; S.add(q); t.m[lv] = q; };
   for (let i = -m; i < m; i++) for (let j = -m; j < m; j++) if (hypot((i + .5) * D, (j + .5) * D) < R + D * .7) L.push({x: i * D, z: j * D, m: [], lv: -1, bk: floor(i / 3) + '|' + floor(j / 3)});
   // de verste laag verandert nooit van vorm: per blok van drie bij drie tegels in één opdracht. Alleen de lijst driehoeken wisselt
-  const blokken = {}; for (const t of L) (blokken[t.bk] ??= {t: []}).t.push(t); const maakBlok = B => { const w = (N[2] + 3) ** 2, n = B.t.length, P = new Float32Array(n * w * 3), Q = new Float32Array(n * w * 3), C = new Float32Array(n * w * 3); B.t.forEach((t, i) => { const [a, b, c] = bouw(t, 2); P.set(a, i * w * 3); Q.set(b, i * w * 3); C.set(c, i * w * 3); t.nr = i; t.B = B; }); const g = new T.BufferGeometry; g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(Q, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); B.ix = index(N[2]).array; g.setIndex(new T.BufferAttribute(new Uint16Array(n * B.ix.length), 1)); g.computeBoundingSphere(); B.w = w; B.q = new T.Mesh(g, mat); S.add(B.q); }; const legBlok = B => { const a = B.q.geometry.index, l = B.ix.length; let k = 0; for (const t of B.t) if (t.lv === 2) for (let i = 0; i < l; i++) a.array[k++] = B.ix[i] + t.nr * B.w; B.q.geometry.setDrawRange(0, k); B.q.visible = k > 0; a.needsUpdate = true; B.vuil = 0; };
+  const blokken = {}; for (const t of L) (blokken[t.bk] ??= {t: []}).t.push(t); const maakBlok = B => { const w = (NT[2] + 3) ** 2, n = B.t.length, P = new Float32Array(n * w * 3), Q = new Float32Array(n * w * 3), C = new Float32Array(n * w * 3); B.t.forEach((t, i) => { const [a, b, c] = bouw(t, 2); P.set(a, i * w * 3); Q.set(b, i * w * 3); C.set(c, i * w * 3); t.nr = i; t.B = B; }); const g = new T.BufferGeometry; g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(Q, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); B.ix = index(NT[2]).array; g.setIndex(new T.BufferAttribute(new Uint16Array(n * B.ix.length), 1)); g.computeBoundingSphere(); B.w = w; B.q = new T.Mesh(g, mat); S.add(B.q); }; const legBlok = B => { const a = B.q.geometry.index, l = B.ix.length; let k = 0; for (const t of B.t) if (t.lv === 2) for (let i = 0; i < l; i++) a.array[k++] = B.ix[i] + t.nr * B.w; B.q.geometry.setDrawRange(0, k); B.q.visible = k > 0; a.needsUpdate = true; B.vuil = 0; };
   for (const k in blokken) maakBlok(blokken[k]); const toon = (t, lv) => { if (lv < 2 && !t.m[lv]) bouw(t, lv); t.m.forEach((q, i) => q && (q.visible = i === lv)); if (lv === 2 || t.lv === 2 || t.lv < 0) t.B.vuil = 1; t.lv = lv; }; let eerste = true;
   return (x, z) => { let best = null, bd = 1e9, b = 0; for (const t of L) { const d = max(Math.abs(t.x + D / 2 - x), Math.abs(t.z + D / 2 - z)) - D / 2, lv = d < (t.lv === 0 ? 44 : 34) ? 0 : d < (t.lv === 1 ? 135 : 120) ? 1 : 2; if (d > 170 && t.m[0]) { t.m[0].geometry.dispose(); S.remove(t.m[0]); t.m[0] = null; } if (lv === t.lv) continue; if (eerste || lv === 2 || t.m[lv]) toon(t, lv); else if (d < bd) { bd = d; best = t; b = lv; } } if (best) toon(best, b); eerste = false; for (const k in blokken) if (blokken[k].vuil) legBlok(blokken[k]); };
 }
 
+// ---------------------------------------------------------------- kleine werelden: één raster, maar alleen tekenen wat voor de camera ligt
+// Het raster (96.800 driehoeken) blijft zoals het is. Per beeld kiezen we uit 11 bij 11 vakken wat in beeld kan komen, en ver weg slaan we om en om een punt over. Alles samen blijft één tekenopdracht:
+// alleen de lijst driehoeken wisselt. Naast een grof vak slaat een fijn vak op de rand dezelfde punten over, dus er zijn geen kieren.
+const VAK = 20, FIJN = 50;
+function snij(S, g, n) {
+  const w = n + 1, m = n / VAK, P = g.attributes.position, V = [], at = g.index, uit = at.array; at.setUsage(T.DynamicDrawUsage); g.computeBoundingSphere();
+  for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) { const p = (b * VAK) * w + a * VAK, q = p + VAK * w + VAK, x0 = P.getX(p), x1 = P.getX(q), z0 = P.getZ(p), z1 = P.getZ(q); V.push({a, b, x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, r: hypot(x1 - x0, z1 - z0) / 2, grof: false, l: {}}); }
+  const lijst = (v, kant) => v.l[kant] ??= (() => { const s = kant === 16 ? 2 : 1, i0 = v.a * VAK, j0 = v.b * VAK, l = new Uint16Array((VAK / s) ** 2 * 6); let k = 0;
+    // kant: 1 links, 2 rechts, 4 boven, 8 onder ligt een grof vak
+    const punt = (i, j) => { if (i & 1 && (kant & 4 && j === 0 || kant & 8 && j === VAK)) i--; if (j & 1 && (kant & 1 && i === 0 || kant & 2 && i === VAK)) j--; return (j0 + j) * w + i0 + i; };
+    for (let j = 0; j < VAK; j += s) for (let i = 0; i < VAK; i += s) { const a = punt(i, j), b = punt(i, j + s), c = punt(i + s, j), d = punt(i + s, j + s); l[k++] = a; l[k++] = b; l[k++] = c; l[k++] = c; l[k++] = b; l[k++] = d; } return l; })();
+  let X = 1e9, Z = 0, A = 0, H = 0; const doe = cam => {
+    const c = Rotsen.zicht(T, cam); let da = abs(c.a - A) % (2 * PI); if (da > PI) da = 2 * PI - da; if (hypot(c.x - X, c.z - Z) < 2 && da < .08 && abs(c.h - H) < .04) return; X = c.x; Z = c.z; A = c.a; H = c.h;
+    const h = H + .16, ks = sin(h), kc = cos(h), sx = sin(A), cz = cos(A); let k = 0;
+    for (const v of V) { const d = hypot(max(0, abs(v.x - X) - v.hx), max(0, abs(v.z - Z) - v.hz)); v.grof = d > (v.grof ? FIJN - 6 : FIJN); }
+    for (const v of V) { if (h < PI / 2) { const dx = v.x - X, dz = v.z - Z, vo = dx * sx + dz * cz, zij = abs(dx * cz - dz * sx); if (vo * ks - zij * kc < -v.r - 3) continue; }
+      const {a, b} = v, G = (i, j) => i >= 0 && j >= 0 && i < m && j < m && V[j * m + i].grof, l = lijst(v, v.grof ? 16 : (G(a - 1, b) && 1) | (G(a + 1, b) && 2) | (G(a, b - 1) && 4) | (G(a, b + 1) && 8)); uit.set(l, k); k += l.length; }
+    at.clearUpdateRanges(); at.addUpdateRange(0, k); at.needsUpdate = true; g.setDrawRange(0, k); };
+  // vlak voor elk beeld, met de camera die echt gebruikt wordt (ook in de fotostand en bij het opstijgen). Wie zelf iets aan de wereld hangt, gaat eerst: hij kan de camera nog verzetten
+  let eerst = null; const haak = (r, s, cam) => { eerst?.(r, s, cam); doe(cam); }; Object.defineProperty(S, 'onBeforeRender', {configurable: true, enumerable: true, get: () => haak, set: f => { eerst = f === haak ? null : f; }});
+}
+
+// de plaatjes van deze grond alvast uitrekenen, met een adempauze ertussen (elk plaatje is een kwart miljoen punten)
+// ook de hoogte van de grond, het meeste rekenwerk van een landing (tot 50.000 punten), in stukjes. maak krijgt het antwoord terug als 'hoog'
+async function klaarzet(T_, p, sc, even, H, M) { T = T_; let hoog = null;
+  if (H && M === 1) { const n = 220; hoog = new Float32Array((n + 1) ** 2); for (let j = 0, i = 0; j <= n; j++) { for (let q = 0; q <= n; q++, i++) hoog[i] = H(rij(q / n * 2 - 1), rij(j / n * 2 - 1)); if (j % 4 === 3) await even(); } }
+  else if (H) { hoog = new Map; const R = 168 * M + 26, m = Math.ceil(R / D); for (let i = -m; i < m; i++) for (let j = -m; j < m; j++) { const x = i * D, z = j * D; if (hypot(x + D / 2, z + D / 2) >= R + D * .7) continue; const d = max(abs(x + D / 2), abs(z + D / 2)) - D / 2; for (const lv of d < 34 ? [2, 0] : d < 120 ? [2, 1] : [2]) hoog.set(x + '|' + z + '|' + lv, hoogten(H, x, z, lv)); await even(); } }
+  const w = kies(p, sc), ijs = (w.st || []).some(q => q[0] === 'scherf'); for (const n of new Set([w.a, w.b, w.a === 'korst' || w.b === 'korst' ? 'korst' : 'rots', ...(ijs ? ['ijs'] : [])])) { if (!cache.has(n)) for (const _ of teken(n)) await even(); await even(); } return hoog; }
+const rij = u => 200 * (.4 * u + .6 * u * u * u); // fijn bij de lander, grof aan de rand
 // ---------------------------------------------------------------- neerzetten
 // s: {S, H, p, sc, lijn, grond}. Geeft {blok, licht} terug: waar je tegenaan loopt.
-function maak(T_, {S, H, p, sc, lijn, grond, M = 1}) {
+function maak(T_, {S, H, p, sc, lijn, grond, M = 1, hoog}) {
   T = T_; const w = kies(p, sc), z0 = sc.zaad || 0, kl = a => new T.Color().setRGB(...a.map(x => klem(x))), A = kl(sc.ga), B = kl(sc.gb), blok = [];
   const f3 = (x, z) => .55 * ru(x, z) + .28 * ru(x * 2.1 + 3, z * 2.1) + .17 * ru(x * 4.3, z * 4.3 + 7), Q = p.wereld || p.bron, lo = A.clone().multiplyScalar(1.3 * (w.hel || 1)), hi = B.clone().multiplyScalar(1.25 * (w.hel || 1));
   const [ox, oz] = sc.off || [0, 0], kleur = (x, z, y, k) => { x += ox; z += oz;
@@ -210,16 +243,16 @@ function maak(T_, {S, H, p, sc, lijn, grond, M = 1}) {
       sc.tint?.(x - ox, z - oz, k); // eigen tint per streek (rijke werelden)
   };
   if (M === 1) { // fijn raster bij de lander, grof aan de rand
-    const n = 220, R = 200, as = u => R * (.4 * u + .6 * u * u * u), ps = new Float32Array((n + 1) ** 2 * 3), cs = new Float32Array(ps.length), ix = new Uint32Array(n * n * 6), k = new T.Color;
+    const n = 220, as = rij, ps = new Float32Array((n + 1) ** 2 * 3), cs = new Float32Array(ps.length), ix = new Uint16Array(n * n * 6), k = new T.Color;
     for (let j = 0, i = 0; j <= n; j++) for (let q = 0; q <= n; q++, i++) {
-      const x = as(q / n * 2 - 1), z = as(j / n * 2 - 1), y = H(x, z); ps[i * 3] = x; ps[i * 3 + 1] = y; ps[i * 3 + 2] = z;
+      const x = as(q / n * 2 - 1), z = as(j / n * 2 - 1), y = hoog ? hoog[i] : H(x, z); ps[i * 3] = x; ps[i * 3 + 1] = y; ps[i * 3 + 2] = z;
       kleur(x, z, y, k);
       cs[i * 3] = k.r; cs[i * 3 + 1] = k.g; cs[i * 3 + 2] = k.b;
     }
     for (let j = 0, i = 0; j < n; j++) for (let q = 0; q < n; q++) { const a = j * (n + 1) + q, b = a + n + 1; ix[i++] = a; ix[i++] = b; ix[i++] = a + 1; ix[i++] = a + 1; ix[i++] = b; ix[i++] = b + 1; }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(ps, 3)); g.setAttribute('color', new T.BufferAttribute(cs, 3)); g.setIndex(new T.BufferAttribute(ix, 1)); g.computeVertexNormals(); const m = new T.Mesh(g, grondMat(w)); m.receiveShadow = true; S.add(m);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(ps, 3)); g.setAttribute('color', new T.BufferAttribute(cs, 3)); g.setIndex(new T.BufferAttribute(ix, 1)); g.computeVertexNormals(); const m = new T.Mesh(g, grondMat(w)); m.receiveShadow = true; m.name = 'grond'; S.add(m); snij(S, g, n);
   }
-  const vloer = M > 1 ? tegels(S, H, grondMat(w), kleur, 168 * M + 26) : null;
+  const vloer = M > 1 ? tegels(S, H, grondMat(w), kleur, 168 * M + 26, hoog) : null;
   const stofk = sc.ga.map((x, i) => x * .5 + sc.gb[i] * .6), kr = kl(w.kr || stofk), o = new T.Object3D, c = new T.Color, hel = (x, z) => hypot(H(x + .5, z) - H(x - .5, z), H(x, z + .5) - H(x, z - .5));
   const reg = [], stuks = [], zet = (g, m, lijst, sch = 19, ver = 170) => { const items = lijst.map(([x, z, r, diep, plat, zd]) => { let n_ = 0; const random = () => zd == null ? Wereldplek.r() : hs(zd * 97, ++n_); o.position.set(x, H(x, z) + r * diep, z); o.rotation.set(plat ? (random() - .5) * .16 : (random() - .5) * .7, random() * 6.3, plat ? (random() - .5) * .16 : (random() - .5) * .7); o.scale.set(r * (.85 + random() * .35), r * (.8 + random() * .35), r * (.85 + random() * .35)); o.updateMatrix(); const e = {x, z, r, m: o.matrix.clone(), c: c.copy(kr).multiplyScalar(.72 + random() * .6).clone()}; reg.push(e); return e; }); stuks.push(new Rotsen.Stuks(T, S, {items, mat: m, naam: 'rots', schaduw: sch, lod: g.length > 1 ? [[g[0], q => 10 + q * 9], [g[1], q => min(ver, 20 + q * 95)]] : [[g[0], ver]]})); };
   // rotsvelden: hoopjes van groot naar klein, met kale stukken ertussen
@@ -263,5 +296,5 @@ const BLIK = {
   puin(w, s) { const m = rotsMat(w, s.stofk, {stof: .3}); m.color.setRGB(.2, .19, .18); const l = []; for (const [x, z, r, i] of [[17, 42, 12, 4], [-19, 34, 5, 9], [40, 26, 4, 13], [-34, 8, 6, 17]]) { const q = new T.Mesh(Rotsen.brok(T, {z: i, d: 9, k: 13, s: [1, .85, .95], rand: 16, ruw: .22, kreuk: .5}), m); q.scale.setScalar(r); q.position.set(x, s.H(x, z) + r * .42, z); q.rotation.set(.3, i, .2); l.push(q); s.blok.push([x, z, r * .86]); } return l; },
 };
 function blikvanger(p, s, M = 1) { const k = p.k === 'puin' ? 'puin' : p.wereld || p.bron, f = BLIK[k]; if (!f) return; for (const m of f(kies(p, s.sc), s)) { m.castShadow = k === 'puin'; m.receiveShadow = k === 'puin'; if (k !== 'puin' && M > 1) { m.position.multiplyScalar(M); m.scale.multiplyScalar(M); } s.S.add(m); } }
-return {blikvanger, steen: steen_, maak, vorm, kies, toren: (T_, z) => { T = T_; return toren(z); }, blokvorm: (T_, z, d = 8) => { T = T_; return Rotsen.brok(T, {z, d, k: 11, s: [1, .74, .9], rand: 15, ruw: .17, kreuk: .5}); }, SOORT, kaart};
+return {klaarzet, blikvanger, steen: steen_, maak, vorm, kies, toren: (T_, z) => { T = T_; return toren(z); }, blokvorm: (T_, z, d = 8) => { T = T_; return Rotsen.brok(T, {z, d, k: 11, s: [1, .74, .9], rand: 15, ruw: .17, kreuk: .5}); }, SOORT, kaart};
 })();
