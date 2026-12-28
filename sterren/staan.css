@@ -46,6 +46,13 @@
 #strij{flex-direction:row-reverse}#stkop{max-width:calc(100% - 270px)}
 #stkaart{left:calc(max(18px,env(safe-area-inset-left)) + 128px);right:calc(max(14px,env(safe-area-inset-right)) + 146px);max-width:520px;bottom:calc(var(--b) + var(--r) + 8px);max-height:calc(100% - var(--r) - 90px);padding:10px 14px}
 }
-@media (orientation:landscape){#stkaart.sttop{top:calc(var(--t) + 58px);bottom:auto;right:max(12px,env(safe-area-inset-right));left:calc(50% + 46px);width:auto;font-size:14px;max-height:calc(100% - var(--t) - var(--b) - 192px)}#sthud{flex-direction:column;gap:4px}}
+@media (orientation:landscape){#stkaart.sttop{top:calc(var(--t) + 58px);bottom:auto;right:max(12px,env(safe-area-inset-right));left:calc(50% + 46px);width:auto;font-size:14px;max-height:calc(100% - var(--t) - var(--b) - 184px)}#sthud{flex-direction:column;gap:4px}}
 @media (orientation:landscape) and (min-width:800px){#staan{--r:58px}#sttijd{display:flex;align-items:center;gap:10px}#sttijd .r{display:contents}#sttijd #stspeel{order:1}#sttijd p{order:2;flex:0 0 206px}#sttijd input{order:3;flex:1;min-width:60px;width:auto}#sttijd #stnu{order:4}#sttijd p span{white-space:normal;font-size:14px}}
 @media (min-width:900px) and (min-height:600px){#sttijd,#stkaart:not(.sttop){max-width:620px;margin:0 auto}}
+/* uitleg bovenin: een klein kruisje in de hoek, zodat de tekst de ruimte krijgt */
+#stkaart.sttop{padding:12px 50px 12px 14px;max-height:44vh}#stkaart .kr{position:absolute;right:2px;top:2px;min-height:44px;width:44px;padding:0;background:none}#stkaart .kr svg{width:20px;height:20px}#stkaart.sttop p:last-child{margin-bottom:0}#stkaart.sttop .kn{position:static;justify-content:flex-start;margin:8px 0 0;padding:0;background:none}
+@media (orientation:landscape){#stkaart.sttop{padding:9px 44px 9px 13px;line-height:1.32;max-height:calc(100% - var(--t) - var(--b) - 184px)}}
+/* onze zon vanaf een andere ster: een ring om de plek */
+#stnamen .th{font-weight:600;color:#fff0c4}#stnamen .th::before{content:"";position:absolute;left:50%;top:-34px;width:26px;height:26px;margin-left:-14px;border:2px solid #fff0c4;border-radius:50%}
+#stbord{position:absolute;left:50%;top:36%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;max-width:min(300px,calc(100% - 40px));box-sizing:border-box;padding:9px 15px;border-radius:22px;background:#07161acc;font-size:15px;font-weight:600;line-height:1.25;pointer-events:none}#stbord svg{flex:none;margin:0}
+@media (orientation:landscape){#stbord{top:calc(var(--t) + 62px);left:calc(50% - 60px)}}
