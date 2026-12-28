@@ -45,8 +45,10 @@ try:
     g.evaluate("n=>{__H.stap=n;__H.gat=[];__H.p0=__H.p}",n);g.evaluate(js);g.wait_for_timeout(ms);r=g.evaluate("({l:Math.max(0,...__H.gat.map(q=>q[0])),p:__H.p-__H.p0,n:__H.gat.length})")
    except Exception as e:r={'l':999999,'p':0,'n':0,'e':str(e)[:160]}
    UIT[n]=r;ok(n,r['l']<=grens,f"langste stilstand {r['l']} ms, {r['p']} programma's {r.get('e','')}");return r
+  KAART=b.new_page().evaluate("(()=>{const c=document.createElement('canvas').getContext('webgl2'),e=c?.getExtension('WEBGL_debug_renderer_info');return c?c.getParameter(e?e.UNMASKED_RENDERER_WEBGL:7937):''})()");print('tekent met:',KAART,flush=True)
+  if not KAART:sys.exit('Geen WebGL met deze HOEK, er valt niets te meten')
   if 'paginas' in WAT:
-   c,g=nieuw();print(g.evaluate("(()=>{const c=document.createElement('canvas').getContext('webgl'),e=c.getExtension('WEBGL_debug_renderer_info');return c.getParameter(e.UNMASKED_RENDERER_WEBGL)})()"),flush=True)
+   c,g=nieuw()
    # sterren op Hipparcos-nummer: Sirius, Wega, Betelgeuze, Proxima, Procyon
    for n,i in(('Sirius','s:32349'),('Wega','s:91262'),('Betelgeuze','s:27989'),('Proxima','s:70890'),('Procyon','s:37279'),('Jupiter','p:Jupiter'),('Saturnus','p:Saturn'),('Uranus','p:Uranus'),('Neptunus','p:Neptune'),('de zon','p:Sun'),('Orionnevel','d:M42'),('Andromeda','d:M31')):
     if not g.evaluate("i=>!!__sterren.App.obj[i]",i):print('     bestaat niet:',n);continue

@@ -55,18 +55,18 @@ if(K==4){
 }
 c=pow(clamp(c,0.,1.),vec3(.92));gl_FragColor=vec4(c,1.);}`;
 const KIND={ster:4,nevel:5,stelsel:6,open:7,bol:8,gat:9,puls:10,planeet:11,ring:12};
-let gl,pr,U={},raf=0,cv,PR={}; // PR: per soort een eigen programma. Alles in een programma met K als waarde kostte op Windows 30 tellen vertalen, zo 2,6
+let gl,raf=0,cv,par,PR={}; // PR: per soort een eigen programma. Alles in een programma met K als waarde kostte op Windows 30 tellen vertalen, zo 2,6
 
-function init(c){cv=c;gl=c.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});if(!gl)return false;PR={};gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+function init(c){cv=c;gl=c.getContext('webgl',{antialias:false,preserveDrawingBuffer:true});if(!gl)return false;PR={};gl.enableVertexAttribArray(0);par=gl.getExtension('KHR_parallel_shader_compile');gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
  c.addEventListener('webglcontextlost',()=>{stop();gl=null;c.dispatchEvent(new Event('kapot'))},{once:true});return true}
-function kies(k){if(PR[k]){({pr,U}=PR[k]);gl.useProgram(pr);return}
- pr=gl.createProgram();U={};for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS(k)]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(pr,o)}
- gl.linkProgram(pr);gl.useProgram(pr);const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
- for(const n of['R','T','seed','incl','glow','C','D','cel','plat','bg','bk'])U[n]=gl.getUniformLocation(pr,n);PR[k]={pr,U}}
+// vragen om te vertalen en meteen door. klaar() kijkt of het af is zonder te wachten; tot die tijd leeft de rest van de pagina gewoon
+function kies(k){return PR[k]??=(()=>{const pr=gl.createProgram(),sh=[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS(k)]].map(([t,s])=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(pr,o);return o});gl.bindAttribLocation(pr,0,'a');gl.linkProgram(pr);return{pr,sh,U:null,t:performance.now()}})()}
+function klaar(P){if(P.U)return true;if(par?!gl.getProgramParameter(P.pr,par.COMPLETION_STATUS_KHR):performance.now()-P.t<50)return false;
+ if(!gl.getProgramParameter(P.pr,gl.LINK_STATUS)&&!gl.isContextLost())console.error('beeld',P.sh.map(o=>gl.getShaderInfoLog(o)).join(' ').slice(0,600));P.U={};for(const n of['R','T','seed','incl','glow','C','D','cel','plat','bg','bk'])P.U[n]=gl.getUniformLocation(P.pr,n);return true}
 function stop(){cancelAnimationFrame(raf);raf=0}
-function toon(c,r,seed){stop();if(!gl&&!init(c))return false;kies(KIND[r.k]);
+function toon(c,r,seed){stop();if(!gl&&!init(c))return false;const P=kies(KIND[r.k]);
  const d=Math.min(devicePixelRatio||1,2)*(r.k==='gat'?.55:1);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;gl.viewport(0,0,cv.width,cv.height);
- const C=r.c||[1,.85,.65],D=r.c2||[.5,.7,1],t0=performance.now(),stil=matchMedia('(prefers-reduced-motion:reduce)').matches;let vorig=0;
- gl.uniform2f(U.R,cv.width,cv.height);gl.uniform3fv(U.C,C);gl.uniform3fv(U.D,D);gl.uniform1f(U.seed,seed||.3);gl.uniform1f(U.incl,r.kantel||.5);gl.uniform1f(U.glow,r.gloed||0);gl.uniform1f(U.cel,r.cel??.4);gl.uniform1f(U.plat,r.plat||1);gl.uniform4fv(U.bg,r.bij||[0,0,0,1]);gl.uniform3fv(U.bk,r.bijkl||[1,1,1]);
- (function f(n){raf=requestAnimationFrame(f);if(n-vorig<30||document.body.classList.contains('laag'))return;vorig=n;gl.uniform1f(U.T,stil?3:3+(n-t0)/1000);gl.drawArrays(gl.TRIANGLES,0,3)})(performance.now()+40);return true}
+ const C=r.c||[1,.85,.65],D=r.c2||[.5,.7,1],t0=performance.now(),stil=matchMedia('(prefers-reduced-motion:reduce)').matches;let vorig=0,zet=false;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);cv.style.background=r.k==='ster'?`radial-gradient(circle at 50% 44%,rgb(${C.map(v=>Math.round(v*255))}) 0 20%,#0000 34%),#000`:'#000';
+ const vast=()=>{const U=P.U;zet=true;gl.useProgram(P.pr);gl.uniform2f(U.R,cv.width,cv.height);gl.uniform3fv(U.C,C);gl.uniform3fv(U.D,D);gl.uniform1f(U.seed,seed||.3);gl.uniform1f(U.incl,r.kantel||.5);gl.uniform1f(U.glow,r.gloed||0);gl.uniform1f(U.cel,r.cel??.4);gl.uniform1f(U.plat,r.plat||1);gl.uniform4fv(U.bg,r.bij||[0,0,0,1]);gl.uniform3fv(U.bk,r.bijkl||[1,1,1])};
+ (function f(n){raf=requestAnimationFrame(f);if(n-vorig<30||document.body.classList.contains('laag'))return;vorig=n;if(!zet){if(!klaar(P))return;vast()}gl.uniform1f(P.U.T,stil?3:3+(n-t0)/1000);gl.drawArrays(gl.TRIANGLES,0,3)})(performance.now()+40);return true}
 return{toon,stop}})();
