@@ -44,9 +44,10 @@ try:
    dicht(g)
    if g.evaluate("bpan.hidden"): g.locator('#bsilo').tap();g.wait_for_timeout(500)
    for _ in range(4):
-    e=g.locator('#binh [data-verk]').first
-    if not e.count(): break
-    pak(e);g.wait_for_timeout(300)
+    k=g.evaluate("[...document.querySelectorAll('#binh [data-sk]')].sort((a,b)=>Productie.heb(b.dataset.sk)-Productie.heb(a.dataset.sk))[0]?.dataset.sk");e=g.locator(f'#binh [data-sk={k}]')
+    if not k: break
+    if e.get_attribute('aria-pressed')!='true': pak(e);g.wait_for_timeout(300)
+    e=g.locator('#binh [data-verk]').first;e.count() and pak(e);g.wait_for_timeout(300)
    g.locator('#bpdicht').tap();g.wait_for_timeout(500)
   # ---- 1. van een lege opslag tot het derde gebouw
   c,g=nieuw();cd=c.new_cdp_session(g);g.wait_for_timeout(300);g.locator('#oover').tap();g.wait_for_function(BASIS);g.wait_for_function("!SignaalBasis.bezig&&!bdoel.hidden");rust(g);t0=time.time()
