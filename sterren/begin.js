@@ -1,13 +1,13 @@
 // Het eerste uur: korte tijden die met je niveau oplopen, en altijd een volgende stap die nu kan. Alleen rekenregels, geen beeld (ook startbot.js en bot30.js gebruiken dit).
 const Begin = (() => {
 const {max, min, ceil, floor} = Math, S = () => Smid.s, P = () => Productie;
-// Tijden: in het begin duurt alles tellen, en lange dingen worden sterker ingekort dan korte. Vanaf niveau 10 is het de volle tijd uit RECEPT en BOUW.
+// Tijden: in het begin duurt alles tellen, en lange dingen worden sterker ingekort dan korte. Vanaf niveau 7 (dag twee) is het de volle tijd uit RECEPT en BOUW.
 // [zoveel tellen duurt iets van normaal 90 tellen, macht waarmee langere dingen langer duren]
-const KORT = [0, [12, .3], [12, .35], [13, .35], [14, .42], [17, .48], [19, .5], [23, .55], [32, .7], [66, .92]], SCHEP = [0, .05, .05, .05, .05, .05, .045, .05, .07, .4];
+const KORT = [0, [12, .3], [12, .35], [13, .37], [17, .47], [25, .57], [62, .9]], SCHEP = [0, .05, .05, .05, .045, .06, .35];
 const kort = d => { const q = KORT[Niveau.nu()]; return q ? min(d, q[0] * (d / 90) ** q[1]) : d; }, schep = () => SCHEP[Niveau.nu()] ?? 1;
 // hoeveel mensen er rondlopen: de eerste komen snel, daarna zoals het was
 const mensen = () => { const n = Niveau.nu(); return max(2 + floor(n / 3), 2 + (n > 1) + (n > 3) + (n > 6)); };
-const VROEG = 8, vroeg = () => Niveau.nu() < VROEG;
+const VROEG = 6, vroeg = () => Niveau.nu() < VROEG;
 // waar je naartoe bouwt: eerst wat er nog niet staat, dan de pomp, dan de rest
 function doel() { const l = []; for (const k in Smid.BOUW) if (!Smid.geb(k) && !Smid.BOUW[k].op && !Werf.bezig(k) && Niveau.vrij(Smid.BOUW[k])) l.push([k, Smid.BOUW[k].lv]); for (const k of ['ijsput', 'koepel', 'kas', 'silo', 'smelter', 'keuken']) if (Werf.niveau(k) === 1 && !Werf.bezig(k) && ['', 'mist', 'wfRobot'].includes(Werf.waarom(k))) l.push([k, 20 + l.length]); return l.sort((a, b) => a[1] - b[1])[0]?.[0] || null; }
 const maker = k => Object.keys(P().RECEPT).find(r => P().uitVan(r) === k && P().open_(r) && Smid.geb(P().RECEPT[r].w)), kanMaken = r => { const w = P().RECEPT[r].w; return Werf.werkt(w) && P().kan(P().RECEPT[r].in) && (w === 'kas' ? P().beds().some((q, i) => !q && i < P().bedden()) : P().rij(w).length < P().plekken(w)); };
