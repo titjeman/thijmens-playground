@@ -23,6 +23,7 @@ try:
    g=pagina()
    for k,kn,n in[('s:32349',['sta','vlieg'],6),('s:70890',['sta','vlieg'],6),('p:Sun',['vlieg'],6),('d:M31',['vlieg'],6),('d:s-rodereus',['vlieg'],4)]:
     r=g.evaluate(TEKST,k);ok(f'{k}: zelfde kaart als een wereld',r['k']==kn and len(r['z'])>=n and r['dl'][-1]=='dl-bronnen',(r['k'],r['z'],r['dl']));ok(f'{k}: elke tekening in een open deel is getekend',r['leeg']==0,r['leeg']);g.evaluate("document.getElementById('info').scrollTop=0");g.evaluate("document.querySelectorAll('#info details').forEach(d=>d.open=false)");g.wait_for_timeout(500);schot(g,'kaart-'+re.sub(r'\W','',k))
+   for k in('s:32349','p:Mars','m:Europa'):g.evaluate(TEKST,k);ok(f'{k}: vanuit Ontdek precies een landing op de kaart',g.evaluate("[...document.querySelectorAll('#tekst #sta,#tekst .hkn [data-hm^=\"plan:\"],#tekst .speelt')].filter(e=>e.offsetParent).map(e=>e.id)")==['sta'])
    ok('de zon zegt eerlijk waarom je er niet kunt staan','geen grond' in g.evaluate(TEKST,'p:Sun')['t'])
    g=pagina(844,390,1)
    for k in[f's:{h}' for h in TIEN]+['p:Sun','d:M31','d:M42','d:CygX1','d:s-wittedwerg']:
@@ -30,7 +31,8 @@ try:
     if k in('s:91262','p:Sun','d:M31'):g.evaluate("document.getElementById('info').scrollTop=0");schot(g,'en-'+re.sub(r'\W','',k))
    g.context.close()
   if WAT in('','grond'):
-   g=pagina();OP="Staan.st&&!document.getElementById('staan').classList.contains('laadt')";OPS="()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}return JSON.stringify(o,Object.keys(o).sort())}"
+   # sterren.sat telt niet mee: dat is de baan van de ISS, die de app zelf op de achtergrond ophaalt
+   g=pagina();OP="Staan.st&&!document.getElementById('staan').classList.contains('laadt')";OPS="()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=='sterren.sat')o[k]=localStorage.getItem(k)}return JSON.stringify(o,Object.keys(o).sort())}"
    for n,h in[('Sirius',32349),('Vega',91262),('Betelgeuze',27989),('Proxima',70890),('Procyon',37279)]:
     g.evaluate("document.getElementById('zoek').click()");g.fill('#q',n);g.wait_for_timeout(250);voor=g.evaluate(OPS);t=time.time();g.locator('#rijen button[data-i]').first.click();g.locator('#sta').click();g.wait_for_function(OP,timeout=60000);t=time.time()-t
     s=g.evaluate("()=>({k:Staan.st.k,w:Staan.st.werk})");ok(f'{n}: in twee tikken op de grond, binnen 5 tellen',s['k']==f's:{h}' and t<5,(s['k'],round(t,1)))
