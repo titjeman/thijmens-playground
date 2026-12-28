@@ -29,6 +29,15 @@ function maak(T_, o = {}) { T = T_; const g = new T.Group(), B = Bundel, s = B.s
   // antennes
   tussen([-.45, 3.95, -.35], [-.6, 4.75, -.5], .022, GR, STAAL); { const d = lo([[0, .03, .03, 0, 2], [.03, .16, .16, 0, 2], [.1, .29, .29, 0, 2], [.18, .37, .37, 0, 2], [.17, .355, .355, 0, 2], [.09, .27, .27, 0, 2], [.04, .1, .1, 0, 2]], 18), m = new T.Matrix4().makeRotationFromEuler(new T.Euler(-.7, 0, .5)).setPosition(-.6, 4.75, -.5); s.bij(d, 0xe4e6e4, WIT, m); s.bij(cil(.008, .012, .3, 5).translate(0, .16, 0), DO, DOF, m); }
   tussen([.4, 3.95, -.3], [.46, 5.05, -.34], .012, GR, STAAL, .005); tussen([0, 4.22, 0], [0, 4.86, 0], .02, GR, STAAL);
-  g.add(s.klaar(), li.lamp()); const l = new T.PointLight(0xffe2b0, 16, 14); l.position.set(0, 2.6, 2.9); g.add(l); const ba = new T.Mesh(new T.SphereGeometry(.09, 10, 8), new T.MeshBasicMaterial({color: 0xff5a3a})); ba.position.set(0, 4.95, 0); g.add(ba); g.baken = ba; return g; }
+  g.add(s.klaar(), li.lamp()); const l = new T.PointLight(0xffe2b0, 16, 14); l.position.set(0, 2.6, 2.9); g.add(l); const ba = new T.Mesh(new T.SphereGeometry(.09, 10, 8), new T.MeshBasicMaterial({color: 0xff5a3a})); ba.position.set(0, 4.95, 0); g.add(ba); g.baken = ba; vuurwerk(g); return g; }
+// De vlam en het stof voor het opstijgen (vertrek.js). Ze worden één keer meegetekend achter het laadscherm en gaan dan uit: zo hoeft er later niets vertaald te worden.
+let stip = null; function vuurwerk(g) {
+  const p = [], c = [], ix = [], ring = (L, n = 18) => { for (const [j, [y, r, R, G, B]] of L.entries()) for (let i = 0; i <= n; i++) { const a = i / n * 2 * PI; p.push(cos(a) * r, y, sin(a) * r); c.push(R, G, B); if (j && i < n) { const z = p.length / 3 - 1, o = z - n - 1; ix.push(o, z, o + 1, o + 1, z, z + 1); } } };
+  ring([[0, .27, 1, .62, .25], [-.5, .4, .95, .42, .1], [-1.5, .34, .5, .16, .03], [-3, .05, 0, 0, 0]]); ring([[.05, .17, 1, .95, .8], [-.5, .2, .9, .75, .5], [-1.5, .02, .1, .05, .02]]); const v = new T.BufferGeometry(); v.setAttribute('position', new T.Float32BufferAttribute(p, 3)); v.setAttribute('color', new T.Float32BufferAttribute(c, 3)); v.setIndex(ix);
+  const vl = g.vuur = new T.Mesh(v, new T.MeshBasicMaterial({vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide})); vl.position.y = .66; vl.scale.set(1, .01, 1);
+  stip ??= (() => { const d = document.createElement('canvas'); d.width = d.height = 64; const x = d.getContext('2d'), k = x.createRadialGradient(32, 32, 0, 32, 32, 32); k.addColorStop(0, '#fff'); k.addColorStop(.45, '#ffffff88'); k.addColorStop(1, '#fff0'); x.fillStyle = k; x.fillRect(0, 0, 64, 64); return d; })();
+  const s = new T.BufferGeometry(); s.setAttribute('position', new T.BufferAttribute(new Float32Array(170 * 3).fill(-999), 3)); const st = g.stof = new T.Points(s, new T.PointsMaterial({size: 3.1, map: new T.CanvasTexture(stip), transparent: true, opacity: 0, depthWrite: false}));
+  for (const o of [vl, st]) { o.frustumCulled = false; o.onAfterRender = () => { o.onAfterRender = () => 0; o.visible = false; }; g.add(o); }
+}
 return {maak};
 })();
