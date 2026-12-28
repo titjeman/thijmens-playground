@@ -51,6 +51,28 @@ function spring(s) { const h = min(s.tun ? 1.4 : 6, Metingen.sprong(s.g)) * (s.k
 // true als je nu mag springen; anders onthoudt het spel je tik even
 function wil(s) { if (s.op || s.hop) return true; s.wil = .3; return false; }
 
+// ---------------------------------------------------------------- de camera komt vanzelf achter je, zodat je met één duim kunt spelen
+// Loop je schuin vooruit, dan stuurt de duim zelf al (zie 'mee' in tik). Loop je opzij of naar de camera toe, dan zag je niet waar je heen ging: na een tel draait de camera daarom zacht achter je.
+// Je blijft ondertussen gewoon dezelfde kant op lopen: s.kr is het verschil tussen waar de camera kijkt en waar je duim voor gold. Beweeg je de duim duidelijk een andere kant op, dan geldt weer het beeld dat je ziet.
+// Niet als je zelf kijkt, en niet als je voor een jager wegloopt: dan wil je hem juist blijven zien.
+function volg(s, dt, j, jx, jy, vaart) {
+  const st = atan2(jx, jy), kijkt = s.houd || s.hk || s.kijkop;
+  if (j < .08 || s.kr != null && abs(hoek(st - s.kst)) > .7) { s.kr = null; s.kt = 0; }
+  if (s.camVrij) { s.kr = null; s.kt = 0; vrij(s, dt, kijkt); return; } s.camD = null;
+  if (kijkt) { s.kt = -.6; s.kv = 0; return; } if (j < .3 || vaart < .7) { s.kt = min(s.kt || 0, 0); s.kv = 0; return; } s.kt = (s.kt || 0) + dt;
+  const vlucht = s.ex?.j?.st === 'jaagt' && jy < .2; if (s.kt < .9 || vlucht) { s.kv = 0; return; }
+  if (s.kr == null) { if (abs(st) < 1.05) return; s.kr = 0; s.kst = st; s.kv = 0; }
+  const d = hoek(s.draai - s.yaw); s.kv = naar(s.kv || 0, max(-1.9, min(1.9, d * 1.8)), dt, .28); const dy = s.kv * dt; s.yaw += dy; s.kr -= dy;
+}
+// tijdens het boren (s.camVrij): één keer een kant kiezen waar niets tussen de camera en jou staat, met de boor in beeld, en daarna met rust laten
+function vrij(s, dt, kijkt) {
+  if (s.camD == null) { const e = s.ex, bx = e?.x ?? s.x, bz = e?.y ?? s.z, nb = hypot(bx - s.x, bz - s.z) < 9 ? atan2(bx - s.x, bz - s.z) : null; let bs = 1e9;
+    for (let i = 0; i < 24; i++) { const a = s.yaw + i * Math.PI / 12, X = sin(a), Z = cos(a); let f = abs(hoek(a - s.yaw)) * .5; if (nb != null) f += abs(abs(hoek(nb - a)) - .55) * 1.2;
+      for (const q of [...s.blok, [bx, bz, 1.6]]) { const dx = s.x - q[0], dz = s.z - q[1], l = dx * X + dz * Z, z = abs(dx * Z - dz * X); if (q[2] > .6 && l > 0 && l < 6.4 + q[2] && z < q[2] + .7) f += 4; }
+      f += max(0, s.H(s.x - X * 5, s.z - Z * 5) - s.y - 1) * 2; if (f < bs) { bs = f; s.camD = a; } } s.camT = 0; }
+  if (kijkt) s.camT = 9; if ((s.camT += dt) < 2.5) s.yaw += hoek(s.camD - s.yaw) * (1 - exp(-dt * 2.6));
+}
+
 function tik(s, dt, o) {
   if (s.bl) { const q = Blij.fys(s, dt, o); if (q) return q; } // blije werelden bewegen op hun eigen manier
   const {jx, jy, motor, bocht} = o, j = min(1, hypot(jx, jy)), vliegt = s.e?.t === 'vlieg' && !s.op;
@@ -59,10 +81,10 @@ function tik(s, dt, o) {
   const nat = !!inMeer && s.op && s.decor.meerH - s.H(s.x, s.z) > .15;
 
   // de camera draait rustig mee als je opzij loopt, niet als je zelf kijkt
-  const v0 = hypot(s.wx, s.wz), mee = s.houd || abs(jx) < .2 ? 0 : jx * min(1, v0 / 3) * (jy < -.3 ? .45 : .95);
-  s.yv = naar(s.yv, mee * 1.35, dt, .14); s.yaw -= s.yv * dt;
+  const v0 = hypot(s.wx, s.wz), mee = s.houd || s.kr != null || s.camVrij || abs(jx) < .2 ? 0 : jx * min(1, v0 / 3) * (jy < -.3 ? .45 : .95);
+  s.yv = naar(s.yv, mee * 1.35, dt, .14); s.yaw -= s.yv * dt; volg(s, dt, j, jx, jy, v0);
 
-  const wens = s.yaw - atan2(jx, jy);
+  const wens = s.yaw + (s.kr || 0) - atan2(jx, jy);
   if (s.rijdt) {
     const da = j > .08 ? hoek(wens - s.draai) : 0, doel = j > .08 ? (s.accu > 0 ? 14 : 2.6) * (s.rem ?? 1) * j * max(.25, cos(da)) : 0;
     s.vaart = naar(s.vaart || 0, doel, dt, j > .08 ? .8 : .45);
