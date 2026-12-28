@@ -61,8 +61,8 @@ function open() {
 function naar(k) { const p = G.plekVan(k); Basis.paneel('pad'); if (p) Plan.kies(p.naam); }
 
 // in het begin: wat er nu op je basis kan, en waarvoor (begin.js). Loopt alles al, dan wijst de balk naar je volgende tocht
-// waar haal je dit? De eerste wereld op je pad (LIED) waar het genoeg ligt, waar je heen kunt en die je pak aankan. Mist je lied zijn toon nog, dan gaat die voor
-function waarLigt(k) { let oud = null; for (const w of G.LIED) { const p = G.plekVan(w); if (!p || !Smid.haalt(p) || Overleven.schat(p).t < 330) continue; const l = Mineralen.lijst(p); let n = 0, som = 0; for (const i in l) { som += l[i]; if (Mineralen.L[i]?.s === k) n += l[i]; } if (n < .12 * som) continue; if (!G.heeft(w)) return p; oud ??= p; } return oud; }
+// waar haal je dit? Waar het genoeg ligt en waar je pak het langst meegaat. Is dat gelijk, dan de wereld waarvan je de toon nog mist, en anders de eerste op je pad (LIED)
+function waarLigt(k) { let b = null, m = 0; for (const w of G.LIED) { const p = G.plekVan(w); if (!p || !Smid.haalt(p)) continue; const l = Mineralen.lijst(p); let n = 0, som = 0; for (const i in l) { som += l[i]; if (Mineralen.L[i]?.s === k) n += l[i]; } if (n < .12 * som) continue; const t = Overleven.schat(p).t; if (t < 330) continue; const v = t + (['Moon', 'Mars'].includes(w) ? 40 : 0) + (G.heeft(w) ? 0 : 20); if (v > m) { m = v; b = p; } } return b; }
 const stapNu = () => stapDoel(Begin.stap()) || stapDoel(Begin.stap(true));
 function stapDoel(q) {
   if (q?.d === 'tocht') { const p = waarLigt(q.k), a = p && t_('dlHaal', {g: BasisPaneel.naam(q.k).toLowerCase(), w: Weet.naam(p).replace(/^de /, '')}); return p ? {s: 'ic', k: q.k, p, t: t_('bgVoor', {a, g: BasisPaneel.bNaam(q.voor).toLowerCase()}), doe: () => { Basis.paneel('pad'); Plan.kies(p.naam); }} : null; }
