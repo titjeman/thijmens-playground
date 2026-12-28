@@ -69,6 +69,11 @@
 "meester",
 "scherfzwerm"
 ],
+"s100345": [
+"nacht",
+"lief",
+"gapper"
+],
 "s100453": [
 "nacht",
 "lief",
@@ -84,6 +89,11 @@
 "meester",
 "spiegelman"
 ],
+"s101772": [
+"diep",
+"lief",
+"gapper"
+],
 "s102098": [
 "-",
 "spannend",
@@ -94,10 +104,20 @@
 "lief",
 "gapper"
 ],
+"s104732": [
+"diep",
+"lief",
+"gapper"
+],
 "s105199": [
 "-",
 "spannend",
 "nevelrog"
+],
+"s106032": [
+"-",
+"meester",
+"stormrog"
 ],
 "s106278": [
 "-",
@@ -163,6 +183,11 @@
 "-",
 "spannend",
 "sprinkhaak"
+],
+"s116727": [
+"kloof",
+"lief",
+"gapper"
 ],
 "s11767": [
 "diep",
@@ -234,6 +259,11 @@
 "spannend",
 "roodmantel"
 ],
+"s22449": [
+"nacht",
+"lief",
+"gapper"
+],
 "s23015": [
 "-",
 "spannend",
@@ -243,6 +273,16 @@
 "kloof",
 "lief",
 "gapper"
+],
+"s23685": [
+"-",
+"spannend",
+"roodmantel"
+],
+"s23767": [
+"-",
+"meester",
+"spiegelman"
 ],
 "s23875": [
 "-",
@@ -314,6 +354,11 @@
 "meester",
 "stormrog"
 ],
+"s27628": [
+"nacht",
+"lief",
+"gapper"
+],
 "s27989": [
 "-",
 "meester",
@@ -354,7 +399,17 @@
 "spannend",
 "nevelrog"
 ],
+"s31685": [
+"-",
+"meester",
+"spiegelman"
+],
 "s3179": [
+"-",
+"spannend",
+"trilloper"
+],
+"s32246": [
 "-",
 "spannend",
 "trilloper"
@@ -363,6 +418,11 @@
 "-",
 "spannend",
 "sprinkhaak"
+],
+"s32607": [
+"-",
+"spannend",
+"trilloper"
 ],
 "s32768": [
 "-",
@@ -444,6 +504,16 @@
 "spannend",
 "nevelrog"
 ],
+"s43813": [
+"kloof",
+"lief",
+"gapper"
+],
+"s44127": [
+"-",
+"spannend",
+"trilloper"
+],
 "s4427": [
 "-",
 "meester",
@@ -464,6 +534,11 @@
 "spannend",
 "nevelrog"
 ],
+"s45860": [
+"-",
+"spannend",
+"trilloper"
+],
 "s45941": [
 "-",
 "meester",
@@ -473,6 +548,16 @@
 "-",
 "spannend",
 "nevelrog"
+],
+"s46701": [
+"-",
+"spannend",
+"roodmantel"
+],
+"s46853": [
+"nacht",
+"lief",
+"gapper"
 ],
 "s47908": [
 "kloof",
@@ -494,6 +579,11 @@
 "spannend",
 "roodmantel"
 ],
+"s50801": [
+"-",
+"spannend",
+"trilloper"
+],
 "s52419": [
 "-",
 "meester",
@@ -503,6 +593,11 @@
 "jungle",
 "lief",
 "gapper"
+],
+"s52943": [
+"-",
+"spannend",
+"trilloper"
 ],
 "s53910": [
 "-",
@@ -528,6 +623,11 @@
 "-",
 "spannend",
 "sprinkhaak"
+],
+"s56561": [
+"-",
+"meester",
+"spiegelman"
 ],
 "s57632": [
 "-",
@@ -709,6 +809,11 @@
 "meester",
 "stormrog"
 ],
+"s71908": [
+"-",
+"spannend",
+"nevelrog"
+],
 "s72105": [
 "-",
 "spannend",
@@ -729,6 +834,11 @@
 "meester",
 "spiegelman"
 ],
+"s73334": [
+"-",
+"meester",
+"stormrog"
+],
 "s746": [
 "kloof",
 "lief",
@@ -748,6 +858,11 @@
 "-",
 "spannend",
 "nevelrog"
+],
+"s75141": [
+"-",
+"meester",
+"spiegelman"
 ],
 "s7588": [
 "-",
@@ -793,6 +908,11 @@
 "-",
 "spannend",
 "roodmantel"
+],
+"s79882": [
+"kloof",
+"lief",
+"gapper"
 ],
 "s80112": [
 "-",
@@ -844,6 +964,21 @@
 "meester",
 "stormrog"
 ],
+"s83000": [
+"jungle",
+"lief",
+"gapper"
+],
+"s83081": [
+"-",
+"spannend",
+"trilloper"
+],
+"s83895": [
+"-",
+"meester",
+"spiegelman"
+],
 "s84012": [
 "-",
 "spannend",
@@ -853,6 +988,16 @@
 "-",
 "spannend",
 "roodmantel"
+],
+"s84379": [
+"-",
+"spannend",
+"nevelrog"
+],
+"s84380": [
+"-",
+"spannend",
+"trilloper"
 ],
 "s85258": [
 "-",
@@ -904,6 +1049,11 @@
 "lief",
 "gapper"
 ],
+"s87261": [
+"diep",
+"lief",
+"gapper"
+],
 "s87833": [
 "-",
 "spannend",
@@ -919,10 +1069,20 @@
 "spannend",
 "sprinkhaak"
 ],
+"s89642": [
+"-",
+"spannend",
+"trilloper"
+],
 "s89931": [
 "-",
 "spannend",
 "roodmantel"
+],
+"s89962": [
+"diep",
+"lief",
+"gapper"
 ],
 "s90185": [
 "-",
@@ -938,6 +1098,11 @@
 "-",
 "spannend",
 "trilloper"
+],
+"s92041": [
+"-",
+"spannend",
+"nevelrog"
 ],
 "s9236": [
 "-",
@@ -963,6 +1128,16 @@
 "kloof",
 "lief",
 "gapper"
+],
+"s94376": [
+"jungle",
+"lief",
+"gapper"
+],
+"s95947": [
+"-",
+"spannend",
+"nevelrog"
 ],
 "s9640": [
 "-",
