@@ -101,11 +101,11 @@ function boren(s, e, dt, n, bijB) {
     if (h > HEET.sis && (e.st_ = (e.st_ || 0) - dt) < 0) { e.st_ = .75; if (bijB < 20) Klank.sis(.5 + h); if (bijB < 6) navigator.vibrate?.(25); }
     if (h >= 1) { h = .6; e.diep = max(0, e.diep - .12); stop(s, 3); Klank.knars(1); s.beef = max(s.beef || 0, .35); for (let i = 0; i < 9; i++) damp(s, e.x, g.position.y + .4 + i * .25, e.y); Jagers.hoor(e, e.x, e.y, 70, 1); }
     if (e.stormen.length && !e.storm && e.diep > e.stormen[0]) { e.stormen.shift(); begStorm(s); }
-    if (e.diep >= 1) { e.fase = 3; e.aan = false; const k = kernmodel(0xc9a6ff); k.position.set(.9, .6, 0); g.add(k); Klank.klaar(); s.meldw(t_('taakKern'), 4000); }
+    if (e.diep >= 1) { e.fase = 3; e.aan = false; s.bij = null; const k = kernmodel(0xc9a6ff); k.position.set(.9, .6, 0); g.add(k); Klank.klaar(); s.meldw(t_('taakKern'), 4000); }
   } else h = max(0, h - dt / HEET.af);
   e.heet = h; if (h > .55 && (e.dt_ = (e.dt_ || 0) - dt) < 0) { e.dt_ = .34 - .28 * h; damp(s, e.x, g.position.y + .3, e.y); }
   for (let k = 0; k < D.n; k++) if (D.t[k] < 9) { D.t[k] += dt; D.a[k * 3 + 1] += dt * 1.6; D.a[k * 3] += dt * .3; if (D.t[k] > 1.8) { D.t[k] = 9; D.a[k * 3 + 1] = -99; } } D.g.attributes.position.needsUpdate = true;
-  const mis = e.vastNu, knip = mis ? n % 500 < 250 : h > HEET.sis && e.aan ? n % 300 < 190 : true, c = _a.c ??= new T.Color, w = _a.w ??= new T.Color; c.set(WARM[h < .5 ? 0 : 1]).lerp(w.set(WARM[h < .5 ? 1 : 2]), h < .5 ? h * 2 : min(1, (h - .5) * 3)); if (e.fase >= 3) c.set(0xc9a6ff); g.la.material.color.copy(c).multiplyScalar(knip ? 1 : .15); g.li.color.copy(c); g.li.intensity = (knip ? 1 : .15) * (14 + 26 * e.donker) * (1 + .8 * h);
+  const mis = e.vastNu, knip = mis ? n % 500 < 250 : h > HEET.sis && e.aan ? n % 300 < 190 : true, c = _a.c ??= new T.Color, w = _a.w ??= new T.Color; c.set(WARM[h < .5 ? 0 : 1]).lerp(w.set(WARM[h < .5 ? 1 : 2]), h < .5 ? h * 2 : min(1, (h - .5) * 3)); if (e.fase >= 3) c.set(0xc9a6ff); else if (mis) c.set(WARM[2]); g.la.material.color.copy(c).multiplyScalar(knip ? 1 : .15); g.li.color.copy(c); g.li.intensity = (knip ? 1 : .15) * (14 + 26 * e.donker) * (1 + .8 * h);
   if (g.heetm) { g.heetm.emissive.setHex(0xff4a18); g.heetm.emissiveIntensity = 1.6 * max(0, h - .3) ** 1.5; }
 }
 
@@ -122,7 +122,7 @@ function tik(s, dt, n, dicht, sn, klap) {
   // een buitenpost of grot krijgt pas een pijl als je er dichtbij komt of hem scant
   if (e.K && !s.tun && (e.zk = (e.zk || 0) - dt) < 0) { e.zk = .7; for (const q of [e.K.st, e.K.in_]) if (q && !q.zicht && hypot(q.x - s.x, q.z - s.z) < 46) { q.zicht = true; Veld.baken(q); } }
 }
-function stop(s, tik = 2) { const e = s.ex; e.aan = false; e.vastNu = tik; s.meldw(t_('taakVast') + '.', 4200); Klank.mis(); navigator.vibrate?.([60, 40, 60]); }
+function stop(s, tik = 2) { const e = s.ex; e.aan = false; e.vastNu = tik; s.bij = null; /* de knop krijgt zijn nieuwe tekst */ s.meldw(t_('taakVast') + '.', 4200); Klank.mis(); navigator.vibrate?.([60, 40, 60]); }
 
 // ---- storm: straling op kale werelden, stof waar lucht is
 function begStorm(s, w, vroeg) { const e = s.ex, stof = STOF.includes(s.p.wereld), tel = w || (stof ? 10 : 16); e.storm = {t: tel, f: 0, stof, mist: s.S.fog?.density, raak: 0}; Klank.let(); navigator.vibrate?.([90, 60, 90]); }
