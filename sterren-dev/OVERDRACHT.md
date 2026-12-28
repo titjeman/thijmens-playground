@@ -417,3 +417,16 @@ Bevat ook alles van versie 55 (die ging niet apart live). Notities per onderdeel
 - Zon en helmlamp zijn nooit meer allebei aan (elk met schaduw kost rekenwerk op elk beeldpunt); schaduw om het andere beeld; Capella start op scherpte 1,4 en `kwaliteit.js` gaat vanzelf omhoog of omlaag.
 - Niet gemeten op een echte telefoon. Als het nog traag is: eerst boven de grond kijken, dat is ongeveer twee keer zo zwaar als beneden.
 - Let op bij meten: controleer dat er geen oude testserver op dezelfde poort draait.
+
+## Versie 70 (28 december 2026): ronde 1, het moet eerst goed lopen
+Plan en metingen: `game-design/CEO_ANALYSE.md` en `CEO_WERKPLAN.md`. Alles gemeten op een drukke laptop met een nagebootste telefoon, niet op een echt toestel.
+- Stilstand als de scherpte zakt: 4,7 tot 12,3 s werd 0,02 tot 0,17 s. Oorzaak: schaduw aan of uit vertaalde alle tekenprogramma's opnieuw. Dus `castShadow` en het aantal lampen nooit wisselen tijdens een landing.
+- Mars 213k naar 124k driehoeken, Maan 175k naar 125k, ondergronds op 24608 222k naar 118k (mediaan).
+- Het beginscherm staat er voordat de spelscripts binnen zijn (lijst SPEL in index.html). Tweede bezoek: 2 verzoeken in plaats van 176. Nieuwe versie: `sterren-dev/versie.py`.
+- Nieuw: opstijgen (`vertrek.js`) voor de uitslag, de kern groot op de uitslag, de camera draait vanzelf achter je, boren is een handeling, een jager is altijd eerst te horen.
+- Een model dat pas bij zijn eerste tik een plek krijgt, stond op de lander achter de landingskaart. Zulke modellen zijn nu tot dan onzichtbaar.
+- Testen op Windows: `sterren-dev/win.py`. `ZACHT=1` tekent zonder grafische kaart, zoals GitHub. Een rode test zet zijn foutregels nu openbaar bij de uitslag op GitHub.
+- Tests wachten op het spel en niet op de klok. Klik in een test nooit een knop van een verborgen kaart aan: de inhoud van de vorige kaart staat er nog.
+- Nog open: laden duurt in totaal soms langer (Maan 10 naar 14,6 s bij viervoudige vertraging), het eerste beeld van de allereerste landing 1,2 tot 2,2 s, eerste bezoek 287 verzoeken (doel 220).
+- Terugknop: `history.go` komt pas later aan. Een nieuwe pagina in die tussentijd gooide je bij de volgende 'terug' uit het spel. Gebruik in app.js daarom `duw`, `hap(n)` en `stapTerug`, nooit rechtstreeks `history.go` of `back`.
+- Volle silo (150) zette een nieuwe speler stil: oogsten en de robot gaven niets meer en het spel zei alleen 'Silo vol'. Nu zegt het wat je kunt doen en opent `siloVol()` in basis.js de silo bij waar je het meest van hebt.

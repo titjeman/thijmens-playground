@@ -40,6 +40,15 @@ try:
    except Exception: print('     let op: knop was net weg',flush=True)
   dicht=lambda g:g.evaluate("!!Basis.gekozen") and (g.locator('#bdok [data-dicht]').tap(),g.wait_for_timeout(450))
 
+  def verkoop(g):  # silo vol: verkopen waar je het meest van hebt, met de knoppen die een speler ook heeft
+   dicht(g)
+   if g.evaluate("bpan.hidden"): g.locator('#bsilo').tap();g.wait_for_timeout(500)
+   for _ in range(4):
+    k=g.evaluate("[...document.querySelectorAll('#binh [data-sk]')].sort((a,b)=>Productie.heb(b.dataset.sk)-Productie.heb(a.dataset.sk))[0]?.dataset.sk");e=g.locator(f'#binh [data-sk={k}]')
+    if not k: break
+    if e.get_attribute('aria-pressed')!='true': pak(e);g.wait_for_timeout(300)
+    e=g.locator('#binh [data-verk]').first;e.count() and pak(e);g.wait_for_timeout(300)
+   g.locator('#bpdicht').tap();g.wait_for_timeout(500)
   # ---- 1. van een lege opslag tot het derde gebouw
   c,g=nieuw();cd=c.new_cdp_session(g);g.wait_for_timeout(300);g.locator('#oover').tap();g.wait_for_function(BASIS);g.wait_for_function("!SignaalBasis.bezig&&!bdoel.hidden");rust(g);t0=time.time()
   dood=[];slecht=[];w=None;gebouwd={};n=0;water=[];foto_=set();op=[]
@@ -54,8 +63,9 @@ try:
    if not g.evaluate("!!BasisWereld.PLAATS[Basis.gekozen]&&bkaart.hidden"): return
    rust(g);q=g.evaluate("[Basis.gekozen,Basis.zicht(Basis.gekozen)]");(q[1]<.9) and slecht.append(q)
   naar=lambda k:(dicht(g),kaarten(g),g.evaluate("k=>Basis.kijk(BasisWereld.PLAATS[k][0],BasisWereld.PLAATS[k][1],36)",k),rust(g),tik(g,g.evaluate("k=>Basis.punt(k)",k)),g.wait_for_timeout(650),beeld())
-  while time.time()-t0<420 and len(gebouwd)<3:
+  while time.time()-t0<840 and len(gebouwd)<3: # een kwartier is de belofte; deze machine doet er per handeling een paar tellen langer over dan een speler
    n+=1;k=kijkt();kaarten(g)
+   if g.evaluate("!bpan.hidden||Productie.plek()<4"): op.append('verkoop');verkoop(g);continue
    for m in (20,60,120,200,300):
     if time.time()-t0>m and m not in foto_: foto_.add(m);sh(g,f'a_{m:03d}')
    if not k: g.wait_for_timeout(500);continue
@@ -90,7 +100,10 @@ try:
    if k!='ijsput' and k!='kas': X,Y=W_/2,190;veeg(g,cd,[[X,Y],[X-150,Y+60]]);g.wait_for_timeout(700);rust(g)
    ok(f'{k}: minstens 90 procent zichtbaar, ook na wegschuiven',z>=.9 and g.evaluate("k=>Basis.gekozen!==k||Basis.zicht(k)>=.9",k),f'{z:.2f}')
   dicht(g);g.wait_for_timeout(300);rust(g);ok('na sluiten weer overzicht',g.evaluate("Math.abs(Basis.C.dx)<3&&Basis.C.dR>45"));sh(g,'z_dicht')
-  ok('drie gebouwen in het eerste kwartier',len(gebouwd)>=3,json.dumps(gebouwd)+f' tellen, {len(op)} handelingen');ok('geen dood moment langer dan 20 tellen',not dood,str(dood));ok('water uit de put, meteen',not water or all(z>v for v,z in water),str(water));ok('geen fout scherm open',g.evaluate("!document.getElementById('basis').hidden"));c.close()
+  u_=f'{len(op)} handelingen: '+' '.join(f'{k}x{op.count(k)}' for k in dict.fromkeys(op))+f', laatste {op[-6:]}, silo {g.evaluate("[Productie.inhoud(),Productie.cap(),JSON.stringify(Smid.s.m)]")}'
+  # een volle silo: de robot houdt zijn ijzer, en verkopen met de knoppen van de speler maakt weer plek
+  dicht(g);kaarten(g);v_=g.evaluate("(()=>{Smid.s.m.koolstof=(+Smid.s.m.koolstof||0)+Productie.plek();Smid.s.bak=1;return Productie.bakLeeg()})()");verkoop(g);n_=g.evaluate("Productie.plek()");ok('volle silo: verkopen maakt weer plek',v_=='vol' and n_>=5,f'{v_} {n_}')
+  ok('drie gebouwen in het eerste kwartier',len(gebouwd)>=3,json.dumps(gebouwd)+' tellen, '+u_);ok('geen dood moment langer dan 20 tellen',not dood,str(dood));ok('water uit de put, meteen',not water or all(z>v for v,z in water),str(water));ok('geen fout scherm open',g.evaluate("!document.getElementById('basis').hidden"));c.close()
 
   # ---- 2. leeg na de tweede landing: de put
   c,g=nieuw(NAMARS);cd=c.new_cdp_session(g);g.wait_for_function(BASIS);g.wait_for_function("!SignaalBasis.bezig");g.wait_for_timeout(900);kaarten(g);rust(g)
