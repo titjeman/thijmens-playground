@@ -12,10 +12,12 @@ const lamp = S => { const l = new T.PointLight(0xffffff, 0, 1, 2); l.name = 'res
 // zodra de grond er ligt. Mag vaker, telt één keer
 function begin(s) {
   if (typeof Veld !== 'undefined') zetT(Veld.T); const S = s?.S; if (!S || !T || W.has(S)) return; const w = {s, S, n: null, vul: [], vrij: [lamp(S), lamp(S)], leen: new Set, aan: new Set}; W.set(S, w);
-  const oud = S.updateMatrixWorld; S.updateMatrixWorld = function (f) { const buiten = net; net = []; try { oud.call(this, f); } finally { const l = net; net = buiten; if (w.n != null) kies(w, l); } };
+  const oud = S.updateMatrixWorld; S.updateMatrixWorld = function (f) { const buiten = net; net = []; try { oud.call(this, f); } finally { const l = net; net = buiten; if (w.n != null) { mist(S); kies(w, l); } } };
 }
+// ook de soort mist zit in elk programma. Een wereld zonder mist krijgt er een die je niet ziet, en een tunnel met rechte mist dezelfde soort als buiten: dan kost naar binnen en naar buiten gaan niets
+function mist(S) { const m = S.fog; if (!m) S.fog = new T.FogExp2(0, 0); else if (m.isFog) S.fog = new T.FogExp2(m.color, 1.7 / m.far); }
 // alles staat er: vanaf nu ligt het aantal vast. laden.js roept dit aan vlak voor het vertalen
-function vast(S) { const w = W.get(S); if (!w || w.n != null) return; let n = 0; S.traverse(o => { if (o.isPointLight && o.intensity > 0 && inBeeld(o, S)) n++; }); w.n = n + EXTRA; for (let i = 0; i < w.n; i++) w.vul.push(lamp(S)); }
+function vast(S) { const w = W.get(S); if (!w || w.n != null) return; let n = 0; S.traverse(o => { if (o.isPointLight && o.intensity > 0 && inBeeld(o, S)) n++; }); mist(S); w.n = n + EXTRA; for (let i = 0; i < w.n; i++) w.vul.push(lamp(S)); }
 function kies(w, l) {
   const c = w.s.cam?.position, L = []; let n = 0;
   for (const o of l) { if (!o.isPointLight || w.vul.includes(o)) continue; let k = -1; if (o.intensity > 0 && inBeeld(o, w.S)) { const e = o.matrixWorld.elements, x = c ? e[12] - c.x : 0, y = c ? e[13] - c.y : 0, z = c ? e[14] - c.z : 0; k = o.intensity / (9 + x * x + y * y + z * z) * (w.aan.has(o) ? 1.3 : 1); } if (k > 0) L.push([k, o]); else o.layers.mask = 0; }
