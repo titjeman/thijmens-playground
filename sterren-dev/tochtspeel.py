@@ -18,7 +18,7 @@ try:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
   def nieuw(oud=None,taal='nl'):
    c=b.new_context(viewport={'width':BW,'height':BH},has_touch=True,is_mobile=True,locale='nl-NL',timezone_id='Europe/Amsterdam',service_workers='block');g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:(F.append(str(e)),print('FOUT',str(e)[:300],(e.stack or '')[:400],flush=True)))
-   g.add_init_script("if(!localStorage.getItem('sterren.smid')&&%s)localStorage.setItem('sterren.smid',JSON.stringify(%s));localStorage.setItem('sterren.taal','%s')"%('true' if oud else 'false',json.dumps(oud or {}),taal));g.goto('http://localhost:8196/');g.wait_for_selector('#start:not([hidden])');return c,g
+   g.add_init_script("if(!localStorage.getItem('sterren.smid')&&%s)localStorage.setItem('sterren.smid',JSON.stringify(%s));localStorage.setItem('sterren.taal','%s')"%('true' if oud else 'false',json.dumps(oud or {}),taal));g.goto('http://localhost:8196/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");return c,g
   def sh(g,n):
    g.screenshot(path=f'{U}/{n}.png')
    if g.evaluate("document.body.classList.contains('kantel')"): Image.open(f'{U}/{n}.png').rotate(90,expand=True).save(f'{U}/{n}.png')

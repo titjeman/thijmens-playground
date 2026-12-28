@@ -78,12 +78,13 @@ const vroeg = () => { $('metbasis').classList.remove('wacht'); $('metbasis').onc
 if (window.OPSTART) {
   // zonder vraag: speelt iemand de opening al? 'begin': alles voor het beginscherm en de opening is binnen
   window.Opening_ = wat => {
-    if (!wat) return !$('opening').hidden; if (!nodig()) return OPSTART.rest(); const w = $('start').querySelector('.wacht'); if (w?.id === 'metbasis') return vroeg(); if (w) return OPSTART.rest();
+    if (!wat) return !$('opening').hidden; 
+    // terug tijdens de opening, terwijl de rest nog komt: dat is overslaan. app.js kent de andere schermen dan nog niet
+    if (wat === 'terug') { if ($('opening').hidden) return false; history.pushState(history.state, ''); einde(); return true; }
+    if (!nodig()) return OPSTART.rest(); const w = $('start').querySelector('.wacht'); if (w?.id === 'metbasis') return vroeg(); if (w) return OPSTART.rest();
     $('stlaad').hidden = true; Reis.doos().then(() => Laden.plaatjes(3000)).catch(() => 0).then(() => { if ($('opening').hidden) OPSTART.rest(); });
   };
   addEventListener('click', e => { if (!OPSTART.wacht && $('opening').hidden) return; const k = e.target.closest?.('#start button'); if (!k) return; if (k.id !== 'metbasis' || !nodig()) { $('stlaad').hidden = false; return OPSTART.rest(); } e.stopImmediatePropagation(); e.preventDefault(); if ($('opening').hidden) vroeg(); }, true);
-  // terug tijdens de opening, terwijl de rest nog komt: dat is overslaan. app.js kent de andere schermen dan nog niet
-  addEventListener('popstate', e => { if (!OPSTART.wacht || $('opening').hidden) return; e.stopImmediatePropagation(); history.pushState(history.state, ''); einde(); }, true);
 }
 
 // ---------------------------------------------------------------- elke tel
