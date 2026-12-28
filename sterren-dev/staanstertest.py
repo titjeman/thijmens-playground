@@ -15,7 +15,7 @@ try:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);fout=[]
   def pagina(w=390,h=844,en=0):
    g=b.new_context(viewport={'width':w,'height':h},has_touch=True).new_page();g.on('pageerror',lambda e:fout.append(str(e)[:200]))
-   if en:g.add_init_script("localStorage.setItem('sterren.taal','\"en\"')")
+   if en:g.add_init_script("localStorage.setItem('sterren.taal','en')")
    g.goto(f'http://localhost:{P}/');g.wait_for_function("document.readyState==='complete'&&typeof Meet!=='undefined'",timeout=90000);g.evaluate("document.getElementById('zonder').click()");g.wait_for_timeout(600);return g
   schot=lambda g,n:g.screenshot(path=f'{UIT}/{n}.jpg',type='jpeg',quality=60)
   TEKST="k=>{__sterren.App.open(__sterren.obj[k]);const I=document.getElementById('info');I.querySelectorAll('details').forEach(d=>d.open=true);return new Promise(r=>setTimeout(()=>r({t:I.innerText,z:[...I.querySelectorAll('.zes>div')].map(d=>d.innerText.replace(/\\n/g,' · ')),dl:[...I.querySelectorAll('.dl')].map(d=>d.id),k:[...I.querySelectorAll('.wdoe button')].map(q=>q.id),naam:I.querySelector('h2').textContent,leeg:[...I.querySelectorAll('.dl canvas')].filter(c=>!c.width||c.width===300&&c.height===150).length}),350))}"

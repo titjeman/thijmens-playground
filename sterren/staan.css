@@ -56,4 +56,4 @@
 #stnamen .th{font-weight:600;color:#fff0c4}#stnamen .th::before{content:"";position:absolute;left:50%;top:-34px;width:26px;height:26px;margin-left:-14px;border:2px solid #fff0c4;border-radius:50%}
 #stbord{position:absolute;width:max-content;left:50%;top:36%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;max-width:min(300px,calc(100% - 40px));box-sizing:border-box;padding:9px 15px;border-radius:22px;background:#07161acc;font-size:15px;font-weight:600;line-height:1.25;pointer-events:none}#stbord svg{flex:none;margin:0}
 @media (orientation:landscape){#stbord{top:calc(var(--t) + 62px);left:calc(50% - 60px)}}
-@media (orientation:landscape) and (max-width:720px){#stkaart.sttop{left:calc(50% + 4px);padding:7px 42px 7px 13px;line-height:1.28}#stkaart.sttop .kn{margin-top:5px}}
+@media (orientation:landscape) and (max-width:720px){#stkaart.sttop{left:calc(50% + 4px);padding:6px 42px 6px 13px;line-height:1.28}#stkaart.sttop .kn{margin-top:2px}}
