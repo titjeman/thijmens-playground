@@ -16,7 +16,7 @@ const PLEKKEN = 4, vlak = (F, x, z) => { let s = 0; const y = F(x, z); for (let 
 // Het eerste beeld: de blikvanger op een derde links, de lander rechts, zodat ook de landingskaart (rechterhelft) niets belangrijks bedekt.
 // a en h: waar de blikvanger aan de hemel staat, in graden naast (links is +) en boven de kijkrichting. lander: [graden naast de kijkrichting, afstand in meters]. naam: alleen voor tests.
 // Een ster of rijke wereld geeft zijn eigen kader met Rijk.kader(p) of Rijk.L[wereld].kader, een deel van deze velden is genoeg. zon: false laat de zon staan waar hij staat
-const KADER = {Moon: {h: 10.5}, Io: {a: 9}, Europa: {a: 12}, Ganymede: {a: 13}, enceladus: {a: 8, h: 9}, miranda: {a: 9, h: 11}}, LANDERS = [[-27, 12], [-30, 13], [-26, 14], [-32, 12.5]];
+const KADER = {Moon: {h: 9}, Io: {a: 9}, Europa: {a: 12}, Ganymede: {a: 13}, enceladus: {a: 8, h: 9}, miranda: {a: 9, h: 11}}, LANDERS = [[-27, 12], [-30, 13], [-26, 14], [-32, 12.5]];
 function kader(p, nr = nu?.nr || 0) { let e = null; try { e = window.Rijk?.kader?.(p) || Blij.nu && window.Rijk?.L?.[Blij.nu]?.kader; if (typeof e === 'function') e = e(p); } catch (q) { console.warn('kader', q?.message); } return {a: p.hip ? 11 : 15, h: 9.5, lander: LANDERS[nr % 4], ...KADER[p.wereld || p.bron], ...e}; }
 // zover moet je naast de bijzondere plek kijken om hem links van jezelf te zien staan, en niet achter je helm of achter de lander
 const naast = (p, d, nr) => { const [g, r] = kader(p, nr).lander, a = g * PI / 180; return Math.asin(min(.8, max(0, (.3 * (d + r * cos(a)) - r * sin(a)) / d))); };
