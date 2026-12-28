@@ -42,7 +42,10 @@ jobs:
             esac
           }
           # een echte fout valt twee keer om, een hapering van deze trage machine niet
-          draai || { echo "::warning::${{ matrix.test }} was rood, een herkansing"; sleep 5; draai; }
+          # de foutregels ook als melding bij de uitslag, dan zijn ze te lezen zonder in te loggen
+          meld() { { grep -aE 'MIS|FOUT|Error|fout' /tmp/uit.txt | tail -6; tail -4 /tmp/uit.txt; } | cut -c1-600 | while IFS= read -r r; do echo "::error::$r"; done; }
+          set -o pipefail
+          draai 2>&1 | tee /tmp/uit.txt || { echo "::warning::${{ matrix.test }} was rood, een herkansing"; sleep 5; draai 2>&1 | tee /tmp/uit.txt || { meld; exit 1; }; }
       - name: Schermbeelden bewaren als het misging
         if: failure()
         uses: actions/upload-artifact@v7
