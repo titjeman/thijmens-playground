@@ -93,7 +93,7 @@ function licht(s, d) {
   const h = d.h, lu = d.lucht, breed = d.snel ? 1.7 : 1; d.dag = (lu ? zacht(-10 * breed, 9 * breed, h) : zacht(-3 * breed, 9 * breed, h)) * (d.deel ?? 1); d.nacht = 1 - zacht(-6 * breed, 3, h); d.donker = zacht(3, -7, h); d.kou = zacht(8, -14, h); d.laag = lu ? 1 - zacht(2, 20, h) : 0;
   const z = zacht(-1.5, lu ? 13 : 7, h) * (d.deel ?? 1), b = (s.zicht || []).filter(o => o.nu && SCHIJN[o.nu.b] && !o.q.vaag && o.v.y > .03).sort((a, c) => c.q.breed - a.q.breed)[0], [k, st] = b ? SCHIJN[b.nu.b] : STER, m = st * zacht(-1, -7, h); d.schijn = b ? b.nu.b : null;
   if (z > .001) { s.zd.copy(d.zv); s.zd.y = max(.075, s.zd.y); d.zf = z; d.zm = 0; } else { if (b) s.zd.copy(b.v); else s.zd.set(-d.zv.x, .9, -d.zv.z); s.zd.y = max(.34, s.zd.y); d.zf = m; d.zm = 1; } s.zd.normalize(); d.schk = k;
-  if (d.u) { const n = d.nacht, {lo, hi} = d.basis, u = d.u, L = max(...lo, .001), g = lu === 1 ? [.34, .46, .62] : lu ? [lo[0] * .9 + .1, lo[1] * .6 + .03, lo[2] * .45] : [0, 0, 0], k_ = d.laag * zacht(-12, 1, h) * (lu === 2 ? .35 : 1); u.dnDag.value = d.dag; u.dnGloed.value.set(...g).multiplyScalar(k_); if (d.kleurig) u.dnNacht.value.set(.035 + .05 * lo[0] / L, .042 + .045 * lo[1] / L, .085 + .03 * lo[2] / L).multiplyScalar(n * (lu ? .8 : .4)); u.dnMelk.value = lu === 2 ? 0 : .06 * n; }
+  if (d.u) { const n = d.nacht, {lo, hi} = d.basis, u = d.u, L = max(...lo, .001), g = lu === 1 ? [.34, .46, .62] : lu ? [lo[0] * .9 + .1, lo[1] * .6 + .03, lo[2] * .45] : [0, 0, 0], k_ = d.laag * zacht(-12, 1, h) * (lu === 2 ? .35 : 1); u.dnDag.value = d.dag; u.dnGloed.value.set(...g).multiplyScalar(k_); if (d.kleurig) u.dnNacht.value.set(.035 + .05 * lo[0] / L, .042 + .045 * lo[1] / L, .085 + .03 * lo[2] / L).multiplyScalar(n * (lu ? .55 : .4)); u.dnMelk.value = lu === 2 ? 0 : .06 * n; }
   /* bergen in de verte hebben geen mist en zouden 's nachts blijven gloeien; een stofhoos licht zelf ook niet op */ if (!s.bl) { for (const m of d.berg ??= bergen(s)) m.color.setRGB(meng(.2, 1, d.dag), meng(.25, 1, d.dag), meng(.42, 1, d.dag)); if (s.e?.t === 'hoos') for (const q of s.e.l) q.pt.material.opacity = .6 * meng(.22, 1, d.dag); }
   if (s.st) { const al = s.st.punten.material.uniforms.al; al.value = s.st.dag && !s.hk ? zacht(.25, 1, d.nacht) : 1; }
 }
@@ -116,7 +116,7 @@ function tik(s, dt) {
   if (!d.zei && d.h < 2.5 && !s.tun && !s.bl && !s.schrik) { d.zei = 1; if (!d.snel) s.meldw(BT.t(d.k === 'Venus' || d.k === 'Titan' ? 'dnOnderW' : 'dnOnder'), 3000); }
 }
 // hoe koud het wordt: van de temperatuur van nu naar de echte nachttemperatuur (gemeten uitersten uit staanhemel.js), bij een andere ster een schatting
-const temp = (s, nu, schaduw) => { const d = s.dn; if (d.uit) return nu; const q = S_.TEMP[d.k], n = q ? min(schaduw, q[1]) : schaduw - (s.p.hip ? 10 : 30); return nu + (n - nu) * d.kou; };
+const temp = (s, nu, schaduw) => { const d = s.dn; if (d.uit) return nu; const q = !s.p.hip && Metingen.van(s.p)[3], n = Number.isFinite(q) ? min(schaduw, q) : schaduw - 14; return nu + (n - nu) * d.kou; };
 // ---------------------------------------------------------------- wat je alleen 's nachts vindt
 // Spannende werelden: een paar stenen die overdag niet opvallen en 's nachts licht geven. Lieve werelden: alleen lichtjes boven de grond, om naar te kijken. Alles staat al klaar vanaf het laden
 function vondsten(s, d) {
