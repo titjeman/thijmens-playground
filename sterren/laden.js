@@ -45,6 +45,7 @@ async function vertaal(ren, sc, cam, maxMs = 5000) {
 // In porties, met elke keer een beeld ertussen. Wat een lamp bij zich heeft blijft staan zoals het staat, want een ander aantal lampen vraagt andere programma's
 async function verf(ren, sc, cam, maxMs = 5000) {
   try {
+    if (typeof Lampen !== 'undefined') { if (Veld.v?.S === sc) Lampen.begin(Veld.v); Lampen.vast(sc); } /* het aantal lampen ligt vast voordat er iets vertaald wordt */
     const ik = nr; await vertaal(ren, sc, cam, maxMs); await plaatjes(3000); if (nr !== ik) return; const rust = pauzes(50), lamp = o => { let l = false; o.traverse(q => { if (q.isLight) l = true; }); return l; }, K = sc.children.filter(o => !o.isLight), vast = K.filter(lamp), los = K.filter(o => !vast.includes(o)), kader = ren.getViewport(new Vier);
     const deel = l => { const terug = []; for (const o of K) { terug.push([o, 'visible', o.visible]); if (!vast.includes(o)) o.visible = l.includes(o); }
       for (const o of l) o.traverse(q => { if (q !== o) terug.push([q, 'visible', q.visible]); terug.push([q, 'frustumCulled', q.frustumCulled]); if (!vast.includes(o)) q.visible = true; q.frustumCulled = false; });
