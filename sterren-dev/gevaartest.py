@@ -12,8 +12,8 @@ def ok(n,v,x=''):
  if not v:F.append(n)
 # de speler kent het gevaar niet uit de code: hij ziet of hoort hem pas binnen 26 meter. stil: slentert, en staat stil als hij dichtbij is. ren: rent altijd door
 BOT="""([hoe,max])=>{const s=Veld.v,b=s.bl,G=b.gevaar;let N=s.t+20,vroeg=1e9,dichtst=1e9,doel=null,dt_=0,gepakt=0;const E0=Expeditie.gepakt;const t0=s.duurt||0;let af=0;
- for(let i=0;i<max*60&&!s.af;i++){const T=(s.duurt||0)-t0;s.ov.ti=21;s.ov.e=1;s.ov.heel=1;if(!doel||Math.hypot(doel[0]-s.x,doel[1]-s.z)<4||T>dt_){const a=Math.random()*6.28,r=20+Math.random()*70;doel=[Math.sin(a)*r,Math.cos(a)*r];dt_=T+25}
-  const d=G.g.visible?Math.hypot(G.x-s.x,G.z-s.z):1e9;if(T<40)vroeg=Math.min(vroeg,d);dichtst=Math.min(dichtst,d);let j=hoe==='ren'?1:.5;if(hoe==='stil'&&d<26&&G.st!=='ver')j=0;const w=Math.atan2(doel[0]-s.x,doel[1]-s.z)-s.yaw;s.jx=-Math.sin(w)*j;s.jy=Math.cos(w)*j;vkaart.hidden=true;__stap(N+=1000/60);if(G.n.gepakt){gepakt=1;break}}
+ for(let i=0;i<max*25&&!s.af;i++){const T=(s.duurt||0)-t0;s.ov.ti=21;s.ov.e=1;s.ov.heel=1;if(!doel||Math.hypot(doel[0]-s.x,doel[1]-s.z)<4||T>dt_){const a=Math.random()*6.28,r=20+Math.random()*70;doel=[Math.sin(a)*r,Math.cos(a)*r];dt_=T+25}
+  const d=G.g.visible?Math.hypot(G.x-s.x,G.z-s.z):1e9;if(T<40)vroeg=Math.min(vroeg,d);dichtst=Math.min(dichtst,d);let j=hoe==='ren'?1:.5;if(hoe==='stil'&&d<26&&G.st!=='ver')j=0;const w=Math.atan2(doel[0]-s.x,doel[1]-s.z)-s.yaw;s.jx=-Math.sin(w)*j;s.jy=Math.cos(w)*j;vkaart.hidden=true;__stap(N+=40);if(G.n.gepakt){gepakt=1;break}}
  return{gepakt,vroeg,dichtst:+dichtst.toFixed(1),duur:Math.round((s.duurt||0)-t0),n:G.n,log:G.log.slice(0,14)}}"""
 try:
  with sync_playwright() as p:
