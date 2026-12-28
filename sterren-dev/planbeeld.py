@@ -13,11 +13,9 @@ B,H=1160,600;KW=int(os.environ.get('KWAL','60'));KB=os.path.join(os.path.dirname
 KEUS=json.load(open(KB)) if os.path.exists(KB) else {}
 P='8471';srv=subprocess.Popen(['python3','-m','http.server',P,'-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
 naam=lambda w:('s' if w[0]=='s' else '')+w.split(':')[1]
-# standpunten: [x, z, kijkrichting, omhoog kijken]. Berekend uit wat er op die wereld staat
-PUNT=r"""()=>{const s=Veld.v,l=[],h=s.zicht?.[0]?.v,ah=h?Math.atan2(h.x,h.z):null,q=s.site,bij=(X,Z,a,d,p=0)=>l.push([X-Math.sin(a)*d,Z-Math.cos(a)*d,a+.16,p]);
-if(q)for(const [a,d] of[[0,15],[1.6,18],[3.1,15],[4.7,22]])bij(q.x,q.z,a,d);
-if(ah!=null){bij(0,0,ah,17,.1);l.push([26,-22,ah+.2,.12]);l.push([-30,24,ah+.2,.12]);if(q)bij(q.x,q.z,ah,17,.1)}else{bij(0,0,.6,17);bij(0,0,3.6,17);l.push([26,-22,2,0]);l.push([-30,24,5,0])}
-for(let i=0;i<4;i++)l.push([22*Math.cos(i*1.57),-22+18*Math.sin(i*1.57),i*1.57+.5,0]);return l.map(p=>p.map(x=>+x.toFixed(2)))}"""
+# standpunten: [x, z, kijkrichting, omhoog kijken], vanaf de echte landingsplek: de blikvanger staat dan links en de lander rechts, ook als een wereld verandert
+PUNT=r"""()=>{const s=Veld.v,[X,Z,Y]=window.begin_,l=[],b=(v,w,a,p)=>l.push([X+Math.sin(Y)*v+Math.cos(Y)*w,Z+Math.cos(Y)*v-Math.sin(Y)*w,Y+a,p]);
+b(0,0,0,.1);b(0,0,0,0);b(0,0,.3,.1);b(0,0,-.3,.1);b(-9,0,0,.1);b(0,0,.12,.22);b(8,-5,0,.1);b(0,7,-.1,.1);return l.map(p=>p.map(x=>+x.toFixed(2)))}"""
 ZET=r"""([x,z,a,pit,d=6.2,fov=40,kijk=.45,licht=1])=>{const s=Veld.v,T=Reis_T();s.foto={};if(!window.fotost){window.fotost=document.createElement('style');fotost.textContent='#veld>*:not(#vcv),body>:not(#veld):not(script):not(style){display:none!important}';document.head.append(fotost)}fotost.disabled=false;const ren=Veld.ren;ren.belicht??=ren.toneMappingExposure;ren.toneMappingExposure=ren.belicht*licht;
 for(const q of s.dk){if(q.straal)q.straal.visible=false;if(q.s==='stof')q.g.visible=true}for(const o of[s.golf,s.opd?.ring,s.glim])if(o)o.visible=false;const j=s.ex?.jager;for(const o of[j,j?.g,s.ex?.g?.j])if(o?.isObject3D)o.visible=false;
 s.x=x;s.z=z;s.y=s.cy=s.H(x,z);s.draai=a+kijk;const ik=s.ik;ik.visible=true;ik.position.set(x,s.y,z);ik.rotation.y=s.draai;Reiziger.houding(ik,.4,{fase:0,sn:0,op:true,hoog:0,vy:0,g:s.g,buk:0,sprint:0,dr:0,n:900});
@@ -36,7 +34,7 @@ try:
      # vaste willekeur: hetzelfde landschap bij zoeken en bij maken
      g.evaluate("()=>{let a=7;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}")
      g.evaluate("""w=>{Smid.s.tk=100;Smid.s.vl=9;Smid.s.kernen=9;Tocht.kies('ontdek');const A=__sterren.App,o=A.obj[w];A.veld(w[0]=='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{zaad:7})}""",w);g.wait_for_function("!veld.hidden&&laad.hidden&&vwacht.hidden&&!!Veld.v")
-     g.evaluate("()=>{document.querySelector('#vkaart .vk button')?.click();Veld.v.komt=0;Veld.v.ov.weer=1e9}");g.wait_for_timeout(1200);n=naam(w)
+     g.evaluate("()=>{const s=Veld.v;window.begin_=[s.x,s.z,s.yaw]}");g.evaluate("()=>{document.querySelector('#vkaart .vk button')?.click();Veld.v.komt=0;Veld.v.ov.weer=1e9}");g.wait_for_timeout(1200);n=naam(w)
      if DOE=='zoek':
       l=g.evaluate(PUNT);o=Image.new('RGB',(4*464,-(-len(l)//4)*240));t=ImageDraw.Draw(o)
       for i,q in enumerate(l):g.evaluate(ZET,q);o.paste(Image.open(io.BytesIO(g.screenshot())).convert('RGB'),(i%4*464,i//4*240));t.text((i%4*464+6,i//4*240+4),f'{i} {q}',fill=(255,255,0))
@@ -44,7 +42,7 @@ try:
      elif DOE=='veel':
       for i,q in enumerate(g.evaluate(PUNT)):g.evaluate(ZET,[q[0],q[1],q[2]-.28,q[3],6.2,40,.45,float(os.environ.get('LICHT','1.35'))]);Image.open(io.BytesIO(g.screenshot())).convert('RGB').resize((1080,559),Image.LANCZOS).save(f'{U}/{n}-{i}.webp',quality=KW,method=6)
      else:
-      g.evaluate(ZET,KEUS[n]);im=Image.open(io.BytesIO(g.screenshot())).convert('RGB').resize((1080,559),Image.LANCZOS);im.save(f'{U}/{n}.webp',quality=KW,method=6)
+      k,licht=KEUS[n];g.evaluate(ZET,[*g.evaluate(PUNT)[k],6.2,40,.45,licht]);im=Image.open(io.BytesIO(g.screenshot())).convert('RGB').resize((1080,559),Image.LANCZOS);im.save(f'{U}/{n}.webp',quality=KW,method=6)
      print(n,flush=True)
     except Exception as e:print('MIS',w,str(e)[:200],flush=True)
     g.evaluate("()=>{const s=Veld.v;if(s)s.foto=null;if(window.fotost)fotost.disabled=true;if(Veld.ren?.belicht)Veld.ren.toneMappingExposure=Veld.ren.belicht;Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(700)
