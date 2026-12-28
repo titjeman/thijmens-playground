@@ -11,7 +11,7 @@ function vrij(s, x, z) { let best = null, bs = 1e9; for (let i = 0; i < 22; i++)
 // een punt langs de terugweg: f = hoe ver (0 hier, 1 bij de lander), opzij in meters
 const langs = (s, f, opzij) => { const d = hypot(s.x, s.z) || 1, ux = s.x / d, uz = s.z / d; return [s.x * (1 - f) - uz * opzij, s.z * (1 - f) + ux * opzij]; };
 function tik(s, dt) {
-  if (s.af || s.tun || !s.opd) return; const w = s.tw; if (w) return w.t > 0 ? val(s, w, dt) : 0; if (!gereed(s)) return;
+  if (s.af || s.tun || !s.opd) return; const w = s.tw; if (w) return w.t > 0 ? val(s, w, dt) : 0; if (!gereed(s) || s.sg && s.sg.st < 9 || s.ex?.storm) return; /* één ding tegelijk: eerst de lichtjes */
   const d = hypot(s.x, s.z); s.twM = max(s.twM || 0, d); if (d < 38 || d > s.twM - 5 || s.ex?.storm || s.ex?.J?.some(j => j.st === 'jaagt')) return; if (d < s.twM * .6) { s.tw = {}; return; }
   T = s.b.T; s.tw = {}; const kant = random() < .5 ? -1 : 1, kan = !DIK.includes(s.p.wereld), spoor = !kan || ((s.zaad >>> 3) + (+Smid.s.vl || 0)) % 2;
   if (spoor) return glinster(s, kant); const p = [kant, -kant].map(k => { const q = langs(s, .42, k * 25); return vrij(s, ...q); }).find(Boolean); if (!p) return glinster(s, kant);

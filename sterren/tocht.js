@@ -88,7 +88,7 @@ function tik(s, dt, n) {
   if (opPlek(s) !== !!o.oud_) { o.oud_ = opPlek(s); Veld.knop(); }
   tips(s, dt); if (s.tun) return;
   if (o.k === 'verzamel') { for (const [i, q] of o.l.entries()) if (q.weg && !q.nv) { q.nv = 1; const v = o.l[i + 1]; if (v && !v.weg) { v.zicht = true; v.stil_ = 0; Veld.baken(v); Afloop.stapGoed(s, q, v, 0xffe0a0, 0); } } if (!o.klaar && gehaald(s) >= o.n) af(s, 'tcVol'); o.f = min(1, gehaald(s) / o.n); return; }
-  if (o.w === 'meten' && o.m && !o.klaar) { const d = hypot(o.m.x - s.x, o.m.z - s.z); if (d < 13) { o.f = min(1, o.f + dt / 26); o.pt = (o.pt || 0) - dt; if (o.pt < 0) { o.pt = 1.5 - o.f; Klank.ping(.7 + o.f * .6); lawaai(s, 30 + o.f * 26); } o.m.g.la.visible = n % 500 < 250; Afloop.ringVol(s, o.m, o.f, 3, 0x8fe8d0); if (o.f >= 1) { o.m.g.la.visible = true; o.m.weg = 1; Afloop.ringVol(s, o.m, 1, 3, 0); af(s, 'tcMeten'); } } else o.f = max(0, o.f - dt * .03); }
+  if (o.w === 'meten' && o.m && !o.klaar) { const d = hypot(o.m.x - s.x, o.m.z - s.z); if (d < 13) { o.f = min(1, o.f + dt / 16); o.pt = (o.pt || 0) - dt; if (o.pt < 0) { o.pt = 1.5 - o.f; Klank.ping(.7 + o.f * .6); lawaai(s, 30 + o.f * 26); } o.m.g.la.visible = n % 500 < 250; Afloop.ringVol(s, o.m, o.f, 3, 0x8fe8d0); if (o.f >= 1) { o.m.g.la.visible = true; o.m.weg = 1; Afloop.ringVol(s, o.m, 1, 3, 0); af(s, 'tcMeten'); } } else o.f = max(0, o.f - dt * .03); }
   if (o.w === 'redden' && o.maat) volg(s, o, dt, n);
 }
 // de verkenner rijdt achter je aan
@@ -126,7 +126,7 @@ function bekijk(s, q) {
   Veld.kaart(q.q.n, q.q.t + '<br>' + t_('teK'), Object.assign([[t_('teA'), () => { if (Tn) { Tn.zicht = true; Tn.doel = 1; Veld.baken(Tn); } af(s, 'teA1'); }, t_('teAs')], [t_('teB'), () => { Veld.pak({oranjeglas: 4}); s.opd.klaar = 1; Klank.korrel(.4); s.meldw(t_('teB1'), 5200); schim(); }, t_('teBs')]], {dwing: 1})); if (Tn) s.opd.na = schim; return true;
 }
 // de regel linksboven, alleen als er iets te zeggen is
-function regel(s) { const o = s.opd; if (!o) return ''; if (o.k === 'verzamel') return o.klaar ? t_('tcVolK') : t_('tdkVerz', {n: o.n, s: t_(o.s).toLowerCase()}); if (o.k === 'eerste') return t_(o.keus ? 'tdTerug' : 'tdEersteK'); if (o.klaar) return t_('tdTerug'); if (o.w === 'meten' && o.m) return t_('tdMeetK'); if (o.w === 'redden' && o.maat) return t_('tdMaatK'); return t_('tdk_' + o.w); }
+function regel(s) { const o = s.opd; if (!o) return ''; if (o.k === 'verzamel') return o.klaar ? t_('tcVolK') : t_('tdkVerz', {n: o.n, s: t_(o.s).toLowerCase()}); if (o.k === 'eerste') return t_(o.keus ? 'tdTerug' : 'tdEersteK'); if (o.klaar) return s.sg?.st === 1 ? '' : t_('tdTerug'); /* wijzen de lichtjes de weg, dan zegt de regel niets anders */ if (o.w === 'meten' && o.m) return t_('tdMeetK'); if (o.w === 'redden' && o.maat) return t_('tdMaatK'); return t_('tdk_' + o.w); }
 // de hele zin, voor de kaart na de landing
 const doelNu = s => { const o = s.opd; return !o || o.k === 'expeditie' ? t_('tdExp') : o.k === 'eerste' ? t_('tdEerste') : o.k === 'verzamel' ? t_('tdVerz', {n: o.n, s: t_(o.s).toLowerCase()}) : t_('td_' + o.w, {p: plekNaam(s.p)}); };
 const bezig = s => { const o = s.opd; return !o || o.klaar ? 0 : o.w === 'meten' && o.m || o.k === 'verzamel' && o.f ? max(.02, o.f) : 0; };
