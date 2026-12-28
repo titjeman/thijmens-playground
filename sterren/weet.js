@@ -50,10 +50,10 @@ function ster(p) {
 }
 const bron_ = p => p.gas ? WEET_W[p.gas] : p.alarm ? WEET_A[p.alarm.i] : WEET_W[p.wereld] || WEET_W[p.bron];
 // dag en temperatuur van een echte wereld komen uit werelden.js, dezelfde bron als de planeetkaart
-const getalVan = (p, q) => { const b = !p.alarm && (p.gas || p.wereld), f = b && WERELD[b] && ['dag', 'warm', 'koud'].includes(q[0]) && Feit[q[0]]; return f ? f(b) : q[1 + TL()]; };
+const getalVan = (p, q) => { const b = !p.alarm && (p.gas || p.wereld || p.bron), f = b && WERELD[b] && ['dag', 'warm', 'koud'].includes(q[0]) && Feit[q[0]]; return f ? f(b) : q[1 + TL()]; };
 function van(p) {
   const w = bron_(p); if (!w) return ster(p); const a = p.alarm ? WEET_AS : w;
-  const f = w.f.map(q => q === 'S' ? {i: 'sprong', w: hoog(p.g || WERELD[p.wereld]?.g || 9.81), l: t_('wtSprong')} : q === 'L' ? inLicht(p) : {i: q[0], w: getalVan(p, q), l: q[3 + TL()]});
+  const f = w.f.map(q => q === 'S' ? {i: 'sprong', w: hoog(WERELD[p.wereld || p.bron]?.g || p.g || 9.81), l: t_('wtSprong')} : q === 'L' ? inLicht(p) : {i: q[0], w: getalVan(p, q), l: q[3 + TL()]});
   return {k: L(w.k), z: L(w.z), f, s: L(a.s), v: L(a.v), r: w.r?.map(q => [q[0], q[1 + TL()]]), x: L(w.x)};
 }
 const naam = p => { const w = bron_(p), n = BT.en && w?.n || p.naam; return n.replace(/ \(.*/, '').replace(/^(Planetoïde|Dwergplaneet|Komeet) /, ''); };
@@ -87,7 +87,7 @@ function jij(p) {
   const T = [[q.n, 'wtTocht'], [q.l ? tijd(q.l) : '–', 'wtLang'], [q.d != null ? nl(max(1, round(q.d))) + ' m' : '–', 'wtDicht'], [`${af}/${v.l.length}`, 'wtVond']];
   return `<div class="wt">${T.map(([a, k]) => `<div><b>${a}</b><small>${t_(k)}</small></div>`).join('')}</div>${nog.length ? `<h4>${t_('wtNogV')}</h4><ul class="wn">${nog.map(a => `<li>${a[0] === 'bk_min' ? steen(a[3]) : a[0] === 'bk_nest' ? t_('relNog') : a[0] === 'bk_plek' && BT.en ? t_('tp_' + Tocht.sleutel(p)) : a[2]}</li>`).filter((a, i, l) => l.indexOf(a) === i).join('')}</ul>` : ''}`;
 }
-const infoId = p => p.gas ? 'p:' + p.gas : p.wereld ? (obj('p:' + p.wereld) ? 'p:' : 'm:') + p.wereld : p.hip ? 's:' + p.hip : '';
+const infoId = p => p.gas ? 'p:' + p.gas : p.wereld ? (obj('p:' + p.wereld) ? 'p:' : 'm:') + p.wereld : WERELD[p.bron] ? 'm:' + p.bron : p.hip ? 's:' + p.hip : '';
 const ruimteBol = p => { const w = p.gas || p.wereld; return MET_TEX[w] ? `<div class="wbol ${w}" data-tex="tex/${MET_TEX[w]}.jpg">${w === 'Saturn' ? '<s></s>' : ''}<i></i>${w === 'Saturn' ? '<s class="voor"></s>' : ''}</div>` : BRONBEELD.has(p.bron) ? `<div class="wfoto" style="background-image:url(plan/b-${p.bron}.webp)"></div>` : p.o?.c ? `<div class="wster" style="--c:rgb(${p.o.c})"></div>` : ''; };
 function bol(p, w) {
   const W_ = WERELD[p.gas || p.wereld], f = W_ && W_.straal / 6371, m = f ? f >= 1 ? t_('wtBreed', {n: nl(f, 1)}) : t_('wtSmal', {n: nl(1 / f, 1)}) : w.ster?.R ? t_('wtSterG', {n: nl(rond2(w.ster.R), w.ster.R < 10 ? 1 : 0)}) : '', id = infoId(p);
