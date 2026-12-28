@@ -1,7 +1,7 @@
 // Weet: alles wat je over een bestemming wilt weten voor je vertrekt. Teksten staan in weettekst.js, hier staan het rekenwerk en de kaarten.
 // Van elke bestemming komt altijd iets terug: een echte wereld heeft een eigen verhaal, een ster wordt uit zijn metingen opgebouwd.
 Object.assign(BT.N, {
-  wtSprong: ['hoog spring je', 'high you can jump'], wtLicht: ['doet licht erover', 'for light to get here'], wtJr: ['jaar', 'years'], wtMeer: ['Meer', 'More'], wtAlles: ['Alles over {n}', 'All about {n}'], wtNl: ['', 'in Dutch'], wtBekijk: ['Bekijk deze wereld', 'Look at this world'],
+  wtSprong: ['hoog spring je', 'high you can jump'], wtLicht: ['doet licht erover', 'for light to get here'], wtJr: ['jaar', 'years'], wtMeer: ['Meer', 'More'], wtAlles: ['Alles over {n}', 'All about {n}'], wtNl: ['', 'in Dutch'], wtBekijk: ['Bekijk', 'Look'], wtBekijkL: ['Bekijk deze wereld', 'Look at this world'],
   wt_zien: ['Zien', 'See'], wt_buit: ['Buit', 'Loot'], wt_wie: ['Wie', 'Who'], wt_jij: ['Jij', 'You'], wt_bol: ['Bol', 'Globe'], wt_gevaar: ['Gevaar', 'Danger'],
   wtk_zien: ['Wat zie je hier', 'What you see here'], wtk_buit: ['Wat haal je hier', 'What you find here'], wtk_wie: ['Wie was hier al', 'Who came before you'], wtk_langs: ['Ontdekt en bezocht', 'Found and visited'], wtk_kijk: ['Alleen van ver gezien', 'Only seen from afar'], wtk_gebeurd: ['Wat er gebeurde', 'What happened'], wt_langs: ['Bezoek', 'Visits'], wt_kijk: ['Gezien', 'Seen'], wt_gebeurd: ['Verhaal', 'Story'],
   wtNooitB: ['Hier is nog nooit een sonde geweest.', 'No probe has ever been here.'], wtk_jij: ['Wat jij hier deed', 'What you did here'], wtk_bol: ['Van een afstand', 'From a distance'], wtk_gevaar: ['Waar je op let', 'What to watch for'],
