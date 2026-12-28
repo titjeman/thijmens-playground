@@ -18,7 +18,8 @@ HAAK=r"""(()=>{const H=window.__H={stap:'',p:0,gat:[],lamp:[],wl:''};for(const C
 let v=performance.now(),p=0;const raf=requestAnimationFrame.bind(window);(function f(){raf(f);const n=performance.now(),d=n-v;v=n;if(d>90&&!document.hidden)H.gat.push([Math.round(d),H.p-p,H.stap]);p=H.p})();
 // lampen die echt meedoen: zichtbaar, met al hun ouders, en in de laag van de camera
 H.tel=()=>{const s=window.Veld?.v||(typeof Veld!=='undefined'?Veld.v:null);if(!s?.S)return'';const n={d:0,h:0,p:0,s:0,z:0};(function r(o){if(!o.visible)return;if(o.isLight&&o.layers.mask&1){if(o.isDirectionalLight)n.d++;else if(o.isHemisphereLight||o.isAmbientLight)n.h++;else if(o.isPointLight)n.p++;else if(o.isSpotLight)n.s++;if(o.castShadow)n.z++}o.children.forEach(r)})(s.S);return`zon ${n.d} hemel ${n.h} punt ${n.p} straal ${n.s} schaduw ${n.z}`};
-setInterval(()=>{if(!H.wl)return;const t=H.tel();if(t&&t!==H.wl){H.lamp.push([H.stap,H.wl,t]);H.wl=t}},500)})()"""
+// tellen vlak na het tekenen: dat is wat de telefoon echt kreeg
+setInterval(()=>{const r=typeof Veld!=='undefined'&&Veld.ren;if(r&&!r.__h){r.__h=1;const o=r.render;r.render=function(s,c){o.call(this,s,c);if(H.wl&&s===Veld.v?.S&&performance.now()-(H.tl||0)>400){H.tl=performance.now();H.nu=H.tel()}}}if(!H.wl)return;const t=H.nu;H.nu='';if(t&&t!==H.wl){H.lamp.push([H.stap,H.wl,t]);H.wl=t}},500)})()"""
 OPSLAG={'m':{'ijzer':900,'ijs':900,'koolstof':900,'silicium':900,'titaan':900},'sch':{'schild':1,'motor':3},'geb':{'zon':2,'garage':1,'kas':2},'klaar':{},'vl':14,'leer':5,'les2':9,'bh':1,'bas':2,'op1':2,'rel':{'Moon':1,'Mars':1},'tk':100}
 LAAT="""()=>{const s=Veld.v;if(!s||s.af)return;s.o2=1;s.kg=0;if(s.ov){s.ov.ti=21;s.ov.e=1;s.ov.cond=1;s.ov.dosis=0;s.ov.heel=1;s.ov.lek=0}const k=document.querySelector('#vkaart:not([hidden]) .vk button');if(k&&!/Opstijgen/.test(k.innerText))k.click();
  for(const j of s.ex?.J||[])if(__H.stap!=='jager'){j.st='rust';j.t=1e9}else if(Math.hypot(j.x-s.x,j.z-s.z)<9){j.st='rust';j.t=1e9}
