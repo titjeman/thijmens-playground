@@ -26,6 +26,10 @@ function rustig(p) { if (!['ster', 'rood'].includes(p.k) || !p.scene) return fal
 const onthoud = new Map;
 function rij(p) { const s = p.wereld || p.bron || p.hip; if (!p.alarm && L[s]) return L[s]; if (p.alarm) return ['meester', 5, 5, BUITEN.rest[1]]; const sl = p.k + ':' + (s || p.naam); if (onthoud.has(sl)) return onthoud.get(sl);
   const b = BUITEN[p.k] || BUITEN.puin, wie = b[nr(p) % b.length], r = rustig(p) ? ['lief', 2, 3, 'gapper'] : p.k === 'blauw' ? ['meester', 5, 5, wie] : p.k === 'rest' ? ['meester', 5, 5, wie] : p.k === 'puin' ? ['spannend', 2, 2, wie] : ['spannend', 3, 3, wie]; onthoud.set(sl, r); return r; }
+// De vijf die lief blijven (besluit 27 december). De andere lieve plekken worden pas spannend als hun eigen gevaar werkt en getest is (rijkgevaar.js)
+const LIEF5 = ['Moon', 'Titan', 'enceladus', 'ceres', 71683];
+// rijk: een wereld vol plekken en geheimen (rijk*.js). Dat staat los van lief: een rijke wereld mag gevaarlijk zijn
+const RIJK = new Set(['Titan', 'enceladus', 'ceres', 'miranda', 'bennu', 71683]), rijk = p => { if (p.alarm) return false; const s = p.wereld || p.bron || p.hip; return RIJK.has(s) || !L[s] && rustig(p); };
 const lief = p => rij(p)[0] === 'lief', meester = p => rij(p)[0] === 'meester', wie = p => p.bew?.wie || rij(p)[3]; // p.bew: wie er deze landing is (bewoner.js)
 // planten en grazers alleen waar lucht en licht is
 const groen = p => !!p.scene && (p.scene.mist || 0) > .002 && ['ster', 'rood', 'blauw'].includes(p.k);
@@ -43,5 +47,5 @@ function nu(p) { const [k, st, , , eig] = rij(p), m = stand(p), v = pak(); if (k
   const basis = k === 'meester' ? 1.15 + .1 * (st - 3) : eig ?? [.8, .8, .88, .94][st], gv = basis + .07 * m + .12 * v; return k === 'meester' ? {k, gv: max(1.2, min(1.65, gv)), buit: 2 + .3 * (st - 3) + .25 * m + .5 * v, m} : {k, gv: max(.65, min(1.15, gv)), buit: 1 + .12 * (st - 2) + .16 * m + .3 * v, m}; }
 // wat het planscherm mag laten zien. Zakt een wereld omdat het tegenzat, dan staat dat hier niet
 function soort(p) { const [k, st, b] = rij(p), m = max(0, stand(p)), hoog = k === 'spannend' ? 3 : k === 'lief' ? 2 : 5; return {k, sterren: min(hoog, st + (m >= 2 ? 1 : 0)), buit: min(5, b + (m >= 1.5 ? 1 : 0)), naam: t_('js_' + k), tekst: t_('jst_' + k)}; }
-return {soort, rij, lief, meester, wie, groen, stand, nu, klaar, L};
+return {soort, rij, lief, rijk, LIEF5, meester, wie, groen, stand, nu, klaar, L};
 })();
