@@ -20,11 +20,20 @@ h1,h2,h3{font-family:var(--kop);font-weight:800;line-height:1.02;margin:0;text-w
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .uitz{font-size:16px!important;line-height:1.4!important;margin-top:8px}.uitz.pakm{color:#ffa48f;font-weight:600}
 #veld.klaar #vhud,#veld.klaar #vterug,#veld.klaar #vmeld,#veld.klaar #vpijl{visibility:hidden}
-#opstart{position:fixed;inset:0;z-index:99;background:#07161a;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;transition:opacity .3s}#opstart.weg{opacity:0;pointer-events:none}#opstart b{font:800 44px/1 var(--kop)}#opstart i{display:block;width:200px;height:5px;border-radius:3px;background:#1a3a3e;overflow:hidden}#opstart u{display:block;height:100%;background:var(--acc);transform-origin:0 0;transform:scaleX(0)}#opstart p{margin:0;max-width:300px;font-size:16px}#opstart button{min-height:48px;border-radius:24px;padding:0 24px;background:var(--acc);color:#1c0804;font-weight:600}
+#opstart{position:fixed;inset:0;z-index:99;background:#07161a;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;transition:opacity .3s}#opstart.weg{opacity:0;pointer-events:none}#opstart b{font:800 44px/1 var(--kop)}#opstart i{display:block;width:200px;height:5px;border-radius:3px;background:#1a3a3e;overflow:hidden}#opstart u{display:block;height:100%;background:var(--acc);transform-origin:0 0;transform:scaleX(0)}#opstart p{margin:0;max-width:300px;font-size:16px}#stlaad{position:absolute;left:22px;right:22px;bottom:calc(100% + 10px)}#stlaad i{display:block;height:3px;border-radius:2px;background:#1a3a3e;overflow:hidden}#stlaad u{display:block;height:100%;background:var(--acc);transform-origin:0 0;transform:scaleX(0)}#stlaad p{margin:6px 0 0;font-size:16px;font-weight:600}#stlaad p:empty{display:none}#start button.wacht{opacity:.65}#opstart button{min-height:48px;border-radius:24px;padding:0 24px;background:var(--acc);color:#1c0804;font-weight:600}
 #vmeld img{width:34px;height:34px;object-fit:contain;vertical-align:middle;margin:-8px 8px -6px -4px}.klaar_{color:#8fe8d4;font-weight:600}
 </style><script>try{if(JSON.parse(localStorage.getItem('sterren.nacht')))document.documentElement.classList.add('rood')}catch(e){}</script></head><body>
-<div id="opstart"><b>Sterrenscanner</b><i><u></u></i><p hidden>Niet alles kon laden. Controleer je verbinding.</p><button hidden onclick="location.reload()">Opnieuw proberen</button></div>
-<script>(()=>{const e=document.getElementById('opstart'),u=e.querySelector('u'),N=68;let n=0,k=0;const mis=()=>{if(k)return;e.querySelector('p').hidden=e.querySelector('button').hidden=false;e.querySelector('i').hidden=true};document.addEventListener('load',q=>{if(q.target.tagName==='SCRIPT'&&q.target.src)u.style.transform='scaleX('+Math.min(1,++n/N)+')'},true);document.addEventListener('error',q=>{if(q.target.tagName==='SCRIPT')mis()},true);const w=setTimeout(mis,30000);window.OPSTART=()=>{k=1;clearTimeout(w);e.classList.add('weg');setTimeout(()=>e.remove(),350)}})()</script>
+<div id="opstart"><b>Sterrenscanner</b><i class="laadb"><u></u></i><p hidden>Niet alles kon laden. Controleer je verbinding.</p><button hidden onclick="location.reload()">Opnieuw proberen</button></div>
+<script>window.BOUW=1;/* hoort bij de wacht in fouten.js */try{caches.keys().then(l=>{for(const k of l)if(k.startsWith('sterren-'))caches.delete(k)}).catch(()=>0)}catch(e){}/* bewaarde kopie van versie 69 en ouder: die mengde bij traag bereik oude scripts met nieuwe */
+(()=>{const $=i=>document.getElementById(i),e=$('opstart');let n=0,af=0,over=0,w=0,er=new Set;
+const mis=()=>{if(af)return;af=1;clearTimeout(w);e.classList.remove('weg');e.querySelector('p').hidden=e.querySelector('button').hidden=false;e.querySelector('i').hidden=true};
+/* het echte aantal: elk script op deze pagina. Blijft er 30 tellen niets binnenkomen, dan is er iets mis */
+const tel=u=>{if(af||er.has(u))return;er.add(u);clearTimeout(w);w=setTimeout(mis,30000);const f=Math.min(1,er.size/document.querySelectorAll('script[src]').length);for(const b of document.querySelectorAll('.laadb u'))b.style.transform='scaleX('+f.toFixed(3)+')'};
+const js=/\.js\?v=\d+$/;try{new PerformanceObserver(l=>{for(const q of l.getEntries())if(js.test(q.name))tel(q.name)}).observe({type:'resource',buffered:true})}catch(x){}
+document.addEventListener('load',q=>{if(q.target.tagName==='SCRIPT'&&q.target.src)tel(q.target.src)},true);document.addEventListener('error',q=>{if(q.target.tagName==='SCRIPT')mis()},true);w=setTimeout(mis,30000);
+try{if(localStorage.getItem('sterren.taal')==='en'){e.querySelector('p').textContent='Not everything could load. Check your connection.';e.querySelector('button').textContent='Try again'}}catch(x){}
+/* OPSTART.toon: het beginscherm staat er. OPSTART.klaar: alles is binnen, geeft onwaar als er iets mislukte */
+window.OPSTART={toon(){if(!af)e.classList.add('weg')},klaar(){if(af)return false;af=1;clearTimeout(w);e.classList.add('weg');setTimeout(()=>e.remove(),350);return true}}})()</script>
 <video id="film" playsinline muted autoplay hidden></video>
 <canvas id="lucht" aria-label="Sterrenhemel"></canvas>
 
@@ -188,7 +197,7 @@ ul.over{list-style:none;margin:0;padding:0}ul.over button{display:grid;grid-temp
 #plat{position:fixed;inset:0;z-index:21;background:#07161af5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;gap:18px}#plat h2{font-size:38px;max-width:12ch}#plat p{max-width:32ch}
 #plat i{width:150px;height:150px;border-radius:50%;border:3px solid var(--vlak2);position:relative}#plat i::after{content:"";position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--acc);transform:translate(var(--x,0),var(--y,-48px))}
 </style>
-<div id="start" hidden><svg id="string" viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="52"/></svg><div id="stvang" aria-hidden="true"><b></b><span></span></div><div class="stin"><h1 data-bt="stKop"></h1><p id="stuit" data-bt="stUit"></p><p id="stvan"></p><div class="deur"><button id="metcam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg><b data-bt="stCam"></b><span data-bt="stCam2"></span></button><button id="metbasis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a9 9 0 0118 0zM12 9V4M9 4h6M3 21h18"/></svg><b data-bt="stSpel"></b><span data-bt="stSpel2"></span></button></div><div class="deur2"><button id="zonder" data-bt="stZonder"></button><button id="metreis" data-bt="stReis"></button><button id="stplek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c5-6 7-9 7-12a7 7 0 10-14 0c0 3 2 6 7 12z"/><circle cx="12" cy="9" r="2.300"/></svg><span></span></button></div></div></div>
+<div id="start" hidden><svg id="string" viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="52"/></svg><div id="stvang" aria-hidden="true"><b></b><span></span></div><div class="stin"><div id="stlaad" class="laadb" hidden><i><u></u></i><p role="status"></p></div><h1 data-bt="stKop"></h1><p id="stuit" data-bt="stUit"></p><p id="stvan"></p><div class="deur"><button id="metcam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg><b data-bt="stCam"></b><span data-bt="stCam2"></span></button><button id="metbasis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a9 9 0 0118 0zM12 9V4M9 4h6M3 21h18"/></svg><b data-bt="stSpel"></b><span data-bt="stSpel2"></span></button></div><div class="deur2"><button id="zonder" data-bt="stZonder"></button><button id="metreis" data-bt="stReis"></button><button id="stplek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c5-6 7-9 7-12a7 7 0 10-14 0c0 3 2 6 7 12z"/><circle cx="12" cy="9" r="2.300"/></svg><span></span></button></div></div></div>
 <div id="plat" hidden><i></i><h2>Houd je telefoon even plat</h2><p id="plattekst">Zo, met het scherm naar boven. Dan vindt het kompas het noorden.</p><button class="leeg" id="platover">Overslaan</button></div>
 <style>
 /* ---- startscherm: twee deuren */
@@ -290,7 +299,7 @@ body.liggend #reis #ronder{right:auto;width:min(430px,56%);top:0;display:flex;fl
 .stof[style*="--i"] i{width:24px;height:24px;border-radius:0;transform:none;background:var(--i) center/contain no-repeat}.stof[style*="--i"]{padding-left:6px;gap:5px}
 @keyframes hapert{0%,100%{filter:none}35%{filter:brightness(.45)}70%{filter:brightness(.7)}}@keyframes klop{40%{transform:scale(1.25)}}#vlamp.klop{animation:klop .5s 2}.hapert #vcv{animation:hapert 1.7s linear}.rust .hapert #vcv{animation:none;filter:brightness(.7)}
 </style>
-<link rel="stylesheet" href="basis.css?v=69"><link rel="stylesheet" href="prent.css?v=69"><link rel="stylesheet" href="hemel.css?v=69"><link rel="stylesheet" href="opening.css?v=69">
+<link rel="stylesheet" href="basis.css?v=70"><link rel="stylesheet" href="prent.css?v=70"><link rel="stylesheet" href="hemel.css?v=70"><link rel="stylesheet" href="opening.css?v=70">
 <style>
 /* kijker en beginscherm */
 .boven{flex-wrap:wrap;gap:0 8px}.bk{flex:none}.bk svg{flex:none}.bplek{order:3;flex:1 0 100%;display:flex;flex-wrap:wrap;gap:0 8px}.boven #plekknop,.boven #kompasknop{display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;padding:0 12px 0 9px;margin-top:6px;font-size:14px;text-shadow:none;text-align:left;line-height:1.15}.boven #plekknop span,.boven #kompasknop span{color:var(--ink)}#plekknop svg,#stplek svg{flex:none;width:19px;height:19px;fill:none;stroke:var(--acc);stroke-width:2}
@@ -335,6 +344,169 @@ body.liggend #reis #ronder{right:auto;width:min(430px,56%);top:0;display:flex;fl
 .zl{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important}.zl button span{overflow-wrap:anywhere;hyphens:auto;line-height:1.15;max-width:100%}
 .zgr{display:flex;align-items:center;gap:7px;margin:9px 0 5px;font-size:15px;font-weight:600;grid-column:1/-1}.zgr:first-child{margin-top:0}.zgr img{width:26px;height:26px;object-fit:contain}.zgr span{margin-left:auto;font-weight:500;color:var(--zacht);font-variant-numeric:tabular-nums}.zgr em{font-style:normal;font-size:14px;color:#ffd27a}
 </style>
-<script src="fouten.js?v=69"></script><script src="tik.js?v=69"></script><script src="astronomy.js?v=69"></script><script src="satelliet-lib.js?v=69"></script><script src="sterren.js?v=69"></script><script src="teksten.js?v=69"></script><script src="werelden.js?v=69"></script><script src="heelal.js?v=69"></script><script src="scherm.js?v=69"></script><script src="stem.js?v=69"></script><script src="extra.js?v=69"></script><script src="render.js?v=69"></script><script src="modellen.js?v=69"></script><script src="landschap.js?v=69"></script><script src="geluid.js?v=69"></script><script src="infotekst.js?v=69"></script><script src="diepte.js?v=69"></script><script src="onderweg.js?v=69"></script><script src="proef.js?v=69"></script><script src="avond.js?v=69"></script><script src="klanken.js?v=69"></script><script src="klank.js?v=69"></script><script src="jagergeluid.js?v=69"></script><script src="mineralen.js?v=69"></script><script src="smid.js?v=69"></script><script src="basistekst.js?v=69"></script><script src="stappen.js?v=69"></script><script src="metingen.js?v=69"></script><script src="overtekst.js?v=69"></script><script src="bezigtekst.js?v=69"></script><script src="tochttekst.js?v=69"></script><script src="uitrusting.js?v=69"></script><script src="jagersoort.js?v=69"></script><script src="wereldplek.js?v=69"></script><script src="bewoner.js?v=69"></script><script src="rugzak.js?v=69"></script><script src="decor.js?v=69"></script><script src="wezens.js?v=69"></script><script src="dieren.js?v=69"></script><script src="gaven.js?v=69"></script><script src="bundel.js?v=69"></script><script src="rotsen.js?v=69"></script><script src="reiziger.js?v=69"></script><script src="lander.js?v=69"></script><script src="grond.js?v=69"></script><script src="vulling.js?v=69"></script><script src="uitzicht.js?v=69"></script><script src="hemelkijk.js?v=69"></script><script src="laden.js?v=69"></script><script src="eigen.js?v=69"></script><script src="keuzes.js?v=69"></script><script src="zelden.js?v=69"></script><script src="veld.js?v=69"></script><script src="blijdier.js?v=69"></script><script src="blijwereld.js?v=69"></script><script src="blij.js?v=69"></script><script src="dekking.js?v=69"></script><script src="jagerverloop.js?v=69"></script><script src="jagerjacht.js?v=69"></script><script src="grepen.js?v=69"></script><script src="jagers.js?v=69"></script><script src="schaal.js?v=69"></script><script src="botsen.js?v=69"></script><script src="steltloper.js?v=69"></script><script src="gezichten.js?v=69"></script><script src="jagermodel.js?v=69"></script><script src="gruwels.js?v=69"></script><script src="gruwels3.js?v=69"></script><script src="gruwels2.js?v=69"></script><script src="jagerlijven.js?v=69"></script><script src="jageraanloop.js?v=69"></script><script src="grot.js?v=69"></script><script src="uitslag.js?v=69"></script><script src="reustekst.js?v=69"></script><script src="reuzen.js?v=69"></script><script src="reuslagen.js?v=69"></script><script src="reusdiep.js?v=69"></script><script src="reusgevaar.js?v=69"></script><script src="reusdaad.js?v=69"></script><script src="reusbots.js?v=69"></script><script src="reusvlucht.js?v=69"></script><script src="reusmodel.js?v=69"></script><script src="reuswereld.js?v=69"></script><script src="reus.js?v=69"></script><script src="klussen.js?v=69"></script><script src="expeditie.js?v=69"></script><script src="overleven.js?v=69"></script><script src="bezig.js?v=69"></script><script src="afloop.js?v=69"></script><script src="pronk.js?v=69"></script><script src="gerei.js?v=69"></script><script src="nest.js?v=69"></script><script src="signaaltekst.js?v=69"></script><script src="signaal.js?v=69"></script><script src="tocht.js?v=69"></script><script src="terugweg.js?v=69"></script><script src="foto.js?v=69"></script><script src="doelen.js?v=69"></script><script src="werf.js?v=69"></script><script src="begin.js?v=69"></script><script src="basiswoord.js?v=69"></script><script src="niveau.js?v=69"></script><script src="mooi.js?v=69"></script><script src="productie.js?v=69"></script><script src="klanten.js?v=69"></script><script src="vorm.js?v=69"></script><script src="gebouwen.js?v=69"></script><script src="mooimodel.js?v=69"></script><script src="monster.js?v=69"></script><script src="tafel.js?v=69"></script><script src="rijk.js?v=69"></script><script src="rijktitan.js?v=69"></script><script src="rijkijs.js?v=69"></script><script src="rijkrots.js?v=69"></script><script src="boswater.js?v=69"></script><script src="rijkbos.js?v=69"></script><script src="gereedbos.js?v=69"></script><script src="boshol.js?v=69"></script><script src="rijkwakker.js?v=69"></script><script src="vast.js?v=69"></script><script src="rijklava.js?v=69"></script><script src="rijkdiep.js?v=69"></script><script src="weettekst.js?v=69"></script><script src="weet.js?v=69"></script><script src="plan.js?v=69"></script><script src="plattegrond.js?v=69"></script><script src="basiswereld.js?v=69"></script><script src="basismerk.js?v=69"></script><script src="dierboektekst.js?v=69"></script><script src="dierboek.js?v=69"></script><script src="basispaneel.js?v=69"></script><script src="prent.js?v=69"></script><script src="ontwaak.js?v=69"></script><script src="basisloop.js?v=69"></script><script src="hemelwoord.js?v=69"></script><script src="hemel.js?v=69"></script><script src="hemelbasis.js?v=69"></script><script src="hemelscherm.js?v=69"></script><script src="signaalbasis.js?v=69"></script><script src="basis.js?v=69"></script><script src="loop.js?v=69"></script><script src="reis.js?v=69"></script><script src="sterzicht.js?v=69"></script><script src="stelsel.js?v=69"></script><script src="steden.js?v=69"></script><script src="plek.js?v=69"></script><script src="kijktekst.js?v=69"></script><script src="hersteltekst.js?v=69"></script><script src="korttekst.js?v=69"></script><script src="zoeken.js?v=69"></script><script src="ruimte.js?v=69"></script><script src="kalender.js?v=69"></script><script src="tour.js?v=69"></script><script src="instel.js?v=69"></script><script src="opening.js?v=69"></script><script src="kwaliteit.js?v=69"></script><script src="app.js?v=69"></script><script src="meet.js?v=69"></script>
-<link rel="stylesheet" href="plan.css?v=69"><link rel="stylesheet" href="gerei.css?v=69"><link rel="stylesheet" href="dierboek.css?v=69"><link rel="stylesheet" href="weet.css?v=69"><link rel="stylesheet" href="reus.css?v=69"><link rel="stylesheet" href="blij.css?v=69">
+<!-- Alle scripts, in volgorde. Eerst wat de hemel en het beginscherm nodig hebben, met app.js als laatste. Dan staan de knoppen er al.
+     Een nieuw script voor het spel: een regel erbij onder SPEL. Meer hoeft niet, sw.js en de laadbalk tellen vanzelf mee. Nieuw nummer: python3 sterren-dev/versie.py 70 -->
+<!-- HEMEL -->
+<script src="fouten.js?v=70" defer></script>
+<script src="tik.js?v=70" defer></script>
+<script src="astronomy.js?v=70" defer></script>
+<script src="satelliet-lib.js?v=70" defer></script>
+<script src="sterren.js?v=70" defer></script>
+<script src="teksten.js?v=70" defer></script>
+<script src="werelden.js?v=70" defer></script>
+<script src="heelal.js?v=70" defer></script>
+<script src="scherm.js?v=70" defer></script>
+<script src="stem.js?v=70" defer></script>
+<script src="extra.js?v=70" defer></script>
+<script src="render.js?v=70" defer></script>
+<script src="modellen.js?v=70" defer></script>
+<script src="landschap.js?v=70" defer></script>
+<script src="geluid.js?v=70" defer></script>
+<script src="infotekst.js?v=70" defer></script>
+<script src="diepte.js?v=70" defer></script>
+<script src="onderweg.js?v=70" defer></script>
+<script src="proef.js?v=70" defer></script>
+<script src="avond.js?v=70" defer></script>
+<script src="klanken.js?v=70" defer></script>
+<script src="klank.js?v=70" defer></script>
+<script src="mineralen.js?v=70" defer></script>
+<script src="smid.js?v=70" defer></script>
+<script src="basistekst.js?v=70" defer></script>
+<script src="bezigtekst.js?v=70" defer></script>
+<script src="uitrusting.js?v=70" defer></script>
+<script src="gaven.js?v=70" defer></script>
+<script src="werf.js?v=70" defer></script>
+<script src="niveau.js?v=70" defer></script>
+<script src="productie.js?v=70" defer></script>
+<script src="hemelwoord.js?v=70" defer></script>
+<script src="steden.js?v=70" defer></script>
+<script src="plek.js?v=70" defer></script>
+<script src="kijktekst.js?v=70" defer></script>
+<script src="zoeken.js?v=70" defer></script>
+<script src="ruimte.js?v=70" defer></script>
+<script src="kalender.js?v=70" defer></script>
+<script src="tour.js?v=70" defer></script>
+<script src="app.js?v=70" defer></script>
+<!-- SPEL -->
+<script src="jagergeluid.js?v=70" defer></script>
+<script src="stappen.js?v=70" defer></script>
+<script src="metingen.js?v=70" defer></script>
+<script src="overtekst.js?v=70" defer></script>
+<script src="tochttekst.js?v=70" defer></script>
+<script src="jagersoort.js?v=70" defer></script>
+<script src="wereldplek.js?v=70" defer></script>
+<script src="bewoner.js?v=70" defer></script>
+<script src="rugzak.js?v=70" defer></script>
+<script src="decor.js?v=70" defer></script>
+<script src="wezens.js?v=70" defer></script>
+<script src="dieren.js?v=70" defer></script>
+<script src="bundel.js?v=70" defer></script>
+<script src="rotsen.js?v=70" defer></script>
+<script src="reiziger.js?v=70" defer></script>
+<script src="lander.js?v=70" defer></script>
+<script src="grond.js?v=70" defer></script>
+<script src="vulling.js?v=70" defer></script>
+<script src="uitzicht.js?v=70" defer></script>
+<script src="hemelkijk.js?v=70" defer></script>
+<script src="laden.js?v=70" defer></script>
+<script src="eigen.js?v=70" defer></script>
+<script src="keuzes.js?v=70" defer></script>
+<script src="zelden.js?v=70" defer></script>
+<script src="veld.js?v=70" defer></script>
+<script src="blijdier.js?v=70" defer></script>
+<script src="blijwereld.js?v=70" defer></script>
+<script src="blij.js?v=70" defer></script>
+<script src="dekking.js?v=70" defer></script>
+<script src="jagerverloop.js?v=70" defer></script>
+<script src="jagerjacht.js?v=70" defer></script>
+<script src="grepen.js?v=70" defer></script>
+<script src="jagers.js?v=70" defer></script>
+<script src="schaal.js?v=70" defer></script>
+<script src="botsen.js?v=70" defer></script>
+<script src="steltloper.js?v=70" defer></script>
+<script src="gezichten.js?v=70" defer></script>
+<script src="jagermodel.js?v=70" defer></script>
+<script src="gruwels.js?v=70" defer></script>
+<script src="gruwels3.js?v=70" defer></script>
+<script src="gruwels2.js?v=70" defer></script>
+<script src="jagerlijven.js?v=70" defer></script>
+<script src="jageraanloop.js?v=70" defer></script>
+<script src="grot.js?v=70" defer></script>
+<script src="uitslag.js?v=70" defer></script>
+<script src="vertrek.js?v=70" defer></script>
+<script src="reustekst.js?v=70" defer></script>
+<script src="reuzen.js?v=70" defer></script>
+<script src="reuslagen.js?v=70" defer></script>
+<script src="reusdiep.js?v=70" defer></script>
+<script src="reusgevaar.js?v=70" defer></script>
+<script src="reusdaad.js?v=70" defer></script>
+<script src="reusbots.js?v=70" defer></script>
+<script src="reusvlucht.js?v=70" defer></script>
+<script src="reusmodel.js?v=70" defer></script>
+<script src="reuswereld.js?v=70" defer></script>
+<script src="reus.js?v=70" defer></script>
+<script src="klussen.js?v=70" defer></script>
+<script src="expeditie.js?v=70" defer></script>
+<script src="overleven.js?v=70" defer></script>
+<script src="bezig.js?v=70" defer></script>
+<script src="afloop.js?v=70" defer></script>
+<script src="pronk.js?v=70" defer></script>
+<script src="gerei.js?v=70" defer></script>
+<script src="nest.js?v=70" defer></script>
+<script src="signaaltekst.js?v=70" defer></script>
+<script src="signaal.js?v=70" defer></script>
+<script src="tocht.js?v=70" defer></script>
+<script src="terugweg.js?v=70" defer></script>
+<script src="foto.js?v=70" defer></script>
+<script src="doelen.js?v=70" defer></script>
+<script src="begin.js?v=70" defer></script>
+<script src="basiswoord.js?v=70" defer></script>
+<script src="mooi.js?v=70" defer></script>
+<script src="klanten.js?v=70" defer></script>
+<script src="vorm.js?v=70" defer></script>
+<script src="gebouwen.js?v=70" defer></script>
+<script src="mooimodel.js?v=70" defer></script>
+<script src="monster.js?v=70" defer></script>
+<script src="tafel.js?v=70" defer></script>
+<script src="rijk.js?v=70" defer></script>
+<script src="rijktitan.js?v=70" defer></script>
+<script src="rijkijs.js?v=70" defer></script>
+<script src="rijkrots.js?v=70" defer></script>
+<script src="boswater.js?v=70" defer></script>
+<script src="rijkbos.js?v=70" defer></script>
+<script src="gereedbos.js?v=70" defer></script>
+<script src="boshol.js?v=70" defer></script>
+<script src="rijkwakker.js?v=70" defer></script>
+<script src="vast.js?v=70" defer></script>
+<script src="rijklava.js?v=70" defer></script>
+<script src="rijkdiep.js?v=70" defer></script>
+<script src="weettekst.js?v=70" defer></script>
+<script src="weet.js?v=70" defer></script>
+<script src="plan.js?v=70" defer></script>
+<script src="plattegrond.js?v=70" defer></script>
+<script src="basiswereld.js?v=70" defer></script>
+<script src="basismerk.js?v=70" defer></script>
+<script src="dierboektekst.js?v=70" defer></script>
+<script src="dierboek.js?v=70" defer></script>
+<script src="basispaneel.js?v=70" defer></script>
+<script src="prent.js?v=70" defer></script>
+<script src="ontwaak.js?v=70" defer></script>
+<script src="basisloop.js?v=70" defer></script>
+<script src="hemel.js?v=70" defer></script>
+<script src="hemelbasis.js?v=70" defer></script>
+<script src="hemelscherm.js?v=70" defer></script>
+<script src="signaalbasis.js?v=70" defer></script>
+<script src="basis.js?v=70" defer></script>
+<script src="loop.js?v=70" defer></script>
+<script src="reis.js?v=70" defer></script>
+<script src="sterzicht.js?v=70" defer></script>
+<script src="stelsel.js?v=70" defer></script>
+<script src="hersteltekst.js?v=70" defer></script>
+<script src="korttekst.js?v=70" defer></script>
+<script src="instel.js?v=70" defer></script>
+<script src="opening.js?v=70" defer></script>
+<script src="kwaliteit.js?v=70" defer></script>
+<script src="meet.js?v=70" defer></script>
+<!-- EINDE SCRIPTS -->
+<link rel="stylesheet" href="plan.css?v=70"><link rel="stylesheet" href="gerei.css?v=70"><link rel="stylesheet" href="dierboek.css?v=70"><link rel="stylesheet" href="weet.css?v=70"><link rel="stylesheet" href="reus.css?v=70"><link rel="stylesheet" href="blij.css?v=70">
 </body></html>

@@ -11,7 +11,7 @@ function vrij(s, x, z) { let best = null, bs = 1e9; for (let i = 0; i < 22; i++)
 // een punt langs de terugweg: f = hoe ver (0 hier, 1 bij de lander), opzij in meters
 const langs = (s, f, opzij) => { const d = hypot(s.x, s.z) || 1, ux = s.x / d, uz = s.z / d; return [s.x * (1 - f) - uz * opzij, s.z * (1 - f) + ux * opzij]; };
 function tik(s, dt) {
-  if (s.af || s.tun || !s.opd) return; const w = s.tw; if (w) return w.t > 0 ? val(s, w, dt) : 0; if (!gereed(s)) return;
+  if (s.af || s.tun || !s.opd) return; const w = s.tw; if (w) return w.t > 0 ? val(s, w, dt) : 0; if (!gereed(s) || s.sg && s.sg.st < 9 || s.ex?.storm) return; /* één ding tegelijk: eerst de lichtjes */
   const d = hypot(s.x, s.z); s.twM = max(s.twM || 0, d); if (d < 38 || d > s.twM - 5 || s.ex?.storm || s.ex?.J?.some(j => j.st === 'jaagt')) return; if (d < s.twM * .6) { s.tw = {}; return; }
   T = s.b.T; s.tw = {}; const kant = random() < .5 ? -1 : 1, kan = !DIK.includes(s.p.wereld), spoor = !kan || ((s.zaad >>> 3) + (+Smid.s.vl || 0)) % 2;
   if (spoor) return glinster(s, kant); const p = [kant, -kant].map(k => { const q = langs(s, .42, k * 25); return vrij(s, ...q); }).find(Boolean); if (!p) return glinster(s, kant);
@@ -23,7 +23,7 @@ function glinster(s, kant) {
 }
 function val(s, w, dt) {
   w.t -= dt; if (w.t > 0) return; const {x, z} = w, y = s.H(x, z), b = s.b, d = hypot(x - s.x, z - s.z), zij = sin(atan2(x - s.x, z - s.z) - s.yaw) * -.8;
-  const g = new T.Group(), ring = new T.InstancedMesh(Grond.blokvorm(T, 5), s.land.rots(0, {vlak: true}), 12), o = new T.Object3D(); for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI + random() * .3, r = 2.1 + random() * .7; o.position.set(cos(a) * r, .05, sin(a) * r); o.scale.setScalar(.22 + random() * .34); o.rotation.set(i, i * 2, 0); o.updateMatrix(); ring.setMatrixAt(i, o.matrix); }
+  const g = new T.Group(), ring = new T.InstancedMesh(Grond.blokvorm(T, 5, 2), s.land.rots(0, {vlak: true}), 12), o = new T.Object3D(); for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI + random() * .3, r = 2.1 + random() * .7; o.position.set(cos(a) * r, .05, sin(a) * r); o.scale.setScalar(.22 + random() * .34); o.rotation.set(i, i * 2, 0); o.updateMatrix(); ring.setMatrixAt(i, o.matrix); }
   const roet = new T.Mesh(new T.CircleGeometry(3.4, 28).rotateX(-PI / 2), new T.MeshBasicMaterial({color: 0x050506, map: b.gloedT(), transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4})); roet.position.y = .1;
   const flits = w.flits = new T.Sprite(new T.SpriteMaterial({map: b.gloedT(), color: 0xfff0d0, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending})); flits.position.y = 2; flits.scale.setScalar(30); g.add(ring, roet, flits); g.position.set(x, y, z); s.S.add(g);
   const t0 = performance.now(), f = () => { if (Veld.v !== s) return; const k = (performance.now() - t0) / 900; flits.scale.setScalar(max(.01, 30 * (1 - k))); flits.material.opacity = max(0, 1 - k); if (k < 1) requestAnimationFrame(f); else g.remove(flits); }; requestAnimationFrame(f);

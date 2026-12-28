@@ -4,6 +4,8 @@ const Fouten = (() => {
 // THIJMEN: zet tussen de aanhalingstekens het mailadres waar meldingen heen moeten. Leeg = de speler moet zelf een ontvanger invullen.
 const MAIL = '';
 const K = 'sterren.fouten', MAX = 20, V = /[?&]v=(\w+)/.exec(document.currentScript?.src || '')?.[1] || '?';
+// Een oude index.html met nieuwe scripts? Dat kon de service worker van versie 69 en ouder doen bij traag bereik. Eén keer opruimen en opnieuw beginnen.
+try { if (!window.BOUW && navigator.serviceWorker?.controller && !sessionStorage.getItem('sterren.meng')) { sessionStorage.setItem('sterren.meng', '1'); caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('sterren-')).map(k => caches.delete(k)))).finally(() => location.reload()); } } catch {}
 let bezig = false;
 const lijst = () => { try { const l = JSON.parse(localStorage.getItem(K)); return Array.isArray(l) ? l.filter(q => q && typeof q.m === 'string') : []; } catch { return []; } };
 // plekken in de code zonder webadres en zonder alles achter het vraagteken

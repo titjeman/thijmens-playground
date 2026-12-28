@@ -32,7 +32,7 @@ try:
    g.evaluate("""(()=>{const s=Veld.v;for(const q of s.dk)q.zicht=q.zicht||q.s=='stof';const q=s.dk.filter(q=>q.s=='stof'&&!q.hoog).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z))[0],a=Math.atan2(q.x-s.x,q.z-s.z);s.x=q.x-Math.sin(a)*2.8-Math.cos(a)*.9;s.z=q.z-Math.cos(a)*2.8+Math.sin(a)*.9;s.yaw=a;s.draai=a;s.y=s.H(s.x,s.z)})()""");W(1600);sh(n)
    if i==0:
     g.evaluate("vdoe.click()");W(1200);sh('2vondst');g.evaluate("document.querySelector('#vkaart .vk button')?.click()");W(300);g.evaluate("for(const k of['ilmeniet','maanijs','oranjeglas'])Veld.v.tas[k]=2;Veld.v.kg=8;vtas_.click()");W(1500);sh('2rugzak');g.evaluate("document.querySelector('#vzak [data-z=een]').click()");W(300);assert g.evaluate("Object.values(Veld.v.tas).reduce((a,b)=>a+b)")>0;g.evaluate("document.querySelector('#vzak [data-z=dicht]').click()");W(300)
-    g.evaluate("Veld.v.x=0;Veld.v.z=5");g.wait_for_function("Veld.v.bij==='lander'");g.evaluate("vdoe.click()");g.wait_for_function("!vkaart.hidden&&/valproef/.test(vkaart.textContent)");W(300);sh('2lander');g.evaluate("[...document.querySelectorAll('#vkaart .vk button')].find(b=>/valproef/.test(b.textContent)).click()");W(1500);sh('2val');W(6500);sh('2valuit');g.evaluate("document.querySelector('#vkaart .vk button')?.click()")
+    g.evaluate("Veld.v.x=0;Veld.v.z=5");g.wait_for_function("Veld.v.bij==='lander'");g.evaluate("vdoe.click()");g.wait_for_function("!vkaart.hidden&&/valproef/.test(vkaart.textContent)");W(300);sh('2lander');g.evaluate("[...document.querySelectorAll('#vkaart .vk button')].find(b=>/valproef/.test(b.textContent)).click()");W(1500);sh('2val');g.wait_for_function("!vkaart.hidden&&/Hamer/.test(vkaart.innerText)",timeout=60000);W(300);sh('2valuit');g.evaluate("document.querySelector('#vkaart .vk button').click()");W(300);assert g.evaluate("!Veld.v.af&&vkaart.hidden"),'na de valproef sta je niet meer buiten'
    for q in['wezen']:
     r=g.evaluate("""q=>{const s=Veld.v,l=s.dk.filter(d=>d.s==q);const d=l.at(-1);if(!d)return 0;const a=Math.atan2(d.x-s.x,d.z-s.z);const r=d.ver?14:5;s.x=d.x-Math.sin(a)*r;s.z=d.z-Math.cos(a)*r;s.yaw=s.draai=a;s.y=s.H(s.x,s.z);return d.id}""",q)
     if r: W(1500);sh(n+'_wezen')
@@ -42,7 +42,8 @@ try:
    # op een gevaarlijke wereld draaien eerst de motoren warm: laat die klok hier aflopen, zoals een speler die het uithoudt
    if g.evaluate("!!Veld.v?.ex?.vertrek"):g.evaluate("Veld.v.ex.vertrek=1");g.wait_for_function("!!Veld.v?.ex?.klaarV",timeout=60000);g.evaluate("Veld.v.x=0;Veld.v.z=6;Veld.v.o2=1;vterug.click();document.querySelector('[data-d=stop]')?.click()");W(300);g.evaluate("document.querySelector('#vkaart .vk button').click()");W(500)
    if i==0: sh('2uit')
-   g.evaluate("document.querySelector('[data-u=verder]').click()");W(700);assert g.evaluate("veld.hidden"),w+' sluit niet'
+   # eerst het opstijgen, dan pas de uitslag
+   g.wait_for_function("!vuit.hidden&&!!document.querySelector('[data-u=verder]')",timeout=60000);g.evaluate("document.querySelector('[data-u=verder]').click()");W(700);assert g.evaluate("veld.hidden"),w+' sluit niet'
   g.evaluate("__sterren.App.terug()");W(800);sh("30terug");print('klassen',g.evaluate("document.body.className"))
   g.evaluate("document.getElementById('zoek').click()");W(500);sh('31zoek')
   for k in['gat','soort','planeet','stelsel']:

@@ -43,7 +43,7 @@ async function reken(id, p = 0, z = 0) {
 }
 function haal(id, p = 0, z = 0) {
   const k = id + '|' + p + '|' + z; if (la.has(k)) { const b = la.get(k); la.delete(k); la.set(k, b); return Promise.resolve(b); }
-  if (!bezig.has(k)) { const q = rij.then(async () => { const t = performance.now(), b = await reken(id, p, z); rekent += performance.now() - t; la.set(k, b); bezig.delete(k); let n = 0; for (const x of la.values()) n += x.length; for (const [a, x] of la) { if (n < SR * 110) break; if (a !== k) { la.delete(a); n -= x.length; } } return b; }); rij = q.catch(() => 0); q.catch(e => { bezig.delete(k); console.warn('klank', id, e?.message); }); bezig.set(k, q); }
+  if (!bezig.has(k)) { const q = rij.then(async () => { await new Promise(r => setTimeout(r)); /* tussen twee geluiden mag er een beeld getekend worden */ const t = performance.now(), b = await reken(id, p, z); rekent += performance.now() - t; la.set(k, b); bezig.delete(k); let n = 0; for (const x of la.values()) n += x.length; for (const [a, x] of la) { if (n < SR * 110) break; if (a !== k) { la.delete(a); n -= x.length; } } return b; }); rij = q.catch(() => 0); q.catch(e => { bezig.delete(k); console.warn('klank', id, e?.message); }); bezig.set(k, q); }
   return bezig.get(k);
 }
 const vorig = {};

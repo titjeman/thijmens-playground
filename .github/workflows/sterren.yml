@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest, hemeltest, tiktest, reustest, klanttest, meldingtest, standtest, plantest, planinfotest, thuistest, jagersoorttest, greeptest-regels, greeptest-dood, greeptest-snel, greeptest-beeld, beesttest, 'blijtest-vlieg,spuit', 'blijtest-tuin,klif', 'blijtest-bak,lied', 'blijtest-gaven,oud,plan,verdeling', starttest, tafeltest, diertest, holtetest, vasttest-diep, dierboektest-jagers, reistest, stelseltest, prenttest, woordentest, 'diepgangtest', openingtest, varietest, geluidlooptest, klanktest, beeldtest, regels]
+        test: [versietest, eerstelandingtest, nieuwtest, rooktest, basistest, oudtest, fouttest, kijkertest, hemeltest, tiktest, reustest, klanttest, meldingtest, standtest, plantest, planinfotest, thuistest, jagersoorttest, greeptest-regels, greeptest-dood, greeptest-snel, greeptest-beeld, beesttest, 'blijtest-vlieg,spuit', 'blijtest-tuin,klif', 'blijtest-bak,lied', 'blijtest-gaven,oud,plan,verdeling', starttest, tafeltest, diertest, holtetest, vasttest-diep, dierboektest-jagers, reistest, stelseltest, prenttest, woordentest, 'diepgangtest', openingtest, swtest, varietest, geluidlooptest, klanktest, beeldtest, regels]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,7 +29,7 @@ jobs:
           cp -r sterren /tmp/app
           if [ "${{ matrix.test }}" != versietest ]; then pip install --quiet --break-system-packages playwright pillow ephem numpy scipy matplotlib; google-chrome --version; fi
           # deze machine heeft geen grafische kaart. Tests die naar het beeld kijken tekenen echt, de rest slaat alleen het tekenen over
-          case "${{ matrix.test }}" in versietest|regels|tafeltest|holtetest|stelseltest|beesttest|blijtest*|greeptest*|geluidlooptest|klanktest|beeldtest|rooktest|eerstelandingtest|standtest|fouttest|oudtest) ;; *) python3 sterren-dev/zonderbeeld.py /tmp/app ;; esac
+          case "${{ matrix.test }}" in versietest|regels|tafeltest|holtetest|stelseltest|beesttest|blijtest*|greeptest*|geluidlooptest|klanktest|beeldtest|rooktest|eerstelandingtest|standtest|fouttest|oudtest|swtest) ;; *) python3 sterren-dev/zonderbeeld.py /tmp/app ;; esac
       - name: Test
         run: |
           draai() {
@@ -42,7 +42,10 @@ jobs:
             esac
           }
           # een echte fout valt twee keer om, een hapering van deze trage machine niet
-          draai || { echo "::warning::${{ matrix.test }} was rood, een herkansing"; sleep 5; draai; }
+          # de foutregels ook als melding bij de uitslag, dan zijn ze te lezen zonder in te loggen
+          meld() { { grep -aE 'MIS|FOUT|Error|fout' /tmp/uit.txt | tail -6; tail -4 /tmp/uit.txt; } | cut -c1-600 | while IFS= read -r r; do echo "::error::$r"; done; }
+          set -o pipefail
+          draai 2>&1 | tee /tmp/uit.txt || { echo "::warning::${{ matrix.test }} was rood, een herkansing"; sleep 5; draai 2>&1 | tee /tmp/uit.txt || { meld; exit 1; }; }
       - name: Schermbeelden bewaren als het misging
         if: failure()
         uses: actions/upload-artifact@v7
