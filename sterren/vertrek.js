@@ -48,7 +48,7 @@ function begin(q) {
   $('vtrek')?.remove(); V.append(e); V.classList.add('stijgt'); const t0 = performance.now(); e.onclick = () => { if (performance.now() - t0 > 380) q.stop(); }; setTimeout(() => e.classList.add('kan'), 900);
   q.toets = ev => { if ([' ', 'Enter', 'Escape', 'e'].includes(ev.key) && performance.now() - t0 > 380) { ev.preventDefault(); ev.stopImmediatePropagation(); q.stop(); } }; addEventListener('keydown', q.toets, true);
   q.weg = () => q.stop(); document.addEventListener('visibilitychange', q.weg); q.doek = $('vcv'); q.doek.addEventListener('webglcontextlost', q.weg);
-  q.y0 = la.position.y; q.Z = hoek(s); q.lamp = la.children.find(o => o.isPointLight); q.ka = s.gt; s.gt = 9; la.vuur.visible = la.stof.visible = true; la.stof.material.color.set(s.grond || 0x9a9088).lerp(q.wit ??= la.stof.material.color.clone().set(0xffffff), .25);
+  q.y0 = la.position.y; q.Z = hoek(s); { const m = s.S.fog; q.hoog = !m ? HOOG : max(42, min(HOOG, m.density ? 1 / m.density : m.far * .55)); } /* in mist minder hoog: de grond moet in beeld blijven */ q.lamp = la.children.find(o => o.isPointLight); q.ka = s.gt; s.gt = 9; la.vuur.visible = la.stof.visible = true; la.stof.material.color.set(s.grond || 0x9a9088).lerp(q.wit ??= la.stof.material.color.clone().set(0xffffff), .25);
   Klank.sfeer?.(0); if (!s.bl) Klank.hol?.(0); q.hv = s.S.onBeforeRender; s.S.onBeforeRender = (r, sc, cam) => { try { beeld(q, cam); } catch (er) { console.warn('vertrek', er); q.stop(); } };
 }
 // vlak voordat het beeld getekend wordt. veld.js zet elke keer zijn eigen camera; deze gaat eroverheen
@@ -59,7 +59,7 @@ function beeld(q, cam) {
     // jij zit binnen. Alleen de vormen gaan uit: je helmlamp blijft meetellen, anders moet alles opnieuw vertaald worden
     s.ik.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite) o.layers.mask = 0; });
   }
-  if (!q.vast) { q.t0 ||= n; const t = (n - q.t0) / 1000; q.dt = min(.05, max(0, t - q.t)); q.t = t; } const t = q.t, dt = q.vast ? 0 : q.dt, u = max(0, t - LOS), y = HOOG * (u / (DUUR - LOS)) ** 2.7; s.jx = s.jy = 0;
+  if (!q.vast) { q.t0 ||= n; const t = (n - q.t0) / 1000; q.dt = min(.05, max(0, t - q.t)); q.t = t; } const t = q.t, dt = q.vast ? 0 : q.dt, u = max(0, t - LOS), y = q.hoog * (u / (DUUR - LOS)) ** 2.7; s.jx = s.jy = 0;
   // de lander: eerst trillen op zijn poten, dan los
   const tril = t < LOS ? .02 * stap(.1, LOS, t) : .012; la.position.set((random() - .5) * tril, q.y0 + y, (random() - .5) * tril); la.rotation.set(.03 * sin(t * 1.7) * kl(u), .25 * u * u * .12, .035 * sin(t * 2.3) * kl(u));
   const gas = stap(.12, .7, t), vl = la.vuur; vl.scale.set(.85 + .2 * gas + random() * .1, max(.01, gas * (1 + .5 * stap(0, 1.4, u)) * (.88 + random() * .24)), .85 + .2 * gas + random() * .1); if (q.lamp) { q.lamp.position.set(0, .1, 0); q.lamp.color.setRGB(1, .66, .34); q.lamp.distance = 34; q.lamp.intensity = 16 + 260 * gas * (.85 + random() * .3) * (1 - .7 * stap(10, 60, y)); }
