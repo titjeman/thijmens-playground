@@ -9,8 +9,8 @@ const LIED = ['Moon', 'Mars', 'Mercury', 'bennu', 'Venus', 'Io', 'Europa', 'Gany
 const heeft = k => Nest.heeft(k), aantal = () => LIED.filter(heeft).length, fase = (n = aantal()) => n >= N ? 3 : n >= 9 ? 2 : n >= 3 ? 1 : 0;
 // welke plek op de kaart hoort bij een sleutel
 const plekVan = k => Smid.bekend().find(p => Uitrusting.sleutel(p) === k), naam = k => { const p = plekVan(k); return p ? Weet.naam(p).replace(/^de /, '') : ''; };
-// de eerstvolgende die je nog niet hebt. Kun je er nog niet heen (tank, pak), dan een die wel kan
-function volgende() { const l = LIED.filter(k => !heeft(k)); if (!l.length) return null; const goed = k => { const p = plekVan(k); return p && !p.slot && Smid.haalt(p) && Overleven.schat(p).t >= 240; }; return l.find(goed) || l.find(k => plekVan(k)) || l[0]; }
+// de eerstvolgende die je nog niet hebt. Kun je er nog niet heen (tank, of je pak houdt het geen vijf minuten vol), dan een die wel kan; en anders de minst gevaarlijke
+function volgende() { const l = LIED.filter(k => !heeft(k)); if (!l.length) return null; const goed = k => { const p = plekVan(k); return p && !p.slot && Smid.haalt(p) && Overleven.schat(p).t >= 330; }, m = l.filter(k => plekVan(k)); return l.find(goed) || m.map(k => [k, Overleven.schat(plekVan(k)).t * (Smid.haalt(plekVan(k)) ? 1 : .7)]).sort((a, b) => b[1] - a[1])[0]?.[0] || l[0]; }
 
 // ---------------------------------------------------------------- geluid. Eén vaste toonladder van vijf tonen (C D E G A): elke combinatie klinkt zuiver
 const LADDER = [0, 2, 4, 7, 9], LIJN = [5, 7, 9, 8, 7, 5, 4, 5, 7, 10, 9, 7, 8, 9, 12, 10, 9, 7, 5];
@@ -61,7 +61,7 @@ function kaart3(T, b, r = 1, bord = 0) {
 
 // ---------------------------------------------------------------- op een landing: is je opdracht klaar, dan hoor je hem en wijst een spoor van licht de weg
 let T = null;
-function begin(s, T_) { T = T_; const k = Uitrusting.sleutel(s.p); if (LIED.includes(k) && !heeft(k) && s.tocht !== 'eerste' && !s.p.alarm) s.sg = {k, i: LIED.indexOf(k), st: 0, t: 0}; }
+function begin(s, T_) { T = T_; kring(s); const k = Uitrusting.sleutel(s.p); if (LIED.includes(k) && !heeft(k) && s.tocht !== 'eerste' && !s.p.alarm) s.sg = {k, i: LIED.indexOf(k), st: 0, t: 0}; }
 const klaar = s => s.tocht === 'expeditie' ? (s.ex?.nr || 0) > 0 || s.ex?.fase === 5 : !!s.opd?.klaar;
 // een vrije, vlakke plek die je dwingt een stukje om te lopen, maar nooit verder van de lander dan je al bent
 function zoek(s) {
@@ -78,7 +78,7 @@ function verschijn(s) {
   const n = 16, m = o.pad = new T.InstancedMesh(new T.IcosahedronGeometry(.13, 1), new T.MeshBasicMaterial({color: KLEUR, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false}), n), d = new T.Object3D; o.P = []; for (let i = 0; i < n; i++) { const f = (i + 1) / (n + 1), X = s.x + (x - s.x) * f + sin(f * PI * 2) * 1.6, Z = s.z + (z - s.z) * f; o.P.push([X, s.H(X, Z) + .5, Z]); d.position.set(...o.P[i]); d.scale.setScalar(1e-4); d.updateMatrix(); m.setMatrixAt(i, d.matrix); } m.frustumCulled = false; s.S.add(m); o.o = d; return true;
 }
 function tik(s, dt, n) {
-  const o = s.sg; if (!o || s.af || s.tun || s.zwaar) return; o.t += dt;
+  kringTik(s, dt, n); const o = s.sg; if (!o || s.af || s.tun || s.zwaar) return; o.t += dt;
   if (o.st === 0) { if (!klaar(s)) { o.t = 0; return; } if (o.t < 1.6) return; if (!verschijn(s)) { o.st = 9; return; } o.st = 1; o.p = 0; if (!Smid.s.sgh) { Smid.s.sgh = 1; Smid.bewaar(); s.meldw(t_('sgVolg'), 5200); } return; }
   if (o.st === 1) { const q = o.q, d = hypot(q.x - s.x, q.z - s.z); q.g.ding.q.rotation.y += dt * .7; o.p -= dt;
     if (o.p < 0) { o.p = 1.1 + min(2.6, d * .045); o.w = 0; const a = atan2(q.x - s.x, q.z - s.z) - s.yaw; if (!(s.ex?.J?.some(j => j.st === 'jaagt'))) toon(o.i, {v: .08 + .16 * (1 - min(1, d / 60)), pan: -sin(a) * .8}); }
@@ -87,7 +87,44 @@ function tik(s, dt, n) {
 }
 // oppakken: de kaart van licht laat zien waar de volgende ligt
 function doe(s, q) {
-  const o = s.sg; q.weg = true; if (q.straal) q.straal.visible = false; s.S.remove(o.pad); q.g.visible = false; s.relik = o.k; s.ov.kennis += 8; s.buk = 1; o.st = 2; o.t = 0; const h = LIED.map((k, i) => heeft(k) || i === o.i), v = h.findIndex((x, i) => !x && plekVan(LIED[i])); s.huis = (s.duurt || 0) + 26; o.k3 = kaart3(T, s.b, .86, 1); o.k3.scale.setScalar(1e-3); o.k3.zet(h, v); o.k3.lijn(0); s.S.add(o.k3); Klank.binnen(2); navigator.vibrate?.([20, 50, 40]); lied(i => o.k3.flits(i), {wat: h}); $('vmeld').hidden = true; setTimeout(() => Veld.v === s && !s.af && s.meldw(t_('sgThuis', {n: t_('rel_' + o.k)}), 4600), 7900); s.bij = null; Veld.knop();
+  if (q.id === 'kring') return speel(s); const o = s.sg; q.weg = true; if (q.straal) q.straal.visible = false; s.S.remove(o.pad); q.g.visible = false; s.relik = o.k; s.ov.kennis += 8; s.buk = 1; o.st = 2; o.t = 0; const h = LIED.map((k, i) => heeft(k) || i === o.i), v = h.findIndex((x, i) => !x && plekVan(LIED[i])); s.huis = (s.duurt || 0) + 26; o.k3 = kaart3(T, s.b, .86, 1); o.k3.scale.setScalar(1e-3); o.k3.zet(h, v); o.k3.lijn(0); s.S.add(o.k3); Klank.binnen(2); navigator.vibrate?.([20, 50, 40]); lied(i => o.k3.flits(i), {wat: h}); $('vmeld').hidden = true; setTimeout(() => Veld.v === s && !s.af && s.meldw(t_('sgThuis', {n: t_('rel_' + o.k)}), 4600), 7900); s.bij = null; Veld.knop();
 }
-return {LIED, N, KLEUR, PUNT, heeft, aantal, fase, volgende, plekVan, naam, toon, lied, stil, hoogte, svg, kaart3, begin, tik, doe, naamQ: () => '?', knop: () => t_('sgPak')};
+// ---------------------------------------------------------------- drie plekken op de grond: bij 3 tonen op Mars, bij 9 op Europa, en als het lied af is 's nachts op de Maan, vlak bij je basis
+// Een kring van 19 stenen. Loop langs een steen die brandt en je hoort zijn toon; in het midden klinkt alles wat je hebt. Zonder stem: licht en klank vertellen het.
+// Opslag in Smid.s.sgp: bits, 1 = Mars, 2 = Europa, 4 = Maan gehoord
+const KRING = {Mars: 1, Europa: 2, Moon: 3}, hoorde = n => !!((+Smid.s.sgp || 0) >> n - 1 & 1), R_ = 6.4;
+function kring(s) {
+  const k = Uitrusting.sleutel(s.p), f = KRING[k]; if (!f || fase() < f || s.tocht === 'eerste' || s.p.alarm || s.bl || !s.land) return; const laatst = f === 3, nacht = laatst && !hoorde(3), V = s.vast || {}, h0 = V.h ?? s.yaw, m = s.decor?.meer; let best = null, bs = 1e9;
+  for (let i = 0; i < 80; i++) { const a = h0 + (nacht ? (Math.random() - .5) * 1 : (Math.random() - .5) * 4.4), r = nacht ? 27 + Math.random() * 9 : 32 + Math.random() * 20, x = sin(a) * r, z = cos(a) * r, y = s.H(x, z); let q = 0; for (let j = 0; j < 8; j++) q += abs(s.H(x + cos(j * .785) * R_, z + sin(j * .785) * R_) - y); for (const b of s.blok) if (b[2] > 1.2 && hypot(b[0] - x, b[1] - z) < R_ + b[2] + 1) q += b[3] ? 60 : 4; for (const d of s.dk) if (!d.weg && hypot(d.x - x, d.z - z) < R_ + (d.s === 'plaats' ? 10 : 5)) q += d.s === 'stof' ? 12 : 90; if (s.po && hypot(s.po.x - x, s.po.z - z) < R_ + 8) q += 80; if (m && hypot(m[0] - x, m[1] - z) < m[2] + R_ + 3) q += 300; if (q < bs) { bs = q; best = [x, z]; } }
+  const [x, z] = best, g = new T.Group(), y0 = s.H(x, z), h = LIED.map(heeft), kr = s.kring = {f, x, z, g, h, nacht, fl: new Float32Array(N), d: new T.Object3D, c: new T.Color, P: []}; g.position.set(x, y0, z); s.land.vrij(x, z, R_ + 1); for (let i = s.blok.length - 1; i >= 0; i--) if (!s.blok[i][3] && hypot(s.blok[i][0] - x, s.blok[i][1] - z) < R_ + 1.4) s.blok.splice(i, 1);
+  for (let i = 0; i < N; i++) { const a = -PI / 2 + .5 + i / N * 2 * PI, X = cos(a) * R_, Z = -sin(a) * R_; kr.P.push([X, s.H(x + X, z + Z) - y0, Z]); s.blok.push([x + X, z + Z, .42, 1]); }
+  const st = new T.InstancedMesh(new T.CylinderGeometry(.2, .4, 1.9, 6).translate(0, .85, 0), new T.MeshStandardMaterial({color: 0x6f6a76, roughness: .8, flatShading: true}), N); st.castShadow = true; kr.P.forEach(([X, Y, Z], i) => { kr.d.position.set(X, Y, Z); kr.d.rotation.set(.06 * sin(i * 3), i, .06 * cos(i * 2)); kr.d.scale.set(1, .85 + .25 * sin(i * 5) ** 2, 1); kr.d.updateMatrix(); st.setMatrixAt(i, kr.d.matrix); }); kr.d.rotation.set(0, 0, 0); g.add(st);
+  kr.li = new T.InstancedMesh(new T.OctahedronGeometry(.2, 0), new T.MeshBasicMaterial({fog: false}), N); kr.str = new T.InstancedMesh(new T.CylinderGeometry(.05, .16, 1, 8, 1, true).translate(0, .5, 0), new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .5, side: 2, blending: T.AdditiveBlending, depthWrite: false, fog: false}), N); for (const q of [st, kr.li, kr.str]) q.frustumCulled = false; g.add(kr.li, kr.str);
+  kr.golf = new T.Mesh(new T.RingGeometry(.94, 1, 72).rotateX(-PI / 2), new T.MeshBasicMaterial({color: KLEUR, transparent: true, opacity: 0, side: 2, blending: T.AdditiveBlending, depthWrite: false})); kr.golf.position.y = .5; const mid = new T.Mesh(new T.CylinderGeometry(.7, .85, .22, 24), new T.MeshStandardMaterial({color: 0x8d8794, roughness: .6})); mid.position.y = .08; kr.gl = s.b.gloed(KLEUR, 3.2); kr.gl.position.y = .7; g.add(kr.golf, mid, kr.gl);
+  if (laatst) { kr.kaart = kaart3(T, s.b, 3.2); kr.kaart.position.y = 7; kr.kaart.scale.setScalar(1e-3); kr.kaart.zet(h); g.add(kr.kaart); } licht_(kr, 0); s.S.add(g); kr.q = {s: 'exp', sg: 1, id: 'kring', x, z, g, ver: 2.1}; s.dk.push(kr.q); if (nacht) maannacht(s, kr);
+}
+// nacht op de Maan. Het licht dat er dan nog is, komt van de aarde: die schijnt er tientallen keren feller dan de volle maan bij ons. Het is er dan ongeveer 170 graden onder nul (kringTik)
+function maannacht(s, kr) {
+  const zd = s.zd; for (const o of s.hemel.children) if (o.position.lengthSq() > 1e4 && o.position.clone().normalize().dot(zd) > .9995) o.visible = false; s.zon.intensity = .62; s.zon.color.set(0x9dbdff); for (const o of s.S.children) if (o.isHemisphereLight) o.intensity *= .45; s.S.environmentIntensity *= .4;
+  if (s.ex) { s.ex.jager = false; for (const j of s.ex.J || []) j.g.visible = false; }
+  // je basis: de ramen branden
+  const a = atan2(kr.x, kr.z) + .42, r = min(s.rand - 14, 64), x = sin(a) * r, z = cos(a) * r, g = new T.Group(), P = Bundel.stapel(T), L = Bundel.stapel(T), bol = (R, X, Z) => { P.bij(new T.SphereGeometry(R, 28, 12, 0, 2 * PI, 0, PI / 2), 0x9fb4c0, [.35, .1, 0], {p: [X, 0, Z]}); P.bij(new T.CylinderGeometry(R * 1.04, R * 1.08, .5, 28), 0xd8d4c8, [.6, .1, 0], {p: [X, .2, Z]}); for (let i = 0; i < 12; i++) { const h = i / 12 * 2 * PI; L.bij(new T.SphereGeometry(R * .075, 8, 6), 0xffcf8a, [1, 0, 0], {p: [X + cos(h) * R * .93, R * .34, Z + sin(h) * R * .93]}); } }; bol(5, 0, 0); bol(2.6, 7.4, 1.4); bol(2.2, -6.6, 2); P.bij(new T.CylinderGeometry(.06, .1, 8, 8), 0xd8d4c8, [.5, .3, 0], {p: [3.6, 4, -4]}); L.bij(new T.SphereGeometry(.16, 8, 6), 0xff6a4a, [1, 0, 0], {p: [3.6, 8.1, -4]}); g.add(P.klaar(), L.lamp()); const gl = s.b.gloed(0xffc070, 20); gl.position.y = 2.6; gl.material.opacity = .35; g.add(gl); s.land.vrij(x, z, 10); g.position.set(x, s.H(x, z) - .15, z); g.rotation.y = atan2(-x, -z); s.S.add(g); s.blok.push([x, z, 5.4, 1]);
+}
+function licht_(kr, op) { const {d, c, li, str} = kr; kr.P.forEach(([X, Y, Z], i) => { const f = kr.fl[i], a = kr.h[i], y = Y + 2.05; d.position.set(X, y, Z); d.scale.setScalar(a ? 1 + 1.2 * f : .4); d.updateMatrix(); li.setMatrixAt(i, d.matrix); li.setColorAt(i, c.set(a ? Nest.ZIEN[LIED[i]][0] : 0x2c3038).multiplyScalar(a ? .55 + .7 * f : 1)); const h = a ? max(f * 7, op * 26) : 0; d.scale.set(1 + op, max(.001, h), 1 + op); d.updateMatrix(); str.setMatrixAt(i, d.matrix); str.setColorAt(i, c.set(Nest.ZIEN[LIED[i]][0]).multiplyScalar(min(1, f + op * .7))); }); for (const m of [li, str]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+function speel(s) {
+  const kr = s.kring; if (!kr || kr.t > 0) return; kr.t = .001; kr.q.ver = -9; const eerst = !hoorde(kr.f), duur = lied(i => { if (Veld.v === s) kr.fl[i] = 1.4; }, {tel: kr.f === 3 && eerst ? .62 : .42}); kr.duur = duur + 1; kr.eerst = eerst;
+}
+function slot(s, kr) {
+  kr.eind = .001; if (kr.kaart) kr.kaart.position.set(sin(s.yaw) * 13, 6.6, cos(s.yaw) * 13); for (const [n, na] of [[0, 0], [5, .05], [3, .1], [14, .3]]) if (kr.f === 3 || kr.h[n]) toon(n, {v: .2, na, lang: 5}); navigator.vibrate?.([60, 60, 60, 60, 200]);
+  if (!kr.eerst) return; Smid.s.sgp = (+Smid.s.sgp || 0) | 1 << kr.f - 1; Uitrusting.inLander(s, {[Mineralen.zeldzaam(s.p)]: 4 + kr.f * 2}); Productie.geef('licht', kr.f); Productie.geef('kr', 100 * kr.f); s.ov.kennis += 8 * kr.f; Smid.bewaar(); setTimeout(() => Veld.v === s && !s.af && s.meldw(t_('sgP' + kr.f), 9000), kr.f === 3 ? 5200 : 2200);
+}
+function kringTik(s, dt, n) {
+  const kr = s.kring; if (!kr || s.af || s.tun) return; if (kr.nacht && s.ov?.P) { if (!kr.kou) { kr.kou = 1; s.ov.P = {...s.ov.P}; } s.ov.P.heet = -170 - (s.temp || 0); } const X = s.x - kr.x, Z = s.z - kr.z, d = hypot(X, Z); if (d > 70 && !kr.t) return; let w = 0; for (let i = 0; i < N; i++) if (kr.fl[i] > 0) { kr.fl[i] = max(0, kr.fl[i] - dt * .9); w = 1; }
+  if (!kr.t) { // langs een steen lopen laat hem klinken; van ver hoor je er af en toe een
+    let bij = -1; if (d < R_ + 2) for (let i = 0; i < N; i++) if (kr.h[i] && hypot(kr.P[i][0] - X, kr.P[i][2] - Z) < 1.5) bij = i; if (bij >= 0 && bij !== kr.bij) { toon(bij, {v: .2}); kr.fl[bij] = 1.2; w = 1; } kr.bij = bij;
+    if (d > 9 && d < 60 && (kr.r = (kr.r ?? 3) - dt) < 0 && !(s.ex?.J?.some(j => j.st === 'jaagt'))) { kr.r = 5 + Math.random() * 5; const l = kr.h.map((q, i) => q ? i : -1).filter(i => i >= 0), i = l[floor(Math.random() * l.length)], a = atan2(-X, -Z) - s.yaw; toon(i, {v: .03 + .09 * (1 - d / 60), pan: -sin(a) * .8}); kr.fl[i] = 1.3; w = 1; }
+  } else { kr.t += dt; if (kr.t > kr.duur && !kr.eind) slot(s, kr); if (kr.eind) { kr.eind += dt; const e = kr.eind, L = kr.f === 3 ? 13 : 5; kr.op = min(1, e / 1.4) * min(1, max(0, L - e) / 2.2); const q = e % 2.6; kr.golf.scale.setScalar(2 + q * 11); kr.golf.material.opacity = max(0, .8 - q * .32) * kr.op; if (kr.kaart) { kr.kaart.scale.setScalar(max(1e-3, kr.op)); kr.kaart.quaternion.copy(s.cam.quaternion); } if (e > L) { kr.t = kr.eind = kr.op = 0; kr.q.ver = 2.1; kr.golf.material.opacity = 0; } w = 1; } }
+  kr.kaart?.tik(n, dt); kr.gl.material.opacity = .3 + .2 * sin(n / 500) + .4 * (kr.op || 0); if (w || !kr.net) { kr.net = 1; licht_(kr, kr.op || 0); }
+}
+return {LIED, N, KLEUR, PUNT, heeft, aantal, fase, volgende, plekVan, naam, toon, lied, stil, hoogte, svg, kaart3, begin, tik, doe, naamQ: q => q.id === 'kring' ? t_('sgKring') : '?', knop: q => t_(q.id === 'kring' ? 'sgSpeel' : 'sgPak'), KRING, hoorde, kring};
 })();

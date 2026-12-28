@@ -44,6 +44,10 @@ function tel(e, n, x, hier) { const t0 = performance.now(), duur = min(700, 160 
 // voor Wolkenvaart: dezelfde ervaringsbalk, en de buit die straks op je basis naar de silo vliegt
 const reus = u => { const h = niveau(); erv = 0; buit_ = {...u}; return h; };
 // dood: geen scherm, je wordt wakker op je basis (ontwaak.js). Je buit uit de lander vliegt daar gewoon binnen
-const stil = (s, r) => { Weet.bij(s, false); erv = 0; buit_ = {...r.u}; };
+// Doodgegaan door de wereld zelf: het kaartje op je basis zegt meteen wat er beter kan, en je volgende doel wijst naar dat stuk van je pak (S.dz, zie signaalbasis.js)
+const STUK = {kou: 'warm', hitte: 'koel', straling: 'straling', druk: 'pantser', gif: 'pantser', lucht: 'zuurstof'};
+function leer(s) { const o = s.ov, w = o && (s.o2 <= 0 && o.cond > 0 ? 'lucht' : o.cond <= 0 && o.oorzaak && s.reden === t_('u_' + o.oorzaak) ? o.oorzaak : ''); if (!w || !BT.N['uLesT_' + w]) return; Smid.s.dz = {k: STUK[w], l: Smid.lvl(STUK[w])}; Smid.bewaar(); s.reden = `${s.reden || t_('uLucht')}<span class="owles">${t_('uLesT_' + w)}</span>`; }
+{ const e = document.createElement('style'); e.textContent = '#owk .owles{display:block;font-weight:400;font-size:15px;margin:4px 0 6px;color:#ffe2a8}'; document.head.append(e); }
+const stil = (s, r) => { leer(s); Weet.bij(s, false); erv = 0; buit_ = {...r.u}; };
 return {html, begin, stil, mee, reus, tel, stof};
 })();

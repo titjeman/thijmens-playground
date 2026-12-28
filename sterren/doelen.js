@@ -11,7 +11,9 @@ const LIJST = [
   ['ger', gedaan, Bezig.GER.length, {licht: 5}], ['rel', () => Nest.aantal(), Nest.PLEK.length, {goud: 8}], ['mst', () => tel(S().mst), Object.keys(Nest.MEESTER).length, {kr: 1500}], ['top', () => Niveau.nu(), 20, {kr: 500}]];
 const af = q => q[1]() >= q[2], opgehaald = k => !!S().mp?.[k] || k === 'top' && !!S().mp?.schip, klaar = () => LIJST.filter(q => af(q) && !opgehaald(q[0])), volgende = () => LIJST.find(q => !opgehaald(q[0])), deel = () => LIJST.reduce((a, q) => a + Math.min(1, q[1]() / q[2]), 0) / LIJST.length;
 function pak(k) { const q = LIJST.find(q => q[0] === k); if (!q || !af(q) || opgehaald(k)) return false; (S().mp = S().mp || {})[k] = 1; for (const r in q[3]) r === 'kr' ? S().kr = (+S().kr || 0) + q[3][r] : r === 'kn' ? Uitrusting.geefKennis(q[3][r]) : Smid.geef(r, q[3][r]); Smid.bewaar(); return true; }
-const uit = () => LIJST.every(q => opgehaald(q[0])), zwaar = () => !!S().zwaar && uit(), factor = () => zwaar() ? 1.35 : 1;
+const uit = () => LIJST.every(q => opgehaald(q[0])), zwaar = () => !!S().zwaar && uit(), 
+  // wie net begint, krijgt buiten Mars wat ruimte: kou, hitte, straling en druk tellen tot niveau 6 voor driekwart en vanaf niveau 12 helemaal. Tegen die tijd is je pak twee stappen verder
+  zacht = () => 1 - .25 * Math.max(0, Math.min(1, (12 - Niveau.nu()) / 6)), factor = () => zwaar() ? 1.35 : zacht();
 function zetZwaar(a) { if (!uit()) return; S().zwaar = a ? 1 : 0; Smid.bewaar(); }
 // ---- voortgang meenemen naar een ander toestel: een code met beide opslagsleutels
 const SL = ['sterren.smid', 'sterren.log'];
