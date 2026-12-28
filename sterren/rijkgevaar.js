@@ -11,7 +11,7 @@ const RUST = 40, BEGIN = 45, NIEUW = {ver: 45, tot: 72};
 function geluid(s, G, dt) {
   const v = hypot(s.wx || 0, s.wz || 0); let r = v < .5 ? 0 : v < 2.7 ? 7 : 7 + (v - 2.7) * 9; if (G.lucht && s.op) r = max(r, 22); G.lucht = !s.op; if (s.scan > (G.scan || 0)) r = max(r, 30); G.scan = s.scan || 0; return r;
 }
-const STANDAARD = {hoort: geluid, ziet: () => 0, mag: () => true, veilig: () => false, y: (s, x, z) => s.H(x, z), v: {ver: 2.2, dichtbij: 2.8, jacht: 7.8, kwijt: 4}, grijp: 1.6, lang: 14, pogingen: 40, klank() {}}; // weg(s, G, x, z): eigen looproute. telt(s): of hij er nu kan zijn. altijd(s, G, R, dt): elke tel, ook als hij er niet is
+const STANDAARD = {hoort: geluid, ziet: () => 0, mag: () => true, veilig: () => false, y: (s, x, z) => s.H(x, z), v: {ver: 2.2, dichtbij: 2.8, jacht: 7.8, kwijt: 4}, grijp: 1.6, lang: 14, zeker: 1.3, pogingen: 40, klank() {}}; // weg(s, G, x, z): eigen looproute. telt(s): of hij er nu kan zijn. altijd(s, G, R, dt): elke tel, ook als hij er niet is
 const wereld = w => { const n = dwing[w] || (L[w]?.aan ? w : null); return n && L[n] ? {...STANDAARD, ...L[n], v: {...STANDAARD.v, ...L[n].v}} : null; };
 
 function begin(s, b, R) { const W = wereld(b.w); b.gevaar = null; if (!W || (+Smid.s.vl || 0) < 3) return; // de eerste landingen gebeurt er nooit iets
@@ -33,7 +33,7 @@ function tik(s, b, R, dt, n) {
   if (G.lok) hoort = 0; else if (hoort) { G.hx = s.x; G.hz = s.z; G.stil = 0; } else G.stil += dt; G.hoort = hoort; G.d = d;
   if (G.st === 'ver') { if (hoort) { G.zeker = 0; st(s, G, 'dichtbij'); } else if (!G.doel || G.t > G.tot) { G.doel = plek(s, G, NIEUW.ver, NIEUW.tot); G.t = 0; G.tot = 8 + 6 * random(); } if (G.doel && G.st === 'ver') loop(s, G, ...G.doel, W.v.ver, dt); }
   else if (G.st === 'dichtbij') { // hij loopt naar het geluid, niet naar jou: wie stilstaat of rustig opzij gaat, wordt niet gevonden
-    G.zeker = hoort ? G.zeker + dt * (H > d * 2 ? 2 : 1) : max(0, G.zeker - dt * .5); const er = loop(s, G, G.hx, G.hz, d < 3 ? 0 : W.v.dichtbij * (hoort ? 1.7 : 1), dt, 2.4); if (veilig) st(s, G, 'kwijt'); else if (d < 30 && G.zeker > 1.3) st(s, G, 'jacht'); else if (er && G.stil > 6 || G.stil > 22) st(s, G, 'kwijt'); }
+    G.zeker = hoort ? G.zeker + dt * (H > d * 2 ? 2 : 1) : max(0, G.zeker - dt * .5); const er = loop(s, G, G.hx, G.hz, d < 3 ? 0 : W.v.dichtbij * (hoort ? 1.7 : 1), dt, 2.4); if (veilig) st(s, G, 'kwijt'); else if (d < 30 && G.zeker > W.zeker) st(s, G, 'jacht'); else if (er && G.stil > 6 || G.stil > 22) st(s, G, 'kwijt'); }
   else if (G.st === 'jacht') { if (G.t < 1.2) { G.v = naar(G.v, 0, dt, .15); G.h += hoek(atan2(G.hx - G.x, G.hz - G.z) - G.h) * min(1, dt * 5); } // eerst richt hij zich op: dat is het teken
     else { const er = loop(s, G, G.hx, G.hz, W.v.jacht, dt, 1); if (veilig || G.stil > 3.5 || er && G.stil > 1.2 || G.t > W.lang) st(s, G, 'kwijt'); else if (d < W.grijp && abs(G.y - s.y) < 2.2) { G.n.gepakt = (G.n.gepakt || 0) + 1; const los = Expeditie.gepakt(s, s.ex); if (!los) return; st(s, G, 'kwijt'); G.doof = 40; } } }
   else if (G.st === 'kwijt') { if (G.t < 4 && !veilig && !(G.doof > 20)) { loop(s, G, G.hx + 5 * sin(G.t * 1.7), G.hz + 5 * cos(G.t * 1.7), d < 3.5 ? 0 : 1.6, dt); if (hoort && H > d * 1.5) { G.zeker = 1; st(s, G, 'dichtbij'); } }
@@ -111,7 +111,7 @@ RijkGevaar.L.diep = {aan: 1, lijf, weg, telt: s => s.y < -9 && !!s.bl.D,
   mag: (s, x, z) => mag(x, z), pogingen: 160, y: (s, x, z, G, dt) => { const y = window.DIEP.VL(x, z); return G.y && abs(G.y - y) < 3 ? naar(G.y, y, dt, .12) : y; },
   hoort: (s, G, dt) => { let r = RijkGevaar.geluid(s, G, dt); if (ruis(s, s.x, s.z)) r *= .35; if (s.bl.D.kr > .5) r *= .5; return s.bl.touw ? 0 : r; },
   veilig: s => !!s.bl.drijf || !!s.bl.touw || s.bl.D.kr > .5 || hypot(s.x - window.DIEP.S0.x, s.z - window.DIEP.S0.z) < LICHT - 1.5,
-  v: {ver: 1.9, dichtbij: 2.6, jacht: 7.9, kwijt: 3.4}, grijp: 1.9,
+  v: {ver: 1.9, dichtbij: 2.6, jacht: 7.9, kwijt: 3.4}, grijp: 1.9, zeker: 2.8,
   klank(s, G, k) { if (k === 'ver') G.kt = 1.5; if (k === 'dichtbij') klink(s, 'teug', G.x, G.z, 1.1, 3); if (k === 'jacht') klink(s, 'komt', G.x, G.z, 1.3, 2); if (k === 'kwijt') klink(s, 'zucht', G.x, G.z, .9, 3); },
   altijd: steenTik,
   zet(s, G, dt, n) { const g = G.g, t = n / 1000, D = window.DIEP, sp = min(1, G.v / 1.2), jg = G.st === 'jacht' && G.t > 1.1, spits = G.st === 'dichtbij' || G.st === 'jacht' && !jg;
