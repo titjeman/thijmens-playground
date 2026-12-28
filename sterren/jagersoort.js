@@ -38,7 +38,8 @@ const onder = p => { const s = p.wereld || p.bron || p.hip; return !p.alarm && !
 const groen = p => !!p.scene && (p.scene.mist || 0) > .002 && ['ster', 'rood', 'blauw'].includes(p.k) && !heet(p), heet = p => { try { return Overleven.temp(p)[0] > 100; } catch { return false; } };
 // hoe warm het is waar iets leeft: [in de zon, in de schaduw] in graden, vast per ster. Verbeeld, want geen telescoop heeft deze grond gezien, maar zo dat planten en dieren er kunnen bestaan.
 // Niets terug: dan geldt de gewone meting (metingen.js)
-function temp(p) { if (!p?.hip || p.alarm || !p.scene || !rijk(p)) return null; const h = p.hip % 9973, z = 15 + h * 7 % 16; return [z, z - 6 - h % 5]; }
+// Op de andere sterren blijft het zoals het was, maar nooit boven de 96 graden: ook daar groeit en loopt iets
+function temp(p) { if (!p?.hip || p.alarm || !p.scene) return null; const h = p.hip % 9973, z = 15 + h * 7 % 16; if (rijk(p)) return [z, z - 6 - h % 5]; let a; try { const e = Overleven.profiel(p).heet || 0; a = Metingen.van(p).slice(0, 2).map(q => q + e); } catch { return null; } const top = 82 + z % 15; return a[0] <= top ? null : [top, min(a[1], top - 18)]; }
 
 // ---- meebewegen. Per wereld onthouden hoe het ging: m loopt langzaam op als je levend terugkomt en sneller af als je doodgaat.
 // Nooit onder een ondergrens, en een meesterwereld blijft een meesterwereld. Opslag: Smid.s.jg[sleutel] = {m, g: goed, d: dood}
