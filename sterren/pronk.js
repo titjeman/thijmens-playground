@@ -124,7 +124,7 @@ function stuk(s, q) { q.st = 'stuk'; q.weg = true; s.pr.B.w |= 1 << q.i; s.S.rem
 function tik(s, dt, n) {
   const P = s.pr; if (!P || s.af) return; if (s.tun) return; P.o ??= new T.Object3D(); bogen(s, P, dt); verhaal(s, P, dt, n); s.doelT = max(0, (s.doelT || 0) - dt); let dicht = null, dd = 48; const v = hypot(s.wx || 0, s.wz || 0);
   for (const q of P.l) {
-    if (q.st === 'in' || q.st === 'stuk' || q.st === 'rug') continue; const d = hypot(q.x - s.x, q.z - s.z), gl = (q.st === 'dicht' ? .34 : .5) * (.8 + .2 * sin(n / 600 + q.i * 2)) * (1 + .5 * min(1, P.t / 40) * (P.fase ? 1 : 0)); if (d > 95 !== !!q.ver_) { q.ver_ = d > 95; q.g.m.visible = !q.ver_; P.vuil = 1; } q.g.m.material.emissiveIntensity = (s.ex?.donker > .5 ? .5 : .07) + .04 * sin(n / 600 + q.i * 2) + (q.trek || 0) * .5;
+    if (q.st === 'in' || q.st === 'stuk' || q.st === 'rug') continue; const d = hypot(q.x - s.x, q.z - s.z), gl = (q.st === 'dicht' ? .34 : .5) * (.8 + .2 * sin(n / 600 + q.i * 2)) * (1 + .5 * min(1, P.t / 40) * (P.fase ? 1 : 0)); if (d > 72 !== !!q.ver_) { q.ver_ = d > 72; q.g.m.visible = !q.ver_; P.vuil = 1; } q.g.m.material.emissiveIntensity = (s.ex?.donker > .5 ? .5 : .07) + .04 * sin(n / 600 + q.i * 2) + (q.trek || 0) * .5;
     if (d < 22 !== !!q.nab) { q.nab = d < 22; q.g.m.castShadow = q.nab; P.rots.castShadow = P.l.some(o => o.nab && o.gl); }
     if (q.sch && q.op != null) { P.vuil = 1; q.op += dt * 1.1; if (q.op >= 1) q.sch = null; else schelp(q, P.o, q.op); } else if (q.sch && q.tr > 0) { P.vuil = 1; q.tr -= dt; schelp(q, P.o, 0, max(0, q.tr)); }
     if (q.st === 'dicht' || q.st === 'los') { if (d < 13) { q.gz = 1; q.zicht = true; } if (!q.gz && d < dd) { dd = d; dicht = q; } }
