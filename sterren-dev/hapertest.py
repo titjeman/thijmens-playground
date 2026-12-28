@@ -49,8 +49,8 @@ try:
   if not KAART:sys.exit('Geen WebGL met deze HOEK, er valt niets te meten')
   if 'paginas' in WAT:
    c,g=nieuw()
-   # sterren op Hipparcos-nummer: Sirius, Wega, Betelgeuze, Proxima, Procyon
-   for n,i in(('Sirius','s:32349'),('Wega','s:91262'),('Betelgeuze','s:27989'),('Proxima','s:70890'),('Procyon','s:37279'),('Jupiter','p:Jupiter'),('Saturnus','p:Saturn'),('Uranus','p:Uranus'),('Neptunus','p:Neptune'),('de zon','p:Sun'),('Orionnevel','d:M42'),('Andromeda','d:M31')):
+   # sterren op Hipparcos-nummer: Sirius, Wega, Betelgeuze, Alfa Centauri, Procyon
+   for n,i in(('Sirius','s:32349'),('Wega','s:91262'),('Betelgeuze','s:27989'),('Alfa Centauri','s:71683'),('Procyon','s:37279'),('Jupiter','p:Jupiter'),('Saturnus','p:Saturn'),('Uranus','p:Uranus'),('Neptunus','p:Neptune'),('de zon','p:Sun'),('Orionnevel','d:M42'),('Andromeda','d:M31')):
     if not g.evaluate("i=>!!__sterren.App.obj[i]",i):print('     bestaat niet:',n);continue
     meet(g,'kaart '+n,f"__sterren.App.open(__sterren.App.obj['{i}'])",2600,PAG)
     if i[0]=='s' and g.evaluate("!!document.querySelector('#info .loopt')"):

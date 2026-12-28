@@ -61,7 +61,7 @@ async function open(app, opnieuw) {
     b = await Reis.doos(); T = b.T; if (nr !== ik) return; await tel(); const c = $('ocv'), ren = new T.WebGLRenderer({canvas: c, antialias: true, powerPreference: 'high-performance'}); ren.setPixelRatio(min(devicePixelRatio || 1, 1.75)); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.toneMapping = T.ACESFilmicToneMapping;
     const A = boven(); await tel(); if (nr !== ik) return weg(ren); const O = onder(); await tel(); if (nr !== ik) return weg(ren); const ik_ = Reiziger.maak(T, {}, 0x6a6660); A.S.add(ik_); const cam = new T.PerspectiveCamera(60, 1, .1, 900);
     const s = {ren, A, O, ik: ik_, cam, S: A.S, H: A.H, fase: 'boven', x: 0, z: 0, y: A.H(0, 0), vy: 0, g: 1.62, yaw: .03, draai: .03, pit: .1, jx: 0, jy: 0, op: true, stap: 0, spoor: 0, decor: {}, blok: A.blok, dk: [], rand: 99, t: performance.now(), k: 0, ft: 0, pt: 9, pn: 0, lucht: 1, liep: 0, af: 5.4};
-    const lamp = s.lamp = new T.SpotLight(0xfff1d8, 0, 30, .66, .75, 1.4); lamp.position.set(0, 1.75, .2); lamp.target.position.set(0, .6, 8); ik_.add(lamp, lamp.target); const rug = s.rug = new T.PointLight(0xbfd8e6, 0, 7, 1.5); rug.position.set(.9, 2.7, -2.3); ik_.add(rug); v = s; maat(); camera(s, 1, 1); await Laden.verf(ren, O.S, cam); await tel(); await Laden.verf(ren, A.S, cam); await Laden.plaatjes(2500); if (nr !== ik || v !== s) return; clearInterval(klok); s.t = performance.now(); e.classList.add('er'); e.classList.remove('vast'); raf = requestAnimationFrame(lus);
+    const lamp = s.lamp = new T.SpotLight(0xfff1d8, 0, 30, .66, .75, 1.4); lamp.position.set(0, 1.75, .2); lamp.target.position.set(0, .6, 8); ik_.add(lamp, lamp.target); const rug = s.rug = new T.PointLight(0xbfd8e6, 0, 7, 1.5); rug.position.set(.9, 2.7, -2.3); ik_.add(rug); v = s; maat(); camera(s, 1, 1); await Laden.verf(ren, O.S, cam); await tel(); await Laden.verf(ren, A.S, cam); await Laden.plaatjes(2500); if (nr !== ik || v !== s) return; clearInterval(klok); s.t = performance.now(); e.classList.add('er'); e.classList.remove('vast'); raf = requestAnimationFrame(lus); setTimeout(() => window.OPSTART?.rest(), 400);
   } catch (x) { console.warn('opening', x); if (nr === ik) einde(); }
 }
 function maat() { if (!v || $('opening').hidden) return; const w = Scherm.W(), h = Scherm.H(); v.ren.setSize(w, h, false); v.cam.aspect = w / h; v.cam.fov = w < h ? 62 : 50; v.cam.updateProjectionMatrix(); } addEventListener('resize', maat);
@@ -69,7 +69,22 @@ function weg(ren) { try { ren.dispose(); ren.forceContextLoss(); } catch {} cons
 // alles opruimen. Het canvas wordt vervangen, want een opgeruimd canvas kan niet nog eens
 function dicht() { nr++; cancelAnimationFrame(raf); Signaal.stil(); Klank.hol(0); clearTimeout(tm); const s = v; v = null; if (s) { for (const S of [s.A.S, s.O.S]) S.traverse(o => { o.geometry?.dispose?.(); for (const m of [].concat(o.material || [])) m.dispose?.(); }); weg(s.ren); } $('opening').hidden = true; $('opening').className = 'scherm'; Scherm.recht(false); }
 // klaar of overgeslagen: door naar de basis. Bij opnieuw spelen ga je terug naar waar je was
-let bezig = false; function einde() { if (bezig) return; bezig = true; setTimeout(() => { bezig = false; }, 900); if (her) return App.terug(); klaar(); App.terug(() => App.basis()); }
+let bezig = false; function einde() { if (bezig) return; if (window.OPSTART?.wacht) { bezig = true; wachtRest(() => { bezig = false; einde(); }); return; } bezig = true; setTimeout(() => { bezig = false; }, 900); if (her) return App.terug(); klaar(); App.terug(() => App.basis()); }
+
+// Een nieuwe speler haalt eerst alleen het beginscherm en de opening op (index.html, OPSTART). Zo loop je op een trage verbinding tellen eerder. De rest komt binnen terwijl je speelt.
+// Is iemand eerder klaar dan het ophalen, dan zegt het zwarte scherm dat
+function wachtRest(f) { OPSTART.rest(); $('ozwart').classList.add('aan'); $('odoe').hidden = true; $('ozin').textContent = t_('stLaden'); $('ozin').hidden = false; const i = setInterval(() => { if (OPSTART.mis()) return clearInterval(i); if (OPSTART.wacht) return; clearInterval(i); $('ozin').hidden = true; f(); }, 60); }
+const vroeg = () => { $('metbasis').classList.remove('wacht'); $('metbasis').onclick(); };
+if (window.OPSTART) {
+  // zonder vraag: speelt iemand de opening al? 'begin': alles voor het beginscherm en de opening is binnen
+  window.Opening_ = wat => {
+    if (!wat) return !$('opening').hidden; if (!nodig()) return OPSTART.rest(); const w = $('start').querySelector('.wacht'); if (w?.id === 'metbasis') return vroeg(); if (w) return OPSTART.rest();
+    $('stlaad').hidden = true; Reis.doos().then(() => Laden.plaatjes(3000)).catch(() => 0).then(() => { if ($('opening').hidden) OPSTART.rest(); });
+  };
+  addEventListener('click', e => { if (!OPSTART.wacht && $('opening').hidden) return; const k = e.target.closest?.('#start button'); if (!k) return; if (k.id !== 'metbasis' || !nodig()) { $('stlaad').hidden = false; return OPSTART.rest(); } e.stopImmediatePropagation(); e.preventDefault(); if ($('opening').hidden) vroeg(); }, true);
+  // terug tijdens de opening, terwijl de rest nog komt: dat is overslaan. app.js kent de andere schermen dan nog niet
+  addEventListener('popstate', e => { if (!OPSTART.wacht || $('opening').hidden) return; e.stopImmediatePropagation(); history.pushState(history.state, ''); einde(); }, true);
+}
 
 // ---------------------------------------------------------------- elke tel
 let tm = 0; const zwart = (f, na = 480) => { $('ozwart').classList.add('aan'); $('odoe').hidden = true; tm = setTimeout(() => { if (!v) return; f(); $('ozwart').classList.remove('aan'); }, na); };
@@ -137,7 +152,7 @@ function luister(c) {
 function begin() {
   luister($('ocv')); $('odoe').onclick = () => $('odoe').f?.(); $('oover').onclick = einde; $('opauze').onclick = () => { if (v) Instel.toon(true, () => 0, einde); };
   const K = {w: [0, 1], s: [0, -1], a: [-1, 0], d: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]}; addEventListener('keydown', e => { if (!v || $('opening').hidden) return; if (K[e.key]) { [v.jx, v.jy] = K[e.key]; v.duim = 1; } if (e.key === 'e' || e.key === 'Enter') $('odoe').f?.(); if (e.key === 'Escape') einde(); }); addEventListener('keyup', e => { if (v && K[e.key]) v.jx = v.jy = 0; });
-  setTimeout(vast, 1200);
+  setTimeout(vast, window.OPSTART?.wacht ? 0 : 1200);
 }
 begin();
 return {nodig, klaar, open, dicht, vast, get v() { return v; }, get her() { return her; }};

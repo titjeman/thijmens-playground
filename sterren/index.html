@@ -25,15 +25,21 @@ h1,h2,h3{font-family:var(--kop);font-weight:800;line-height:1.02;margin:0;text-w
 </style><script>try{if(JSON.parse(localStorage.getItem('sterren.nacht')))document.documentElement.classList.add('rood')}catch(e){}</script></head><body>
 <div id="opstart"><b>Sterrenscanner</b><i class="laadb"><u></u></i><p hidden>Niet alles kon laden. Controleer je verbinding.</p><button hidden onclick="location.reload()">Opnieuw proberen</button></div>
 <script>window.BOUW=1;/* hoort bij de wacht in fouten.js */try{caches.keys().then(l=>{for(const k of l)if(k.startsWith('sterren-'))caches.delete(k)}).catch(()=>0)}catch(e){}/* bewaarde kopie van versie 69 en ouder: die mengde bij traag bereik oude scripts met nieuwe */
-(()=>{const $=i=>document.getElementById(i),e=$('opstart');let n=0,af=0,over=0,w=0,er=new Set;
-const mis=()=>{if(af)return;af=1;clearTimeout(w);e.classList.remove('weg');e.querySelector('p').hidden=e.querySelector('button').hidden=false;e.querySelector('i').hidden=true};
+(()=>{const $=i=>document.getElementById(i),e=$('opstart');let af=0,w=0,later=0,uit=0,ver=0,er=new Set;
+const mis=()=>{if(af)return;/* loopt er al iemand in de opening? Dan pas zeggen als die klaar is */if(later===2&&window.Opening_?.()){uit=1;clearTimeout(w);return}af=1;clearTimeout(w);e.classList.remove('weg');e.querySelector('p').hidden=e.querySelector('button').hidden=false;e.querySelector('i').hidden=true};
 /* het echte aantal: elk script op deze pagina. Blijft er 30 tellen niets binnenkomen, dan is er iets mis */
-const tel=u=>{if(af||er.has(u))return;er.add(u);clearTimeout(w);w=setTimeout(mis,30000);const f=Math.min(1,er.size/document.querySelectorAll('script[src]').length);for(const b of document.querySelectorAll('.laadb u'))b.style.transform='scaleX('+f.toFixed(3)+')'};
+const tel=u=>{if(af||er.has(u))return;er.add(u);clearTimeout(w);w=setTimeout(mis,30000);ver=Math.max(ver,Math.min(1,er.size/document.querySelectorAll('script[src]').length));const f=ver;for(const b of document.querySelectorAll('.laadb u'))b.style.transform='scaleX('+f.toFixed(3)+')'};
 const js=/\.js\?v=\d+$/;try{new PerformanceObserver(l=>{for(const q of l.getEntries())if(js.test(q.name))tel(q.name)}).observe({type:'resource',buffered:true})}catch(x){}
 document.addEventListener('load',q=>{if(q.target.tagName==='SCRIPT'&&q.target.src)tel(q.target.src)},true);document.addEventListener('error',q=>{if(q.target.tagName==='SCRIPT')mis()},true);w=setTimeout(mis,30000);
 try{if(localStorage.getItem('sterren.taal')==='en'){e.querySelector('p').textContent='Not everything could load. Check your connection.';e.querySelector('button').textContent='Try again'}}catch(x){}
 /* OPSTART.toon: het beginscherm staat er. OPSTART.klaar: alles is binnen, geeft onwaar als er iets mislukte */
-window.OPSTART={toon(){if(!af)e.classList.add('weg')},klaar(){if(af)return false;af=1;clearTimeout(w);e.classList.add('weg');setTimeout(()=>e.remove(),350);return true}}})()</script>
+/* later: 0 = gewoon alles achter elkaar, 1 = de rest wacht nog, 2 = de rest komt binnen, 3 = alles is er */
+window.OPSTART={get wacht(){return later===1||later===2},
+later(){const s=$('later').innerHTML;let nieuw=false;try{nieuw=self===top&&!localStorage.getItem('sterren.smid')}catch(x){}if(!nieuw){document.write(s);return}later=1},
+rest(){if(later!==1)return;later=2;w=setTimeout(mis,30000);const l=[...$('later').content.querySelectorAll('link,script')];let n=l.filter(q=>q.src).length;
+ for(const q of l){const o=document.createElement(q.tagName);if(q.src){o.async=false;o.onload=()=>{if(--n)return;later=3;document.dispatchEvent(new Event('DOMContentLoaded'))};o.src=q.getAttribute('src')}else{o.rel='stylesheet';o.href=q.getAttribute('href')}document.body.append(o)}},
+mis(){uit&&(uit=0,later=3,mis());return!!af},
+toon(){if(!af)e.classList.add('weg')},klaar(){if(af)return false;if(later===1){clearTimeout(w);e.classList.add('weg');window.Opening_?Opening_('begin'):OPSTART.rest();return false}if(later===2)return false;af=1;clearTimeout(w);e.classList.add('weg');setTimeout(()=>e.remove(),350);return true}}})()</script>
 <video id="film" playsinline muted autoplay hidden></video>
 <canvas id="lucht" aria-label="Sterrenhemel"></canvas>
 
@@ -388,37 +394,47 @@ body.liggend #reis #ronder{right:auto;width:min(430px,56%);top:0;display:flex;fl
 <script src="tour.js?v=71" defer></script>
 <script src="app.js?v=71" defer></script>
 <!-- SPEL -->
-<script src="jagergeluid.js?v=71" defer></script>
 <script src="stappen.js?v=71" defer></script>
 <script src="metingen.js?v=71" defer></script>
-<script src="overtekst.js?v=71" defer></script>
-<script src="tochttekst.js?v=71" defer></script>
-<script src="jagersoort.js?v=71" defer></script>
 <script src="wereldplek.js?v=71" defer></script>
-<script src="bewoner.js?v=71" defer></script>
-<script src="rugzak.js?v=71" defer></script>
-<script src="decor.js?v=71" defer></script>
-<script src="wezens.js?v=71" defer></script>
-<script src="dieren.js?v=71" defer></script>
 <script src="bundel.js?v=71" defer></script>
 <script src="lampen.js?v=71" defer></script>
 <script src="rotsen.js?v=71" defer></script>
 <script src="reiziger.js?v=71" defer></script>
 <script src="lander.js?v=71" defer></script>
 <script src="grond.js?v=71" defer></script>
+<script src="laden.js?v=71" defer></script>
+<script src="veld.js?v=71" defer></script>
+<script src="blij.js?v=71" defer></script>
+<script src="signaaltekst.js?v=71" defer></script>
+<script src="signaal.js?v=71" defer></script>
+<script src="reis.js?v=71" defer></script>
+<script src="hersteltekst.js?v=71" defer></script>
+<script src="korttekst.js?v=71" defer></script>
+<script src="instel.js?v=71" defer></script>
+<script src="opening.js?v=71" defer></script>
+<!-- Tot hier: wat de opening nodig heeft. De rest staat in een doos en telt pas als OPSTART.rest hem uitpakt: bij wie al speelde meteen, bij een nieuwe speler zodra hij loopt (of zolang hij op het beginscherm blijft kijken) -->
+<template id="later">
+<link rel="stylesheet" href="plan.css?v=71"><link rel="stylesheet" href="gerei.css?v=71"><link rel="stylesheet" href="dierboek.css?v=71"><link rel="stylesheet" href="weet.css?v=71"><link rel="stylesheet" href="reus.css?v=71"><link rel="stylesheet" href="blij.css?v=71">
+<script src="jagergeluid.js?v=71" defer></script>
+<script src="overtekst.js?v=71" defer></script>
+<script src="tochttekst.js?v=71" defer></script>
+<script src="jagersoort.js?v=71" defer></script>
+<script src="bewoner.js?v=71" defer></script>
+<script src="rugzak.js?v=71" defer></script>
+<script src="decor.js?v=71" defer></script>
+<script src="wezens.js?v=71" defer></script>
+<script src="dieren.js?v=71" defer></script>
 <script src="vulling.js?v=71" defer></script>
 <script src="uitzicht.js?v=71" defer></script>
 <script src="staanhemel.js?v=71" defer></script>
 <script src="staantekst.js?v=71" defer></script>
 <script src="hemelkijk.js?v=71" defer></script>
-<script src="laden.js?v=71" defer></script>
 <script src="eigen.js?v=71" defer></script>
 <script src="keuzes.js?v=71" defer></script>
 <script src="zelden.js?v=71" defer></script>
-<script src="veld.js?v=71" defer></script>
 <script src="blijdier.js?v=71" defer></script>
 <script src="blijwereld.js?v=71" defer></script>
-<script src="blij.js?v=71" defer></script>
 <script src="dekking.js?v=71" defer></script>
 <script src="jagerverloop.js?v=71" defer></script>
 <script src="jagerjacht.js?v=71" defer></script>
@@ -457,8 +473,6 @@ body.liggend #reis #ronder{right:auto;width:min(430px,56%);top:0;display:flex;fl
 <script src="pronk.js?v=71" defer></script>
 <script src="gerei.js?v=71" defer></script>
 <script src="nest.js?v=71" defer></script>
-<script src="signaaltekst.js?v=71" defer></script>
-<script src="signaal.js?v=71" defer></script>
 <script src="tocht.js?v=71" defer></script>
 <script src="terugweg.js?v=71" defer></script>
 <script src="foto.js?v=71" defer></script>
@@ -504,15 +518,11 @@ body.liggend #reis #ronder{right:auto;width:min(430px,56%);top:0;display:flex;fl
 <script src="signaalbasis.js?v=71" defer></script>
 <script src="basis.js?v=71" defer></script>
 <script src="loop.js?v=71" defer></script>
-<script src="reis.js?v=71" defer></script>
 <script src="sterzicht.js?v=71" defer></script>
 <script src="stelsel.js?v=71" defer></script>
-<script src="hersteltekst.js?v=71" defer></script>
-<script src="korttekst.js?v=71" defer></script>
-<script src="instel.js?v=71" defer></script>
-<script src="opening.js?v=71" defer></script>
 <script src="kwaliteit.js?v=71" defer></script>
 <script src="meet.js?v=71" defer></script>
 <!-- EINDE SCRIPTS -->
-<link rel="stylesheet" href="plan.css?v=71"><link rel="stylesheet" href="gerei.css?v=71"><link rel="stylesheet" href="dierboek.css?v=71"><link rel="stylesheet" href="weet.css?v=71"><link rel="stylesheet" href="reus.css?v=71"><link rel="stylesheet" href="blij.css?v=71">
+</template>
+<script>OPSTART.later()</script>
 </body></html>
