@@ -65,7 +65,8 @@ async function begin(k, app) {
     el.classList.remove('laadt'); hud(true); s.t = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(lus); welkom();
   } catch (e) { if (e === AF || ik !== nr) return; console.error('staan', e?.stack || e); App.terug(); App.meld(t_('sogFout')); }
 }
-function welkom() { const w = Staantekst.van(s.k); kaart(`${w.naam}: ${w.plek}`, `<p>${w.t}</p><p>${s.wasNacht ? t_(s.wasNacht === 'nacht' ? 'sogWasNacht' : 'sogWasDonker', {n: naam(s.st.om)}) : t_('sogUitleg')}</p>`, 16000, '', 1); }
+// eerst een paar tellen vrij zicht, dan pas de kaart. De plaatsnaam staat al linksboven, en hoe je loopt hoef je maar één keer te lezen
+let geleerd = false; function welkom() { const w = Staantekst.van(s.k), q = s; clearTimeout(kt); kt = setTimeout(() => { if (s !== q) return; const uit = q.wasNacht ? t_(q.wasNacht === 'nacht' ? 'sogWasNacht' : 'sogWasDonker', {n: naam(q.st.om)}) : geleerd ? '' : t_('sogUitleg'); if (!q.wasNacht) geleerd = true; kaart('', `<p>${w.t}</p>${uit ? `<p>${uit}</p>` : ''}`, 16000, '', 1); }, 2600); }
 function dicht() {
   nr++; cancelAnimationFrame(raf); clearTimeout(kt); Geluid.stop(); const q = s; s = null; if (q?.S && T) Kwaliteit.ruim(q.S, T); else if (bezig && T) Kwaliteit.ruim(bezig, T); bezig = null; const l = L; L = null; if (l) { l.weg = null; l.terug(); } if (el) { el.remove(); el = null; }
 }
