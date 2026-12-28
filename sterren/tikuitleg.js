@@ -43,7 +43,7 @@ function kies(s, X, Y) {
   // de hemel: kies wat het dichtst bij je vinger staat, de zon en grote bollen eerst
   P.set(X / W * 2 - 1, 1 - Y / H * 2, .5).unproject(s.cam).sub(c).normalize(); const k = P.clone(); if (!vrij(s, k)) return null; const px = f * G, hoek = v => acos(max(-1, min(1, v.dot(k)))) / G, M = []; const zv = s.dn?.zv && !s.dn.uit ? s.dn.zv : s.zd, zz = s.zonb?.some(([o]) => o.visible); if (zz) { const a = hoek(zv); if (a * px < max(30, 2.2 * px)) M.push([a - 1, () => zon(s)]); }
   for (const o of s.zicht || []) { if (!o.g.visible) continue; const a = hoek(o.v) - o.q.breed * .5; if (a * px < 24) M.push([max(0, a) - .5, () => bol(s, o)]); }
-  if (s.st?.g.visible && !(s.st.dag && (s.dn?.nacht || 0) < .5 && !(s.ex?.donker > .5))) { Hemelkijk.richt(s); for (const q of s.st.l) { if (q.zv || q.diep || !q.o?.naam || q.m > 4.2 || q.w.y < 0) continue; const a = hoek(q.w); if (a * px < 26) M.push([a + q.m * .35 + (q.o.cat ? 2 : 0) + 1.5, () => ster(s, q)]); } }
+  if (s.st?.g.visible && s.dn?.lucht !== 2 && !(s.st.dag && (s.dn?.nacht || 0) < .5 && !(s.ex?.donker > .5))) { Hemelkijk.richt(s); for (const q of s.st.l) { if (q.zv || q.diep || !q.o?.naam || q.m > 4.2 || q.w.y < 0) continue; const a = hoek(q.w); if (a * px < 26) M.push([a + q.m * .35 + (q.o.cat ? 2 : 0) + 1.5, () => ster(s, q)]); } }
   M.sort((a, b) => a[0] - b[0]); return M[0]?.[1] || null;
 }
 const wereld = s => s.p.wereld || s.p.bron, eersteZin = t => (t.match(/^.*?[.!?](?=\s|$)/) || [t])[0];
