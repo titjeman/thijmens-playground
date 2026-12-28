@@ -58,7 +58,7 @@ function maakR(s, b) {
   r.isGezien = id => r.gezien(id, 0); r.dicht = k => !Monster.sleutel(k); r.zegt = (x, y, z, kl, n = 2) => { Blij.spat(s, x, y, z, [kl, 0xffffff], 20, {v: 3, op: 2}); for (let i = 0; i < n; i++) Blij.noot(Blij.ladder(4 + i * 2), {v: .13, na: i * .1}); };
   return r;
 }
-function begin(s, b, T_) { T = T_; gebeurd = []; R = null; const w = L[b.w]; if (!w) return Monster.rij(s); Veel.zetT(T); R = b.rijk = maakR(s, b); w.begin?.(s, b, R); const pl = typeof w.plekken === 'function' ? w.plekken(s, b, R) : w.plekken || []; for (const q of pl) R.plekken.push({...q}); for (const q of R.plekken) q.klaar = false; Monster.rij(s); b.fase = 'vrij'; b.klaar = 1; Blij.balk(false); Blij.knopTekst(s, b.W.altijd && b.W.k || 'lied'); }
+function begin(s, b, T_) { T = T_; gebeurd = []; R = null; const w = L[b.w]; if (!w) return Monster.rij(s); Veel.zetT(T); R = b.rijk = maakR(s, b); w.begin?.(s, b, R); const pl = typeof w.plekken === 'function' ? w.plekken(s, b, R) : w.plekken || []; for (const q of pl) R.plekken.push({...q}); for (const q of R.plekken) q.klaar = false; Monster.rij(s); b.fase = 'vrij'; b.klaar = 1; window.RijkGevaar?.begin(s, b, R); Blij.balk(false); Blij.knopTekst(s, b.W.altijd && b.W.k || 'lied'); }
 const naar = (a, b) => a + max(-.03, min(.03, b - a));
 function tik(s, b, dt, n) {
   if (!R || b.rijk !== R) return; R.tijd.value = n / 1000 % 1e4; R.knop_ = null; const stil = hypot(s.wx || 0, s.wz || 0) < .7;
@@ -73,7 +73,7 @@ function tik(s, b, dt, n) {
     if (q.hoe === 'raak') { if (dy > -3.2 && dy < 2.6) R.pluk(q.id); } else if (q.hoe === 'tik') { if (abs(dy) < 3.2) R.knop(q.kn, () => R.pluk(q.id)); }
     else if (q.hoe === 'schep') { if (dy < 2.1) { q.u += dt; if (random() < dt * 30) Blij.spat(s, s.x, q.y + .1, s.z, [Monster.L[q.id].kl, 0xffffff], 2, {v: 2, op: 2.4, g: 5, t: .8, r: .5}); if (q.u > q.lang) R.pluk(q.id); } else q.u = max(0, q.u - dt * .5); }
     else if (q.hoe === 'stil') { if (stil && abs(dy) < 3) { q.u += dt; if (random() < dt * 14) { const a = random() * 6.28; Blij.spat(s, q.x + cos(a) * 1.3, q.y + .2, q.z + sin(a) * 1.3, Monster.L[q.id].kl, 1, {v: .2, op: 1.8, g: 0, t: .9}); } if (q.u > q.t) R.pluk(q.id); } else q.u = max(0, q.u - dt); } }
-  R.speltik(dt, n); L[b.w]?.tik?.(s, b, R, dt, n);
+  R.speltik(dt, n); L[b.w]?.tik?.(s, b, R, dt, n); window.RijkGevaar?.tik(s, b, R, dt, n);
   // de knop hoort even bij de plek waar je staat, daarna weer bij de wereld
   const k = R.knop_; if (k) { if (b.kt !== k.k) { if (b.kt !== R.kn) R.was = b.kt; R.kn = k.k; Blij.knopTekst(s, k.k, 1); } } else if (R.kn) { if (b.kt === R.kn && R.was) Blij.knopTekst(s, R.was); R.kn = ''; }
 }
@@ -86,7 +86,33 @@ function sterwereld(id, o) {
   const zet = s => { const [x, z, a = 0] = (typeof o.start === 'function' ? o.start(s) : o.start) || [4, 4, 0]; s.x = x; s.z = z; s.y = s.cy = s.H(x, z); s.yaw = s.draai = s.dr0 = a; s.wx = s.wz = s.vy = 0; s.op = true; s.hop = s.sp = false; s.pit = .1; };
   BlijWereld.L[id] = {k: 'lied', kl: o.kl || [0xffd070], hemi: 1, begin(s, b) { zet(s); }, opnieuw: zet, tik() {}, doel: () => null, score: (s, b) => b.best || 0, druk(s) { if (Stappen.wil(s)) { Stappen.spring(s); Klank.stap(1); } }, altijd: 1, ...o.W}; }
 function sterVan(p) { const h = p?.hip || 1, l = [...new Set([...Object.keys(STER), ...['jungle', 'kloof', 'diep', 'nacht'].filter(id => L[id] && BlijWereld.L[id])])]; let m = null, best = -1; for (const id of l) { if (STER[id]?.sterren?.includes(h)) return id; const t = trek(h, id); if (t > best) { best = t; m = id; } } return m; }
-return {STER, sterwereld, sterVan, L, dwing, begin, tik, druk, log, fys: (s, b, dt, o) => b.rijk && L[b.w]?.fys?.(s, b, b.rijk, dt, o) || null, cam: (s, b, dt, n) => !!(b.rijk && L[b.w]?.cam?.(s, b, b.rijk, dt, n)), grond: (w, H, M, v) => L[w]?.grond?.(H, M, v) || H, licht: (w, l, p) => { const q = L[w]?.licht; return {...l, ...(typeof q === 'function' ? q(p, l) : q)}; }, get R() { return R; }, get gebeurd() { return gebeurd; }};
+// ---- een gewone tocht bij een ster: elke soort wereld heeft een eigen palet en iets anders dat je als eerste ziet.
+// De lucht blijft de kleur van de ster volgen (Diepte.sterLand); hier staat hoe diep die kleur is, en waar de grond van gemaakt lijkt. Alles verbeeld
+// lo: horizon, hi: recht boven je, mk: de verte, ga en gb: donkere en lichte grond, vl: vlekken in de grond, zon: richting van het licht
+const SFEER = {
+  jungle: {lo: [.5, .56, .4], hi: [.09, .25, .3], mk: [.4, .5, .34], ga: [.028, .05, .02], gb: [.085, .125, .035], vl: [.19, .1, .035], zon: [-.62, .42, .6], mist: .012},
+  kloof: {lo: [.66, .5, .36], hi: [.05, .2, .42], mk: [.56, .36, .24], ga: [.15, .045, .02], gb: [.44, .17, .07], vl: [.5, .3, .13], zon: [-.8, .36, .42], mist: .009},
+  diep: {lo: [.62, .5, .24], hi: [.13, .19, .2], mk: [.45, .36, .18], ga: [.014, .016, .022], gb: [.05, .05, .058], vl: [.3, .17, .03], zon: [.75, .34, .5], mist: .013},
+  nacht: {lo: [.6, .32, .42], hi: [.035, .05, .17], mk: [.3, .19, .34], ga: [.03, .028, .075], gb: [.09, .085, .19], vl: [.035, .15, .18], zon: [.3, .2, .9], mist: .01, sterren: 1},
+  ster: {lo: [.36, .52, .6], hi: [.04, .13, .27], mk: [.3, .44, .5], ga: [.03, .055, .065], gb: [.2, .25, .23], vl: [.36, .27, .13], mist: .014},
+  ster2: {lo: [.5, .44, .56], hi: [.07, .08, .24], mk: [.42, .34, .42], ga: [.06, .035, .03], gb: [.24, .15, .11], vl: [.12, .19, .2], mist: .012},
+  rood: {lo: [.68, .36, .2], hi: [.16, .06, .09], mk: [.6, .28, .15], ga: [.035, .014, .02], gb: [.21, .07, .05], vl: [.1, .03, .075], mist: .016},
+  blauw: {lo: [.5, .56, .72], hi: [.05, .07, .24], mk: [.44, .46, .66], ga: [.05, .045, .075], gb: [.27, .25, .36], vl: [.5, .5, .58], mist: .013}};
+const soortSter = p => Soorten.rijk(p) && sterVan(p) || (p.k === 'ster' && !(p.hip % 2) ? 'ster2' : SFEER[p.k] ? p.k : 'ster');
+function sfeer(p, sc) { const q = SFEER[soortSter(p)] || SFEER.ster, m = max(...sc.zk) || 1, c = sc.zk.map(v => .45 + .55 * v / m), f = l => l.map((v, i) => min(1, v * c[i])), h = p.hip % 7 / 7, w = .82 + .36 * h, vl = q.vl;
+  return {...sc, lo: f(q.lo), hi: f(q.hi), mk: f(q.mk), ga: q.ga.map(v => v * w), gb: q.gb.map(v => v * w), mist: q.mist, zon: q.zon || sc.zon, sterren: q.sterren || sc.sterren, tint: (x, z, k) => { const n = Rotsen.n3(x * .028 + h * 9, 3.1, z * .028) * .68 + Rotsen.n3(x * .11, 8.4, z * .11) * .32, u = max(0, min(1, (n - .5) * 7)); if (u > 0) { const g = u * .8 * (3 - 2 * u) * u, e = .55 + .9 * Rotsen.n3(x * .4, 1.7, z * .4); k.r += (vl[0] * e - k.r) * g; k.g += (vl[1] * e - k.g) * g; k.b += (vl[2] * e - k.b) * g; } }}; }
+// wie je als eerste tegenkomt. De steltlopers trekken alleen langs de kloof vlak voor je; bij een felle ster lopen ze aan de andere kant van hun ronde, elders zijn ze er niet
+const vooruit = (s, d, u) => [s.x + sin(s.yaw + u) * d, s.z + cos(s.yaw + u) * d];
+const EERST = {
+  // een familie tapirs met een korte slurf, die van jong blad naar jong blad loopt
+  jungle: (T_, s) => { const q = window.RijkBos?.kudde(T_, s, [vooruit(s, 24, -.42), vooruit(s, 33, -.75), vooruit(s, 30, .5)]); return q && ((dt, n) => q(dt, n)); },
+  // een zwerm wappers die boven een plek cirkelt: daar komt warme lucht uit de grond
+  diep: (T_, s) => { const [x, z] = vooruit(s, 46, -.34), G = BlijDier.groep(T_, s, {dier: 'wapper', n: 11, x, z, r: 15, bezigheid: 'cirkelen', kleuren: [0x2c2530, 0x4a3426, 0x3a2c3c], maat: 1.9, hoog: 15, ver: 200}); return (dt, n) => G.tik(dt, n); },
+  // een lange rij slakjes met een huis van zout, elk met een eigen kleur licht
+  nacht: (T_, s) => { const a = vooruit(s, 15, -.55), G = BlijDier.groep(T_, s, {dier: 'slakje', n: 9, x: a[0], z: a[1], r: 6, bezigheid: 'trekken', kleuren: [0x7fe8ff, 0xb8a0ff, 0xff9ad0], maat: 1.25, tempo: .5, ver: 90, route: [vooruit(s, 26, .3), vooruit(s, 44, -.1), vooruit(s, 30, -.7), a]}); return (dt, n) => G.tik(dt, n); }};
+function eerst(T_, s, oud) { const k = soortSter(s.p); if (!s.p.hip || k === 'kloof' || !SFEER[k]) return oud(T_, s); if (EERST[k]) { Veel.zetT(T_); return EERST[k](T_, s); } if (k !== 'ster' && k !== 'ster2') return null; const y = s.yaw; s.yaw = y + 2.7; try { return oud(T_, s); } finally { s.yaw = y; } }
+{ const oud = Steltloper.begin; Steltloper.begin = (T_, s) => eerst(T_, s, oud); } // expeditie.js vraagt hier om de steltlopers
+return {STER, sterwereld, sterVan, sfeer, soortSter, L, dwing, begin, tik, druk, log, fys: (s, b, dt, o) => b.rijk && L[b.w]?.fys?.(s, b, b.rijk, dt, o) || null, cam: (s, b, dt, n) => !!(b.rijk && L[b.w]?.cam?.(s, b, b.rijk, dt, n)), grond: (w, H, M, v) => L[w]?.grond?.(H, M, v) || H, licht: (w, l, p) => { const q = L[w]?.licht; return {...l, ...(typeof q === 'function' ? q(p, l) : q)}; }, get R() { return R; }, get gebeurd() { return gebeurd; }};
 })();
 window.Rijk = Rijk;
 // blij.js vraagt hier welke wereld een rustige ster heeft: 'jungle' | 'kloof' | 'diep' | 'nacht', vast per ster

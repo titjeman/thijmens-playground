@@ -397,6 +397,6 @@ function wolkmat() { return new T.ShaderMaterial({uniforms: {t: {value: 0}}, tra
 }`}); }
 zaai(null);
 const gr = {naar, hoek, klem, zacht, n3, hs, noot, spat, blad, bladmat, schorsmat, vlakken, boog, buis, samen, stam, stamR, plank, hout, inhout, stralen, water, stroom, punten, vloeren, voeten, wip, mon, zetI, kleurI, meng, brok, tak, ding, veel, klont, knip, klimmer, wijzers, geef, bed, lijn, VORM, TEKEN, TINT, VLOER, WEER, DAG, NERF, LEVEN, WIJK, wijkt, dofvs, DOFKL, slinger, zeilers};
-return {gr, get J() { return J; }, get JG() { return JG; }, pad: (x, z) => pad(x, z), VAR, wp, lp, TEKEN, VORM, KX};
+return {gr, get J() { return J; }, get JG() { return JG; }, pad: (x, z) => pad(x, z), kudde: (T_, s, plek) => { T = T_; RR.zetT(T_); return kudde(s, plek, (x, z) => s.H(x, z)); }, VAR, wp, lp, TEKEN, VORM, KX};
 })();
 window.RijkBos = RijkBos;
