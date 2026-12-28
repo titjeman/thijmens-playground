@@ -83,5 +83,9 @@ function tekst(p) {
 }
 // wat je aanwijst als je omhoogkijkt
 const kijk = (s, App) => (s.zicht || []).filter(o => !o.q.vaag).map(({q, v}) => ({o: q.id && App.obj[q.id] || {naam: q.n, type: '', soort: 'beeld', geen: 1}, w: v.clone(), m: -6, pl: 1, kt: t_('zBreed', {b: keer(q.breed / MAAN)}), punt: q.punt}));
-return {maak, zon, tekst, kijk, ster, omgeving};
+// Voor andere schermen (staan.js). q: {tex} voor een plaatje uit tex/, of {soort: 1 gas, 2 kaal, kl: [3 kleuren]}; verder breed (graden, bepaalt het patroon), rand (gloed van de lucht), ring en plat, zoals in B hierboven.
+// straal in meters, zonrichting een genormaliseerde Vector3: die wordt niet gekopieerd, dus verander je hem dan loopt de schijngestalte mee. sterkte 0 tot 1, lucht true = de bol staat achter een heldere lucht en telt erbij op.
+// Geeft een Group: children[0] is de bol, g.ri de ring (nog zelf kantelen)
+const bolUit = (q, straal, zonrichting, sterkte = 1, lucht = false) => { T ??= Veld.T; return T ? bol({breed: 1, ...q}, straal, zonrichting, sterkte, lucht) : null; };
+return {maak, zon, tekst, kijk, ster, omgeving, bol: bolUit, PLEK: B};
 })();
