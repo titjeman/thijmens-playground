@@ -107,9 +107,11 @@ with sync_playwright() as p:
   @deel('tellen')
   def _(g,fout):
    S.v='970';r=start(g);ok('eerste bezoek start',heel(r),r);n0=len(S.log);k=sw_klaar(g,'970');n1=len(S.log);dub=len([q for q in set(S.log) if '.js?v=' in q and S.log.count(q)>1]);ok('geen enkel script dubbel opgehaald',k and dub==0,dub);print('     verzoeken: start',n0,', met opslaan',n1)
-   for _ in range(60):
-    g.wait_for_timeout(1000);v=g.evaluate("async()=>new Promise(k=>{navigator.serviceWorker.addEventListener('message',e=>k(e.data.plaatjes),{once:true});navigator.serviceWorker.controller.postMessage({v:Fouten.V,vul:0})})")
-    if v==0:break
+   # niet zelf om plaatjes vragen, dat doet de app: alleen kijken of het vak vol raakt
+   T=len(re.findall(r'"',g.evaluate("async()=>{const t=await(await fetch('sw.js')).text();return JSON.stringify(Function('return '+t.slice(t.indexOf('T=')+2,t.indexOf(';\\n',t.indexOf('T='))))())}")))//2;v=-1
+   for _ in range(90):
+    g.wait_for_timeout(1000);v=g.evaluate("async()=>(await(await caches.open('sterrensmid-970')).keys()).filter(q=>/\\.(jpg|webp|png)$/.test(q.url)).length")
+    if v>=T:v=0;break
    ok('plaatjes aangevuld terwijl er niet gespeeld wordt',v==0,v);print('     met alle plaatjes',len(S.log));S.log.clear();r=start(g);g.wait_for_timeout(5000);print('     tweede bezoek',len(S.log),S.log);ok('tweede bezoek onder 10 verzoeken',heel(r) and len(S.log)<10,len(S.log));g.evaluate(f"localStorage.setItem('sterren.smid',JSON.stringify({STAND}))");zonder(g,'970')
   @deel('69 naar nieuw')
   def _(g,fout):eerst(g,'69');over(g,fout,'69','970')
@@ -135,7 +137,9 @@ with sync_playwright() as p:
   @deel('tussenopslag van GitHub geeft nog een oud script')
   def _(g,fout):
    # die ene start is een mengsel (niet te voorkomen), maar het mag niet bewaard blijven
-   eerst(g,'970');S.v='971';S.per={r'^(smid|veld)\.js':'970'};start(g);g.wait_for_timeout(5000);ok('niet bewaard',not sw_klaar(g,'971',1));zonder(g,'970','zonder bereik');S.goed();r=start(g);ok('daarna heel, opslag blijft',heel(r) and r['i']=='971' and zelfde(r),r);ok('en bewaard',sw_klaar(g,'971'));zonder(g,'971')
+   eerst(g,'970');S.v='971';S.per={r'^(smid|veld)\.js':'970'};start(g);g.wait_for_timeout(5000);ok('niet bewaard',not sw_klaar(g,'971',1));zonder(g,'970','zonder bereik');S.goed();ok('oud script niet in het vak blijven liggen',not g.evaluate("async()=>!!(await(await caches.open('sterrensmid-971')).match('smid.js?v=971'))"))
+   # een nieuw tabblad, zoals een echte herstart: in hetzelfde tabblad geeft de browser scripts uit zijn eigen geheugen, buiten de service worker om
+   c=g.context;h=c.new_page();g.close();g=h;r=start(g);ok('daarna heel, opslag blijft',heel(r) and r['i']=='971' and zelfde(r),r);ok('en bewaard',sw_klaar(g,'971'));zonder(g,'971')
   @deel('zelfde, bij het eerste bezoek')
   def _(g,fout):
    S.v='971';S.per={r'^(smid|veld)\.js':'970'};start(g);g.wait_for_timeout(5000);S.goed();r=start(g);k=sw_klaar(g,'971');r=start(g);ok('na de tweede start heel en bewaard',k and heel(r),r)
@@ -149,7 +153,7 @@ with sync_playwright() as p:
    g.click('#metbasis');g.wait_for_timeout(500);ok('tik onthouden, met uitleg',g.evaluate("metbasis.classList.contains('wacht')&&stlaad.innerText.trim().length>3&&!document.body.classList.contains('laag')"));g.screenshot(path=W+'/wacht.png');g.wait_for_timeout(15500);ok('geen fouten tijdens het wachten',not fout,fout[:3]);g.wait_for_function("typeof Basis!=='undefined'",timeout=40000);g.wait_for_function("document.body.classList.contains('laag')",timeout=15000);ok('daarna gaat het spel vanzelf open',g.evaluate("!opening.hidden||!basis.hidden"));ok('balk weg, geen fouten',g.evaluate("stlaad.hidden") and not fout,fout[:3])
    # een oude speler met van alles in zijn opslag, en geen enkel spelscript binnen: alles wat het beginscherm doet moet het zonder kunnen
    for wat,st in(('open tas',"{...%s,open:{ijzer:3},openG:{k:'p:Mars',x:1,z:2,tas:{ijs:2}},erv:4600,vl:40,sonde:{v:0}}"%STAND),('tocht teruggedraaid',"{...%s,vl:9}"%STAND)):
-    c=B.new_context(viewport={'width':393,'height':700},service_workers='block',locale='nl-NL');h=c.new_page();mis=[];h.on('pageerror',lambda e:mis.append(str(e)[:200]));S.goed();S.traag={EERSTE:19};h.add_init_script("if(!localStorage['sterren.smid']){const s=%s;localStorage['sterren.smid']=JSON.stringify(s);if(s.vl===9)localStorage['sterren.smid.vlucht']=JSON.stringify({...s,vl:8});localStorage['sterren.avond']=JSON.stringify({av:[20000,20001],g:{'p:Mars':1}})}"%st);h.goto(S.url,wait_until='commit');h.wait_for_selector('#start:not([hidden])');h.wait_for_timeout(17000);ok(f'beginscherm zonder enig spelscript, {wat}',not mis and h.evaluate("typeof Veld==='undefined'&&!start.hidden"),mis[:3]);h.wait_for_function("typeof Basis!=='undefined'&&stlaad.hidden",timeout=60000);ok('daarna compleet',not mis,(mis[:3],h.evaluate("[Smid.s.vl,Smid.s.m.ijzer]")));c.close()
+    c=B.new_context(viewport={'width':393,'height':700},service_workers='block',locale='nl-NL');h=c.new_page();mis=[];h.on('pageerror',lambda e:mis.append(str(e)[:200]));S.goed();S.traag={EERSTE:28};h.add_init_script("if(!localStorage['sterren.smid']){const s=%s;localStorage['sterren.smid']=JSON.stringify(s);if(s.vl===9)localStorage['sterren.smid.vlucht']=JSON.stringify({...s,vl:8});localStorage['sterren.avond']=JSON.stringify({av:[20000,20001],g:{'p:Mars':1}})}"%st);h.goto(S.url,wait_until='commit');h.wait_for_selector('#start:not([hidden])');h.wait_for_timeout(17000);ok(f'beginscherm zonder enig spelscript, {wat}',not mis and h.evaluate("typeof Veld==='undefined'&&!start.hidden"),mis[:3]);h.wait_for_function("typeof Basis!=='undefined'&&stlaad.hidden",timeout=60000);ok('daarna compleet',not mis,(mis[:3],h.evaluate("[Smid.s.vl,Smid.s.m.ijzer]")));c.close()
    S.goed();S.fout={r'^veld\.js':500};c=B.new_context(service_workers='block');h=c.new_page();h.goto(S.url);h.wait_for_timeout(800);ok('spelscript mislukt: uitleg met opnieuw',h.evaluate("!document.querySelector('#opstart button').hidden&&!document.getElementById('opstart').classList.contains('weg')"));c.close()
  finally:
   B.close()
