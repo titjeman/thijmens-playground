@@ -75,3 +75,10 @@ Daarnaast: zeldzaamheid oplossen door het label aan te passen, of door de kans o
 
 ## B-besluit 27 december 2026: vijf lieve werelden
 Thijmen: hoogstens vijf lieve bestemmingen, de rest spannend tot horror. Lief: Maan, Titan, Enceladus, Ceres, Alfa Centauri (de keuze van deze vijf is van Claude, Thijmen kan ruilen). Uitwerking en stappen: `rework/PLAN_SPANNING.md`. Vervangt "een derde van alle bestemmingen lief" van 25 december.
+
+## 28 december 2026: twee manieren van spelen (wens van Thijmen)
+- **Ontdek**: alle informatie over een planeet op één plek, plus een simulatie van hoe de grond eruitziet en wat je ziet als je omhoogkijkt. Hier geen gevaar, geen beloning en geen verandering aan de opslag. Bij elk feit is duidelijk of het gemeten, berekend of verbeeld is.
+- **Speel**: werelden en voortgang die uit zichzelf interessant en mooi zijn.
+- Beide staan vanaf het begin open (B2) en zijn vanaf dezelfde planeet te bereiken. Uitwerking: `CEO_RONDE2.md`.
+- Thijmen gaf de rol "CEO" (Claude) tot 1 januari 2027 de keuzes in handen, binnen de besluiten hierboven.
+- Grens voor zwaarte op stand midden: 170k driehoeken en 160 tekenopdrachten, piek 260k en 240. De expedities op 24608 en 15863 halen dat nog niet.
