@@ -430,3 +430,10 @@ Plan en metingen: `game-design/CEO_ANALYSE.md` en `CEO_WERKPLAN.md`. Alles gemet
 - Nog open: laden duurt in totaal soms langer (Maan 10 naar 14,6 s bij viervoudige vertraging), het eerste beeld van de allereerste landing 1,2 tot 2,2 s, eerste bezoek 287 verzoeken (doel 220).
 - Terugknop: `history.go` komt pas later aan. Een nieuwe pagina in die tussentijd gooide je bij de volgende 'terug' uit het spel. Gebruik in app.js daarom `duw`, `hap(n)` en `stapTerug`, nooit rechtstreeks `history.go` of `back`.
 - Volle silo (150) zette een nieuwe speler stil: oogsten en de robot gaven niets meer en het spel zei alleen 'Silo vol'. Nu zegt het wat je kunt doen en opent `siloVol()` in basis.js de silo bij waar je het meest van hebt.
+
+## Versie 71 (28 december 2026): twee manieren van spelen
+- **Ontdek en Speel** zijn de twee deuren op het beginscherm. Ontdek: rij werelden, planeetkaart in vaste volgorde (getallen uit `Feit` in werelden.js), en **Sta op de grond** (`staan.js`, `staanhemel.js`, `staantekst.js`, `staan.css`) op 14 werelden met de berekende hemel, tijdbalk en proefjes. Raakt de spelopslag niet aan.
+- **Eerste beeld** van elke landing: blikvanger links, lander rechts (`Wereldplek.kader`). `planbeeld.py` kiest zijn standpunt vanaf de landingsplek; na een verandering aan werelden opnieuw draaien.
+- **Voortgang**: zes openingen (`plekopen.js`), drie plekken van het lied, niveaus gespreid. De robot blijft snel tot er drie gebouwen staan (`begin.js`, schep).
+- **Stilstanden**: `render.js` heeft per soort hemellichaam een eigen programma. Voeg nooit een lamp toe tijdens een landing: alles wordt dan opnieuw vertaald (Io: 11 tellen stil, nu 0,04). `landschap.js` kost op Windows (D3D11) nog bijna twee minuten vertalen; het start daarom niet meer vanzelf op een sterpagina. "Duik in de wolken" en "Loop hier rond" tonen eerst "Even laden".
+- GitHub tekent zonder grafische kaart en ziet zulke stilstanden niet. Meet met `--use-angle=d3d11` en een leeg profiel.
