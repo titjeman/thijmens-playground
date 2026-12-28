@@ -24,7 +24,7 @@ const opdracht = (p, vl = (+Smid.s.vl || 0) + 1) => DL[(getal(sleutel(p)) + vl) 
 const aantal = z => [12, 15, 18][z];
 function doelTekst(p, k) { if (k === 'blij') return Blij.doet(p); const pl = plekNaam(p); if (k === 'verzamel') { const q = nodig(p); return q ? t_(q.be ? 'tdVerzB' : 'tdVerz', {n: aantal(Expeditie.zwaarte(p)), s: t_(q.k).toLowerCase()}) : t_('tk_verzamel'); } if (k === 'ontdek') return t_('td_' + opdracht(p), {p: pl}); return k === 'eerste' ? t_('tdEerste') : kernDoel(p); }
 // wat de kern juist op deze wereld bijzonder maakt
-const kernDoel = p => { const k = 'tdE_' + sleutel(p); return t_(BT.N[k] ? k : 'tdExp'); };
+const kernDoel = p => { let k = 'tdE_' + sleutel(p); if (k === 'tdE_rood' && Diepte.ster(p.ster || p.o)?.T > 3800) k = 'tdE_ster'; return t_(BT.N[k] ? k : 'tdExp'); };
 const reden = p => Keuzes.reden(p) || t_('tr_' + sleutel(p)), plekNaam = p => Keuzes.plek(p)?.naam || t_('tp_' + sleutel(p));
 // hoe lang zo'n tocht echt duurt: het gemiddelde van jouw eigen tochten. Tot je er een deed een schatting (de klantronde deed er op Mars 1:10 over)
 const DUUR = {blij: 150, verzamel: 100, ontdek: 100, expeditie: 420}, minuten = k => max(1, round((+Smid.s.tdr?.[k] || DUUR[k]) / 60));
