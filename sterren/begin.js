@@ -3,7 +3,7 @@ const Begin = (() => {
 const {max, min, ceil, floor} = Math, S = () => Smid.s, P = () => Productie;
 // Tijden: in het begin duurt alles tellen, en lange dingen worden sterker ingekort dan korte. Vanaf niveau 7 (dag twee) is het de volle tijd uit RECEPT en BOUW.
 // [zoveel tellen duurt iets van normaal 90 tellen, macht waarmee langere dingen langer duren]
-const KORT = [0, [12, .3], [12, .35], [13, .37], [17, .47], [25, .57], [62, .9]], SCHEP = [0, .05, .05, .05, .045, .06, .35];
+const KORT = [0, [12, .3], [12, .35], [13, .37], [19, .5], [32, .64], [70, .93]], SCHEP = [0, .05, .05, .05, .045, .06, .35];
 const kort = d => { const q = KORT[Niveau.nu()]; return q ? min(d, q[0] * (d / 90) ** q[1]) : d; }, schep = () => SCHEP[Niveau.nu()] ?? 1;
 // hoeveel mensen er rondlopen: de eerste komen snel, daarna zoals het was
 const mensen = () => { const n = Niveau.nu(); return max(2 + floor(n / 3), 2 + (n > 1) + (n > 3) + (n > 6)); };

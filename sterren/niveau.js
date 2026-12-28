@@ -5,7 +5,7 @@ const {min, max, round, floor} = Math, S = () => Smid.s, MAX = 30;
 // wat één keer waard is. Bij 'oogst' en 'lever' is aantal gewoon het aantal punten, want dat hangt af van wat je oogst of levert
 const BRON = {oogst: 1, lever: 1, land: 1, vondst: 1, scan: 8, bouw: 1, bezoek: 1, kern: 1};
 // ervaring die nodig is voor de stap van niveau n naar n+1. Bijgesteld met sterren-dev/bot30.py
-const STAP = [0, 10, 90, 300, 600, 1000, 1050, 1100, 1300, 1500, 1800, 2050, 2300, 2600, 2900, 3200, 3400, 3600, 3900, 4200, 4000, 3900, 3900, 3950, 4100, 4500, 5100, 5900, 6800, 7700];
+const STAP = [0, 10, 90, 250, 550, 900, 900, 1050, 1150, 1250, 1300, 1400, 1600, 1800, 2100, 2400, 2700, 3000, 3300, 3600, 3900, 4100, 4200, 4200, 4200, 4200, 4500, 5000, 6500, 7500];
 // eerdere trappen, om oude opslag op hetzelfde punt van dezelfde balk te laten uitkomen. Sleutel: S.ervt
 const OUD = {
   1: [0, 10, 40, 60, 85, 230, 330, 440, 560, 700, 880, 1080, 1280, 1500, 1720, 1950, 2180, 2420, 2660, 2850, 2800, 2900, 3050, 3250, 3550, 4000, 4600, 5300, 6100, 7000], // voor 23 december 2026
@@ -27,12 +27,15 @@ function begin() {
 // Per niveau hoogstens één nieuw gebouw, één recept, één stuk land en één bijzonder ding, en hooguit twee versieringen. Dit schuift de 'lv' uit de lijsten op hun plek; lv0 is waar het vroeger zat.
 // Wie al verder was (S.nvv: je niveau bij de overgang), houdt alles wat hij toen had.
 const PLAATS = {
-  g: {zon: 4, keuken: 5, werkplaats: 6, haven: 7, telescoop: 8, garage: 11, lab: 12, antenne: 14, museum: 18}, t: {oost: 9, west: 13, noordoost: 16, noordwest: 20},
+  g: {zon: 4, keuken: 5, werkplaats: 6, haven: 7, telescoop: 8, garage: 10, lab: 12, antenne: 15, museum: 18}, t: {oost: 9, west: 14, noordoost: 17, noordwest: 20},
   r: {soep: 5, lamp: 6, aardappel: 7, katoen: 8, kabel: 9, staal: 10, brood: 11, monster: 12, filter: 13, legering: 14, zonnecel: 15, chip: 16, lens: 17, maaltijd: 18, aardbei: 19, brandstofcel: 20, gegevens: 21, taart: 22, diamantboor: 23, sterkaart: 24, kool: 25},
   m: {lantaarn: 3, plantenbak: 3, wegwijzer: 4, slinger: 4, struik: 5, hek: 5, cactus: 6, bank: 6, bollamp: 7, kabouter: 7, kei: 8, parasol: 8, pad_licht: 9, bloemen: 9, doel: 10, pop: 10, warmtelamp: 11, picknick: 11, ballonnen: 12, boom: 12, schommel: 13, pad_metaal: 13, glijbaan: 14, hangmat: 14, afdruk: 15, modelraket: 15, klok: 16, lichtboog: 16, palm: 17, trampoline: 17, veld: 18, vijver: 18, standbeeld: 19, bonsai: 19, totem: 20, schaak: 20, discobol: 21, bloemboog: 21, globe: 22, poort: 22, aquarium: 23, lavalamp: 23, fontein: 24, zonnestelsel: 24, vuurtoren: 25}}; let klaar_ = 0;
+// wie langer op een niveau blijft, verdient er ook meer: gebouwen en land kosten daarom wat een dag of twee oplevert. Zo blijft er iets om voor te sparen
+const PRIJS = {g: {werkplaats: 180, haven: 420, telescoop: 700, garage: 1000, lab: 1200, antenne: 1300, museum: 1600}, t: {oost: 700, west: 1300, noordoost: 1900, noordwest: 2200}};
 function verdeel() {
   if (klaar_ || typeof Mooi === 'undefined' || typeof Productie === 'undefined' || typeof Werf === 'undefined' || !Smid.BOUW) return; klaar_ = 1;
   for (const [k, l] of [['g', Smid.BOUW], ['r', Productie.RECEPT], ['t', Mooi.TERREIN], ['m', Mooi.L]]) for (const i in PLAATS[k]) if (l[i]) { l[i].lv0 = l[i].lv; l[i].lv = PLAATS[k][i]; }
+  for (const i in PRIJS.g) Smid.BOUW[i].k.kr = PRIJS.g[i]; for (const i in PRIJS.t) Mooi.TERREIN[i].p = PRIJS.t[i];
 }
 const nu = () => { begin(); return S().nvl; };
 // hoe ver ben je naar het volgende niveau
