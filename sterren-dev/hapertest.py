@@ -79,7 +79,7 @@ try:
       g.wait_for_timeout(250)
      r=g.evaluate("({l:Math.max(0,...__H.gat.map(q=>q[0])),p:__H.p-__H.p0,g:__H.gat.filter(q=>q[1]).slice(0,4)})");R.append((st,r['l'],r['p'],r['g']));UIT[w+' '+st]=r
     lamp=g.evaluate("__H.lamp");ok(w+' aantal lampen blijft gelijk',not lamp,lamp[:6] or l0)
-    pr=[(a,c_) for a,_,c_,_ in R if c_];ok(w+' geen nieuwe programma\'s onderweg',sum(c_ for _,c_ in pr)<=2,pr)
+    pr=[(a,c_) for a,_,c_,_ in R if c_];ok(w+' hooguit 6 nieuwe programma\'s per deel',all(c_<=(9 if a=='grot in' else 6) for a,c_ in pr),pr) # een paar kleine kan (vuur, stof) en de grot vertaalt achter zwart beeld. Verandert het aantal lampen of de soort mist, dan zijn het er 20 tot 40
     x=[(a,l,g_) for a,l,_,g_ in R if l>LAND];print(f'     langste beeld per deel:',[(a,l) for a,l,_,_ in R])
     if not ZACHT:ok(w+f' geen beeld boven {LAND} ms',not x,x)
     if not kort:g.screenshot(path=f"{U}/{w.replace(':','')}.jpg",type='jpeg',quality=70)
