@@ -8,7 +8,18 @@ H=os.path.dirname(os.path.abspath(__file__))
 def slot(n):
     try:import msvcrt
     except ImportError:return []
+    # wie het eerst komt, is het eerst aan de beurt: een kaartje met tijd en procesnummer. Een kaartje dat niemand vasthoudt, is van een gestopt proces en gaat weg
+    d=tempfile.gettempdir();mijn=os.path.join(d,'sterren-kaartje-%015d-%d'%(time.time()*1000,os.getpid()));kf=open(mijn,'w')
+    kf.write('x');kf.flush();kf.seek(0);msvcrt.locking(kf.fileno(),msvcrt.LK_NBLCK,1)
+    def aan_de_beurt():
+        for k in sorted(q for q in os.listdir(d) if q.startswith('sterren-kaartje-')):
+            w=os.path.join(d,k)
+            if w==mijn:return True
+            try:os.remove(w)          # lukt op Windows alleen als niemand hem open heeft
+            except OSError:return False
+        return True
     h=[];t0=time.time()
+    while not aan_de_beurt():time.sleep(1)
     while len(h)<n:
         for i in range(2):
             if any(k==i for k,_ in h):continue
@@ -21,6 +32,9 @@ def slot(n):
                 for _,f in h:f.close()
                 h=[];t0=time.time()
             time.sleep(1)
+    kf.close()
+    try:os.remove(mijn)
+    except OSError:pass
     return h
 # eigen script via de wachtrij: python win.py --los script.py ...   ;  --alleen: beide plekken, voor snelheidsmetingen
 if sys.argv[1] in('--los','--alleen'):
