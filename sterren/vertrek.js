@@ -11,9 +11,10 @@ let nu = null;
 const rustig = () => { try { return Instel.S.rust || matchMedia('(prefers-reduced-motion:reduce)').matches; } catch { return false; } };
 
 // Een plek voor de camera met vrij zicht op de lander: het liefst met de zon half achter je en de grote bol aan de hemel achter de lander.
-// Wat er in de weg staat, vraagt hij aan de wereld zelf: een straal van de lander naar de camera, alleen langs dingen dichtbij, en nooit langer dan 25 ms.
+// Wat er in de weg staat, vraagt hij aan de wereld zelf: een straal van de lander naar de camera, alleen langs dingen dichtbij. Eén richting per beeld, zodat geen beeld er lang over doet;
+// tot hij het weet (meestal na één of twee beelden, hooguit na tien) blijft de camera staan waar hij stond.
 function hoek(s) {
-  const T = Veld.T, zon = atan2(s.zd.x, s.zd.z), Z = s.zicht?.[0]?.v, bol = Z ? atan2(-Z.x, -Z.z) : null, ik = atan2(s.x, s.z), h0 = s.H(0, 0), L = [], t0 = performance.now();
+  const T = Veld.T, zon = atan2(s.zd.x, s.zd.z), Z = s.zicht?.[0]?.v, bol = Z ? atan2(-Z.x, -Z.z) : null, ik = atan2(s.x, s.z), h0 = s.H(0, 0), L = [];
   for (let i = 0; i < 24; i++) {
     const a = i * PI / 12, x = sin(a), z = cos(a), v = q => abs(atan2(sin(a - q), cos(a - q))); let f = abs(v(zon) - .9) * 1.4 + (bol == null ? 0 : v(bol) * .8) + v(ik) * .3;
     for (const q of s.blok) { const l = q[0] * x + q[1] * z; if (l > 2.5 && l < 14 + q[2] && abs(q[0] * z - q[1] * x) < q[2] + 1.5) f += 6; }
@@ -25,13 +26,13 @@ function hoek(s) {
     const past = () => { const l = c.set(bs.center.x, 0, bs.center.z).length(); return bs.radius < 60 && bs.radius > .25 && l < 13 + bs.radius; }; if (!g.boundingSphere) g.computeBoundingSphere();
     if (o.isInstancedMesh) { for (let i = 0; i < min(o.count, 400); i++) { o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); bs.copy(g.boundingSphere).applyMatrix4(m); if (past()) return dicht.push(o); } } else { bs.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); if (past()) dicht.push(o); }
   }; loop(s.S);
-  const van = new T.Vector3, r = new T.Raycaster; r.camera = s.cam; let best = L[0][1], ver = -1;
-  for (const [, a] of L) {
-    // vanaf 3 meter naast de lander tot voorbij de camera: hoe ver kom je zonder iets te raken
-    let vrij = 99; for (const da of [0, .16, -.16]) { const x = sin(a + da), z = cos(a + da); van.set(x * 3.4, h0 + 1.7, z * 3.4); c.set(x * 13, max(s.H(x * 10.5, z * 10.5) + 1.25, h0 + .9) + .1, z * 13).sub(van); r.far = c.length(); r.set(van, c.normalize()); for (const o of dicht) { const l = []; o.raycast(r, l); for (const q of l) vrij = min(vrij, q.distance); } if (vrij < 99) break; }
-    if (vrij > ver) { ver = vrij; best = a; } if (vrij === 99 || performance.now() - t0 > 25) break;
-  }
-  hoek.ms = performance.now() - t0; return best;
+  return {L, dicht, i: 0, a: L[0][1], ver: -1, van: new T.Vector3, c, r: Object.assign(new T.Raycaster, {camera: s.cam}), l: []};
+}
+// vanaf 3 meter naast de lander tot voorbij de camera: hoe ver kom je zonder iets te raken? true als hij klaar is met zoeken
+function zoek(s, Z) {
+  const a = Z.L[Z.i++][1], h0 = s.H(0, 0); let vrij = 99;
+  for (const da of [0, .2]) { const x = sin(a + da), z = cos(a + da); Z.van.set(x * 3.4, h0 + 1.7, z * 3.4); Z.c.set(x * 13, max(s.H(x * 10.5, z * 10.5) + 1.25, h0 + .9) + .1, z * 13).sub(Z.van); Z.r.far = Z.c.length(); Z.r.set(Z.van, Z.c.normalize()); for (const o of Z.dicht) { Z.l.length = 0; o.raycast(Z.r, Z.l); for (const q of Z.l) vrij = min(vrij, q.distance); } if (vrij < 99) break; }
+  if (vrij > Z.ver) { Z.ver = vrij; Z.a = a; } return vrij === 99 || Z.i >= 10;
 }
 function speel(s, klaar) {
   nu?.stop(); let af = false; const stop = () => { if (af) return; af = true; clearTimeout(q.uiterst); clearInterval(q.kijk); if (nu === q) nu = null; try { ruim(q); } catch (e) { console.warn('vertrek', e); } klaar?.(); }, q = {s, stop, t0: 0, t: 0, ps: []};
@@ -47,14 +48,18 @@ function begin(q) {
   $('vtrek')?.remove(); V.append(e); V.classList.add('stijgt'); const t0 = performance.now(); e.onclick = () => { if (performance.now() - t0 > 380) q.stop(); }; setTimeout(() => e.classList.add('kan'), 900);
   q.toets = ev => { if ([' ', 'Enter', 'Escape', 'e'].includes(ev.key) && performance.now() - t0 > 380) { ev.preventDefault(); ev.stopImmediatePropagation(); q.stop(); } }; addEventListener('keydown', q.toets, true);
   q.weg = () => q.stop(); document.addEventListener('visibilitychange', q.weg); q.doek = $('vcv'); q.doek.addEventListener('webglcontextlost', q.weg);
-  // jij zit binnen. Alleen de vormen gaan uit: je helmlamp blijft meetellen, anders moet alles opnieuw vertaald worden
-  s.ik.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite) o.layers.mask = 0; });
-  q.y0 = la.position.y; q.a = hoek(s); q.lamp = la.children.find(o => o.isPointLight); q.ka = s.gt; s.gt = 9; la.vuur.visible = la.stof.visible = true; la.stof.material.color.set(s.grond || 0x9a9088).lerp(q.wit ??= la.stof.material.color.clone().set(0xffffff), .25);
+  q.y0 = la.position.y; q.Z = hoek(s); q.lamp = la.children.find(o => o.isPointLight); q.ka = s.gt; s.gt = 9; la.vuur.visible = la.stof.visible = true; la.stof.material.color.set(s.grond || 0x9a9088).lerp(q.wit ??= la.stof.material.color.clone().set(0xffffff), .25);
   Klank.sfeer?.(0); if (!s.bl) Klank.hol?.(0); q.hv = s.S.onBeforeRender; s.S.onBeforeRender = (r, sc, cam) => { try { beeld(q, cam); } catch (er) { console.warn('vertrek', er); q.stop(); } };
 }
 // vlak voordat het beeld getekend wordt. veld.js zet elke keer zijn eigen camera; deze gaat eroverheen
 function beeld(q, cam) {
-  const s = q.s, la = s.la, n = performance.now(); if (cam !== s.cam) return; if (!q.vast) { q.t0 ||= n; const t = (n - q.t0) / 1000; q.dt = min(.05, max(0, t - q.t)); q.t = t; } const t = q.t, dt = q.vast ? 0 : q.dt, u = max(0, t - LOS), y = HOOG * (u / (DUUR - LOS)) ** 2.7; s.jx = s.jy = 0;
+  const s = q.s, la = s.la, n = performance.now(); if (cam !== s.cam) return;
+  if (q.Z) {
+    if (!zoek(s, q.Z)) return; q.a = q.Z.a; q.beelden = q.Z.i; q.vrij = q.Z.ver; q.Z = null;
+    // jij zit binnen. Alleen de vormen gaan uit: je helmlamp blijft meetellen, anders moet alles opnieuw vertaald worden
+    s.ik.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite) o.layers.mask = 0; });
+  }
+  if (!q.vast) { q.t0 ||= n; const t = (n - q.t0) / 1000; q.dt = min(.05, max(0, t - q.t)); q.t = t; } const t = q.t, dt = q.vast ? 0 : q.dt, u = max(0, t - LOS), y = HOOG * (u / (DUUR - LOS)) ** 2.7; s.jx = s.jy = 0;
   // de lander: eerst trillen op zijn poten, dan los
   const tril = t < LOS ? .02 * stap(.1, LOS, t) : .012; la.position.set((random() - .5) * tril, q.y0 + y, (random() - .5) * tril); la.rotation.set(.03 * sin(t * 1.7) * kl(u), .25 * u * u * .12, .035 * sin(t * 2.3) * kl(u));
   const gas = stap(.12, .7, t), vl = la.vuur; vl.scale.set(.85 + .2 * gas + random() * .1, max(.01, gas * (1 + .5 * stap(0, 1.4, u)) * (.88 + random() * .24)), .85 + .2 * gas + random() * .1); if (q.lamp) { q.lamp.position.set(0, .1, 0); q.lamp.color.setRGB(1, .66, .34); q.lamp.distance = 34; q.lamp.intensity = 16 + 260 * gas * (.85 + random() * .3) * (1 - .7 * stap(10, 60, y)); }
@@ -74,6 +79,6 @@ function stof(q, dt, y, gas) {
 function ruim(q) {
   const {s, e} = q; removeEventListener('keydown', q.toets, true); document.removeEventListener('visibilitychange', q.weg); q.doek?.removeEventListener('webglcontextlost', q.weg); q.vast = 1; if (e) { e.classList.add('af'); e.style.setProperty('--d', 1); setTimeout(() => e.remove(), 900); } setTimeout(() => $('veld').classList.remove('stijgt'), 60);
 }
-return {speel, DUUR, get hoekms() { return hoek.ms; }, get bezig() { return !!nu; }, get q() { return nu; }};
+return {speel, DUUR, get bezig() { return !!nu; }, get q() { return nu; }};
 })();
 window.Vertrek = Vertrek;
