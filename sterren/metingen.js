@@ -27,7 +27,7 @@ function valtijd(g, r, vt0, h = 1.5) { const vt = r ? vt0 * sqrt(g / 9.81 * 1.2 
 const HAMER = 45, VEER = 1.1;
 function proef(s, T, meld) { if (s.proef) return; const st = (k, o) => new T.MeshStandardMaterial({color: k, roughness: .5, ...o}), h = new T.Group(), v = new T.Group(); const st_ = new T.Mesh(new T.CylinderGeometry(.018, .02, .3, 10), st(0xb98a4a)), ko = new T.Mesh(new T.BoxGeometry(.15, .06, .06), st(0xaab0b4, {metalness: .9, roughness: .25})); ko.position.y = .15; h.add(st_, ko);
   const sh = new T.Shape(); sh.moveTo(0, -.16); sh.quadraticCurveTo(.06, 0, 0, .17); sh.quadraticCurveTo(-.06, 0, 0, -.16); v.add(new T.Mesh(new T.ShapeGeometry(sh), st(0xf6f2ea, {side: 2}))); v.rotation.z = 1.2; h.rotation.z = 1.5;
-  for (const q of [h, v]) { q.scale.setScalar(2.3); q.traverse(o => { o.castShadow = true; }); s.S.add(q); }
+  for (const q of [h, v]) { q.scale.setScalar(2.3); q.rotation.y = s.yaw; /* de veer is plat: draai hem naar je toe */ q.traverse(o => { o.castShadow = true; }); s.S.add(q); }
   s.draai = s.yaw + Math.PI; const rx = Math.cos(s.yaw), rz = -Math.sin(s.yaw), vx = Math.sin(s.yaw) * -.5, vz = Math.cos(s.yaw) * -.5; const r = van(s.p)[2], g = s.p.g || 9.81;
   s.proef = {h, v, y: [1.5, 1.5], sn: [0, 0], t: 0, d: [0, 0], r, g, p: [[s.x + rx * .75 + vx, s.z + rz * .75 + vz], [s.x - rx * .75 + vx, s.z - rz * .75 + vz]], w: 1.1, meld}; }
 function val(s, dt) { const q = s.proef; if (q.w > 0) q.w -= dt; else { q.t += dt; [HAMER, VEER].forEach((vt0, i) => { if (q.y[i] <= 0) return; const vt = q.r ? vt0 * sqrt(q.g / 9.81 * 1.2 / q.r) : Infinity; for (let k = 0; k < 4; k++) { q.sn[i] += (q.g - (q.r ? q.g * (q.sn[i] / vt) ** 2 : 0)) * dt / 4; q.y[i] -= q.sn[i] * dt / 4; } if (q.y[i] <= 0) { q.y[i] = 0; q.d[i] = q.t; } }); }

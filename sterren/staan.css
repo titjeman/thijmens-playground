@@ -8,7 +8,7 @@
 #staan.laadt>:not(#stlaad){visibility:hidden}
 #stkop{position:absolute;top:var(--t);left:max(16px,env(safe-area-inset-left));right:76px;pointer-events:none;text-shadow:0 1px 6px #000c}
 #stkop b{display:block;font:800 26px/1.05 var(--kop)}#stkop span{font-size:14px;color:#dfe9e4}
-#sthud{position:absolute;top:calc(var(--t) + 58px);left:max(16px,env(safe-area-inset-left));display:flex;gap:18px;pointer-events:none;text-shadow:0 1px 6px #000c}
+#sthud{position:absolute;top:calc(var(--t) + 60px);left:max(16px,env(safe-area-inset-left));display:flex;gap:18px;pointer-events:none;text-shadow:0 1px 6px #000c}
 #sthud b{display:block;font:800 22px/1.05 var(--kop)}#sthud span{display:block;font-size:14px;line-height:1.25;color:#dfe9e4;max-width:150px}
 #strij{position:absolute;top:var(--t);right:max(12px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:8px}
 #strij button{width:48px;height:48px;border-radius:24px;background:#0b1f23cc;padding:0}#strij [aria-pressed=true]{background:var(--ink);color:#0b1f23}
@@ -37,14 +37,15 @@
 #stlaad{position:absolute;inset:0;background:#05090c center/cover;display:none;align-items:flex-end}#staan.laadt #stlaad{display:flex}
 #stlaad div{width:100%;padding:60px 22px calc(var(--b) + 26px);background:linear-gradient(#0000,#05090ce6 45%)}#stlaad b{display:block;font:800 30px/1.05 var(--kop)}#stlaad i{display:block;height:6px;border-radius:3px;background:#ffffff33;margin-top:12px;overflow:hidden}#stlaad u{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:0 50%;transition:transform .3s}
 #stkaart.sttop{bottom:auto;top:calc(var(--t) + 112px);right:72px;margin:0}
-.licht #stkop,.licht #sthud{background:#07161a8c;border-radius:12px;padding:4px 10px;margin:-4px 0 0 -8px}.licht #stkop{right:auto}
+#stkop,#sthud{background:#07161a80;border-radius:12px;padding:4px 10px;margin:-4px 0 0 -8px}#stkop{right:auto;max-width:calc(100% - 92px);box-sizing:border-box}
 #stnamen .di{font-weight:600;color:#ffd9a8}
 /* liggend: stok links, knoppen rechts, de tijdbalk ertussen */
 @media (orientation:landscape){
-#staan{--r:58px}#sttijd{display:flex;align-items:center;gap:10px}#sttijd .r{display:contents}#sttijd #stspeel{order:1}#sttijd p{order:2;flex:0 0 206px}#sttijd input{order:3;flex:1;min-width:60px;width:auto}#sttijd #stnu{order:4}#sttijd p span{white-space:normal;font-size:14px}#ststok{bottom:calc(var(--b) + 6px)}#stdoe{bottom:calc(var(--b) + 4px)}
+#staan{--r:84px}#ststok{bottom:calc(var(--b) + 6px)}#stdoe{bottom:calc(var(--b) + 4px)}
 #sttijd{left:calc(max(18px,env(safe-area-inset-left)) + 128px);right:calc(max(14px,env(safe-area-inset-right)) + 146px)}
-#strij{flex-direction:row-reverse}#stkop{right:240px}
+#strij{flex-direction:row-reverse}#stkop{max-width:calc(100% - 270px)}
 #stkaart{left:calc(max(18px,env(safe-area-inset-left)) + 128px);right:calc(max(14px,env(safe-area-inset-right)) + 146px);max-width:520px;bottom:calc(var(--b) + var(--r) + 8px);max-height:calc(100% - var(--r) - 90px);padding:10px 14px}
 }
 @media (orientation:landscape){#stkaart.sttop{top:calc(var(--t) + 58px);bottom:auto;right:calc(max(14px,env(safe-area-inset-right)) + 142px);left:auto;width:min(400px,calc(100% - 340px));max-height:calc(100% - var(--t) - var(--b) - var(--r) - 66px)}#sthud{flex-direction:column;gap:4px}}
+@media (orientation:landscape) and (min-width:800px){#staan{--r:58px}#sttijd{display:flex;align-items:center;gap:10px}#sttijd .r{display:contents}#sttijd #stspeel{order:1}#sttijd p{order:2;flex:0 0 206px}#sttijd input{order:3;flex:1;min-width:60px;width:auto}#sttijd #stnu{order:4}#sttijd p span{white-space:normal;font-size:14px}}
 @media (min-width:900px) and (min-height:600px){#sttijd,#stkaart:not(.sttop){max-width:620px;margin:0 auto}}
