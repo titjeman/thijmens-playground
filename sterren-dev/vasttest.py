@@ -38,7 +38,7 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
   g=b.new_page(viewport={'width':844,'height':390},locale='nl-NL');g.set_default_timeout(1500000);g.on('pageerror',lambda e:(E.append(str(e)[:300]),len(E)<4 and print('FOUT',str(e)[:300],flush=True)))
-  g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("()=>{const S=Smid.s;S.vl=12;S.leer=9;S.bh=1;S.bas=2;S.les2=9;S.nvl=9;Klank.zet(false);document.getElementById('zonder').click();Opening.nodig=()=>false}");g.wait_for_function("typeof Meet!=='undefined'")
+  g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("()=>{const S=Smid.s;S.vl=12;S.leer=9;S.bh=1;S.bas=2;S.les2=9;S.nvl=9;Klank.zet(false);document.getElementById('zonder').click();Opening.nodig=()=>false}");g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("()=>{for(const k in RijkGevaar.L)RijkGevaar.L[k].aan=0}")  # hier gaat het om vast komen te zitten, niet om de bewoners
   for w in W:
    for ster in WAAR[w]:
     r=g.evaluate(LAND,[ster,w])
