@@ -41,7 +41,7 @@ function begin(s, T_, b_) {
   // zeldzame grondstoffen: ver weg, zwaar, en het loshakken hoort de jager
   const l = Mineralen.lijst(p), kl = Object.keys(l).sort((a, b) => l[a] - l[b]).slice(0, 3); for (let i = 0; i < Z.nest; i++) { const [x, y] = s.plek(s.rand * (.5 + .06 * i), s.rand * (.72 + .04 * i)); e.nest.push(s.erts(i % 3 ? kl[i % kl.length] : Mineralen.zeldzaam(p), Z.nkg + (i % 2), x, y, {nest: 1, ader: 1, groot: 1.45})); }
   extraBuit(s, e, kl); for (let i = 0; i < Z.post; i++) { const a = i / Z.post * 2 * PI + random() * .7, d = s.rand * (i % 2 ? .72 : .42), x = cos(a) * d, y = sin(a) * d, g = postmodel(); if (s.decor.meer && hypot(s.decor.meer[0] - x, s.decor.meer[1] - y) < s.decor.meer[2] + 4) continue; g.position.set(x, s.H(x, y), y); g.rotation.y = random() * 6; s.S.add(g); s.dk.push({s: 'exp', id: 'post', x, z: y, g, ver: 1.6}); }
-  Jagers.zetT(T); Roep.nieuw(s); Afloop.zetT(T); if (e.jager) Jagers.begin(s, e, T); Bewoner.begin(s, T); Zelden.begin(s, T, b); if (z && s.tocht === 'expeditie') { e.fles_ = 0; Klussen.begin(s, e, T); } if (!e.lief && (z === 2 || e.soort?.donker)) voorbereid(s, e); if (e.lief && (Smid.s.vl || 0) > 1 && s.tocht !== 'eerste') Dieren.begin(s, e, T); Schaal.zetT(T); Botsen.zetT(T); if (Soorten.groen(p)) s.stelt = Steltloper.begin(T, s); if (s.tocht === 'eerste') Jagers.schimMaak(s, T); e.bl = new T.PointLight(0xffb45a, 0, 20, 1.6); s.S.add(e.bl); return e;
+  Jagers.zetT(T); Roep.nieuw(s); Afloop.zetT(T); if (e.jager) Jagers.begin(s, e, T); Bewoner.begin(s, T); Zelden.begin(s, T, b); if (z && s.tocht === 'expeditie') { e.fles_ = 0; Klussen.begin(s, e, T); } if (!e.lief && (z === 2 || e.soort?.donker || s.dn)) voorbereid(s, e); if (e.lief && (Smid.s.vl || 0) > 1 && s.tocht !== 'eerste') Dieren.begin(s, e, T); Schaal.zetT(T); Botsen.zetT(T); if (Soorten.groen(p)) s.stelt = Steltloper.begin(T, s); if (s.tocht === 'eerste') Jagers.schimMaak(s, T); e.bl = new T.PointLight(0xffb45a, 0, 20, 1.6); s.S.add(e.bl); return e;
 }
 // Meer gevaar is meer buit, en het beste ligt niet naast je lander. Op een meesterwereld ligt er veel, en altijd ook iets zeldzaams.
 function extraBuit(s, e, kl) {
@@ -118,7 +118,7 @@ function tik(s, dt, n, dicht, sn, klap) {
     if (bijB < 5 && s.o2 < .5 && e.fles > 0) { e.fles--; s.o2 = 1; Klank.adem(); s.meldw(t_('flesBoor')); }
   }
   if (bijL && s.W?.mee) Eigen.binnen(s); if (e.fase === 4 && bijL) { binnen(s); Klussen.klaar(s); }
-  if (!e.lief && (e.z === 2 || e.soort?.donker)) donker(s, e, dt, n, bijB, bijL); if (e.storm) storm(s, e, dt, n, bijL); if (e.jager) Jagers.tik(s, e, dt, n, sn, klap);
+  if (!e.lief && (e.z === 2 || e.soort?.donker || s.dn)) donker(s, e, dt, n, bijB, bijL); if (e.storm) storm(s, e, dt, n, bijL); if (e.jager) Jagers.tik(s, e, dt, n, sn, klap);
   // een buitenpost of grot krijgt pas een pijl als je er dichtbij komt of hem scant
   if (e.K && !s.tun && (e.zk = (e.zk || 0) - dt) < 0) { e.zk = .7; for (const q of [e.K.st, e.K.in_]) if (q && !q.zicht && hypot(q.x - s.x, q.z - s.z) < 46) { q.zicht = true; Veld.baken(q); } }
 }
@@ -145,10 +145,10 @@ function spikkels(k) { const c = $('vstorm'), x = c.getContext('2d'); if (c.widt
 function voorbereid(s, e) { e.li = s.S.children.filter(o => o.isHemisphereLight || o.isDirectionalLight).map(o => [o, o.intensity]); e.env = s.S.environmentIntensity; e.he = []; s.hemel.traverse(o => { const m = o.material; if (m && !o.isPoints) e.he.push([m, m.color ? m.color.clone() : null, m.opacity]); }); e.fog = s.S.fog && {k: s.S.fog.color.clone(), d: s.S.fog.density}; s.S.fog ??= new T.FogExp2(0x000000, 0);
     const la = e.lamp = new T.SpotLight(0xfff1d8, 0, (e.z === 2 ? 34 : 40) * (Bezig.heeft('keten') ? 1.4 : 1), e.z === 2 ? .52 : .62, .8, 1.35); la.position.set(.16, 1.8, .25); la.target.position.set(0, .5, 9); s.ik.add(la, la.target); e.lampAan = true; }
 function donker(s, e, dt, n, bijB, bijL) {
-  const wil = max(e.soort?.donker || 0, e.z === 2 ? min(1, .88 + .05 * (e.nr + (e.fase >= 2 ? 1 : 0) + (e.K ? (e.K.accu + e.K.palen) / 3 : 0))) : 0); if (e.k < 1) e.donker = wil * .96; if (!wil && !e.donker) return; e.donker = abs(wil - e.donker) < .004 ? wil : naar(e.donker, wil, dt, wil ? 7 : 3);
+  const wil = max(e.soort?.donker || 0, e.z === 2 ? min(1, .88 + .05 * (e.nr + (e.fase >= 2 ? 1 : 0) + (e.K ? (e.K.accu + e.K.palen) / 3 : 0))) : s.dn ? .45 : 0) * (s.dn ? s.dn.donker : 1); /* je landt in het licht: het donker komt met de nacht (dagnacht.js) */ if (e.k < 1) e.donker = wil * .96; if (!wil && !e.donker) return; e.donker = abs(wil - e.donker) < .004 ? wil : naar(e.donker, wil, dt, wil ? 7 : 3);
   if (!e.li) voorbereid(s, e);
   const d = e.donker * (Eigen.heeft('restlicht') && !e.lampAan ? .8 : 1), u = 1 - .93 * d; for (const [o, i] of e.li) o.intensity = i * (o.isHemisphereLight ? 1 - .88 * d : u); s.S.environmentIntensity = e.env * (1 - .9 * d); for (const [m, k, o] of e.he) { if (k) m.color.copy(k).multiplyScalar(1 - .975 * d); if (m.transparent) m.opacity = o * (1 - .9 * d); }
-  s.S.fog.color.copy(e.fog ? e.fog.k : _a.z ??= new T.Color(0)).multiplyScalar(1 - .97 * d); s.S.fog.density = (e.fog ? e.fog.d : 0) + (e.z === 2 ? .03 : .02) * d;
+  s.S.fog.color.copy(e.fog ? e.fog.k : _a.z ??= new T.Color(0)).multiplyScalar(1 - .97 * d); s.S.fog.density = (e.fog ? e.fog.d : 0) + (e.z === 2 ? .03 : e.soort?.donker ? .02 : .004) * d;
   // alleen bij een enkele jager zakt je lamp even weg (jageraanloop.js), langzaam en zonder flitsen
   const fl = s.flik > 0 ? .35 + .25 * sin(n / 150) : 1; e.lamp.intensity = e.lampAan ? (Bezig.heeft('keten') ? 290 : 170) * min(1, d * 2) * fl * (e.lampf ?? 1) * (s.ov.e > .01 || Bezig.heeft('keten') ? 1 : .12) : 0; $('vlamp').hidden = d < .4;
   if (s.p.wereld === 'Pluto') { // kou en krakend ijs
@@ -196,6 +196,6 @@ function scherm(s) {
 }
 $('vlamp').onclick = () => { const e = Veld.v?.ex; if (!e) return; e.lampAan = !e.lampAan; $('vlamp').textContent = t_(e.lampAan ? 'lampUit' : 'lampAan'); Klank.klik(.4); }; $('vlamp').textContent = t_('lampUit');
 // de lamp en de nacht alvast klaar tijdens het laadscherm (veld.js)
-const nacht = s => { const e = s.ex; if (e && !e.lief && (e.z === 2 || e.soort?.donker) && !e.li) voorbereid(s, e); };
+const nacht = s => { const e = s.ex; if (e && !e.lief && (e.z === 2 || e.soort?.donker || s.dn) && !e.li) voorbereid(s, e); };
 return {nacht, begStorm, spikkels, vraagStart, begin, tik, scan, knop, naamQ, doe, tekst, waarschuw, wis, label, zwaarte, gepakt, stop, dekking, vind, ZWAAR};
 })();
