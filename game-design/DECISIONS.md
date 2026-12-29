@@ -12,7 +12,7 @@ Besluiten van Thijmen hebben voorrang. Voorstellen van Claude staan bij "Open vr
 | B4 | Hardcore survival: de omgeving is de vijand. Meedogenloos mag, oneerlijk niet | Spanning door voorbereiding | SPELPLAN, 20 dec |
 | B5 | Elke wereld heeft een eigen jager, je kunt hem niet uitzetten. Op dode werelden een machine | Elke landing heeft spanning | SPELPLAN, 20 dec |
 | B6 | Geen verhaallijn en geen signalen of opnames om naartoe te lopen. Het verhaal van Noor is verwijderd | Het voelde als een opdracht van buiten | SPELPLAN, 20 dec. **Vervangen door B20** |
-| B7 | Het spel vertelt niets over jagers: geen naam, melding of uitleg. Werkt het niet, dan maken we het gedrag duidelijker, nooit de tekst | Leren door kijken | Ronde 11. **Ter discussie, zie V3** |
+| B7 | (Sinds 29 dec 2026: alleen tot je het beest zelf hebt gescand.) Het spel vertelt niets over jagers: geen naam, melding of uitleg. Werkt het niet, dan maken we het gedrag duidelijker, nooit de tekst | Leren door kijken | Ronde 11. **Ter discussie, zie V3** |
 | B8 | Geen tellers of takenlijst tijdens een landing. Je ontdekt het zelf | Rustiger beeld, meer verkennen | Ronde 14 |
 | B9 | Gooien is verwijderd. Ontkomen met afstand, stilte, licht uit en dekking | Gooien was onduidelijk | Ronde 14 |
 | B10 | Elke plek heeft iets wat je nergens anders krijgt (gereedschap, nestvondst) | Reden om overal heen te gaan | Ronde 14 |
@@ -87,7 +87,7 @@ Thijmen: hoogstens vijf lieve bestemmingen, de rest spannend tot horror. Lief: M
 De landing vanuit de basis is één wereld waarin echt en verzonnen samenkomen. Scannen en opzoeken geeft een informatief wereldje zonder jagers en grondstoffen. Wat echt of verzonnen is, staat erbij als je iets aantikt. Echte plekken, omstandigheden en onderzoek tellen mee. Dag en nacht verschillen per wereld, zonder keuze voor de speler. Uitwerking: `CEO_EENWERELD.md`.
 
 ## 29 december 2026: één leven per landing (Thijmen, vervangt de tweede kans uit B24)
-Een dodelijke greep is meteen het einde van de landing. Er zijn geen extra levens meer, ook niet via het lab. Op tijd spartelen helpt nog wel. In ruil zijn jagers iets milder: gevaar 10% lager, en 5 tellen (zware wereld 3,3) voordat hij kan grijpen in plaats van 4 (2,4). Het schubpantser uit het lab laat je nu een derde sneller spartelen.
+Een dodelijke greep is meteen het einde van de landing. Er zijn geen extra levens meer, ook niet via het lab. In ruil zijn jagers milder: gevaar 20% lager, en 6 tellen (zware wereld 5,5) voordat hij kan grijpen in plaats van 4 (2,4). Het schubpantser uit het lab laat stenen en klappen een derde minder schade doen.
 
 ## 29 december 2026: gegrepen is voorbij, en wie een beest scant leert het kennen (Thijmen)
 Een greep is meteen het einde van de landing; loskomen kan niet meer. De jacht is daarom milder: wegrennen houdt hem net voor, en na een tijd geeft hij het op.
