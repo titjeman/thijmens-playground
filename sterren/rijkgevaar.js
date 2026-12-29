@@ -111,7 +111,7 @@ RijkGevaar.L.diep = {aan: 1, lijf, weg, telt: s => s.y < -9 && !!s.bl.D,
   mag: (s, x, z) => mag(x, z), pogingen: 160, y: (s, x, z, G, dt) => { const y = window.DIEP.VL(x, z); return G.y && abs(G.y - y) < 3 ? naar(G.y, y, dt, .12) : y; },
   hoort: (s, G, dt) => { let r = RijkGevaar.geluid(s, G, dt); if (ruis(s, s.x, s.z)) r *= .35; if (s.bl.D.kr > .5) r *= .5; return s.bl.touw ? 0 : r; },
   veilig: s => !!s.bl.drijf || !!s.bl.touw || s.bl.D.kr > .5 || hypot(s.x - window.DIEP.S0.x, s.z - window.DIEP.S0.z) < LICHT - 1.5,
-  v: {ver: 1.9, dichtbij: 2.6, jacht: 7.9, kwijt: 3.4}, grijp: 1.9, zeker: 2.8,
+  v: {ver: 2.1, dichtbij: 2.9, jacht: 7.9, kwijt: 3.4}, grijp: 1.9, zeker: 2.3,
   klank(s, G, k) { if (k === 'ver') G.kt = 1.5; if (k === 'dichtbij') klink(s, 'teug', G.x, G.z, 1.1, 3); if (k === 'jacht') klink(s, 'komt', G.x, G.z, 1.3, 2); if (k === 'kwijt') klink(s, 'zucht', G.x, G.z, .9, 3); },
   altijd: steenTik,
   zet(s, G, dt, n) { const g = G.g, t = n / 1000, D = window.DIEP, sp = min(1, G.v / 1.2), jg = G.st === 'jacht' && G.t > 1.1, spits = G.st === 'dichtbij' || G.st === 'jacht' && !jg;

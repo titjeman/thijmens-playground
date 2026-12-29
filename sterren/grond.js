@@ -197,7 +197,7 @@ function toren(z) { const R = 22, S = 17, p = [], ix = []; for (let j = 0; j <= 
 
 // ---------------------------------------------------------------- grote werelden: de grond in tegels van 60 meter
 // Dichtbij één punt per meter, verder weg grover. Per beeld wordt hooguit één tegel gemaakt, dus het hapert niet.
-const D = 60, NT = [60, 20, 8]; // tegelmaat en punten per tegel, van fijn naar grof
+const D = 60, NT = [50, 20, 8]; // tegelmaat en punten per tegel, van fijn naar grof
 const hoogten = (H, X, Z, lv) => { const n = NT[lv], w = n + 3, s = D / n, h = new Float32Array(w * w); for (let j = 0, i = 0; j < w; j++) for (let q = 0; q < w; q++, i++) h[i] = H(X + (q - 1) * s, Z + (j - 1) * s); return h; };
 function tegels(S, H, mat, kleur, R, klaar) {
   const L = [], k = new T.Color, m = Math.ceil(R / D), idx = {};
