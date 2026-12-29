@@ -162,7 +162,7 @@ function grotlamp(s, e, n) { const l = e.lamp || s.tun.la; if (!l.isLight) retur
 function vraagStart(s, kaart) { const b = s.best; kaart(t_('vertrekT'), t_('vertrekU'), [[t_('vertrekJa'), () => { s.ex.vertrek = 26; Klank.start(); Jagers.hoor(s.ex, s.x, s.z, 999, 1); s.meldw(t_('vertrekGo'), 5600); }, t_('vertrekSub')], ...(s.flessen && s.o2 < .95 ? [[t_('flesVul'), () => { s.flessen--; s.o2 = 1; Klank.adem(); }, t_('flesNog', {n: s.flessen})]] : []), [t_('blijf'), () => 0]]); }
 function vertrek(s, e, dt) { const v = e.vertrek; e.vertrek = v - dt; if (Math.ceil(v) !== Math.ceil(e.vertrek)) { if (e.vertrek > 0 && round(v) % 2 === 0) { Klank.opzij(0, () => Klank.graaf(.5)); for (const j of e.J || []) if (j.st !== 'jaagt') { j.st = 'zoekt'; j.t = 6; j.moe = 0; j.tx = (random() - .5) * 14; j.tz = (random() - .5) * 14; } } } if (hypot(s.x, s.z) < 14) s.beef = max(s.beef || 0, .05); if (e.vertrek <= 0) { e.klaarV = 1; Klank.klaar(); navigator.vibrate?.([80, 60, 200]); s.meldw(t_('vertrekNu'), 5200); } }
 // Gegrepen is dood (geen bloed): alles in je rugzak blijft liggen en je wordt wakker op je basis, nooit bij je lander.
-// Je hebt per landing één leven (Thijmen, 29 december 2026). Wie op tijd spartelt komt nog los (grepen.js), maar een dodelijke greep is altijd het einde. Daarom is de jager zelf iets milder (jagers.js: MILD en WACHT)
+// Je hebt per landing één leven (Thijmen, 29 december 2026). Wie gegrepen wordt, komt niet meer los (grepen.js). Daarom is de jacht zelf milder (jagers.js: MILD, WACHT, ADEM en RUST)
 // Hoe langer je blijft, hoe beter wat er vrijkomt, en hoe scherper hij oplet. De speler kiest zelf wanneer het genoeg is
 const LANG = [75, 145, 220, 300];
 function langer(s, e) {

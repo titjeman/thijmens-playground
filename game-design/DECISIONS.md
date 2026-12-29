@@ -88,3 +88,7 @@ De landing vanuit de basis is één wereld waarin echt en verzonnen samenkomen. 
 
 ## 29 december 2026: één leven per landing (Thijmen, vervangt de tweede kans uit B24)
 Een dodelijke greep is meteen het einde van de landing. Er zijn geen extra levens meer, ook niet via het lab. Op tijd spartelen helpt nog wel. In ruil zijn jagers iets milder: gevaar 10% lager, en 5 tellen (zware wereld 3,3) voordat hij kan grijpen in plaats van 4 (2,4). Het schubpantser uit het lab laat je nu een derde sneller spartelen.
+
+## 29 december 2026: gegrepen is voorbij, en wie een beest scant leert het kennen (Thijmen)
+Een greep is meteen het einde van de landing; loskomen kan niet meer. De jacht is daarom milder: wegrennen houdt hem net voor, en na een tijd geeft hij het op.
+B7 geldt nog tot je een beest zelf hebt gescand. Daarna krijg je ook bij jagers de naam en hoe hij zich gedraagt.

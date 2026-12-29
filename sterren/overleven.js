@@ -43,7 +43,7 @@ const kan = {
   warm: (l = L('warm')) => (.34 + .15 * l + (Eigen.heeft('koeling') ? .1 : 0) + (set() === 'vorst' ? .22 : set() === 'hitte' ? -.08 : 0)) / Doelen.factor(),
   koel: (l = L('koel')) => (.34 + .15 * l + (Eigen.heeft('koeling') ? .1 : 0) + (set() === 'hitte' ? .22 : set() === 'vorst' ? -.08 : 0)) / Doelen.factor(),
   straal: () => Doelen.factor() * (1 - .15 * L('straling')) * (set() === 'lood' ? .55 : 1),
-  pantser: () => Doelen.factor() * (1 - .13 * L('pantser')) * (set() === 'licht' ? 1.2 : 1),
+  pantser: () => Doelen.factor() * (Eigen.heeft('reserve') ? .67 : 1) * (1 - .13 * L('pantser')) * (set() === 'licht' ? 1.2 : 1),
   accu: () => 1 + .25 * L('energie')};
 // hoeveel verwarming of koeling de buitentemperatuur vraagt. Dikke lucht voert warmte sneller af en aan.
 const kou = (t, rho = 0) => min(1.4, max(0, -40 - t) / 190 * (rho > 2 ? 1.05 : 1)), hitte = (t, rho = 0) => min(1.5, max(0, t - 45) / 400 * (rho > 20 ? 1.15 : 1));

@@ -37,10 +37,10 @@ try:
    R={}
    for w in ALLEEN or lijst:
     for rust in(0,1):
-     for goed in(False,True):
-      z=g.evaluate(ZET,[w,rust]);r=g.evaluate(SPEEL,goed);R[f'{w}/{rust}/{int(goed)}']=r;m=W[w];ok=r.get('m')==m and not r.get('nan') and r['uitslag'] in('los','dood') and r['tijd']<=14.2 and r['grond'] and r['loopt'] and r['schoon'] and not r['af'] and not r['opnieuw'] and(not goed or m in('gezicht','gil') or r['uitslag']=='los')
+     for goed in(False,True): # ook wie spartelt, komt niet los
+      z=g.evaluate(ZET,[w,rust]);r=g.evaluate(SPEEL,goed);R[f'{w}/{rust}/{int(goed)}']=r;m=W[w];ok=r.get('m')==m and not r.get('nan') and r['uitslag']=='dood' and r['tijd']<=3 and r['grond'] and r['loopt'] and r['schoon'] and not r['af'] and not r['opnieuw']
       eis(ok,f"{w:14}{'rustig ' if rust else 'gewoon '}{'goede handeling' if goed else 'niets doen     '} {json.dumps(r)}");g.evaluate("Veld.v.dk.filter(q=>q.gelegd).forEach(q=>{q.weg=1;Veld.v.S.remove(q.g);q.straal&&Veld.v.S.remove(q.straal)});Veld.v.dk=Veld.v.dk.filter(q=>!q.weg)")
-   json.dump(R,open(U+'/greep.json','w'),indent=1);zonder=sum(R[k]['uitslag']=='los' for k in R if k.endswith('/0/0'));print(f'zonder iets te doen overleef je {zonder} van {len(ALLEEN or lijst)} grepen',flush=True);g.close()
+   json.dump(R,open(U+'/greep.json','w'),indent=1);g.close()
   if DEEL in('dood','alles'):
    def naarbasis(g,naam,js,les=9):
     g.evaluate("l=>{Smid.s.les2=l;window.__vuit=0;new MutationObserver(()=>{if(!vuit.hidden)window.__vuit=1}).observe(vuit,{attributes:true});const s=Veld.v;s.x=40;s.z=20;s.y=s.cy=s.H(40,20);s.ruim={ijzer:3};s.tas={};s.kg=0;Veld.pak({hematiet:4});window.__fe=Smid.heb('ijzer')}",les);t0=time.time();g.evaluate("()=>{const s=Veld.v;let n=s.t;"+js+";for(let i=0;i<900&&!s.af;i++){document.querySelector('#vkaart:not([hidden]) .vk button')?.click();if(s.schrik)s.jy=0;__stap(n+=1000/30)}window.__stil=()=>{if(Veld.v===s)__stap(n+=30)};window.__iv=setInterval(window.__stil,60)}")
@@ -64,7 +64,7 @@ try:
   if DEEL in('beeld','alles'):
    from PIL import Image,ImageDraw,ImageChops,ImageStat
    PLEK={'gezicht':('roodmantel','s:21421'),'getild':('nevelrog','m:Io'),'oor':('trilloper','s:91262'),'onder':('ijsduiker','m:Europa'),'slinger':('zonnerad','p:Mercury'),'sleep':('snuffel','p:Mars'),'knip':('wachter','m:Callisto'),'omhuld':('lichtkwal','m:Ganymede'),'gil':('scherfzwerm','a:psyche'),'ruit':('vorstganger','p:Pluto'),'handen':('spiegelman','s:65474'),'kooi':('klemspin','p:Mars'),'hand':('zwavelgloeier','m:Io'),'mantel':('stormrog','s:65474'),'kring':('roedel','s:27989')}
-   MOM={'gezicht':[.2,.5,.8,1.1],'getild':[.6,1.8,3.4,5.2],'onder':[.3,1.4,2.8,4],'slinger':[.3,1.2,2.4,3.8],'sleep':[.4,1.6,3.4,5.6],'knip':[1.1,2.52,3.9,6],'omhuld':[.5,1.6,3.5,6],'gil':[.3,.85,1.2,1.6],'ruit':[1.4,2.4,3.2,5],'handen':[.9,1.7,2.55,3.4],'oor':[1.6,4,7.3,7.8],'kooi':[.8,2.6,4.6,6.6],'hand':[1.2,3,4.3,5.2],'mantel':[.4,2,3.2,3.9],'kring':[1,2.4,3.1,4]}
+   MOM={m:[.2,.5,.8,1.1] if m=='gezicht' else [.4,1.1,1.8,2.45] for m in PLEK} # een greep duurt hooguit 2,6 tellen
    app=None;rij={0:{},1:{}}
    for m,(w,plek) in PLEK.items():
     if ALLEEN and m not in ALLEEN:continue

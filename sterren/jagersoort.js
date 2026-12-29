@@ -14,7 +14,7 @@ const L = {
   Moon: ['lief', 1, 1, 'stofpluis'], Titan: ['lief', 1, 2, 'dobber'], ceres: ['lief', 1, 2, 'krukel'], enceladus: ['lief', 1, 2, 'sneeuwneus'], bennu: ['lief', 1, 2, 'stofpluis'], miranda: ['lief', 1, 2, 'sneeuwneus'], 71683: ['lief', 1, 3, 'gapper'],
   // sinds 25 december 2026 lief: een derde van alle bestemmingen. Hier ligt gewoon minder dan op een enge wereld
   vesta: ['lief', 1, 2, 'stofpluis'], halley: ['lief', 1, 2, 'sneeuwneus'], arrokoth: ['lief', 1, 2, 'krukel'], trappist: ['lief', 2, 3, 'gapper'],
-  Mars: ['spannend', 2, 2, 'snuffel', 1.02], Mercury: ['spannend', 2, 2, 'zonnerad'], Ganymede: ['spannend', 2, 3, 'lichtkwal'], Venus: ['spannend', 3, 3, 'drukkrab'], Europa: ['spannend', 3, 3, 'ijsduiker', .8], Callisto: ['spannend', 3, 3, 'wachter'],
+  Mars: ['spannend', 2, 2, 'snuffel', .8], Mercury: ['spannend', 2, 2, 'zonnerad'], Ganymede: ['spannend', 2, 3, 'lichtkwal'], Venus: ['spannend', 3, 3, 'drukkrab'], Europa: ['spannend', 3, 3, 'ijsduiker', .8], Callisto: ['spannend', 3, 3, 'wachter'],
   Io: ['meester', 4, 4, 'zwavelgloeier'], psyche: ['meester', 4, 5, 'scherfzwerm'], Pluto: ['meester', 5, 5, 'vorstganger'],
   91262: ['spannend', 3, 3, 'trilloper'], 32349: ['spannend', 3, 3, 'sprinkhaak'], 21421: ['spannend', 3, 3, 'roodmantel'], 27989: ['meester', 5, 5, 'roedel'], 65474: ['meester', 5, 5, 'spiegelman'], 24436: ['meester', 4, 5, 'stormrog'],
   siriusb: ['spannend', 3, 3, 'maaiwagen'], proxima: ['spannend', 3, 3, 'maaiwagen'], barnard: ['spannend', 3, 3, 'zonnerad'], zwerver: ['meester', 4, 4, 'vorstganger'], pulsar: ['meester', 5, 5, 'scherfzwerm'], krab: ['meester', 5, 5, 'scherfzwerm']};

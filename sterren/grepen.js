@@ -14,7 +14,7 @@ const WIE = {
   zonnerad: 'slinger', sprinkhaak: 'slinger', pluimslang: 'slinger',
   snuffel: 'sleep', maaiwagen: 'sleep',
   wachter: 'knip', lichtkwal: 'omhuld', scherfzwerm: 'gil', vorstganger: 'vorst', spiegelman: 'spiegel', klemspin: 'kooi', roedel: 'roof'};
-const LANG = 14; // langer dan dit duurt geen enkele greep, wat er ook misgaat
+const KORT = 2.6; // zo lang zie je de greep, dan is de landing voorbij. Gegrepen is gegrepen: loskomen kan niet (Thijmen, 29 december 2026)
 const rust = () => !!Instel.S.rust;
 
 // ---------------------------------------------------------------- hulpjes
@@ -194,7 +194,7 @@ const REIS = {getild: 1, onder: 1, slinger: 1, sleep: 1, omhuld: 1}; // die hebb
 // ---------------------------------------------------------------- begin, elke tel, en altijd netjes eindigen
 let dwing = null; // alleen voor tests
 function begin(s, e, j) {
-  if (s.schrik || s.af) return; T = Veld.T; let m = dwing || WIE[e.sid] || 'gezicht'; if (s.tun && REIS[m]) m = 'knip'; if (s.rijdt) Veld.uitstap(); Hemelkijk.uit(s); const q = s.schrik = {j, n: 0, m, kijk: s.yaw, wrijf: 0, dk: 0, yv: s.yaw, jx: 0, jy: 0, t: 1}; veeg.aan = 1; veeg.m = 0; veeg.stip.length = 0; veeg.p = null; s.gr_ = q; s.wx = s.wz = 0; if (e.mp?.g) e.mp.g.visible = false; $('vrand').style.opacity = 0; $('veld').classList.add('schrikt'); if (m !== 'gezicht' && m !== 'roof') $('veld').classList.add('g-doe'); s.ikO = s.ik.rotation.order; log.push(m);
+  if (s.schrik || s.af) return; T = Veld.T; let m = dwing || WIE[e.sid] || 'gezicht'; if (s.tun && REIS[m]) m = 'knip'; if (s.rijdt) Veld.uitstap(); Hemelkijk.uit(s); const q = s.schrik = {j, n: 0, m, kijk: s.yaw, wrijf: 0, dk: 0, yv: s.yaw, jx: 0, jy: 0, t: 1}; veeg.aan = 1; veeg.m = 0; veeg.stip.length = 0; veeg.p = null; s.gr_ = q; s.wx = s.wz = 0; if (e.mp?.g) e.mp.g.visible = false; $('vrand').style.opacity = 0; $('veld').classList.add('schrikt'); s.ikO = s.ik.rotation.order; log.push(m);
   try { M[m].begin(s, e, q); } catch (o) { console.warn('greep', m, o?.message); q.m = 'gezicht'; q.duur = 1.2; }
 }
 const log = [];
@@ -202,7 +202,7 @@ function opruimen(s) { const q = s.gr_; if (!q) return; s.gr_ = null; veeg.aan =
 function tik(s, dt, n) {
   dubbel(s, dt, n); const q = s.schrik, e = s.ex; if (e?.lampf < 1) e.lampf = q ? e.lampf : min(1, e.lampf + dt / 45); if (!q) { if (s.gr_) opruimen(s); return; } if (s.af) { s.schrik = null; opruimen(s); return; } if (dt <= 0) return; q.n += dt;
   // wat doe je? stuur je heen en weer, sleep je over het scherm: alles telt als spartelen
-  const d = klem(hoek(s.yaw - q.yv), -.2, .2); q.dk = d - (s.jx || 0) * 2 * dt; q.kijk += q.dk; q.wrijf = min(.12, hypot(s.jx - q.jx, s.jy - q.jy) * .16 + abs(d) * .35 + veeg.m / 1500) * (Eigen.heeft('reserve') ? 1.35 : 1); q.jx = s.jx; q.jy = s.jy; veeg.m = 0; s.op = true; s.vy = 0; let uit; try { uit = M[q.m].tik(s, e, q, dt, n); } catch (o) { console.warn('greep', q.m, o?.message); uit = 'dood'; } veeg.stip.length = 0; q.yv = s.yaw; if (!uit && q.n > LANG) uit = 'los'; if (!uit) return;
+  const d = klem(hoek(s.yaw - q.yv), -.2, .2); q.dk = d - (s.jx || 0) * 2 * dt; q.kijk += q.dk; q.wrijf = min(.12, hypot(s.jx - q.jx, s.jy - q.jy) * .16 + abs(d) * .35 + veeg.m / 1500); q.wrijf = 0; q.jx = s.jx; q.jy = s.jy; veeg.m = 0; s.op = true; s.vy = 0; let uit; try { uit = M[q.m].tik(s, e, q, dt, n); } catch (o) { console.warn('greep', q.m, o?.message); uit = 'dood'; } veeg.stip.length = 0; q.yv = s.yaw; if (!uit && q.n < KORT) return; uit = 'dood';
   const j = q.j, m = q.m, elders = q.elders; q.uitslag = uit; s.schrik = null; opruimen(s); (e.grepen ??= []).push([m, uit, +q.n.toFixed(1)]); if (uit === 'dood' && !Expeditie.gepakt(s, e)) return; // dood: de landing is voorbij. Anders ruk je je los waar je staat
   if (elders || m === 'slinger' && !s.tun) Jagers.weg(s, e, null, RUST[m]); gaat(s, e, RUST[m] || 18); for (const o of e.J) { o.y = null; o.g.zet(s, o); } s.pit = max(s.pit, .12); if (!s.op) return; s.y = s.cy = s.H(s.x, s.z);
 }

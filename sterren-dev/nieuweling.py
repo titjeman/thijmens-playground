@@ -8,7 +8,8 @@ if len(sys.argv)>2 and __import__("os").path.isdir(sys.argv[2]):del sys.argv[2] 
 D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren');WL=(sys.argv[2] if len(sys.argv)>2 else 'p:Moon,p:Mars,m:Europa,m:Titan').split(',');VL=int(sys.argv[3]) if len(sys.argv)>3 else 2
 arg=lambda k,d:next((a[len(k)+1:] for a in sys.argv if a.startswith(k+'=')),d);N=int(arg('n','1'));SRT=arg('soort','');WIE=arg('wie','');JS=arg('json','')
 VAARDIG='vaardig' in sys.argv # kent het patroon en de zwakte van elke jager, en gaat op tijd terug
-KIJKT='kijkt' in sys.argv or VAARDIG # met 'kijkt' gaat hij terug naar de lander als zijn pak waarschuwt voor kou of hitte
+SCHRIKT='schrikt' in sys.argv # kent geen enkele regel, maar rent weg (naar de lander als die dichtbij is) zodra hij hem achter zich ziet of hoort
+KIJKT='kijkt' in sys.argv or SCHRIKT or VAARDIG # met 'kijkt' gaat hij terug naar de lander als zijn pak waarschuwt voor kou of hitte
 K='/tmp/nieuweling%d'%__import__('os').getpid();shutil.rmtree(K,ignore_errors=True);shutil.copytree(D,K);f=K+'/veld.js';t=open(f).read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
 open(f,'w').write(t.replace('ren.render(s.S,s.cam)','0').replace(a,'window.__stap=n=>lus(n);function lus(n){if(!v)return;'))
 srv=subprocess.Popen(['python3','-m','http.server',str(8100+__import__('os').getpid()%80),'-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
@@ -23,6 +24,7 @@ if(t-sc>14&&s.scan<=0&&!(VAARDIG&&e?.soort?.zin==='radio')){sc=t;document.getEle
 let q=s.o2<.25||KIJKT&&(s.ov.ti<12||s.ov.ti>30)||VAARDIG&&(t>200||s.o2<.45||s.ov.lek||s.ov.dosis>.6||e?.pak)||s.kg>s.max*.95?{x:0,z:3.5,L:1}:s.dk.filter(q=>q.m&&!q.weg&&q.s==='stof').map(q=>({x:q.x,z:q.z,d:Math.hypot(q.x-s.x,q.z-s.z)})).sort((a,b)=>a.d-b.d)[0]||{x:0,z:3.5,L:1};
 const d=Math.hypot(q.x-s.x,q.z-s.z);if(t-vast>1){vast=t;b=Math.hypot(s.x-lx,s.z-lz)<.4?(Math.random()<.5?-1:1)*1.2:0;lx=s.x;lz=s.z}
 s.houd=true;s.yaw=Math.atan2(q.x-s.x,q.z-s.z)+b;s.jx=0;s.jy=1;
+if(SCHRIKT&&j&&!s.schrik&&j.st==='jaagt'&&Math.hypot(j.x-s.x,j.z-s.z)<26){const L=Math.hypot(s.x,s.z),w=Math.atan2(s.x-j.x,s.z-j.z);s.yaw=(L<45||L>s.rand-20?Math.atan2(-s.x,-s.z):w)+b;s.jy=1;st(4);continue}
 if(VAARDIG&&j&&!s.schrik){const z=e.soort.zin,D=Math.hypot(j.x-s.x,j.z-s.z),mp=e.mp,op=mp&&(mp.f===1&&mp.t<.7||mp.f===2),jg=e.J.some(j=>j.st==='jaagt'),L=Math.hypot(s.x,s.z);if(z==='lamp'&&e.lampAan)e.lampAan=false;s.jy=z==='trilling'&&D<40?.5:.8;
  if(op&&!jg){s.jy=z==='lamp'?.5:0;if(z==='kijk')s.yaw=Math.atan2(j.x-s.x,j.z-s.z)}
  if(jg&&L>8){const weg=Math.atan2(s.x-j.x,s.z-j.z),rots=s.blok.filter(q=>q[2]>1.2).map(q=>[q,Math.hypot(q[0]-s.x,q[1]-s.z)]).sort((p,q)=>p[1]-q[1])[0];if(L<26&&D>9){s.yaw=Math.atan2(-s.x,-s.z);s.jy=1}
@@ -43,7 +45,7 @@ try:
     if WIE: g.evaluate("w=>{Bewoner.dwing={wie:w,dreig:null}}",WIE)
     g.evaluate("([w,k])=>{const A=__sterren.App,o=A.obj[w];window.Tocht_?.kies?.(k);try{Tocht.kies(k)}catch{}A.veld(w[0]==='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort==='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{zaad:Math.random()*1e9|0})}",[w,k]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden",timeout=120000)
     g.evaluate(open(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/red.js').read()+';0')
-    r=g.evaluate(BOT.replace('SNEL','true' if 'snel' in sys.argv else 'false').replace('VAARDIG','true' if VAARDIG else 'false').replace('KIJKT','true' if KIJKT else 'false'),[600]);r.pop('meld',0);R.append(r);print(w,json.dumps(r,ensure_ascii=False),flush=True);c.close()
+    r=g.evaluate(BOT.replace('SNEL','true' if 'snel' in sys.argv else 'false').replace('VAARDIG','true' if VAARDIG else 'false').replace('SCHRIKT','true' if SCHRIKT else 'false').replace('KIJKT','true' if KIJKT else 'false'),[600]);r.pop('meld',0);R.append(r);print(w,json.dumps(r,ensure_ascii=False),flush=True);c.close()
    gr=[r['greep'] for r in R if r['greep'] is not None];UIT[w]={'tochten':len(R),'overleefd':sum(r['thuis'] for r in R),'duur_gemiddeld':round(sum(r['t'] for r in R)/len(R)),'kortste_dood':min([r['t'] for r in R if r['dood']],default=None),'ontkomen':sum(r['ontkomen'] for r in R),'gegrepen':sum(len(r['grepen']) or r['gepakt'] for r in R),'dodelijk':sum(r['gepakt'] for r in R),'jachten':sum(1 for r in R if r['jachten']),'kortste_jacht_tot_greep':min(gr,default=None),'gezien_voor_de_jacht':sum(r['gezien'] is not None for r in R),'redenen':[r['reden'] for r in R if r['dood']]}
    print('SOM',w,json.dumps(UIT[w],ensure_ascii=False),flush=True)
    if JS: json.dump(UIT,open(JS,'w'),ensure_ascii=False,indent=1)
