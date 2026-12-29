@@ -19,7 +19,7 @@ try:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=VLAG)
   def land(k,w=844,h=390):
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(200000);g.on('pageerror',lambda e:ok('geen fout',False,str(e)[:300]));g.add_init_script(HAAK);g.goto('http://localhost:8287/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'&&typeof Tocht!=='undefined'")
-   g.evaluate("Smid.s.welkom=1;Smid.s.vl=6;Smid.s.leer=5;Smid.s.tikh=1;document.getElementById('zonder').click()");g.evaluate("([w])=>{const A=__sterren.App,o=A.obj[w];Tocht.kies('expeditie');A.veld(w[1]!==':'?Smid.plek({bron:w,n:w}):Smid.plek(w[0]==='s'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{zaad:7})}",[k]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");g.wait_for_timeout(800);g.evaluate("__H.rust()");g.wait_for_timeout(1500);return c,g
+   g.evaluate("Smid.s.welkom=1;Smid.s.vl=6;Smid.s.leer=5;Smid.s.tikh=1;document.getElementById('zonder').click()");g.evaluate("([w])=>{const A=__sterren.App,o=A.obj[w];Tocht.kies('expeditie');A.veld(w[1]!==':'?Smid.plek({bron:w,n:w}):Smid.plek(w[0]==='s'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{zaad:7})}",[k]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");g.wait_for_timeout(800);g.evaluate("__H.rust()");g.wait_for_timeout(1500);g.evaluate("async n=>{for(let i=0;i<n;i++)await new Promise(r=>requestAnimationFrame(r))}",25 if ZACHT else 2);return c,g
   def foto(g,n):
    j=g.screenshot(type='jpeg',quality=60);open(f"{U}/{n}.jpg",'wb').write(j);return g.evaluate(LICHT,base64.b64encode(j).decode())
   for k in WL:
@@ -33,14 +33,18 @@ try:
    ok(n+': evenveel lampen',l0==l1,f'{l0} {l1} programma {p0} {p1} '+str(g.evaluate('n=>(__H.l||[]).slice(n)',p0)))
    if not ZACHT:ok(n+': geen hapering terwijl de tijd vanzelf verschuift',gat<100,f'{gat:.0f} ms')
    ok(n+": 's nachts donkerder, maar nog te zien",li1<li0*.85 and li1>9,f'{li0:.0f} naar {li1:.0f}');c.close()
-  # aantikken op drie maten
+  # aantikken op drie maten. Zonder grafische kaart duurt een beeld een seconde of meer: wacht op beelden, niet op de klok
+  def rustig(g):g.wait_for_timeout(900);g.evaluate("async()=>{for(let i=0;i<8;i++)await new Promise(r=>requestAnimationFrame(r))}")
+  def wacht(g,f):
+   try:g.wait_for_function(f,timeout=9000)
+   except Exception:pass
   for w,h in((390,844),(844,390),(667,375)):
    c,g=land('m:Io',w,h);T="""w=>{const s=Veld.v,c=s.cam;const o=s.zicht[0].v,P=w==='zon'?s.dn.zv:w==='planeet'?o:null;if(P){s.yaw=Math.atan2(P.x,P.z);s.pit=-.12}else if(w==='lander'){s.x=0;s.z=-14;s.yaw=0}else{const q=s.blok.filter(q=>q[2]>1.2&&q[2]<3&&Math.hypot(q[0],q[1])>12&&Math.hypot(q[0],q[1])<60&&!s.dk.some(d=>!d.weg&&Math.hypot(d.x-q[0],d.z-q[1])<9))[0];s.x=q[0];s.z=q[1]-q[2]-6;s.yaw=0}s.draai=s.yaw}"""
    PT="""w=>{const s=Veld.v;if(w==='zon')return __H.op(s.dn.zv);if(w==='planeet')return __H.op(s.zicht[0].v);const V=s.zd.constructor,q=w==='lander'?[0,0,3]:s.blok.filter(q=>q[2]>1.2&&q[2]<3&&Math.hypot(q[0],q[1])>12&&Math.hypot(q[0],q[1])<60&&!s.dk.some(d=>!d.weg&&Math.hypot(d.x-q[0],d.z-q[1])<9))[0],p=new V(q[0],s.H(q[0],q[1])+(w==='lander'?2.6:q[2]*.6),q[1]).project(s.cam);return[(p.x*.5+.5)*Scherm.W(),(-p.y*.5+.5)*Scherm.H()]}"""
    for wat,wil in(('zon','Echt'),('planeet','Berekend'),('lander','Verzonnen'),('rots','Verzonnen')):
-    g.evaluate("__H.rust()");g.evaluate(T,wat);g.wait_for_timeout(900);x,y=g.evaluate(PT,wat);x,y=(w-y,x) if h>w else (x,y);g.touchscreen.tap(max(5,min(w-5,x)),max(5,min(h-5,y)));g.wait_for_timeout(250);t=g.evaluate("document.getElementById('vtik')?.hidden===false?vtik.innerText:''");ok(f'{w}: tik op {wat}',wil in t,repr(t));ok(f'{w}: kaartje {wat} ligt nergens overheen',g.evaluate(RAAK)==[],str(g.evaluate(RAAK)));g.screenshot(path=f'{U}/tik-{w}-{wat}.jpg',type='jpeg',quality=60)
+    g.evaluate("__H.rust()");g.evaluate(T,wat);rustig(g);x,y=g.evaluate(PT,wat);x,y=(w-y,x) if h>w else (x,y);g.touchscreen.tap(max(5,min(w-5,x)),max(5,min(h-5,y)));wacht(g,"()=>document.getElementById('vtik')?.hidden===false");t=g.evaluate("document.getElementById('vtik')?.hidden===false?vtik.innerText:''");ok(f'{w}: tik op {wat}',wil in t,repr(t));ok(f'{w}: kaartje {wat} ligt nergens overheen',g.evaluate(RAAK)==[],str(g.evaluate(RAAK)));g.screenshot(path=f'{U}/tik-{w}-{wat}.jpg',type='jpeg',quality=60)
    # onder het kaartje door blijft alles werken
-   r=g.evaluate("(()=>{const e=vtik.getBoundingClientRect(),q=document.elementFromPoint(e.left+e.width/2,e.top+e.height/2);return q?.id})()");ok(f'{w}: het kaartje vangt geen vinger',r=='vcv' or r=='vhud',str(r));ok(f'{w}: het spel loopt door',g.evaluate("(async()=>{const a=Veld.v.duurt;await new Promise(r=>setTimeout(r,400));return Veld.v.duurt>a})()"))
+   r=g.evaluate("(()=>{const e=vtik.getBoundingClientRect(),q=document.elementFromPoint(e.left+e.width/2,e.top+e.height/2);return q?.id})()");ok(f'{w}: het kaartje vangt geen vinger',r=='vcv' or r=='vhud',str(r));ok(f'{w}: het spel loopt door',g.evaluate("(async()=>{const a=Veld.v.duurt;for(let i=0;i<40&&!(Veld.v.duurt>a);i++)await new Promise(r=>setTimeout(r,200));return Veld.v.duurt>a})()"))
    # B7: over dieren en jagers nooit meer dan een naam
    ok(f'{w}: niets over jagers',g.evaluate("(()=>{const l=Object.entries(BT.N).filter(([k])=>/^(tik_|dn|ep)/.test(k)).map(([,v])=>v.join(' ')).join(' ');return !/jager|jaag|gevaar|hunter|danger|prooi/i.test(l)})()"));c.close()
   b.close()

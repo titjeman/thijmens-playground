@@ -12,7 +12,7 @@ srv=subprocess.Popen(['python3','-m','http.server',str(PORT),'-d',K],stderr=subp
 def eis(ok,wat):
     print('ok  ' if ok else 'FOUT',wat,flush=True)
     if not ok:F.append(wat)
-ZET=r"""([wie,rust])=>{const s=Veld.v,e=s.ex;Instel.S.rust=rust;if(window.__wie!==wie||window.__e!==e){window.__wie=wie;window.__e=e;for(const j of e.J||[])s.S.remove(j.g);s.p.bew=s.bew={wie,ind:{f:1,kl:0,km:'',aard:'rustig'}};Jagers.begin(s,e,Veld.T)}e.jager=1;e.fz=3;e.kr3=e.k;for(const j of e.J)j.diep=0;s.ov.weer=1e9;e.storm=null;e.lampAan=true;e.lampf=1;e.pak=0;Object.assign(s.ov,{cond:1,ti:21,e:1,dosis:0,heel:1,lek:0});s.o2=1;s.af=false;s.weg_=0;s.dubbel=null;
+ZET=r"""([wie,rust])=>{const s=Veld.v,e=s.ex;Instel.S.rust=rust;if(window.__wie!==wie||window.__e!==e){window.__wie=wie;window.__e=e;for(const j of e.J||[])s.S.remove(j.g);s.p.bew=s.bew={wie,ind:{f:1,kl:0,km:'',aard:'rustig'}};Jagers.begin(s,e,Veld.T)}e.N=null;/* geen wissel naar het nachtdier halverwege */e.jager=1;e.fz=3;e.kr3=e.k;for(const j of e.J)j.diep=0;s.ov.weer=1e9;e.storm=null;e.lampAan=true;e.lampf=1;e.pak=0;Object.assign(s.ov,{cond:1,ti:21,e:1,dosis:0,heel:1,lek:0});s.o2=1;s.af=false;s.weg_=0;s.dubbel=null;
  const st=n=>{window.__n=(window.__n||s.t)+n;__stap(window.__n)};window.__st=st;
  // een open plek, met de lander in het zicht
  let p=null;for(let i=0;i<400&&!p;i++){const a=i*2.4,r=30+i%14,x=Math.sin(a)*r,z=Math.cos(a)*r;if(!s.blok.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+5)&&Math.abs(s.H(x+2,z)-s.H(x-2,z))<1.2)p=[x,z]}
