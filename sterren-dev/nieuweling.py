@@ -4,6 +4,7 @@
 # vluchten vooraf: 0 = allereerste landing (zonder jager), 2 = met jager. Meet hoe lang hij leeft en hoeveel seconden tussen jacht en greep zitten.
 import subprocess,time,sys,shutil,json,re
 from playwright.sync_api import sync_playwright
+if len(sys.argv)>2 and __import__("os").path.isdir(sys.argv[2]):del sys.argv[2]  # win.py geeft een uitmap mee
 D=sys.argv[1] if len(sys.argv)>1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','sterren');WL=(sys.argv[2] if len(sys.argv)>2 else 'p:Moon,p:Mars,m:Europa,m:Titan').split(',');VL=int(sys.argv[3]) if len(sys.argv)>3 else 2
 arg=lambda k,d:next((a[len(k)+1:] for a in sys.argv if a.startswith(k+'=')),d);N=int(arg('n','1'));SRT=arg('soort','');WIE=arg('wie','');JS=arg('json','')
 VAARDIG='vaardig' in sys.argv # kent het patroon en de zwakte van elke jager, en gaat op tijd terug

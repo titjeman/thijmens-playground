@@ -1,7 +1,7 @@
 // Gevaar in een rijke wereld: hoogstens één per landing, met vier standen. Het motorblok staat hier; elke wereld geeft op wat hij hoort of ziet, hoe hij beweegt, waar hij niet kan komen en hoe hij eruitziet.
 //   ver: zwerft buiten beeld rond   dichtbij: heeft iets gehoord en komt op die plek af, niet op jou   jacht: weet waar je bent   kwijt: zoekt nog even en trekt weg
 // Eerlijk: de eerste 40 tellen is er niets, en hij begint nooit dichter dan 45 meter. Wegkomen kan altijd op twee manieren: stil zijn, of naar een plek waar hij niet kan komen (veilig).
-// Het spel zegt niets over hem (B7). Gepakt worden loopt via Expeditie.gepakt: het bestaande einde, met de bestaande tweede kans.
+// Het spel zegt niets over hem (B7). Gepakt worden loopt via Expeditie.gepakt: het bestaande einde.
 // Een wereld doet pas mee als er 'aan: 1' bij staat. Dat mag pas als zijn gevaar af en getest is, en dan gaat dezelfde wereld in jagersoort.js van lief naar spannend. Sinds 28 december 2026 staat 'diep' aan: de luisteraar, onderaan dit bestand.
 const RijkGevaar = (() => {
 const {sin, cos, PI, min, max, hypot, atan2, abs, exp, random} = Math, L = {}, dwing = {}; // dwing[wereld] = naam van een gevaar: alleen voor tests
@@ -34,7 +34,7 @@ function tik(s, b, R, dt, n) {
   if (G.st === 'ver') { if (hoort) { G.zeker = 0; st(s, G, 'dichtbij'); } else if (!G.doel || G.t > G.tot) { G.doel = plek(s, G, NIEUW.ver, NIEUW.tot); G.t = 0; G.tot = 8 + 6 * random(); } if (G.doel && G.st === 'ver') loop(s, G, ...G.doel, W.v.ver, dt); }
   else if (G.st === 'dichtbij') { // hij loopt naar het geluid, niet naar jou: wie stilstaat of rustig opzij gaat, wordt niet gevonden
     G.zeker = hoort ? G.zeker + dt * (H > d * 2 ? 2 : 1) : max(0, G.zeker - dt * .5); const er = loop(s, G, G.hx, G.hz, d < 3 ? 0 : W.v.dichtbij * (hoort ? 1.7 : 1), dt, 2.4); if (veilig) st(s, G, 'kwijt'); else if (d < 30 && G.zeker > W.zeker) st(s, G, 'jacht'); else if (er && G.stil > 6 || G.stil > 22) st(s, G, 'kwijt'); }
-  else if (G.st === 'jacht') { if (G.t < 1.2) { G.v = naar(G.v, 0, dt, .15); G.h += hoek(atan2(G.hx - G.x, G.hz - G.z) - G.h) * min(1, dt * 5); } // eerst richt hij zich op: dat is het teken
+  else if (G.st === 'jacht') { if (G.t < 1.7) { G.v = naar(G.v, 0, dt, .15); G.h += hoek(atan2(G.hx - G.x, G.hz - G.z) - G.h) * min(1, dt * 5); } // eerst richt hij zich op: dat is het teken
     else { const er = loop(s, G, G.hx, G.hz, W.v.jacht, dt, 1); if (veilig || G.stil > 3.5 || er && G.stil > 1.2 || G.t > W.lang) st(s, G, 'kwijt'); else if (d < W.grijp && abs(G.y - s.y) < 2.2) { G.n.gepakt = (G.n.gepakt || 0) + 1; const los = Expeditie.gepakt(s, s.ex); if (!los) return; st(s, G, 'kwijt'); G.doof = 40; } } }
   else if (G.st === 'kwijt') { if (G.t < 4 && !veilig && !(G.doof > 20)) { loop(s, G, G.hx + 5 * sin(G.t * 1.7), G.hz + 5 * cos(G.t * 1.7), d < 3.5 ? 0 : 1.6, dt); if (hoort && H > d * 1.5) { G.zeker = 1; st(s, G, 'dichtbij'); } }
     else { G.weg = G.weg && G.t > 4.1 ? G.weg : plek(s, G, NIEUW.ver, NIEUW.tot); if (!G.weg || loop(s, G, ...G.weg, W.v.kwijt, dt, 2) || G.t > 30) { G.weg = null; if (d > 32) { G.doof = max(G.doof, 8); G.doel = null; st(s, G, 'ver'); } } } }
@@ -111,7 +111,7 @@ RijkGevaar.L.diep = {aan: 1, lijf, weg, telt: s => s.y < -9 && !!s.bl.D,
   mag: (s, x, z) => mag(x, z), pogingen: 160, y: (s, x, z, G, dt) => { const y = window.DIEP.VL(x, z); return G.y && abs(G.y - y) < 3 ? naar(G.y, y, dt, .12) : y; },
   hoort: (s, G, dt) => { let r = RijkGevaar.geluid(s, G, dt); if (ruis(s, s.x, s.z)) r *= .35; if (s.bl.D.kr > .5) r *= .5; return s.bl.touw ? 0 : r; },
   veilig: s => !!s.bl.drijf || !!s.bl.touw || s.bl.D.kr > .5 || hypot(s.x - window.DIEP.S0.x, s.z - window.DIEP.S0.z) < LICHT - 1.5,
-  v: {ver: 2.1, dichtbij: 2.9, jacht: 7.9, kwijt: 3.4}, grijp: 1.9, zeker: 2.3,
+  v: {ver: 2.1, dichtbij: 2.9, jacht: 7.5, kwijt: 3.4}, grijp: 1.9, zeker: 2.8,
   klank(s, G, k) { if (k === 'ver') G.kt = 1.5; if (k === 'dichtbij') klink(s, 'teug', G.x, G.z, 1.1, 3); if (k === 'jacht') klink(s, 'komt', G.x, G.z, 1.3, 2); if (k === 'kwijt') klink(s, 'zucht', G.x, G.z, .9, 3); },
   altijd: steenTik,
   zet(s, G, dt, n) { const g = G.g, t = n / 1000, D = window.DIEP, sp = min(1, G.v / 1.2), jg = G.st === 'jacht' && G.t > 1.1, spits = G.st === 'dichtbij' || G.st === 'jacht' && !jg;

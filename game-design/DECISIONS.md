@@ -85,3 +85,6 @@ Thijmen: hoogstens vijf lieve bestemmingen, de rest spannend tot horror. Lief: M
 
 ## 28 december 2026: één wereld (antwoorden van Thijmen, vervangt "Ontdek en Speel zijn gescheiden werelden")
 De landing vanuit de basis is één wereld waarin echt en verzonnen samenkomen. Scannen en opzoeken geeft een informatief wereldje zonder jagers en grondstoffen. Wat echt of verzonnen is, staat erbij als je iets aantikt. Echte plekken, omstandigheden en onderzoek tellen mee. Dag en nacht verschillen per wereld, zonder keuze voor de speler. Uitwerking: `CEO_EENWERELD.md`.
+
+## 29 december 2026: één leven per landing (Thijmen, vervangt de tweede kans uit B24)
+Een dodelijke greep is meteen het einde van de landing. Er zijn geen extra levens meer, ook niet via het lab. Op tijd spartelen helpt nog wel. In ruil zijn jagers iets milder: gevaar 10% lager, en 5 tellen (zware wereld 3,3) voordat hij kan grijpen in plaats van 4 (2,4). Het schubpantser uit het lab laat je nu een derde sneller spartelen.

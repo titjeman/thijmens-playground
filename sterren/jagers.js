@@ -129,7 +129,7 @@ const LIJF = {
 
 // ---------------------------------------------------------------- begin: hij loopt al rond als je landt
 function begin(s, e, T_) {
-  T = T_; if (!van(s.p)) return; const q = Bewoner.soort(T, van(s.p), s.bew); e.mee = Soorten.nu(s.p); e.gv = e.mee.gv; e.soort = q; e.sid = id(s.p); e.J = []; groep(s, e, q); e.j = e.J[0]; nest(s, e, q); if (e.sid === 'zwavelgloeier') berg(s, e, e.J[0]); Verloop.kies(s, e); nachtKlaar(s, e); for (const j of e.J) j.g.visible = false; /* pas in beeld na zijn eerste tik: tot dan staat zijn lijf op 0,0, dus op de lander, en dat zie je achter de landingskaart */
+  T = T_; if (!van(s.p)) return; const q = Bewoner.soort(T, van(s.p), s.bew); e.mee = Soorten.nu(s.p); e.gv = e.mee.gv * MILD; e.soort = q; e.sid = id(s.p); e.J = []; groep(s, e, q); e.j = e.J[0]; nest(s, e, q); if (e.sid === 'zwavelgloeier') berg(s, e, e.J[0]); Verloop.kies(s, e); nachtKlaar(s, e); for (const j of e.J) j.g.visible = false; /* pas in beeld na zijn eerste tik: tot dan staat zijn lijf op 0,0, dus op de lander, en dat zie je achter de landingskaart */
 }
 function groep(s, e, q) { for (let i = 0; i < (q.aantal || 1); i++) { const a = random() * 6.28, r = min(s.rand - 14, 88 + e.z * 14), g = Jagermodel.maak(T, q, LIJF, e.sid), j = {g, i, x: cos(a) * r, z: sin(a) * r, h: random() * 6, v: 0, st: 'ver', tx: 0, tz: 0, al: 0, t: 0, d: 99, lucht: 0, cd: 0}; if (e.J[0]) { j.x = e.J[0].x + 5 * i; j.z = e.J[0].z + 4; } patrouille(s, e, j); lampLos(s, e, j); s.S.add(g); g.zet(s, j); if (s.bew && !i) s.bew.lamp = Bewoner.versier(T, s, g, q, s.bew)?.lamp; e.J.push(j); } }
 // ---- 's nachts loopt er een andere soort (dagnacht.js): wie er overdag was, gaat slapen, en een bewoner die overdag sliep wordt wakker. Per wereld altijd dezelfde, dus je kunt hem leren kennen.
@@ -276,7 +276,7 @@ function snijdt(s, e, j, q, dt, d, sn) { if (j.sn) return snij2(s, e, j, q, dt);
 // eerst stof en een stap op de plek waar hij opduikt. Sla je af, dan komt hij daar niet
 function snij2(s, e, j, q, dt) { const o = j.sn, {x, z} = o; o.t -= dt; if (j.st !== 'jaagt') { j.sn = null; return; } if (o.t < 1.4 - o.n * .5) { o.n++; Schaal.stof(s, x, z, 1 + o.n * .4); klonk(s, o, Roep.klink(s, 'stap', '', o, {v: .7 + .15 * o.n, pauze: 0})); } if (o.t > 0) return; j.sn = null; const d = hypot(x - s.x, z - s.z); if (abs(hoek(atan2(s.wx || 0, s.wz || 0) - o.a)) > .6 || hypot(s.wx || 0, s.wz || 0) < 2.5 || d < 7 || d > 30) return; j.x = x; j.z = z; j.h = atan2(s.x - x, s.z - z); j.y = null; j.v = 4; if (q.sc > 2) { j.diep = .35; j.staat = 1; } j.g.zet(s, j); }
 const drift = (e, j) => min([1.7, 1.7, 1.6][e.z] + max(0, e.gv - 1) * 1.6, max(0, e.k - (j.j0 ?? e.k) - wacht_(e)) * .2);
-const WACHT = [4, 2.4], wacht_ = e => WACHT[e.ster >= 4 ? 1 : 0], rest = (e, j) => j.st === 'jaagt' ? max(0, (j.j0 ?? -99) + wacht_(e) - e.k) : 0;
+const MILD = .9, WACHT = [5, 3.3], wacht_ = e => WACHT[e.ster >= 4 ? 1 : 0], rest = (e, j) => j.st === 'jaagt' ? max(0, (j.j0 ?? -99) + wacht_(e) - e.k) : 0;
 function meldt(s, e, j, eerder = 0) { if (e.k - (j.jw ?? -99) < 1.2) return; j.j0 = e.k - eerder; if (j.i) return; if (Aanloop.WIE[e.sid]?.[0] === 'flikker') { s.flik = max(s.flik || 0, 1.2); hapert(1.4); } if (d_(s, j) < 45) { e.glf = {x: j.x, z: j.z, t: 0}; } s.beef = max(s.beef || 0, .12); }
 const d_ = (s, j) => hypot(j.x - s.x, j.z - s.z);
 // waar hij in beweging komt, gaat er een ring door het stof

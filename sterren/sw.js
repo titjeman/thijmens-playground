@@ -5,7 +5,7 @@
 //  - index.html komt eerst van het netwerk. Daar staan de versienummers in, dus een nieuwe versie is er bij de eerstvolgende start.
 //  - Elke versie heeft een eigen vak. Een bestand met ?v=70 komt alleen uit vak 70, nooit uit een ander: oud en nieuw raken niet gemengd.
 //  - Een nieuwe service worker neemt het pas over als alles binnen is en index.html hetzelfde nummer heeft.
-const K='sterren-72',
+const K='sterren-73',
 // nodig zonder bereik, maar niet als tag in index.html
 B=['plan/opening.webp','plan/dieren.webp','three.module.min.js','letter/is400.woff2','letter/is500.woff2','letter/is600.woff2','letter/ss600.woff2','letter/ss800.woff2'],
 // plaatjes: worden aangevuld als er even niet gespeeld wordt (app.js vraagt erom)

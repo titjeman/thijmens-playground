@@ -38,8 +38,8 @@ try:
   # de vier uitwegen, vanuit een jacht op 20 meter: daglicht, een steen
   land(20);r=g.evaluate("""()=>{const s=Veld.v,b=s.bl,G=b.gevaar,D=window.DIEP;s.x=-5;s.z=46;s.y=s.cy=D.VL(-5,46);s.op=true;let N=s.t+20;const st=(k)=>{for(let i=0;i<k;i++){vkaart.hidden=true;__stap(N+=40)}};st(5);const zet=(x,z)=>{G.x=x;G.z=z;G.ps=null;G.st='jacht';G.t=2;G.hx=s.x;G.hz=s.z;G.stil=0;G.doof=0;G.g.visible=true};const uit={};zet(-40,50);st(40);uit.daglicht=G.st;
    s.x=-52;s.z=46;s.y=s.cy=D.VL(-52,46);st(3);zet(-70,40);G.st='dichtbij';const S=G.g.stenen.st;uit.stenen=S.length;const p=S.slice().sort((a,b)=>Math.hypot(a[0]+70,a[2]-40)-Math.hypot(b[0]+70,b[2]-40))[0];uit.ver=Math.hypot(p[0]+70,p[2]-40)|0;s.x=p[0];s.z=p[2];s.y=s.cy=p[1];s.jx=s.jy=0;st(4);uit.knop=b.kt;const y0=s.yaw;Rijk.druk(s,b);let lok=0;for(let i=0;i<60;i++){st(1);if(G.lok)lok=1}uit.lok=lok;return uit}""");ok('daglicht: hij laat je gaan',r['daglicht']=='kwijt',r);ok('een steen gooien kan en leidt hem af',r['stenen']>7 and r['knop']=='steen' and (r['lok']==1),r);weg()
-  # gepakt worden: het bestaande einde. Eerst een tweede kans, daarna wakker op je basis
-  land(20);r=g.evaluate("""()=>{const s=Veld.v,G=s.bl.gevaar;const los=Expeditie.gepakt(s,s.ex),na=!s.af;s.ex.pak=9;const los2=Expeditie.gepakt(s,s.ex);return[los,na,los2,!!s.af]}""");ok('gepakt: eerst los, dan naar de basis',r==[True,True,False,True],r);g.wait_for_timeout(2500)
+  # gepakt worden: het bestaande einde. Eén leven per landing: meteen wakker op je basis
+  land(20);r=g.evaluate("""()=>{const s=Veld.v,G=s.bl.gevaar;const los=Expeditie.gepakt(s,s.ex);return[los,!!s.af]}""");ok('gepakt: één leven, meteen naar de basis',r==[False,True],r);g.wait_for_timeout(2500)
   ok('geen fouten in de bladzijde',not E,E[:2]);b.close()
 finally:srv.kill();shutil.rmtree(K,ignore_errors=True)
 print('KLAAR' if not F else f'{len(F)} MIS');sys.exit(bool(F))

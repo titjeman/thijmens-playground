@@ -29,8 +29,8 @@ try:
    for i in range(N):land(9+i);R.append(g.evaluate(BOT,[hoe,240]));weg()
    goed=sum(not r['gepakt'] for r in R);print(f"   {hoe}: {goed} van {N} overleven 4 minuten; dichtst {[r['dichtst'] for r in R]}; jachten {[r['n'].get('jacht',0) for r in R]}; duur {[r['duur'] for r in R]}");print('     ',json.dumps(R[0]['log']))
    ok(f'{hoe}: overleving klopt',eis(goed),goed);ok(f'{hoe}: niets binnen 30 meter in de eerste 40 tellen',min(r['vroeg'] for r in R)>30,min(r['vroeg'] for r in R))
-  # gepakt worden: het bestaande einde. Eerst een tweede kans, daarna wakker op je basis
-  land(20);r=g.evaluate("""()=>{const s=Veld.v,G=s.bl.gevaar;const los=Expeditie.gepakt(s,s.ex),na=!s.af;s.ex.pak=9;const los2=Expeditie.gepakt(s,s.ex);return[los,na,los2,!!s.af]}""");ok('gepakt: eerst los, dan naar de basis',r==[True,True,False,True],r);g.wait_for_timeout(2500)
+  # gepakt worden: het bestaande einde. Eén leven per landing: meteen wakker op je basis
+  land(20);r=g.evaluate("""()=>{const s=Veld.v,G=s.bl.gevaar;const los=Expeditie.gepakt(s,s.ex);return[los,!!s.af]}""");ok('gepakt: één leven, meteen naar de basis',r==[False,True],r);g.wait_for_timeout(2500)
   ok('geen fouten in de bladzijde',not E,E[:2]);b.close()
 finally:srv.kill();shutil.rmtree(K,ignore_errors=True)
 print('KLAAR' if not F else f'{len(F)} MIS');sys.exit(bool(F))

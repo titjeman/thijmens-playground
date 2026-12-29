@@ -31,7 +31,8 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader'])
   if DEEL in('regels','alles'):
-   g=pagina(b);land(g,'p:Mars');W=g.evaluate("Grepen.WIE");lijst=g.evaluate("Object.keys(Jagers.LIJST)");eis(set(W)==set(lijst),f'alle {len(lijst)} jagers hebben een manier');n=len(set(W.values()));eis(n>=7,f'{n} verschillende manieren');k=sum(v=='gezicht' for v in W.values());eis(k<=4,f'de grote greep in je gezicht is voor {k} jagers');J=g.evaluate("Jacht.WIE");eis(set(J)==set(lijst) and len(set(J.values()))>=5,f'{len(set(J.values()))} spelregels voor de jacht');fl=g.evaluate("Object.entries(Aanloop.WIE).filter(([k,v])=>v.includes('flikker')).map(q=>q[0])");eis(len(fl)<=1,f'flikkerlicht alleen bij {fl}')
+   g=pagina(b);g.evaluate("Expeditie.gepakt=(s,e)=>{e.pak=1;return true};0")  # hier alleen de greep zelf, zodat de landing doorloopt
+   land(g,'p:Mars');W=g.evaluate("Grepen.WIE");lijst=g.evaluate("Object.keys(Jagers.LIJST)");eis(set(W)==set(lijst),f'alle {len(lijst)} jagers hebben een manier');n=len(set(W.values()));eis(n>=7,f'{n} verschillende manieren');k=sum(v=='gezicht' for v in W.values());eis(k<=4,f'de grote greep in je gezicht is voor {k} jagers');J=g.evaluate("Jacht.WIE");eis(set(J)==set(lijst) and len(set(J.values()))>=5,f'{len(set(J.values()))} spelregels voor de jacht');fl=g.evaluate("Object.entries(Aanloop.WIE).filter(([k,v])=>v.includes('flikker')).map(q=>q[0])");eis(len(fl)<=1,f'flikkerlicht alleen bij {fl}')
    for x,y in(('roedel','trilloper'),('klemspin','sprinkhaak')):eis(W[x]!=W[y] and J[x]!=J[y],f'{x} en {y} (zelfde lijf) grijpen en jagen anders: {W[x]}/{J[x]} en {W[y]}/{J[y]}')
    R={}
    for w in ALLEEN or lijst:
@@ -48,8 +49,8 @@ try:
     if les>4:g.wait_for_timeout(1500);r['loopt']=g.evaluate("async()=>{const s=BasisLoop.s,a=[s.x,s.z];s.jy=1;await new Promise(f=>setTimeout(f,2500));s.jy=0;return Math.hypot(s.x-a[0],s.z-a[1])}");ok=ok and r['loopt']>.5
     eis(ok,f'dood door {naam}: wakker op de basis na {dt:.1f} s {json.dumps(r,ensure_ascii=False)}')
    g=pagina(b);g.evaluate("Smid.s.les2=9;Smid.s.vl=9;__sterren.App.basis()");g.wait_for_function("!!Basis.sc&&laad.hidden")
-   land(g,'p:Mars');g.evaluate(ZET,['roodmantel',0]);r=g.evaluate("()=>{const s=Veld.v,x=s.x,z=s.z;while(s.schrik)__st(1000/30);return{af:s.af,ver:Math.hypot(s.x-x,s.z-z),kg:s.kg,ligt:s.dk.filter(q=>q.gelegd&&!q.weg).length,pak:s.ex.pak}}");eis(not r['af'] and r['ver']<1.5 and r['kg']==0 and r['ligt']>=2 and r['pak']==1,f'eerste dodelijke greep: je rukt je los waar je staat, niet bij de lander {r}')
-   naarbasis(g,'greep',"s.ex.pak=1;s.schrik=null;Grepen.begin(s,s.ex,s.ex.J[0])")
+   # één leven per landing: de eerste dodelijke greep is meteen het einde
+   land(g,'p:Mars');g.evaluate(ZET,['roodmantel',0]);naarbasis(g,'greep',"s.schrik=null;Grepen.begin(s,s.ex,s.ex.J[0])")
    for naam,js in(('lucht',"s.flessen=0;s.ov.v={};s.o2=.0001"),('kou',"s.ov.oorzaak='kou';s.ov.cond=-9"),('hitte',"s.ov.oorzaak='hitte';s.ov.cond=-9"),('straling',"s.ov.oorzaak='straling';s.ov.cond=-9")):land(g,'p:Mars');naarbasis(g,naam,js)
    land(g,'p:Mars');naarbasis(g,'in_de_les',"s.ov.oorzaak='kou';s.ov.cond=-9",2);g.close()
    # de allereerste landing van een nieuwe speler
