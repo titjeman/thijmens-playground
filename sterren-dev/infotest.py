@@ -8,7 +8,7 @@ def ok(n,v,x=''):
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':390,'height':844});fout=[];g.on('pageerror',lambda e:fout.append(str(e)))
-  g.goto(f'http://localhost:{P}/');g.wait_for_timeout(2500);g.evaluate("document.getElementById('zonder')?.click()");g.wait_for_timeout(800)
+  g.goto(f'http://localhost:{P}/');g.wait_for_timeout(2500);g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("document.getElementById('zonder')?.click()");g.wait_for_timeout(800)
   r=g.evaluate("""async()=>{const A=__sterren.App,O=__sterren.obj,out=[];let i=0;for(const k in O){const o=O[k];A.open(o);const T=document.getElementById('tekst'),Dp=document.getElementById('diep');
    out.push({soort:o.soort,naam:o.naam,lj:!!o.lj,type:T.querySelector('.ty')?.textContent||'',kort:T.querySelector('.kort')?.textContent||'',feit:T.querySelector('dl')?.textContent||'',diep:Dp.textContent});if(++i%200===0)await new Promise(r=>setTimeout(r,0))}A.sluit();return{out,n:A.sterren.length}}""")
   L=r['out'];S=[x for x in L if x['soort']=='ster']

@@ -5,7 +5,7 @@
 const Signaal = (() => {
 const $ = i => document.getElementById(i), {sin, cos, PI, min, max, hypot, atan2, abs, floor} = Math, t_ = BT.t;
 // de volgorde van het lied: van dichtbij naar ver, zoals je ze kunt halen
-const LIED = ['Moon', 'Mars', 'Mercury', 'bennu', 'Venus', 'Io', 'Europa', 'Ganymede', 'Callisto', 'ceres', 'psyche', 'enceladus', 'Pluto', 'h21421', 'h27989', 'h91262', 'h65474', 'h24436', 'h32349'], N = LIED.length, KLEUR = 0x8ff5dc;
+const LIED = ['Moon', 'Mars', 'Mercury', 'bennu', 'Venus', 'Europa', 'Ganymede', 'Io', 'Callisto', 'ceres', 'psyche', 'enceladus', 'Pluto', 'h21421', 'h27989', 'h91262', 'h65474', 'h24436', 'h32349'], N = LIED.length, KLEUR = 0x8ff5dc;
 const heeft = k => Nest.heeft(k), aantal = () => LIED.filter(heeft).length, fase = (n = aantal()) => n >= N ? 3 : n >= 9 ? 2 : n >= 3 ? 1 : 0;
 // welke plek op de kaart hoort bij een sleutel
 const plekVan = k => Smid.bekend().find(p => Uitrusting.sleutel(p) === k), naam = k => { const p = plekVan(k); return p ? Weet.naam(p).replace(/^de /, '') : ''; };
@@ -105,6 +105,7 @@ function kring(s) {
 }
 // nacht op de Maan. Het licht dat er dan nog is, komt van de aarde: die schijnt er tientallen keren feller dan de volle maan bij ons. Het is er dan ongeveer 170 graden onder nul (kringTik)
 function maannacht(s, kr) {
+  if (s.dn) s.dn.uit = 1; // hier is het de hele tocht al nacht
   const zd = s.zd; for (const o of s.hemel.children) if (o.position.lengthSq() > 1e4 && o.position.clone().normalize().dot(zd) > .9995) o.visible = false; s.zon.intensity = .62; s.zon.color.set(0x9dbdff); for (const o of s.S.children) if (o.isHemisphereLight) o.intensity *= .45; s.S.environmentIntensity *= .4;
   if (s.ex) { s.ex.jager = false; for (const j of s.ex.J || []) j.g.visible = false; }
   // je basis: de ramen branden

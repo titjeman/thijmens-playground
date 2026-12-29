@@ -41,7 +41,7 @@ BOT=BOT.replace('MAXT',next((a[4:] for a in sys.argv if a.startswith('max=')),'4
 srv=subprocess.Popen(['python3','-m','http.server',str(PORT),'-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
 try:
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':844,'height':390});g.set_default_timeout(580000);g.on('pageerror',lambda e:print('FOUT',str(e)[:200],(e.stack or '')[:500],flush=True));g.goto(f'http://localhost:{PORT}/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()")
+  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':844,'height':390});g.set_default_timeout(580000);g.on('pageerror',lambda e:print('FOUT',str(e)[:200],(e.stack or '')[:500],flush=True));g.goto(f'http://localhost:{PORT}/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'")
   for w in WL:
    for i in range(A):
     g.evaluate("""([w,pk])=>{Smid.s.tk=100;Smid.s.vl=9;Smid.s.kernen=3;Smid.s.heel=1;Smid.s.graf={};for(const k in Smid.STOF)Smid.s.m[k]=99;Smid.s.vk={};const A_=__sterren.App.obj[w];Smid.s.sch={schild:pk,motor:Math.min(3,pk),ruim:2};const A=__sterren.App,o=A.obj[w];window.__vr=Plan;for(const k of['warmte','pil','fles','cel','kit'])Smid.s.vk[k]=1;A.veld(w[0]=='b'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{})}""",[w,PAK]);g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v",timeout=90000)

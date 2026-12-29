@@ -17,7 +17,7 @@ try:
    from PIL import Image
    if g.evaluate("document.body.classList.contains('kantel')"): Image.open(f'{U}/{n}.png').rotate(90,expand=True).save(f'{U}/{n}.png')
   g.add_init_script("if(!localStorage.getItem('sterren.smid'))localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(OUD)))
-  g.goto('http://localhost:8175/');W(1200);sh('00start');g.evaluate("document.getElementById('zonder').click()");W(700);sh('01hemel')
+  g.goto('http://localhost:8175/');W(1200);sh('00start');g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");W(700);sh('01hemel')
   assert g.evaluate("Smid.heb('ijzer')")==30,'oude opslag kwijt'
   g.evaluate("basisknop.click()");W(3500);sh('02pad')
   for t in['pad','silo','taak','schip','sonde','verz']:
@@ -32,7 +32,7 @@ try:
    g.evaluate("""(()=>{const s=Veld.v;for(const q of s.dk)q.zicht=q.zicht||q.s=='stof';const q=s.dk.filter(q=>q.s=='stof'&&!q.hoog).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z))[0],a=Math.atan2(q.x-s.x,q.z-s.z);s.x=q.x-Math.sin(a)*2.8-Math.cos(a)*.9;s.z=q.z-Math.cos(a)*2.8+Math.sin(a)*.9;s.yaw=a;s.draai=a;s.y=s.H(s.x,s.z)})()""");W(1600);sh(n)
    if i==0:
     g.evaluate("vdoe.click()");W(1200);sh('2vondst');g.evaluate("document.querySelector('#vkaart .vk button')?.click()");W(300);g.evaluate("for(const k of['ilmeniet','maanijs','oranjeglas'])Veld.v.tas[k]=2;Veld.v.kg=8;vtas_.click()");W(1500);sh('2rugzak');g.evaluate("document.querySelector('#vzak [data-z=een]').click()");W(300);assert g.evaluate("Object.values(Veld.v.tas).reduce((a,b)=>a+b)")>0;g.evaluate("document.querySelector('#vzak [data-z=dicht]').click()");W(300)
-    g.evaluate("Veld.v.x=0;Veld.v.z=5");g.wait_for_function("Veld.v.bij==='lander'");g.evaluate("vdoe.click()");g.wait_for_function("!vkaart.hidden&&/valproef/.test(vkaart.textContent)");W(300);sh('2lander');g.evaluate("[...document.querySelectorAll('#vkaart .vk button')].find(b=>/valproef/.test(b.textContent)).click()");W(1500);sh('2val');g.wait_for_function("!vkaart.hidden&&/Hamer/.test(vkaart.innerText)",timeout=60000);W(300);sh('2valuit');g.evaluate("document.querySelector('#vkaart .vk button').click()");W(300);assert g.evaluate("!Veld.v.af&&vkaart.hidden"),'na de valproef sta je niet meer buiten'
+    g.evaluate("Veld.v.x=0;Veld.v.z=5");g.wait_for_function("Veld.v.bij==='lander'");g.evaluate("vdoe.click()");g.wait_for_function("!vkaart.hidden");W(300);sh('2lander');assert not g.evaluate("/valproef/.test(vkaart.textContent)"),'de valproef hoort in het rustige wereldje, niet in de game';g.evaluate("[...document.querySelectorAll('#vkaart .vk button')].at(-1).click()");W(300);assert g.evaluate("!Veld.v.af&&vkaart.hidden"),'na de kaart van de lander sta je niet meer buiten'
    for q in['wezen']:
     r=g.evaluate("""q=>{const s=Veld.v,l=s.dk.filter(d=>d.s==q);const d=l.at(-1);if(!d)return 0;const a=Math.atan2(d.x-s.x,d.z-s.z);const r=d.ver?14:5;s.x=d.x-Math.sin(a)*r;s.z=d.z-Math.cos(a)*r;s.yaw=s.draai=a;s.y=s.H(s.x,s.z);return d.id}""",q)
     if r: W(1500);sh(n+'_wezen')

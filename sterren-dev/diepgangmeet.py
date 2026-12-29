@@ -26,7 +26,7 @@ try:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader'])
   for i,w in enumerate(WL):
    for k in('ontdek','expeditie') if i<2 else('expeditie',):
-    c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.on('pageerror',lambda e:print('FOUT',str(e)[:300],flush=True));g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])')
+    c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.on('pageerror',lambda e:print('FOUT',str(e)[:300],flush=True));g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'")
     g.evaluate(f"Smid.s.welkom=1;Smid.s.vl={VL};Smid.s.leer=5;document.getElementById('zonder').click()")
     g.evaluate("([w,k])=>{const A=__sterren.App,o=A.obj[w];Tocht.kies(k);A.veld(w[0]==='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort==='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{zaad:4242})}",[w,k]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden",timeout=120000);g.evaluate("document.querySelector('#vkaart .vk button')?.click()")
     r=g.evaluate(BOT);R.append(r);print(json.dumps(r,ensure_ascii=False),flush=True);c.close()

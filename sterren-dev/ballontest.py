@@ -13,7 +13,7 @@ DOOD="""()=>{const s=Veld.v;let n=s.t,t=0,p=0;s.komt=0;s.x=14;s.z=14;while(t<400
 srv=subprocess.Popen(['python3','-m','http.server','8209','-d',K],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1)
 try:
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':844,'height':390});g.set_default_timeout(200000);g.on('pageerror',lambda e:print('FOUT',str(e)[:300]));g.goto('http://localhost:8209/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()")
+  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':844,'height':390});g.set_default_timeout(200000);g.on('pageerror',lambda e:print('FOUT',str(e)[:300]));g.goto('http://localhost:8209/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'")
   def doe(w,pk,js):
    g.evaluate(OP,[w,pk]);g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v",timeout=90000);g.evaluate("document.querySelector('#vkaart .vk button')?.click()");r=g.evaluate(js);print(w,'pak',pk,json.dumps(r),flush=True)
    g.evaluate("(()=>{const s=Veld.v;if(s&&!s.af){s.kg=0;s.x=0;s.z=6;__sterren.App.terug()}})()");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.wait_for_timeout(250);g.evaluate("document.querySelector('[data-u=verder]')?.click()");g.wait_for_timeout(400)

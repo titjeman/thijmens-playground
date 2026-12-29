@@ -40,7 +40,7 @@ try:
    if nu:g.clock.install(time=nu)
    g.route(re.compile('celestrak|wheretheiss'),lambda r:r.abort())
    if init:g.add_init_script(init)
-   g.on('pageerror',lambda e:(F.append('fout '+str(e)[:80]),print('FOUT',str(e)[:500])));g.goto(f'http://localhost:{P}/');g.wait_for_function("!!window.__sterren");g.wait_for_timeout(700);return c,g
+   g.on('pageerror',lambda e:(F.append('fout '+str(e)[:80]),print('FOUT',str(e)[:500])));g.goto(f'http://localhost:{P}/');g.wait_for_function("!!window.__sterren");g.wait_for_function("typeof Meet!=='undefined'");g.wait_for_timeout(700);return c,g
   bron="__sterren.plek"
   # 1. met en zonder toestemming
   for n,(la,lo,tz) in STAD.items():

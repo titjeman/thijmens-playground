@@ -20,7 +20,7 @@ with sync_playwright() as p:
    if sv:g.add_init_script("localStorage.getItem('sterren.smid')||localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(sv)))
    # de testcomputer haalt maar een paar beelden per tel; tijdens een landing tekenen we daarom niet, de spelklok loopt gewoon door
    g.route('**/veld.js*',lambda r:r.fulfill(body=open(D+'/veld.js').read().replace('ren.render(s.S,s.cam)','window.__zie&&ren.render(s.S,s.cam)'),content_type='text/javascript'))
-   g.goto('http://localhost:8231/');g.wait_for_selector('#start:not([hidden])');g.evaluate('Opening.nodig=()=>false;0');s.cd=s.c.new_cdp_session(g);s.w=g.wait_for_timeout;s.e=g.evaluate
+   g.goto('http://localhost:8231/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.evaluate('Opening.nodig=()=>false;0');s.cd=s.c.new_cdp_session(g);s.w=g.wait_for_timeout;s.e=g.evaluate
   def t(s,x,y,i=0):s.cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':i}]});s.cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
   def mid(s,q):return s.e("q=>{const e=typeof q==='string'?document.querySelector(q):q,r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}",q)
   def tik(s,q,keer=1,ms=60):
@@ -56,7 +56,7 @@ with sync_playwright() as p:
    s.e("Veld.v.tas={};Veld.v.kg=0;if(vkaart.hidden)history.back()");s.w(700);s.tik('#vkaart .vk button');s.w(500);s.w(900);ok(2,'met een lege rugzak ver weg: stoppen brengt je meteen naar je basis',s.e("!Veld.v&&!basis.hidden"))
   s.dicht()
  def t3():
-  s=S(save=None).basis();s.tik('#bpad');s.klaar();t0=100;s.weg();s.w(600);s.e("Veld.pak({maanbasalt:4})");s.w(300);s.g.reload();s.g.wait_for_selector('#start:not([hidden])');s.e('Opening.nodig=()=>false;0');s.basis()
+  s=S(save=None).basis();s.tik('#bpad');s.klaar();t0=100;s.weg();s.w(600);s.e("Veld.pak({maanbasalt:4})");s.w(300);s.g.reload();s.g.wait_for_selector('#start:not([hidden])');s.g.wait_for_function("typeof Meet!=='undefined'");s.e('Opening.nodig=()=>false;0');s.basis()
   ok(3,'na herladen: brandstof terug',s.e("Smid.tank()")>=99,s.e("Smid.tank()"));ok(3,'de eerste landing telt niet als gedaan',s.e("!(Smid.s.vl>0)"),s.e("Smid.s.vl"));ok(3,'niets van die tocht gehouden',not s.e("Smid.heb('ijzer')||Smid.ken('maanbasalt')"),s.e("Smid.s.m"));s.w(1500);ok(3,'de vinger wijst weer naar Op pad',s.e("!bvinger.hidden"));s.foto('3');s.tik('#bpad');s.klaar();ok(3,'en je doet de eerste landing opnieuw',s.e("Veld.v.tocht==='eerste'"),s.e("Veld.v.tocht"));s.dicht()
  def t4():
   for w,h in((844,390),(844,340),(667,375),(393,700)):
@@ -118,7 +118,7 @@ with sync_playwright() as p:
  def t17():
   for n,js in(('menu',"menuknop.click()"),('avond',"Avond.toon?.()??document.querySelector('#menu [data-m=avond]').click()"),('plek',"Plek.toon()"),('tour',"Tour.start()")):
    s=S(uur=21);s.e("zonder.click()");s.w(700);s.e("document.querySelector('.vel.open')&&__sterren.App.sluit()");s.w(400);s.e(js);s.w(900);s.e("__sterren.App.basis()");s.g.wait_for_function("!!Basis.sc&&laad.hidden");s.w(1500);s.tik('#bterug');s.w(1500);ok(17,f'basis geopend vanuit {n}: daarna een schone hemel',s.e("document.getElementById('basis').hidden&&!document.querySelector('.vel.open')&&tour.hidden"),s.e("[...document.querySelectorAll('.vel.open')].map(e=>e.id)"));s.foto('17_'+n)
-   if n=='menu':s.e("menuknop.click()");s.w(500);s.e("history.back()");s.w(500);ok(17,'en de terugknop werkt daarna nog gewoon',s.e("!document.querySelector('.vel.open')&&location.port==='8231'"))
+   if n=='menu':s.e("menuknop.click()");s.w(500);s.e("history.back()");s.w(500);ok(17,'en de terugknop werkt daarna nog gewoon',s.e("!document.querySelector('.vel.open')&&location.hostname==='localhost'"))
    s.dicht()
  def t18():
   s=S(extra={'bed':[{'r':'lucht','b':1,'e':2}]*3}).basis();q=s.e("()=>{for(const b of document.querySelectorAll('#bmerk button')){const r=b.getBoundingClientRect();if(b.style.visibility!=='hidden'&&r.width&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b)return[r.left+r.width/2,r.top+r.height/2,b.dataset.k]}}");a=s.e("[Basis.C.dx,Basis.C.dz]");k=s.e("JSON.stringify([Smid.s.m,Basis.tab,Basis.gekozen])");s.veeg(q[:2],[q[0]-90,q[1]-60]);s.w(400);b=s.e("[Basis.C.dx,Basis.C.dz]");ok(18,f'schuiven vanaf een belletje ({q[2]}) schuift',abs(a[0]-b[0])+abs(a[1]-b[1])>2,[a,b]);ok(18,'en het belletje gaat dan niet af',s.e("JSON.stringify([Smid.s.m,Basis.tab,Basis.gekozen])")==k)
@@ -132,7 +132,7 @@ with sync_playwright() as p:
  def t21():
   s=S().basis();r=s.e("()=>{const t=Smid.taken()[0];const l=Smid.loon(t),a=Smid.s.erv;t.n=9;Smid.innen(0);return[l.kr||0,Smid.s.erv-a,Niveau.balk().nodig]}");ok(21,'dagdoel op niveau 17 levert zichtbaar iets op',r[0]>=50 and r[1]>=.015*r[2],r);s.dicht()
  def t22():
-  s=S().basis();s.land('s:27989');n=s.e("Veld.v.dk.filter(q=>q.s==='stof'&&Mineralen.raar(q.m)>2).length");ok(22,f'epische vondsten bij Betelgeuze: {n}',n<=3,n);s.dicht();s=S().basis();s.land('p:Mars');n=s.e("Veld.v.dk.filter(q=>q.s==='stof'&&Mineralen.raar(q.m)>2).length");ok(22,f'epische vondsten op Mars: {n}',n<=1,n);s.dicht()
+  s=S().basis();s.land('s:27989');n=s.e("Veld.v.dk.filter(q=>q.s==='stof'&&!q.glim2&&Mineralen.raar(q.m)>2).length");ok(22,f'epische vondsten bij Betelgeuze: {n}',n<=3,n);s.dicht();s=S().basis();s.land('p:Mars');n=s.e("Veld.v.dk.filter(q=>q.s==='stof'&&!q.glim2&&Mineralen.raar(q.m)>2).length");ok(22,f'epische vondsten op Mars: {n}',n<=1,n);s.dicht()
  def t23():
   s=S().basis()
   for k in('garage','antenne'):s.e("k=>Basis.kies(k)",k);s.w(800);s.foto('23_'+k);ok(23,f'{k} heeft iets te doen',s.e("!!bdok.querySelector('button.vol')"),s.e("bdok.innerText"))

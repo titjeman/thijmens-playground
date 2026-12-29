@@ -10,7 +10,7 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
   def vers():
-   c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.goto('http://localhost:8193/');g.wait_for_selector('#start:not([hidden])');g.evaluate("Smid.s.welkom=1;Opening.nodig=()=>false");g.tap('#metbasis');g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc",timeout=90000);return c,g
+   c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.goto('http://localhost:8193/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("Smid.s.welkom=1;Opening.nodig=()=>false");g.tap('#metbasis');g.wait_for_function("typeof Basis!=='undefined'&&!!Basis.sc",timeout=90000);return c,g
   c,g=vers();n=g.evaluate("Smid.bekend().length");c.close()
   for i in range(n):
    c,g=vers();nm=g.evaluate("i=>{const p=Smid.bekend()[i];__sterren.App.veld(p,{});return p.naam}",i)

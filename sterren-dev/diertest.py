@@ -16,7 +16,7 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
   c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,service_workers='block',locale='nl-NL');g=c.new_page();g.set_default_timeout(90000);E=[];g.on('pageerror',lambda e:E.append(str(e)[:200]))
-  g.add_init_script("localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(OUD)));g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.evaluate("Opening.nodig=()=>false;metbasis.click()");g.wait_for_function("laad.hidden&&!!Basis.sc")
+  g.add_init_script("localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(OUD)));g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("Opening.nodig=()=>false;metbasis.click()");g.wait_for_function("laad.hidden&&!!Basis.sc")
   for w in W:
    r=g.evaluate(LAND,[WAAR[w]])
    if r:ok(w,False,r);continue

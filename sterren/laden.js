@@ -45,15 +45,18 @@ async function vertaal(ren, sc, cam, maxMs = 5000) {
 // In porties, met elke keer een beeld ertussen. Wat een lamp bij zich heeft blijft staan zoals het staat, want een ander aantal lampen vraagt andere programma's
 async function verf(ren, sc, cam, maxMs = 5000) {
   try {
+    if (typeof Lampen !== 'undefined') { if (Veld.v?.S === sc) Lampen.begin(Veld.v); Lampen.vast(sc); } /* het aantal lampen ligt vast voordat er iets vertaald wordt */
     const ik = nr; await vertaal(ren, sc, cam, maxMs); await plaatjes(3000); if (nr !== ik) return; const rust = pauzes(50), lamp = o => { let l = false; o.traverse(q => { if (q.isLight) l = true; }); return l; }, K = sc.children.filter(o => !o.isLight), vast = K.filter(lamp), los = K.filter(o => !vast.includes(o)), kader = ren.getViewport(new Vier);
     const deel = l => { const terug = []; for (const o of K) { terug.push([o, 'visible', o.visible]); if (!vast.includes(o)) o.visible = l.includes(o); }
       for (const o of l) o.traverse(q => { if (q !== o) terug.push([q, 'visible', q.visible]); terug.push([q, 'frustumCulled', q.frustumCulled]); if (!vast.includes(o)) q.visible = true; q.frustumCulled = false; });
       try { ren.setViewport(0, 0, 8, 8); ren.render(sc, cam); } finally { for (let i = terug.length; i--;) { const [o, k, v] = terug[i]; o[k] = v; } ren.setViewport(kader); } };
     let l = [], n = 0; const weeg = o => { let k = 0; o.traverse(q => { if (tekent(q)) k += 1 + (q.geometry?.attributes.position?.count || 0) / 4000; }); return k; };
     for (const o of vast) { deel([o]); await rust(); if (nr !== ik) return; } for (const o of los) { l.push(o); n += weeg(o); if (n > 24) { deel(l); l = []; n = 0; await rust(); if (ren.getContext().isContextLost() || nr !== ik) return; } } if (l.length) deel(l); await rust(); if (nr !== ik) return;
-    ren.shadowMap.needsUpdate = true; sc.traverseVisible(o => { if (o.isLight && o.castShadow && o.shadow) o.shadow.needsUpdate = true; }); ren.render(sc, cam);
+    ren.shadowMap.needsUpdate = true; sc.traverseVisible(o => { if (o.isLight && o.castShadow && o.shadow) o.shadow.needsUpdate = true; }); ren.render(sc, cam); await gpuKlaar(ren.getContext(), () => nr !== ik);
   } catch (e) { console.warn('verf', e); try { ren.render(sc, cam); } catch {} }
 }
+// de videochip loopt achter op het script. Pas als hij het eerste volle beeld echt af heeft, mag het laadscherm weg: anders staat het beeld meteen na het laden nog bijna een tel stil
+async function gpuKlaar(gl, weg, max = 2500) { if (!gl.fenceSync) return; const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); if (!f) return; gl.flush(); while (performance.now() - t < max && !weg() && !gl.isContextLost()) { await new Promise(r => setTimeout(r, 16)); const r = gl.clientWaitSync(f, 0, 0); if (r !== gl.TIMEOUT_EXPIRED) break; } gl.deleteSync(f); }
 // precies genoeg van een Vector4 om het beeldvenster te bewaren, want dit bestand kent three.js niet
 class Vier { constructor() { this.isVector4 = true; } copy(q) { this.x = q.x; this.y = q.y; this.z = q.z; this.w = q.w; return this; } }
 async function klaar(ik) { if (ik !== nr) return; await stap(1); const w = 900 - (performance.now() - t0); if (w > 0) await new Promise(r => setTimeout(r, w)); if (ik !== nr) return; const e = $('laad'); e.classList.add('weg'); setTimeout(() => { if (ik === nr) e.hidden = true; }, 380); }

@@ -58,5 +58,31 @@ Object.assign(BT.N, {
   zkK: ['Rugzak', 'Backpack'], zkVan: ['{a} van {b} kg', '{a} of {b} kg'], zkLeeg: ['Je rugzak is leeg. Scan de omgeving en raap iets op.', 'Your pack is empty. Scan the area and pick something up.'], zkVerz: ['Voor je verzameling', 'For your collection'], zkEen: ['Leg 1 neer', 'Drop 1'], zkAl: ['Leg alles neer', 'Drop all'], zkVeilig: ['Al veilig in de lander: {x}.', 'Already safe in the lander: {x}.'], zkNodig: ['Nodig voor: {x}.', 'Needed for: {x}.'], zkLev: ['{n}× {s}, samen {k} kg.', '{n}× {s}, {k} kg in total.'], zkGeen: ['Geen bouwstof, wel een mooi stuk. {k} kg.', 'Not a building material, but a fine piece. {k} kg.'], zkDicht: ['Rugzak sluiten', 'Close backpack'],
   // thuiskomen
   tuDicht0: ['Hij kwam tot op {m} meter.', 'It came within {m} metres.'], tuDicht1: ['Hij had je bijna. {m} meter.', 'It almost had you. {m} metres.'], tuGreep: ['Hij had je te pakken, en je kwam los.', 'It caught you, and you broke free.'], tuRust: ['Alles bleef stil.', 'All stayed quiet.'], tuThuis: ['Thuis', 'Home'], tuLicht: ['De lampen op je basis gaan aan.', 'The lights at your base come on.'], tuRij: ['Levend thuis op rij', 'Home alive in a row'], tuRec: ['je beste reeks', 'your best streak'], tuBeste: ['beste {n}', 'best {n}'],
-  tu_verzamel: ['Genoeg {s} gehaald', 'Collected enough {s}'], tu_eerste: ['Je eerste keer op de maan', 'Your first time on the Moon'], tu_foto: ['Foto gemaakt van {p}', 'Photographed {p}'], tu_meten: ['Gemeten bij {p}', 'Measured at {p}'], tu_halen: ['Sonde teruggehaald', 'Probe recovered'], tu_redden: ['Verkenner gered', 'Scout rescued'], tu_zetten: ['Baken geplaatst bij {p}', 'Beacon placed at {p}']
+  tu_verzamel: ['Genoeg {s} gehaald', 'Collected enough {s}'], tu_eerste: ['Je eerste keer op de maan', 'Your first time on the Moon'], tu_foto: ['Foto gemaakt van {p}', 'Photographed {p}'], tu_meten: ['Gemeten bij {p}', 'Measured at {p}'], tu_halen: ['Sonde teruggehaald', 'Probe recovered'], tu_redden: ['Verkenner gered', 'Scout rescued'], tu_zetten: ['Baken geplaatst bij {p}', 'Beacon placed at {p}'],
+  // het doel van een expeditie: wat de kern juist daar bijzonder maakt (Tocht.doelTekst). De feiten staan in de bronnen van zo'n wereld; 'misschien' waar het een vermoeden is
+  tdE_Moon: ['Breng een kern mee uit stof dat miljarden jaren zonnewind opving', 'Bring back a core from dust that caught billions of years of solar wind'],
+  tdE_Mercury: ['Breng een kern mee uit een korst die misschien ooit van grafiet was', 'Bring back a core from a crust that may once have been graphite'],
+  tdE_Venus: ['Breng een kern mee uit grond waar nog nooit een steen van thuiskwam', 'Bring back a core from ground no one has ever brought a rock home from'],
+  tdE_Mars: ['Breng een kern mee uit grond waar ooit water stroomde', 'Bring back a core from ground where water once flowed'],
+  tdE_Io: ['Breng een kern mee uit de jongste grond van het zonnestelsel', 'Bring back a core from the youngest ground in the solar system'],
+  tdE_Europa: ['Breng een kern mee uit ijs boven een verborgen zee', 'Bring back a core from ice above a hidden ocean'],
+  tdE_Ganymede: ['Breng een kern mee uit het ijs van de grootste maan die we kennen', 'Bring back a core from the ice of the largest moon we know'],
+  tdE_Callisto: ['Breng een kern mee uit ijs dat in vier miljard jaar amper veranderde', 'Bring back a core from ice that hardly changed in four billion years'],
+  tdE_Titan: ['Breng een kern mee uit grond waar het methaan regent', 'Bring back a core from ground where it rains methane'],
+  tdE_Pluto: ['Breng een kern mee uit een wereld met gletsjers van stikstof', 'Bring back a core from a world with glaciers of nitrogen'],
+  tdE_enceladus: ['Breng een kern mee uit sneeuw die uit een verborgen zee spoot', 'Bring back a core from snow that sprayed out of a hidden ocean'],
+  tdE_ceres: ['Breng een kern mee uit zout dat uit de diepte omhoogkwam', 'Bring back a core from salt that rose from the deep'],
+  tdE_bennu: ['Breng een kern mee uit losse stenen, bijna zo oud als de zon', 'Bring back a core from loose rocks almost as old as the Sun'],
+  tdE_psyche: ['Breng een kern mee uit een wereld vol metaal', 'Bring back a core from a world full of metal'],
+  tdE_miranda: ['Breng een kern mee uit ijs met kliffen van kilometers hoog', 'Bring back a core from ice with cliffs kilometres high'],
+  tdE_ster: ['Breng een kern mee uit een wereld bij een andere zon', 'Bring back a core from a world around another sun'],
+  tdE_rood: ['Breng een kern mee uit een wereld bij een rode ster', 'Bring back a core from a world around a red star'],
+  tdE_blauw: ['Breng een kern mee uit een wereld bij een hete blauwe ster', 'Bring back a core from a world around a hot blue star'],
+  tdE_ijs: ['Breng een kern mee uit ijs van voor de planeten', 'Bring back a core from ice from before the planets'],
+  tdE_rest: ['Breng een kern mee uit wat een ontplofte ster achterliet', 'Bring back a core from what an exploded star left behind'],
+  tdE_wit: ['Breng een kern mee uit de resten rond een uitgedoofde ster', 'Bring back a core from the remains around a burnt-out star'],
+  tdE_kilo: ['Breng een kern mee uit puin van botsende dode sterren', 'Bring back a core from debris from colliding dead stars'],
+  tdE_nevel: ['Breng een kern mee uit stof waaruit ooit sterren worden', 'Bring back a core from dust that will one day become stars'],
+  // de kleine vondstkaart
+  vnLees: ['tik voor het verhaal', 'tap for the story'], vnKist: ['Kist', 'Crate']
 });

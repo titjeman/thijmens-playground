@@ -30,7 +30,7 @@ try:
        if not g.evaluate(f"(()=>{{const e=document.querySelector('{scroll}');const o=e.scrollTop;e.scrollTop={i}*(e.clientHeight-60);return e.scrollTop>o+40}})()"):break
        W(350);g.screenshot(path=f'{U}/{n}~{i}.png')
    except Exception as e:FOUT.append(f'{n}: {str(e)[:200]}')
-  g.goto('http://localhost:8199/?test');g.wait_for_selector('#start:not([hidden])');g.evaluate("document.getElementById('zonder').click()");W(900)
+  g.goto('http://localhost:8199/?test');g.wait_for_selector('#start:not([hidden])');g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");W(900)
   for n,o in{'zon':'p:Sun','mars':'p:Mars','maan':'p:Moon','titan':'m:Titan','ster':'s:32349','nevel':'d:M42','iss':'r:25544','beeld':'b:Ori'}.items():meet('info-'+n,'#info',f"(()=>{{const o=__sterren.App.obj['{o}'];__sterren.App.open(o)}})()",700,'#info')
   if any(wil(n) for n in['paneel','dok','sier','plan','uitslag','landing']):
    g.evaluate("__sterren.App.sluit()");W(500);g.evaluate("__sterren.App.basis()");g.wait_for_function("laad.hidden&&typeof Basis!=='undefined'&&!!Basis.sc");W(2500 if BEELD else 800);g.evaluate("bwelkom.hidden=true;Hemel.gebeurtenis=()=>null;for(const i of Mineralen.alle.slice(0,9))(Smid.s.min??={})[i]=2;Smid.s.erv=Niveau.TOT[8];Smid.s.nvl=9;Smid.s.nvq=[];Basis.g.kaartDicht()")

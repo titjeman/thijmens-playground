@@ -23,7 +23,7 @@ try:
    def ok(n,v,x=''):print('ok  ' if v else 'MIS ',mt,n,x if not v else '',flush=True);v or F.append(mt+' '+n)
    def nieuw(oud,taal='nl'):
     c=b.new_context(viewport={'width':BW,'height':BH},has_touch=True,is_mobile=True,device_scale_factor=2,locale='nl-NL',timezone_id='Europe/Amsterdam',service_workers='block');g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:(F.append('fout'),print('FOUT',(e.stack or str(e))[:500],flush=True)))
-    g.add_init_script("if(!localStorage.getItem('sterren.smid'))localStorage.setItem('sterren.smid',%s);localStorage.setItem('sterren.taal','%s');if(!localStorage.getItem('sterren.instel'))localStorage.setItem('sterren.instel',JSON.stringify({px:.6}))"%(json.dumps(json.dumps(oud)),taal));g.goto('http://localhost:8397/');g.wait_for_selector('#start:not([hidden])');g.evaluate("document.getElementById('zonder').click();(Opening.nodig=()=>false,__sterren.App).basis()");g.wait_for_function("laad.hidden&&!!Basis.sc");return c,g
+    g.add_init_script("if(!localStorage.getItem('sterren.smid'))localStorage.setItem('sterren.smid',%s);localStorage.setItem('sterren.taal','%s');if(!localStorage.getItem('sterren.instel'))localStorage.setItem('sterren.instel',JSON.stringify({px:.6}))"%(json.dumps(json.dumps(oud)),taal));g.goto('http://localhost:8397/');g.wait_for_selector('#start:not([hidden])');g.evaluate("document.getElementById('zonder').click();(Opening.nodig=()=>false,__sterren.App).basis()");g.wait_for_function("typeof Meet!=='undefined'");g.wait_for_function("laad.hidden&&!!Basis.sc");return c,g
    def sh(g,n):
     f=f'{U}/{mt}-{n}.png';g.screenshot(path=f)
     if g.evaluate("document.body.classList.contains('kantel')"):Image.open(f).rotate(90,expand=True).save(f)

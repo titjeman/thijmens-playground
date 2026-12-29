@@ -11,7 +11,7 @@ try:
   for taal in('nl','en'):
    c=b.new_context(viewport={'width':393,'height':852},has_touch=True,is_mobile=True,service_workers='block',locale=taal+'-NL');g=c.new_page();g.set_default_timeout(90000);E=[];g.on('pageerror',lambda e:E.append(str(e)[:200]))
    g.add_init_script("localStorage.getItem('sterren.smid')||localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(OUD)))
-   g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.evaluate("Opening.nodig=()=>false;metbasis.click()");g.wait_for_function("laad.hidden&&!!Basis.sc")
+   g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("Opening.nodig=()=>false;metbasis.click()");g.wait_for_function("laad.hidden&&!!Basis.sc")
    r=g.evaluate("""()=>{const u=[],M=Monster,q=M.S(),oud=Smid.s;for(const i in M.L){const m=M.L[i],f=[];if(!Array.isArray(m.n)||!m.n[0]||!m.n[1])f.push('naam');if(!m.geeft||!Object.keys(m.geeft).length)f.push('geeft niets');
      if(m.geeft?.sier&&!Mooi.L[m.geeft.sier])f.push('versiering bestaat niet: '+m.geeft.sier);if(m.geeft?.stof&&!M.STOF[m.geeft.stof])f.push('stof bestaat niet');if(m.geeft?.stof&&!Object.values(M.MAAK).some(k=>k.in[m.geeft.stof]))f.push('stof nergens goed voor');
      if(m.geeft?.gaaf&&!(m.geeft.gaaf in Gaven.DUUR||m.geeft.gaaf in Gaven.AANTAL))f.push('gave bestaat niet: '+m.geeft.gaaf);try{if(!M.teken(i,60))f.push('geen beeld')}catch(e){f.push('beeld '+e)}

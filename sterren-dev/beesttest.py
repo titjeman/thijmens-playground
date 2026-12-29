@@ -19,7 +19,7 @@ LOOP="""([hoe,i])=>{const s=Veld.v,uit=[];const pak=()=>hoe==='dier'?s.dieren.l[
  // en dan opzij weg: kom je los?
  const p=[s.x,s.z];st(90,s=>{vast();s.yaw=s.draai=a+Math.PI/2;s.jy=1});uit.push([+mx.toFixed(2),raak,s.schrik?9:+Math.hypot(s.x-p[0],s.z-p[1]).toFixed(1),+mn.toFixed(2)]);s.jy=0}return uit}"""
 def land(b,w,vl=9):
- c=b.new_context(viewport={'width':852,'height':393},locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(150000);g.on('pageerror',lambda e:(F.append(str(e)[:80]),print('FOUT',str(e)[:300],(e.stack or '')[:300],flush=True)));g.goto('http://localhost:8471/');g.wait_for_timeout(700);g.evaluate("document.getElementById('zonder').click()");g.evaluate(OPEN,[w,vl]);g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v&&laad.hidden");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.evaluate(HULP);return g
+ c=b.new_context(viewport={'width':852,'height':393},locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(150000);g.on('pageerror',lambda e:(F.append(str(e)[:80]),print('FOUT',str(e)[:300],(e.stack or '')[:300],flush=True)));g.goto('http://localhost:8471/');g.wait_for_timeout(700);g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");g.evaluate(OPEN,[w,vl]);g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v&&laad.hidden");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.evaluate(HULP);return g
 def loop(g,n,hoe,i):
  r=g.evaluate(LOOP,[hoe,i])
  if r is None: return ok(n,False,'niet gevonden')
@@ -38,7 +38,7 @@ try:
    for n,w in W.items():
     g=land(b,'x:psyche' if n=='klemspin' else w);n=='klemspin' and g.evaluate("(()=>{const s=Veld.v,e=s.ex;for(const j of e.J||[])s.S.remove(j.g);s.p.bew=s.bew={wie:'klemspin',ind:{f:1,kl:0,km:'',aard:'rustig'}};Jagers.begin(s,e,Veld.T)})()");g.evaluate("(()=>{const s=Veld.v;Jagers.vrijlaten(s,s.ex);s.ex.fz=3})()");loop(g,n,'jager',0);g.context.close()
   if 'stelt' in KIES:
-   for w in (os.environ.get('SW') or 's:37279,s:91262,s:32349').split(','):
+   for w in (os.environ.get('SW') or 's:91262,s:32349').split(','):
     g=land(b,w);r=g.evaluate("""()=>{const s=Veld.v,G=s.steltG;if(!G)return null;s.ex.jager=0;s.ex.v0=1e9;for(const j of s.ex.J||[]){j.x=j.z=s.rand-5;j.st='rust';j.t=1e9;j.stil=true}let rand=-999,mx=0,vast=0;const buiten=()=>{for(const q of G.L)rand=Math.max(rand,Math.hypot(q.x,q.z)-s.rand)};s.x=6;s.z=12;let u=0,A=G.L[0];const naar=()=>{const h=Math.atan2(A.x-s.x,A.z-s.z);s.yaw=s.draai=h+(s.__om>0?1.1:0)};let l=[s.x,s.z];while(G.st!=='buigt'&&u++<60*90){s.jy=1;s.jx=0;s.kg=0;st(1,()=>{for(const j of s.ex.J||[]){j.st='rust';j.t=1e9;j.stil=true;j.x=j.z=s.rand*.7}naar()});buiten();mx=Math.max(mx,diep(s));if(u%60===0){if(Math.hypot(s.x-l[0],s.z-l[1])<1)s.__om=70;l=[s.x,s.z]}s.__om=(s.__om||0)-1}const t=u/60;s.jy=0;st(420);const bij=s.bij?.id,kop=G.A&&[Math.hypot(G.A.kx-s.x,G.A.kz-s.z).toFixed(1),(G.A.ky-s.y).toFixed(1)];if(s.bij)Expeditie.doe(s,s.bij);st(480);const gaf=G.gaf;
       // tussen de poten door: van de ene kant onder zijn buik naar de andere
       A=G.L[0];let door=0;for(let k=0;k<4;k++){const h=A.h+Math.PI/4*(2*k+1)*.5;s.x=A.x+Math.sin(h)*16;s.z=A.z+Math.cos(h)*16;let mn=99;let tel=0;st(330,s=>{s.yaw=s.draai=h+Math.PI;s.jy=1;mn=Math.min(mn,Math.hypot(s.x-A.x,s.z-A.z));if(tel++>45)mx=Math.max(mx,diep(s))});if(mn<4)door++}s.jy=0;

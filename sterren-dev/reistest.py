@@ -10,7 +10,7 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None,args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
   c=b.new_context(viewport={'width':393,'height':852},has_touch=True,is_mobile=True,service_workers='block',locale='nl-NL');g=c.new_page();g.set_default_timeout(120000);E=[];g.on('pageerror',lambda e:E.append(str(e)[:200]))
-  g.add_init_script("localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(OUD)));g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.evaluate("Opening.nodig=()=>false")
+  g.add_init_script("localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(OUD)));g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("Opening.nodig=()=>false")
   for w in ['m:Callisto','p:Saturn','p:Pluto','p:Venus','d:M42','s:27989']:
    g.evaluate("w=>{const A=__sterren.App;A.reis(A.obj[w])}",w);g.wait_for_function("laad.hidden&&!reis.hidden&&!!Reis.st");t=time.time();r=g.evaluate("[Reis.st.r.length,Reis.st.r.some(q=>q.keus)]");ok(w+': vertrek en doel, verder niets',r==[2,False],r)
    k=g.evaluate("rknop.innerText");ok(w+': onderweg geen knoppen',not k.strip(),k)

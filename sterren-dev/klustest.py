@@ -12,7 +12,7 @@ window.__naar=(x,z)=>{const s=Veld.v;s.x=x;s.z=z;s.y=s.cy=s.H(x,z);s.op=true;s.v
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':844,'height':390});fout=[];g.on('pageerror',lambda e:fout.append(str(e)))
-  g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");g.evaluate(INIT)
+  g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");g.evaluate(INIT)
   for k in range(6):
    if gezien>={'boor','inslag','wrak'}:break
    g.evaluate("()=>{Smid.s.vl=9;Smid.s.tk=150;Smid.s.kernen=5;const A=__sterren.App,o=A.obj['m:Europa'];A.veld(Smid.plek({n:o.naam,w:o.b,o}),{})}");g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden",timeout=90000);g.evaluate("document.querySelector('#vkaart .vk button')?.click();Veld.v.komt=0;for(const j of Veld.v.ex.J||[])j.st='rust',j.t=1e9;Veld.v.ov.weer=1e9")
@@ -24,10 +24,10 @@ try:
     r=g.evaluate("""()=>{const s=Veld.v,K=s.ex.K;K.it=0;__goed();__st(.2);const q=K.ins?.q;if(!q)return{q:0};__naar(q.x+1,q.z);__klik();return{q:1,weg:q.weg,tas:s.tas.meteorijzer||0}}""")
     ok('verse inslag verschijnt en levert meteorietijzer',r.get('q') and r.get('weg') and r.get('tas')>0,r)
    if 'wrak' in V:
-    r=g.evaluate("""()=>{const s=Veld.v,K=s.ex.K,q=K.wrak;__goed();__naar(q.x+2.8,q.z);__klik();const zwaar=s.zwaar;__st(.4);const knop=vdoe.textContent;vdoe.click();const neer=!s.zwaar;const d=s.dk.find(o=>o.id==='doosL'&&!o.weg);__naar(d.x+1,d.z);__klik();const weer=s.zwaar;__naar(2,2);__st(.3);vdoe.click();return{zwaar,knop,neer,weer,in:K.doosIn,ch:Productie.heb('chip')}}""")
+    r=g.evaluate("""()=>{const s=Veld.v,K=s.ex.K,q=K.wrak;__goed();__naar(q.x+2.8,q.z);__klik();const zwaar=s.zwaar;__st(.4);const knop=vneer.textContent;vneer.click();const neer=!s.zwaar;const d=s.dk.find(o=>o.id==='doosL'&&!o.weg);__naar(d.x+1,d.z);__klik();const weer=s.zwaar;__naar(2,2);__st(.3);vdoe.click();return{zwaar,knop,neer,weer,in:K.doosIn,ch:Productie.heb('chip')}}""")
     ok('zwarte doos: oppakken, neerleggen, weer oppakken, naar je lander',r['zwaar'] and r['neer'] and r['weer'] and r['in'] and r['knop']=='Neerleggen',r)
    if 'post' in V:
-    r=g.evaluate("""()=>{const s=Veld.v,K=s.ex.K,q=s.dk.find(o=>o.id==='accu'&&!o.weg);__naar(q.x+1,q.z);__klik();const z=s.zwaar;__st(.4);vdoe.click();return{z,neer:!s.zwaar&&!s.ex.accu}}""")
+    r=g.evaluate("""()=>{const s=Veld.v,K=s.ex.K,q=s.dk.find(o=>o.id==='accu'&&!o.weg);__naar(q.x+1,q.z);__klik();const z=s.zwaar;__st(.4);vneer.click();return{z,neer:!s.zwaar&&!s.ex.accu}}""")
     ok('accu neerleggen',r['z'] and r['neer'],r)
    g.evaluate("(()=>{const s=Veld.v;s.kg=0;s.tas={};Veld.dicht();__sterren.App.terug()})()");g.wait_for_timeout(500)
   ok('alle drie de nieuwe klussen gezien',gezien>={'boor','inslag','wrak'},gezien)

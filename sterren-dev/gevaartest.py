@@ -22,7 +22,7 @@ try:
   def land(vl,aan=True):
    g.evaluate("([w,vl,aan])=>{const A=__sterren.App,o=A.obj[w];Smid.s.tk=150;Smid.s.vl=vl;const k=Blij.soort(Smid.plek({n:o.naam,ster:o,o}));for(const i in RijkGevaar.dwing)delete RijkGevaar.dwing[i];if(aan)RijkGevaar.dwing[k]='blok';Tocht.kies('blij');A.veld(Smid.plek({n:o.naam,ster:o,o}),{})}",[STER,vl,aan]);g.wait_for_function("laad.hidden&&!!Veld.v?.bl?.rijk&&!Veld.v.af&&vwacht.hidden");g.evaluate("document.querySelector('#vkaart:not([hidden]) .vk button')?.click()")
   def weg():g.evaluate("()=>{Veld.v&&!Veld.v.af&&Veld.einde(true);Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(200)
-  land(9,False);ok('zonder schakelaar is er op geen enkele wereld een gevaar',g.evaluate("()=>!Veld.v.bl.gevaar&&!RijkGevaar.WERELDEN.length"));weg()
+  land(9,False);ok('zonder schakelaar is er hier geen gevaar, en alleen diep staat aan',g.evaluate("()=>!Veld.v.bl.gevaar&&RijkGevaar.WERELDEN.join()==='diep'"));weg()
   land(1);ok('de eerste landingen is er nooit een gevaar',g.evaluate("()=>!Veld.v.bl.gevaar"));weg()
   for hoe,eis in(('stil',lambda q:q>=.8*N),('ren',lambda q:q<=.3*N)):
    R=[]

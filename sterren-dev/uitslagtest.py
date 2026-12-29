@@ -6,7 +6,7 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
   def nieuw(w=844,h=390):
-   g=b.new_page(viewport={'width':w,'height':h});g.on('pageerror',lambda e:print('FOUT',str(e)[:300],(e.stack or '')[:400]));g.goto('http://localhost:8216/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");return g
+   g=b.new_page(viewport={'width':w,'height':h});g.on('pageerror',lambda e:print('FOUT',str(e)[:300],(e.stack or '')[:400]));g.goto('http://localhost:8216/');g.wait_for_timeout(900);g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");return g
   def op(g,w,pk):
    g.evaluate(OP,[w,pk]);g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v",timeout=90000);g.wait_for_timeout(800);g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.evaluate("Veld.v.komt=0")
   st=lambda g:g.evaluate("JSON.stringify([Smid.s.m,Smid.s.kr])")
