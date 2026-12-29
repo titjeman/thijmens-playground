@@ -13,7 +13,7 @@ def r(a,b):
  global B;assert B.count(a)==1,a;B=B.replace(a,b)
 r("t>200||s.o2<.45||","s.o2<.35||")
 r("if(q.L){u.thuis=1;break}","if(q.L){if(VAARDIG&&!u.vol&&s.flessen>0&&s.kg<s.max*.95&&!s.ov.lek&&s.ov.dosis<.6&&s.ov.ti>12&&s.ov.ti<30){u.vol=1;s.flessen--;s.o2=1;continue}u.thuis=1;break}")
-r("while(t<max&&!s.af){","while(t<max&&!s.af){{const d=s.dn;if(d&&!d.uit){u.h=d.h;if(d.h<2.5&&u.onder==null)u.onder=t;if(d.nacht>.7){u.nacht=(u.nacht||0)+(t-(u.vt??t));u.donker??=t}}u.vt=t}")
+r("while(t<max&&!s.af){","while(t<max&&!s.af){{const d=s.dn;if(d&&!d.uit){u.h=d.h;if(d.h<2.5&&u.onder==null)u.onder=t;if(d.op){u.nacht=(u.nacht||0)+(t-(u.vt??t));u.donker??=t}}u.vt=t}")
 r("return{verloop:","return{h:u.h==null?null:Math.round(u.h),onder:u.onder==null?null:Math.round(u.onder),nacht:Math.round(u.nacht||0),om:s.o2<.36?'lucht':s.kg>s.max*.94?'tas':s.ov.ti<12?'kou':s.ov.ti>30?'hitte':'anders',tel:Math.round(s.dn?.tel||0),tank:Math.round(s.duur),jager:e?.sid,verloop:")
 RED=open(H+'/red.js',encoding='utf-8').read()
 try:
