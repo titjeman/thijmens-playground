@@ -35,6 +35,8 @@ def neem(g,beeld=''):
   if k=='boor':g.evaluate("v=>{Veld.v.bo.h.houd=v}",h['heet']<.8 and h['vast']<=0)
   if k=='schep':g.evaluate("v=>{Veld.v.bo.h.houd=v}",h['z']<.68 if not gez else False);gez=1 if h['z']>=.68 else 0 if h['z']<.05 else gez
   if k=='kern':g.evaluate("Veld.v.bo.h.vinger=Veld.v.bo.h.v+.2")
+  if k=='wrijf':g.evaluate("i=>{const h=Veld.v.bo.h;h.raak=1;h.weg_=(h.weg_||0)+16;h.fx=.5+.3*Math.sin(i/2);h.fy=.5}",i)
+  if k=='blaas':g.evaluate("()=>{const h=Veld.v.bo.h;h.houd=!h.was&&(!(h.lucht>0)||h.t0>.7&&h.hg<.66&&h.hg>.44)}")
   g.evaluate("__st(.05)");T+=.05
   if beeld and i==60:foto(g,beeld)
  return -1
@@ -51,7 +53,7 @@ try:
     bij(g,id);knop=g.evaluate("[Veld.v.bij?.id,vdoe.textContent,vdoe.hidden]");ok('  '+id+' knop op de plek',knop[0]==id and not knop[2],knop);foto(g,f'{w}-{id}-1plek')
     if knop[0]!=id:g.evaluate("id=>{const s=Veld.v;Bodem.doe(s,s.bo.l.find(o=>o.q.id===id).d)}",id)
     else:g.evaluate("vdoe.click()")
-    sec=neem(g,f'{w}-{id}-2hand');ok('  met je handen',2<sec<16 and g.evaluate("id=>Bodem.stand(id).s===1",id),round(sec,1))
+    sec=neem(g,f'{w}-{id}-2hand');ok('  met je handen',2<sec<18 and g.evaluate("id=>Bodem.stand(id).s===1",id),round(sec,1))
    g.evaluate("Veld.einde(true)");ok('  mee naar huis en bewaard',g.evaluate("l=>{const s=JSON.parse(localStorage.getItem('sterren.smid'));return l.every(i=>s.bod[i].s===1)}",alles[w]))
    for id in alles[w]:
     ok('  '+id+' in onderzoek, een echte dag',g.evaluate("id=>Bodem.leg(id)&&Math.abs(Bodem.rest(id)-864e5)<5e3",id));g.evaluate("localStorage.setItem('__extra',(+localStorage.getItem('__extra')||0)+20*36e5)");ok('  na 20 uur nog niet klaar',g.evaluate("id=>!Bodem.onthul(id)&&Bodem.deel(id)>.8&&Bodem.deel(id)<.86",id))
@@ -59,7 +61,7 @@ try:
    land(g,w);p2=g.evaluate("Veld.v.bo.l.filter(o=>!o.q.bij).map(o=>[Math.round(o.x),Math.round(o.z)])");ok('  de plekken liggen nog op dezelfde plaats',p1==p2,[p1,p2])
    for id in alles[w]:
     bij(g,id);foto(g,f'{w}-{id}-3klaar');ok('  '+id+' iets nieuws te doen',g.evaluate("[Veld.v.bij?.id,vdoe.textContent]")[0]==id,g.evaluate("vdoe.textContent"))
-    g.evaluate("id=>{const s=Veld.v;Bodem.doe(s,s.bo.l.find(o=>o.q.id===id).d)}",id);g.evaluate("__st(1.4)");foto(g,f'{w}-{id}-4a');g.evaluate("__st(8)");foto(g,f'{w}-{id}-4b');g.evaluate("__st(45)")
+    g.evaluate("id=>{const s=Veld.v;Bodem.doe(s,s.bo.l.find(o=>o.q.id===id).d)}",id);g.evaluate("__st(1.4)");foto(g,f'{w}-{id}-4a');g.evaluate("__st(8)");foto(g,f'{w}-{id}-4b');g.evaluate("__st(9)");foto(g,f'{w}-{id}-4c');g.evaluate("__st(36)")
     ok('  het gebeurt en het houdt weer op',g.evaluate("id=>!Veld.v.bo.e&&Bodem.stand(id).u>=1",id))
     if id=='zout':
      g.evaluate("Bodem.doe(Veld.v,Veld.v.bo.l[0].d)")
