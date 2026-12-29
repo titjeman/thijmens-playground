@@ -28,13 +28,13 @@ function bouw() {
 }
 function zet(b_, W_) { b = b_; T = b.T; WB = W_; bouw(); meld(); }
 // een bericht zodra er iets te zien is, ook als je net terugkomt
-function meld() { const k = B.klaar()[0], w = k ? 'k' + k : B.kan() ? 'v' + B.wacht().length : ''; if (w && w !== gezegd) { gezegd = w; setTimeout(() => { if (!$('basis').hidden && $('bkaart').hidden) Basis.g.zeg(k ? t_('bo_afZ', {n: t_('bo_' + k + '_n').toLowerCase()}) : t_('bo_vrijZ'), 'monster', 5200); }, 2600); } if (!w) gezegd = ''; }
+let wv = 0; function meld() { const k = B.klaar()[0], w = k ? 'k' + k : B.kan() ? 'v' + B.wacht().length : ''; if (!w) { gezegd = ''; wv = 0; return; } if (w === gezegd) return; const vrij = !$('basis').hidden && $('bkaart').hidden && $('bzeg').hidden && !document.querySelector('#uitslag:not([hidden])'); if (!vrij) { wv = 0; return; } if (!wv) { wv = performance.now(); return; } if (performance.now() - wv < 2200) return; wv = 0; gezegd = w; Basis.g.zeg(k ? t_('bo_afZ', {n: t_('bo_' + k + '_n').toLowerCase()}) : t_('bo_vrijZ'), 'monster', 5200); /* de allereerste keer kijkt het beeld mee, want dan weet je nog niet dat er een tafel staat */ if (plek && !k && !B.bekend().length) Basis.kijk(plek[0], plek[1], 30); }
 function tik(n, dt) {
   if (!WB) return; if ((tik.k = (tik.k || 0) + dt) > .5) { tik.k = 0; if (sl !== sleutel()) bouw(); if (!$('basis').hidden) meld(); } if (!g) return; const kl = B.klaar(); hoog += ((kl.length ? 1 : 0) - hoog) * min(1, dt * 3);
   for (const q of d.st) { if (!q.pid) { q.r.visible = false; continue; } const f = B.deel(q.pid), af = kl.includes(q.pid); q.s.rotation.y += dt * (af ? 1.5 : .45); q.s.position.y = .06 + (af ? .05 + .05 * sin(n / 260) : 0); q.r.visible = B.stand(q.pid).s === 2; q.r.geometry.setDrawRange(0, max(1, round(60 * f)) * 6); q.r.material.color.set(af ? 0x6fce5a : 0xffb040); } if (d.bol) { d.bol.position.y = 3.35 + (Instel.S.rust ? 0 : .07 * sin(n / 900)); d.stip.scale.setScalar(.42 + .2 * (.5 + .5 * sin(n / 380))); } d.gl.material.opacity = hoog * (.3 + .14 * sin(n / 300));
 }
 const mark = () => { if (!al().length) return null; const k = B.klaar(), l = B.bezig(); if (k.length) return ['klaar', buis(k[0], 'mini'), t_('bo_afZ', {n: t_('bo_' + k[0] + '_n').toLowerCase()})]; if (B.kan()) return ['klaar', ic('monster'), t_('bo_vrijZ')]; if (l.length) return ['bezig', `<b style="--f:${round(B.deel(l[0]) * 100)}%"></b>${ic('monster')}`, t_('bo_loopt')]; return null; };
-const ic = k => `<i class="ic" style="--i:url(ic/${k}.webp)"></i>`;
+const ic = k => `<img class="ic" src="ic/${k}.webp" alt="" draggable="false">`;
 const tikOp = P => { if (!g || !P.some(p => p && hypot(p[0] - plek[0], p[1] - plek[1]) < 1.6)) return false; open(); return true; };
 
 // ---------------------------------------------------------------- de kaart
