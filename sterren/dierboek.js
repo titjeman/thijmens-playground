@@ -43,7 +43,7 @@ const af = (s, q) => hypot(max(0, hypot(q[1] - s.x, q[3] - s.z) - q[4]), max(0, 
 function inBeeld(s, q, d) { const v = T3 ??= s.cam.position.clone(); v.set(q[1], klem(s.y + 1.6, q[2] + q[5] * .3, q[2] + q[5] * .7), q[3]).project(s.cam); if (v.z < 1 && abs(v.x) < 1.02 && abs(v.y) < 1.1) return hypot(v.x, v.y * .6); if (q[4] < .8) return -1; const a = atan2(q[1] - s.x, q[3] - s.z) - s.yaw; return abs(atan2(sin(a), cos(a))) < 1.1 ? 1.2 : -1; }
 
 // vrij zicht op een jager in de verte: geen heuvel en geen grote rots ertussen
-function zicht(s, q) { if (s.tun) return Jagers.vrij(s, s.x, s.z, q[1], q[3]); const y0 = s.y + 1.7, dx = q[1] - s.x, dz = q[3] - s.z, dy = q[2] + q[5] * .7 - y0, l2 = dx * dx + dz * dz || 1; for (let u = .1; u < .95; u += .1) if (s.H(s.x + dx * u, s.z + dz * u) > y0 + dy * u) return false;
+function zicht(s, q) { if (s.tun) return Jagers.vrij(s, s.x, s.z, q[1], q[3]); const y0 = s.y + 1.7, dx = q[1] - s.x, dz = q[3] - s.z, dy = max(q[2], s.H(q[1], q[3])) /* zijn model staat soms op 0 terwijl de grond hoger is */ + q[5] * .7 - y0, l2 = dx * dx + dz * dz || 1; for (let u = .1; u < .95; u += .1) if (s.H(s.x + dx * u, s.z + dz * u) > y0 + dy * u) return false;
   for (const [x, z, r] of s.blok) { if (r < 1.2) continue; const u = ((x - s.x) * dx + (z - s.z) * dz) / l2; if (u <= .02 || u >= .98) continue; if (hypot(s.x + dx * u - x, s.z + dz * u - z) < r * .85 && s.H(x, z) + r > y0 + dy * u) return false; } return true; }
 
 // ---------------------------------------------------------------- scannen
