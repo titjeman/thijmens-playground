@@ -1,6 +1,7 @@
 # Hoe lang duurt een tocht, en maak je de avond en de nacht mee? Speelt nieuweling.py (dezelfde bot) voor een beginner en een ervaren speler.
 # python3 tochtduur.py [app] [uitmap] [werelden, met komma's] [tochten=6] [wie=beginner|ervaren|alle]
 # beginner: basispak, kent geen dieren, gaat terug als zijn lucht opraakt of zijn pak waarschuwt. ervaren: pakniveau 2, kent de dieren, vult aan de lander een keer bij en gaat verder.
+# pak=5: zelfde ervaren speler met een ander pakniveau.
 # Per tocht: hoe lang, hoe hoog de zon stond aan het eind, en hoeveel tellen van de nacht je zag.
 import subprocess,time,sys,os,json,re,shutil,statistics
 from playwright.sync_api import sync_playwright
@@ -24,7 +25,7 @@ try:
     R=[]
     for i in range(N):
      c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(150000);g.goto('http://localhost:8291/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'&&typeof Tocht!=='undefined'")
-     g.evaluate("([v,p])=>{Smid.s.welkom=1;Smid.s.vl=v;Smid.s.leer=5;Smid.s.uitl={};Smid.s.tikh=1;Smid.s.sch=Object.fromEntries(['zuurstof','warm','koel','straling','pantser','energie','ruim'].map(k=>[k,p]));document.getElementById('zonder').click()}",[3,0] if wie=='beginner' else [25,2])
+     g.evaluate("([v,p])=>{Smid.s.welkom=1;Smid.s.vl=v;Smid.s.leer=5;Smid.s.uitl={};Smid.s.tikh=1;Smid.s.sch=Object.fromEntries(['zuurstof','warm','koel','straling','pantser','energie','ruim'].map(k=>[k,p]));document.getElementById('zonder').click()}",[3,0] if wie=='beginner' else [25,int(KW.get('pak','2'))])
      g.evaluate("([w,k])=>{const A=__sterren.App,o=A.obj[w];try{Tocht.kies(k)}catch{}A.veld(w[0]==='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort==='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{zaad:Math.random()*1e9|0})}",[w,('verzamel','ontdek','expeditie')[i%3]]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden")
      g.evaluate(RED+';0');x=g.evaluate(B.replace('SNEL','true').replace('VAARDIG','true' if wie=='ervaren' else 'false').replace('KIJKT','true'),[720]);R.append({k:x[k] for k in('t','h','onder','nacht','tank','thuis','reden','soort','jager','om','tel')});c.close()
     tt=sorted(x['t'] for x in R);UIT[w+' '+wie]=R;print(f"{w:<11}{wie:<9} duur {tt} midden {statistics.median(tt):.0f} | tank {R[0]['tank']} | zon onder gezien {sum(x['onder'] is not None for x in R)}/{N} | nacht gezien {sum(x['nacht']>=10 for x in R)}/{N}, tellen {[x['nacht'] for x in R]} | tel {R[0]['tel']} | terug door {[x['om'] for x in R]} | thuis {sum(x['thuis'] for x in R)} | {[x['reden'][:18] for x in R if not x['thuis']]}",flush=True)
