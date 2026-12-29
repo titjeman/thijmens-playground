@@ -84,7 +84,7 @@ function teken(scr) {
 }
 // wat je lied nodig heeft staat vooraan, tenzij je je vorige wereld nog niet af hebt
 const a_ = () => l[0]?.alarm && l.length > 1 ? 1 : 0;
-function open(app, doos, o) { App = app; b = doos; acties = o; gekozen = melding = ''; tab = 0; getal = -1; tochtK = null; lijst(); const w = Smid.s.lw && (+Smid.s.vl || 0) > 1 ? l.findIndex(p => p.naam === Smid.s.lw) : -1; k = w >= 0 && !(Signaal.heeft(Uitrusting.sleutel(l[w])) && Signaal.volgende()) ? w : a_(); $('bplan').hidden = false; $('basis').classList.add('metplan'); teken(1); }
+function open(app, doos, o) { App = app; b = doos; acties = o; gekozen = melding = ''; tab = 0; getal = -1; tochtK = null; lijst(); const w = Smid.s.lw && (+Smid.s.vl || 0) > 1 ? l.findIndex(p => Smid.vnaam(p) === Smid.s.lw) : -1; k = w >= 0 && !(Signaal.heeft(Uitrusting.sleutel(l[w])) && Signaal.volgende()) ? w : a_(); $('bplan').hidden = false; $('basis').classList.add('metplan'); teken(1); }
 addEventListener('resize', () => { if (!$('bplan').hidden && App) teken(1); });
 const dicht = () => { if ($('bplan').hidden) return false; $('bplan').hidden = true; $('bplan').innerHTML = ''; $('basis').classList.remove('metplan'); return true; };
 // de terugknop van de telefoon: eerst terug naar de tocht, dan pas dicht
@@ -100,7 +100,7 @@ $('bplan').onclick = e => {
   if (q.plus) { const m = Uitrusting.kanErbij(q.plus, p); gekozen = q.plus; if (m) { melding = m === 'vol' ? t_('plVolV') : t_('plDuur', {x: Object.keys(Uitrusting.VOORRAAD[q.plus].k).map(s => t_(s)).join(', ')}); Klank.stap?.(.2); } else { Uitrusting.erbij(q.plus, p); Klank.binnen(0); navigator.vibrate?.(12); } return teken(); }
   if (q.min) { gekozen = q.min; Uitrusting.eraf(q.min); Klank.stap?.(.3); return teken(); }
   if (q.set) { Uitrusting.draag(q.set); Klank.binnen(0); return teken(); } if (q.tank) { if (Smid.tanken()) Klank.binnen(2); return teken(); } if (q.tankw) { if (Reuzen.tanken()) Klank.binnen(2); return teken(); } if (q.romp) { if (Reuzen.sterker()) { Klank.bouw(); navigator.vibrate?.([20, 40, 30]); } else Klank.stap?.(.2); return teken(); } if (q.pak) { dicht(); return acties.pak(); }
-  if (q.ga) { if (p.slot) return; if (!p.alarm) { Smid.s.lw = p.naam; Smid.bewaar(); } dicht(); if (p.gas) return acties.gas(p.gas); Tocht.kies(Tocht.eerste(p) ? null : kiesT(p)); acties.ga(p); }
+  if (q.ga) { if (p.slot) return; if (!p.alarm) { Smid.s.lw = Smid.vnaam(p); Smid.bewaar(); } dicht(); if (p.gas) return acties.gas(p.gas); Tocht.kies(Tocht.eerste(p) ? null : kiesT(p)); acties.ga(p); }
 };
 return {open, dicht, terug, kies, teken: () => teken(), get aan() { return !$('bplan').hidden; }, get lijst() { return l; }, beeld, BEELD, globe};
 })();

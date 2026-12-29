@@ -111,7 +111,7 @@ $('wuit').onclick = e => {
 function pauze() { if (!s || uit || pauz || !$('laad').hidden && !$('laad').classList.contains('weg')) return; pauz = true; los_(); Instel.toon(true, () => { pauz = false; vt = performance.now(); }, () => vraag()); }
 function vraag() { if (!s || uit) return; pauz = true; Klank.stilte(true); $('wuit').className = 'vraag'; $('wuit').innerHTML = `<section><h3>${t_('rwStopK')}</h3><p>${t_(boven() && s.weg ? 'rwBoven' : 'rwStopT')}</p></section><div class="wk_"><button class="vol" data-w="verder">${t_('rwStopN')}</button><button class="leeg" data-w="stop">${t_('rwStopJ')}</button></div>`; $('wuit').hidden = false; }
 function terug() { if (Instel.dicht()) return true; if (!s || uit || !$('laad').hidden && !$('laad').classList.contains('weg')) return false; if (!$('wuit').hidden) { $('wuit').querySelector('[data-w=verder]')?.click(); return true; } vraag(); return true; }
-$('wterug').onclick = pauze; $('wterug').setAttribute('aria-label', 'Pauze');
+$('wterug').onclick = pauze; $('wterug').setAttribute('aria-label', BT.tw('Pauze', 'Pause'));
 
 // ---- de duim: de ronde knop, of ergens anders op je eigen helft van het scherm
 const duim = {x: 0, y: 0}; let los_ = () => 0; {

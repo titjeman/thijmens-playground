@@ -16,7 +16,7 @@ Object.assign(BT.N, {
   kp_naald: ['de stenen naald', 'the stone needle'], kpt_naald: ['Alles eromheen sleet weg, het hardste stuk bleef staan. Zulke naalden zijn er ook op aarde. Deze is verzonnen.', 'Everything around it wore away and the hardest part stayed. Needles like this exist on Earth too. This one is made up.'],
   kp_geode: ['de open steen vol kristal', 'the split stone full of crystal'], kpt_geode: ['Van buiten een grijze bol, van binnen kristal. Zoiets groeit als er heel lang water door een holte sijpelt. Deze is verzonnen.', 'Grey on the outside, crystal inside. These grow when water seeps through a hollow for a very long time. This one is made up.'],
   kp_ribben: ['het reuzenskelet', 'the giant skeleton'], kpt_ribben: ['Ribben, hoger dan je lander. Of het echt een dier was, zie je er niet aan af. Verzonnen.', 'Ribs taller than your lander. You cannot tell whether it really was an animal. Made up.']});
-const nr = p => p.hip || Wereldplek.getal(p.bron || p.naam);
+const nr = p => p.hip || Wereldplek.getal(p.bron || Smid.vnaam(p));
 // ---------------------------------------------------------------- de reden op het planscherm
 function reden(p) { if (p.hip && p.scene) return [t_('kz_l' + p.hip % 5), Eigen.soort(p) && BT.N['kz_' + Eigen.soort(p)] ? t_('kz_' + Eigen.soort(p)) : ''].join(' ').trim(); if (BT.N['kz_' + p.bron]) return t_('kz_' + p.bron); return p.k === 'puin' && p.bron !== 'psyche' && p.bron !== 'bennu' ? t_('kz_puin') : null; }
 

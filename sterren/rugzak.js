@@ -2,7 +2,7 @@
 const Rugzak = (() => {
 const $ = i => document.getElementById(i), t_ = BT.t, nl = (x, d = 1) => x.toLocaleString(BT.en ? 'en-GB' : 'nl-NL', {maximumFractionDigits: d}); let kies = null, st = null, b = null, gooi = null;
 // waar heb je deze grondstof nog voor nodig?
-function nodig(stof) { const u = []; for (const [k, q] of Object.entries(Smid.SCHIP)) { const l = Smid.lvl(k); if (l < 5 && q.k[l][stof]) u.push(q.n); } for (const [k, q] of Object.entries(Smid.BOUW)) if (!Smid.geb(k) && (!q.op || Smid.marsOpen()) && q.k[stof]) u.push(q.n); return u.slice(0, 3); }
+function nodig(stof) { const u = []; for (const [k, q] of Object.entries(Smid.SCHIP)) { const l = Smid.lvl(k); if (l < 5 && q.k[l][stof]) u.push(BT.t('sch_' + k)); } for (const [k, q] of Object.entries(Smid.BOUW)) if (!Smid.geb(k) && (!q.op || Smid.marsOpen()) && q.k[stof]) u.push(BasisPaneel.bNaam(k)); return u.slice(0, 3); }
 const los = () => Object.entries(st.tas).filter(e => e[1] > 0).sort((a, b) => Mineralen.raar(b[0]) - Mineralen.raar(a[0]) || b[1] * Mineralen.kg(b[0]) - a[1] * Mineralen.kg(a[0]));
 // alles wat dezelfde grondstof oplevert staat bij elkaar, de zwaarste groep bovenaan. Verzamelstukken staan onderaan
 function groepen(l) { const g = {}; for (const e of l) (g[Mineralen.L[e[0]].s || ''] ??= []).push(e); return Object.entries(g).sort((a, c) => !a[0] - !c[0] || c[1].reduce((q, e) => q + e[1] * Mineralen.kg(e[0]), 0) - a[1].reduce((q, e) => q + e[1] * Mineralen.kg(e[0]), 0)); }

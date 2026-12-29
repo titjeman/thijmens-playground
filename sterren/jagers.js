@@ -28,7 +28,7 @@ const LIJST = {
   sprinkhaak: {sc: 1.7, r1: 2.8, n: ['Haakspringer', 'Hook leaper'], lijf: 'spin', zin: 'beweging', gang: 'spring', v: 5.4, r: 34, k: [0x2c3a2a, 0xd8f070]}};
 // waar hij hoort, staat in jagersoort.js. Op een lieve wereld is er geen jager en geeft van() niets
 const id = p => { const k = Soorten.wie(p); return LIJST[k] ? k : null; }, van = p => LIJST[id(p)];
-for (const k in LIJST) { const q = LIJST[k]; Wezens.INFO[k] = {n: q.n[0], t: q.m ? 'Een machine die ooit is achtergebleven en is blijven rondlopen.' : 'Een jager die hier zou kunnen leven.', w: ''}; }
+for (const k in LIJST) { const q = LIJST[k]; Wezens.INFO[k] = {n: BT.tw(...q.n), t: q.m ? BT.tw('Een machine die ooit is achtergebleven en is blijven rondlopen.', 'A machine that was once left behind and kept walking around.') : BT.tw('Een jager die hier zou kunnen leven.', 'A hunter that could live here.'), w: ''}; }
 // Besluit Thijmen (20 dec): het spel vertelt niets over jagers. Geen naam, geen melding, geen uitleg. Je leert het door te kijken en te luisteren.
 
 // ---------------------------------------------------------------- bouwstenen

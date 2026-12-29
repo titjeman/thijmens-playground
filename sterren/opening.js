@@ -13,7 +13,7 @@ const vast = () => { if (nodig()) Reis.doos().catch(() => 0); };
 
 // ---------------------------------------------------------------- boven: de maan
 function boven() {
-  const S = new T.Scene(), p = {wereld: 'Moon', k: 'rots', naam: 'Maan', g: 1.62}, sc = {...(Landschap.W.Moon || {}), zon: [-.85, .34, -.05], ga: [.2, .195, .185], gb: [.47, .46, .44], zaad: 3}, H0 = Veld.maakH(sc, Grond.vorm(p), 122), d2 = (x, z) => hypot(x - GAT[0], z - GAT[1]);
+  const S = new T.Scene(), p = {wereld: 'Moon', k: 'rots', naam: BT.tw('Maan', 'Moon'), g: 1.62}, sc = {...(Landschap.W.Moon || {}), zon: [-.85, .34, -.05], ga: [.2, .195, .185], gb: [.47, .46, .44], zaad: 3}, H0 = Veld.maakH(sc, Grond.vorm(p), 122), d2 = (x, z) => hypot(x - GAT[0], z - GAT[1]);
   // vlak pad naar het gat, en het gat zelf: een rand die oploopt en een echte diepte
   const H = (x, z) => { const d = d2(x, z), pad = stap(7, 24, hypot(x * 1.4, z - 7)), rand = .55 * exp(-(((d - 3.2) / 1.1) ** 2)); return H0(x, z) * pad + rand - 9 * (1 - stap(1.9, 2.6, d)); };
   const zd = new T.Vector3(...sc.zon).normalize(), zon = new T.DirectionalLight(0xfff4e6, 3.2), hemi = new T.HemisphereLight(0x8fa4c8, 0x4a4640, .34); zon.castShadow = true; zon.shadow.mapSize.set(1024, 1024); Object.assign(zon.shadow.camera, {left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 90}); zon.shadow.bias = -.0015; zon.shadow.normalBias = .09; zon.position.set(0, 0, 7).addScaledVector(zd, 40); zon.target.position.set(0, 0, 7); S.add(zon, zon.target, hemi);

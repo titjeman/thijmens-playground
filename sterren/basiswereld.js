@@ -178,8 +178,11 @@ function grondPunt(nx, ny, y = 0) { return opY(straal(nx, ny), y); }
 function raak(nx, ny, wat = {}) {
   const r = straal(nx, ny); if (wat.bed !== false && bed.length && bouw.kas?.naam && !bouwt('kas')) { const p = opY(r, .75); if (p) for (let i = 0; i < Productie.bedden(); i++) if (abs(p[0] - bed[i].x) < .95 && abs(p[1] - bed[i].z) < .95) return {s: 'bed', i, d: p[2]}; }
   if (wat.alleenBed) return null; let best = null; const cil = (x, z, R, h, q) => { for (let y = h; y >= 0; y -= .5) { const p = opY(r, y); if (p && hypot(p[0] - x, p[1] - z) < R) { if (!best || p[2] < best.d) best = {...q, d: p[2]}; return; } } };
-  if (!wat.alleenMooi) { for (const k in bouw) if (PLAATS[k] && bouw[k].naam) cil(PLAATS[k][0], PLAATS[k][1], PLAATS[k][2] * .92, bouw[k].soort === 'kavel' ? .8 : PLAATS[k][3], {s: 'gebouw', k}); if (gastG) cil(PLAATS.gast[0], PLAATS.gast[1], 1.4, 2.6, {s: 'gebouw', k: 'gast'}); if (robot) cil(robot.w.x, robot.w.z, 1.1, 1.8, {s: 'robot'}); for (const k of Mooi.teKoop()) { const [x0, x1, z0, z1] = Mooi.TERREIN[k].v; cil((x0 + x1) / 2 + (x0 > 0 ? -4.2 : 4.2), (z0 + z1) / 2, 1.6, 2.6, {s: 'terrein', k}); } }
-  for (const o of Mooi.staat()) cil(o.x, o.z, max(.55, Mooi.L[o.k].r * .9), {pad: .1, speel: 1.4, zit: 1, groot: 2.5}[Mooi.L[o.k].s] ?? 1.6, {s: 'mooi', o}); return best;
+  if (!wat.alleenMooi) { for (const k in bouw) if (PLAATS[k] && bouw[k].naam) cil(PLAATS[k][0], PLAATS[k][1], PLAATS[k][2] * .92, bouw[k].soort === 'kavel' ? .8 : PLAATS[k][3], {s: 'gebouw', k}); if (gastG) cil(PLAATS.gast[0], PLAATS.gast[1], 1.4, 2.6, {s: 'gebouw', k: 'gast'}); for (const k of Mooi.teKoop()) { const [x0, x1, z0, z1] = Mooi.TERREIN[k].v; cil((x0 + x1) / 2 + (x0 > 0 ? -4.2 : 4.2), (z0 + z1) / 2, 1.6, 2.6, {s: 'terrein', k}); } }
+  for (const o of Mooi.staat()) cil(o.x, o.z, max(.55, Mooi.L[o.k].r * .9), {pad: .1, speel: 1.4, zit: 1, groot: 2.5}[Mooi.L[o.k].s] ?? 1.6, {s: 'mooi', o});
+  // de robot is klein en rijdt vaak langs een groot gebouw. Raak je hem, dan gaat hij voor, behalve als hij erachter staat en je op het gebouw zelf tikt
+  if (robot && !wat.alleenMooi) { const oud = best; best = null; cil(robot.w.x, robot.w.z, 1.1, 1.8, {s: 'robot'}); const q = oud?.s === 'gebouw' && PLAATS[oud.k]; if (!best) best = oud; else if (q && robot.w.z < q[1]) { const na = best; best = null; cil(q[0], q[1], q[2] * .5, bouw[oud.k]?.soort === 'kavel' ? .8 : q[3] ?? 2.6, oud); best = best ? oud : na; } }
+  return best;
 }
 // kleine afbeelding van een model, voor de winkel. Wordt één keer gemaakt en onthouden
 const beeld = {}; function plaatje(soort, k, n, c) {

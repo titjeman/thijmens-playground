@@ -5,7 +5,7 @@
 const Steltloper = (() => {
 const {sin, cos, PI, min, max, hypot, atan2, abs, sqrt, exp, floor, random} = Math, hoek = a => atan2(sin(a), cos(a)), naar = (a, b, dt, tau) => a + (b - a) * (1 - exp(-dt / tau)), klem = (x, a, b) => x < a ? a : x > b ? b : x, glad = u => { u = klem(u, 0, 1); return u * u * (3 - 2 * u); }; let T = null;
 Object.assign(BT.N, {d_steltloper: ['Steltloper', 'Stiltwalker'], sl_aai: ['Aaien', 'Pet']});
-Wezens.INFO.steltloper = {n: 'Steltloper', t: 'Trekt met zijn familie in een grote ronde over zijn wereld, op poten zo hoog als een kerk. Verzonnen.', w: ''};
+Wezens.INFO.steltloper = {n: BT.tw('Steltloper', 'Stiltwalker'), t: BT.tw('Trekt met zijn familie in een grote ronde over zijn wereld, op poten zo hoog als een kerk. Verzonnen.', 'Travels with its family in a great circle around its world, on legs as tall as a church. Made up.'), w: ''};
 // ---- kleur en vorm horen bij de wereld: [rug, buik, vlek, gloed, oog]
 const KLEUR = [[0xc07a38, 0xf4deb0, 0x6e3a20, 0xffb868, 0xffc040], [0x3f9a84, 0xd6eec6, 0x1c4f56, 0x7fffd4, 0xffcf58], [0xc45a50, 0xf6d4b6, 0x64283a, 0xff9a80, 0x74e2d2], [0x7a64ae, 0xe2d2ee, 0x3a2a66, 0xcaa4ff, 0xffd468], [0x4f82b4, 0xeae2c4, 0x243c68, 0x92d4ff, 0xffb548], [0x84963c, 0xece8b6, 0x40501f, 0xdcff7a, 0xff9c50]];
 // hals: lange hals, zachte snuit, hangoren. slurf: korte dikke hals en een slurf, grote oren, bosjes op zijn rug. kuif: brede snavel en een kam van platen

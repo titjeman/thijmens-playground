@@ -139,10 +139,10 @@ return {zetT: q => { T = q; }, minuten, SOORT, sleutel, bron, kies, get gekozen(
 })();
 // De kaart als je net staat: drie getallen en één doel. De rest zit achter een tik.
 const Aankomst = (() => {
-const {round} = Math, t_ = BT.t, nl = (x, d = 0) => x.toLocaleString(BT.en ? 'en-GB' : 'nl-NL', {maximumFractionDigits: d}), naam = p => p.naam === 'Maan' ? t_('uMaan') : p.naam;
+const {round} = Math, t_ = BT.t, nl = (x, d = 0) => x.toLocaleString(BT.en ? 'en-GB' : 'nl-NL', {maximumFractionDigits: d}), naam = p => p.wereld === 'Moon' ? t_('uMaan') : p.naam;
 const duur = t => t < 75 ? t_('plSec', {n: round(t / 10) * 10}) : t < 90 ? t_('plMin1') : t_('plMin', {n: round(t / 60)}), stand = t => t >= 600 ? 0 : t >= 240 ? 1 : 2;
 function kaart(s, toon) {
-  const p = s.p, q = Overleven.schat(p), [z] = Overleven.temp(p), lucht = s.duur / Overleven.adem(s), pak = q.t < lucht, tt = pak ? q.t : lucht, h = Metingen.sprong(p.g || 9.81), kop = p.naam === 'Maan' ? t_('uMaan').replace(/^./, c => c.toUpperCase()) : p.naam, tg = (w, l, k = 0) => `<div class="o${k}"><b>${w}</b><span>${l}</span></div>`;
+  const p = s.p, q = Overleven.schat(p), [z] = Overleven.temp(p), lucht = s.duur / Overleven.adem(s), pak = q.t < lucht, tt = pak ? q.t : lucht, h = Metingen.sprong(p.g || 9.81), kop = p.wereld === 'Moon' ? t_('uMaan').replace(/^./, c => c.toUpperCase()) : p.naam, tg = (w, l, k = 0) => `<div class="o${k}"><b>${w}</b><span>${l}</span></div>`;
   const eerst = () => toon(kop, `<div class="drie">${tg(Metingen.graden(z), t_('kGraad'))}${tg(h > 100 ? t_('kRuimte') : nl(h, 1) + ' m', t_('kSprong'))}${tg(duur(tt), t_(pak ? 'kTijd' : 'kLucht'), pak ? stand(q.t) : 0)}</div><p class="kdoel"><small>${t_('kDoel')}</small>${Tocht.doelNu(s)}</p>`, [[t_('kGa'), () => 0], [t_('kMeer', {n: naam(p)}), meer]], 'land'), meer = () => { toon(kop, s.meer(), [[t_('kGa'), () => 0]], 'land'); };
   eerst();
 }

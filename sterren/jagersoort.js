@@ -19,7 +19,7 @@ const L = {
   91262: ['spannend', 3, 3, 'trilloper'], 32349: ['spannend', 3, 3, 'sprinkhaak'], 21421: ['spannend', 3, 3, 'roodmantel'], 27989: ['meester', 5, 5, 'roedel'], 65474: ['meester', 5, 5, 'spiegelman'], 24436: ['meester', 4, 5, 'stormrog'],
   siriusb: ['spannend', 3, 3, 'maaiwagen'], proxima: ['spannend', 3, 3, 'maaiwagen'], barnard: ['spannend', 3, 3, 'zonnerad'], zwerver: ['meester', 4, 4, 'vorstganger'], pulsar: ['meester', 5, 5, 'scherfzwerm'], krab: ['meester', 5, 5, 'scherfzwerm']};
 const BUITEN = {ster: ['trilloper', 'nevelrog', 'sprinkhaak'], rood: ['roodmantel', 'nevelrog', 'trilloper'], blauw: ['stormrog', 'spiegelman'], ijs: ['pekelworm', 'pluimslang'], puin: ['klemspin', 'scherfzwerm'], rest: ['maaiwagen', 'scherfzwerm']};
-const nr = p => p.hip || p.nr || (p.naam || '').length;
+const nr = p => p.hip || p.nr || ((typeof Smid !== 'undefined' && Smid.vnaam ? Smid.vnaam(p) : p.naam) || '').length; // in elke taal dezelfde jager
 // een gele of oranje ster die al miljarden jaren rustig brandt: daar had leven de tijd. Hete sterren zijn te jong en te fel
 // en een oranje reus tot twintig keer de zon: die is ook miljarden jaren oud en brandt heel gelijkmatig, zoals Arcturus en Pollux
 function rustig(p) { if (!['ster', 'rood'].includes(p.k) || !p.scene) return false; try { if (!p.o?.lj) return false; const q = Diepte.ster(p.o); return p.k === 'ster' ? q.T < 7000 : q.T > 4300 && q.R < 20; } catch { return false; } }

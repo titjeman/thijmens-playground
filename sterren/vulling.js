@@ -4,10 +4,10 @@ const Vulling = (() => {
 const {sin, cos, PI, min, max, hypot, floor, round, sqrt, abs} = Math; const random = () => Wereldplek.r(); let T = null;
 const hs = (a, b = 0) => { const q = sin(a * 127.1 + b * 311.7) * 43758.5453; return q - floor(q); };
 const WAAROM = {
-  penitent: 'Zonlicht kan ijs wegsmelten tot rijen naalden. In de Andes gebeurt dat, en onderzoekers verwachten ze in 2018 ook op Europa.',
-  lemmet: 'Op Pluto staan echte richels van methaanijs, honderden meters hoog. De sonde New Horizons zag ze in 2015.',
-  zoutberg: 'De lichte plekken op Ceres zijn zout, achtergebleven van pekel die van onderen omhoog kwam.',
-  schoorsteen: 'Rond openingen waar zwavel of damp uitkomt, groeit een kegel.'};
+  penitent: BT.tw('Zonlicht kan ijs wegsmelten tot rijen naalden. In de Andes gebeurt dat, en onderzoekers verwachten ze in 2018 ook op Europa.','Sunlight can melt ice into rows of needles. That happens in the Andes, and in 2018 researchers predicted them on Europa too.'),
+  lemmet: BT.tw('Op Pluto staan echte richels van methaanijs, honderden meters hoog. De sonde New Horizons zag ze in 2015.','Pluto has real ridges of methane ice, hundreds of metres high. The probe New Horizons saw them in 2015.'),
+  zoutberg: BT.tw('De lichte plekken op Ceres zijn zout, achtergebleven van pekel die van onderen omhoog kwam.','The bright patches on Ceres are salt, left behind by brine that came up from below.'),
+  schoorsteen: BT.tw('Rond openingen waar zwavel of damp uitkomt, groeit een kegel.','A cone grows around openings where sulphur or steam comes out.')};
 
 // ---------------------------------------------------------------- vormen bouwen: losse delen met een eigen kleur en gloed worden één geheel
 function bouwsel() { const P = [], C = [], G = [], M = new T.Matrix4, q = new T.Quaternion, e = new T.Euler, v = new T.Vector3, kl = new T.Color; return {

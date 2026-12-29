@@ -29,4 +29,4 @@ body.kantel #opening{inset:auto;top:0;left:100vw;width:var(--sw);height:var(--sh
 .inq small{display:block;font-size:14px;font-weight:400;opacity:.75}
 /* de aanwijzing om te draaien staat nooit over de laadtekst heen */
 body:has(#draai:not([hidden])) #laad>div:first-of-type{opacity:0}#laad>div{transition:opacity .25s}
-@media(orientation:landscape) and (max-height:620px){#bdoel{left:calc(env(safe-area-inset-left) + 16px);transform:none;bottom:calc(var(--b) + 4px);max-width:calc(100% - 420px)}}
+@media(orientation:landscape) and (max-height:620px){#bdoel{left:calc(env(safe-area-inset-left) + 16px);transform:none;bottom:calc(var(--b) + 4px);max-width:calc(100% - 420px)}/* een bericht staat hier even op de plek van het doel */#basis:has(#bzeg:not([hidden]):not(.in)) #bdoel{visibility:hidden}/* en nooit over de knoppen rechtsonder */#basis:not(.loop):not(.metpan):not(.metsier):not(.metdok) #bzeg:not(.in){left:calc(env(safe-area-inset-left) + 16px);transform:none;max-width:min(440px,calc(100% - 458px));animation-name:bopl}@keyframes bopl{from{opacity:0;transform:translateY(14px)}}}

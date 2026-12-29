@@ -443,3 +443,9 @@ Plan en metingen: `game-design/CEO_ANALYSE.md` en `CEO_WERKPLAN.md`. Alles gemet
 - **Landschap en ster** (`landschap.js`, `render.js`): per soort een eigen programma, vertaald op de achtergrond. `Landschap.toon` geeft een belofte die klaar is bij het eerste echte beeld; tot dan staat er een verloop in de kleuren van die wereld.
 - **Eerste start**: `index.html` heeft drie delen: beginscherm, opening, en een `<template id="later">` met de rest. Wie al speelde krijgt alles meteen, een nieuwe speler de rest pas als hij loopt (`OPSTART`). Gebruikt de opening een nieuw script, zet de tag dan boven de template. Tests met lege opslag wachten op `typeof Meet!=='undefined'`.
 - **hapertest.py** meet stilstanden, lampen en nieuwe programma's. Op Windows: `HOEK=d3d11`, zonder grafische kaart: `ZACHT=1`. Echte OpenGL geeft op deze computer geen beeld.
+
+## Netheid en Engels (29 dec 2026)
+- Vaste Nederlandse tekst in index.html en de speltabellen (stoffen, plekken, sondes, alarmen) wordt in `kijktekst.js` vertaald. Losse zinnen: `BT.tw('nl','en')`. Schrijf nooit meer een kale Nederlandse zin in de code.
+- Namen van plekken zijn in het Engels anders. Voor opslag, zaad en vergelijken altijd `Smid.vnaam(plek)`, nooit `plek.naam`.
+- `taaltest.py <deel>` (hemel, info, basis, landing, reis, staan) zoekt Nederlandse resten op elk scherm. Echte valse meldingen staan in `MAG`.
+- `App.terug()` sluit één laag. `Veld.terug()` geeft na een afgelopen landing altijd `false`, anders blijf je op die landing hangen.
