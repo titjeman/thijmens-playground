@@ -278,7 +278,7 @@ function snijdt(s, e, j, q, dt, d, sn) { if (j.sn) return snij2(s, e, j, q, dt);
 // eerst stof en een stap op de plek waar hij opduikt. Sla je af, dan komt hij daar niet
 function snij2(s, e, j, q, dt) { const o = j.sn, {x, z} = o; o.t -= dt; if (j.st !== 'jaagt') { j.sn = null; return; } if (o.t < 1.4 - o.n * .5) { o.n++; Schaal.stof(s, x, z, 1 + o.n * .4); klonk(s, o, Roep.klink(s, 'stap', '', o, {v: .7 + .15 * o.n, pauze: 0})); } if (o.t > 0) return; j.sn = null; const d = hypot(x - s.x, z - s.z); if (abs(hoek(atan2(s.wx || 0, s.wz || 0) - o.a)) > .6 || hypot(s.wx || 0, s.wz || 0) < 2.5 || d < 7 || d > 30) return; j.x = x; j.z = z; j.h = atan2(s.x - x, s.z - z); j.y = null; j.v = 4; if (q.sc > 2) { j.diep = .35; j.staat = 1; } j.g.zet(s, j); }
 const drift = (e, j) => min([1.7, 1.7, 1.6][e.z] + max(0, e.gv - 1) * 1.6, max(0, e.k - (j.j0 ?? e.k) - wacht_(e)) * .2) * .4;
-const MILD = .8, WACHT = [6, 4.5], ADEM = [9, 13], RUST = 2.6, wacht_ = e => WACHT[e.ster >= 4 ? 1 : 0], rest = (e, j) => j.st === 'jaagt' ? max(0, (j.j0 ?? -99) + wacht_(e) - e.k) : 0;
+const MILD = .8, WACHT = [6, 5.5], ADEM = [9, 10], RUST = 2.6, wacht_ = e => WACHT[e.ster >= 4 ? 1 : 0], rest = (e, j) => j.st === 'jaagt' ? max(0, (j.j0 ?? -99) + wacht_(e) - e.k) : 0;
 function meldt(s, e, j, eerder = 0) { if (e.k - (j.jw ?? -99) < 1.2) return; j.j0 = e.k - eerder; if (j.i) return; if (Aanloop.WIE[e.sid]?.[0] === 'flikker') { s.flik = max(s.flik || 0, 1.2); hapert(1.4); } if (d_(s, j) < 45) { e.glf = {x: j.x, z: j.z, t: 0}; } s.beef = max(s.beef || 0, .12); }
 const d_ = (s, j) => hypot(j.x - s.x, j.z - s.z);
 // waar hij in beweging komt, gaat er een ring door het stof

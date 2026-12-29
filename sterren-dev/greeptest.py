@@ -38,7 +38,7 @@ try:
    for w in ALLEEN or lijst:
     for rust in(0,1):
      for goed in(False,True): # ook wie spartelt, komt niet los
-      z=g.evaluate(ZET,[w,rust]);r=g.evaluate(SPEEL,goed);R[f'{w}/{rust}/{int(goed)}']=r;m=W[w];ok=r.get('m')==m and not r.get('nan') and r['uitslag']=='dood' and r['tijd']<=3 and r['grond'] and r['loopt'] and r['schoon'] and not r['af'] and not r['opnieuw']
+      z=g.evaluate(ZET,[w,rust]);r=g.evaluate(SPEEL,goed);R[f'{w}/{rust}/{int(goed)}']=r;m=W[w];ok=r.get('m')==m and not r.get('nan') and r['uitslag']=='dood' and r['tijd']<=4.2 and r['grond'] and r['loopt'] and r['schoon'] and not r['af'] and not r['opnieuw']
       eis(ok,f"{w:14}{'rustig ' if rust else 'gewoon '}{'goede handeling' if goed else 'niets doen     '} {json.dumps(r)}");g.evaluate("Veld.v.dk.filter(q=>q.gelegd).forEach(q=>{q.weg=1;Veld.v.S.remove(q.g);q.straal&&Veld.v.S.remove(q.straal)});Veld.v.dk=Veld.v.dk.filter(q=>!q.weg)")
    json.dump(R,open(U+'/greep.json','w'),indent=1);g.close()
   if DEEL in('dood','alles'):
