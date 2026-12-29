@@ -70,11 +70,11 @@ const richting = (a, h, yaw) => { const y = yaw + a * G, e = h * G; return new T
 const plaats = (l, q, k) => { const m = l.reduce((a, c) => c.breed > a.breed && !c.punt ? c : a, l[0]); return q === m ? [k.a, k.h] : [k.a - (q.a - m.a) * (q.a - m.a > 40 ? 1 : 1.15), max(5, k.h + q.h - m.h)]; };
 function zet(o, s, yaw, k) { const {q, v, g} = o; v.copy(richting(...plaats(s.zicht.map(o => o.q), q, k), yaw)); g.position.copy(v).multiplyScalar(560); o.zon?.copy(licht(s.zd, v)); g.kr?.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), v.clone().negate()); }
 // een rijke wereld zet je pas aan het eind neer, met zijn eigen kijkrichting: dan schuift de hemel mee
-const kader = (s, p) => { const k = Wereldplek.kader(p); for (const o of s.zicht || []) zet(o, s, s.yaw, k); };
+const kader = (s, p) => { const k = Wereldplek.kader(p); for (const o of s.zicht || []) zet(o, s, s.yaw, k); if (s.dn) Dagnacht.kader(s); };
 function maak(T_, b, s, p, sc, don) {
   T = T_; const dag = !don, l = s.zicht = [], k = Wereldplek.kader(p), L = omgeving(p);
   for (const q of L) {
-    const v = richting(...plaats(L, q, k), s.vast?.yaw ?? .12), zl = licht(s.zd, v), w = q.breed < 8 ? min(q.breed * (q.keer || 1.6), max(8, q.breed)) : q.breed; let g;
+    const v = richting(...plaats(L, q, k), s.vast?.yaw ?? .12), zl = licht(s.zd, v), w = s.dn?.echt && q.breed >= 3.5 ? q.breed : q.breed < 8 ? min(q.breed * (q.keer || 1.6), max(8, q.breed)) : q.breed; let g;
     if (q.punt) { g = new T.Group(); for (const [k, r] of [[q.punt, 70], [0xffffff, 15]]) { const c = b.gloed(k, r); c.material.fog = false; g.add(c); } }
     else { g = bol(q, 560 * sin(w / 2 * G), zl, q.vaag || (dag ? .86 : 1), dag); if (!q.vaag) g.children[0].rotation.set(.1, q.n === 'Aarde' ? 2.2 : p.hip % 6 || 1.4, .06); if (g.ri) { g.ri.rotation.set(-PI / 2 + q.ring, 0, 0); const z = new T.Group(); z.rotation.z = q.ring > .1 ? .32 : .05; z.add(g.ri); const k = g.kr = new T.Group(); k.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), v.clone().negate()); k.add(z); g.add(k); } }
     g.position.copy(v).multiplyScalar(560); s.hemel.add(g); l.push({q, v, g, zon: zl});
@@ -90,7 +90,7 @@ function tekst(p) {
   const d = l.find(q => q.dubbel), gr = l.find(q => q.gas), m = l.filter(q => q.maan); if (d) r.push(t_('zDubbel', {n: d.n})); if (gr) r.push(t_(gr.ring ? 'zRing' : 'zReus', {b: keer(gr.breed / MAAN)})); else if (m.length) r.push(t_(m.length > 1 ? 'zManen' : 'zEen', {b: keer(m[0].breed / MAAN)})); return r.join(' ');
 }
 // wat je aanwijst als je omhoogkijkt
-const kijk = (s, App) => (s.zicht || []).filter(o => !o.q.vaag).map(({q, v}) => ({o: q.id && App.obj[q.id] || {naam: q.n, type: '', soort: 'beeld', geen: 1}, w: v.clone(), m: -6, pl: 1, kt: t_('zBreed', {b: keer(q.breed / MAAN)}), punt: q.punt}));
+const kijk = (s, App) => (s.zicht || []).filter(o => !o.q.vaag).map(({q, v}) => ({o: q.id && App.obj[q.id] || {naam: q.n, type: '', soort: 'beeld', geen: 1}, w: v.clone(), zv: v, m: -6, pl: 1, kt: t_('zBreed', {b: keer(q.breed / MAAN)}), punt: q.punt}));
 // Voor andere schermen (staan.js). q: {tex} voor een plaatje uit tex/, of {soort: 1 gas, 2 kaal, kl: [3 kleuren]}; verder breed (graden, bepaalt het patroon), rand (gloed van de lucht), ring en plat, zoals in B hierboven.
 // straal in meters, zonrichting een genormaliseerde Vector3: die wordt niet gekopieerd, dus verander je hem dan loopt de schijngestalte mee. sterkte 0 tot 1, lucht true = de bol staat in een heldere lucht: de donkere kant laat de lucht zien, en sterkte is hoe goed je hem erdoorheen ziet.
 // Geeft een Group: children[0] is de bol, g.ri de ring (nog zelf kantelen)

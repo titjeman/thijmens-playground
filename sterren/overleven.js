@@ -16,7 +16,7 @@ const PROFIEL = {
   Moon:      {str: .0005, weer: ['zon', 300], grond: 'mul', n: 4, zon: 1, dosis: '0,0014'},
   Mercury:   {str: .0012, weer: ['zon', 210], grond: 'mul', n: 3, zon: 2, set: 'hitte'},
   Venus:     {str: 0, tast: .0021, grond: 'gloed', n: 6, zon: 0, set: 'hitte'},
-  Mars:      {str: .0003, weer: ['stof', 115], avond: 65, grond: 'mul', n: 7, zon: .5, dosis: '0,0007', set: 'licht'},
+  Mars:      {str: .0003, weer: ['stof', 115], avond: 23, grond: 'mul', n: 7, zon: .5, dosis: '0,0007', set: 'licht'},
   Io:        {str: .0046, tast: .0004, grond: 'zwavel', n: 9, zon: 0, dosis: '36', set: 'lood'},
   Europa:    {str: .0027, grond: 'ijs', n: 9, zon: 0, dosis: '5,4', set: 'lood'},
   Ganymede:  {str: .0012, weer: ['zon', 230], grond: 'ijs', n: 6, zon: 0, dosis: '0,08', set: 'vorst'},
@@ -47,6 +47,8 @@ const kan = {
   accu: () => 1 + .25 * L('energie')};
 // hoeveel verwarming of koeling de buitentemperatuur vraagt. Dikke lucht voert warmte sneller af en aan.
 const kou = (t, rho = 0) => min(1.4, max(0, -40 - t) / 190 * (rho > 2 ? 1.05 : 1)), hitte = (t, rho = 0) => min(1.5, max(0, t - 45) / 400 * (rho > 20 ? 1.15 : 1));
+// onder de grond is er geen wind, geen zon en geen open hemel om warmte aan kwijt te raken: ook een gewoon pak houdt het daar vol, zolang het stroom heeft
+const GROT = .22;
 const rust = .0008, stook_ = () => .0034 * (Nest.meester('hart') ? .5 : 1), tast_ = P => (P.tast || 0) * (Bezig.heeft('hoos') ? .67 : 1), vlam = () => kan.straal() * (Bezig.heeft('vlamvang') ? .5 : 1); // energie per tel: gewoon verbruik, en voor volle verwarming of koeling
 // kou en hitte winnen het niet meer van de spanning: overal ruim half zo snel, behalve op de twee plekken die daar juist om draaien
 const TRAAG = P => P === PROFIEL.Venus ? 1 : P === PROFIEL.Pluto ? .36 : P === PROFIEL.Titan || P === PROFIEL.enceladus ? .15 : P === PROFIEL.Mercury ? .36 : .2;
@@ -59,7 +61,7 @@ const KOUD = 10, WARM = 32, TEKOUD = 6, TEWARM = 36;
 
 // ---------------------------------------------------------------- begin van een landing
 function begin(s, T_) {
-  T = T_; const P = profiel(s.p), v = Uitrusting.mee();
+  T = T_; const P = profiel(s.p), v = Uitrusting.mee(); s.temp ??= (leeft(s.p) || Metingen.van(s.p))[0]; /* meteen goed, ook achter de landingskaart */
   s.ov = {P, e: 1, cap: kan.accu(), ti: 21, dosis: 0, heel: Uitrusting.heel(), lek: 0, tape: 0, cond: 1, v, zone: null, zones: [], weer: P.weer && (Smid.s.vl || 0) > 1 ? P.weer[1] * (.3 + random() * .4) : 1e9,
     chips: '', adem: 1, o2v: 0, waar: {}, kennis: 0, schade: 0, drone: 0, nieuw: nieuw(), terug: 0, leeft: leeft(s.p), top: null, oorzaak: ''};
   if (s.tocht === 'blij') return s.ov; grond(s); if (Uitrusting.heeft('kijker')) for (const q of s.ov.zones) if (hypot(q.x, q.z) < 70) q.zicht = true; Uitrusting.graf(s, T); return s.ov;
@@ -132,8 +134,8 @@ function tik(s, dt, n, sn, j, klap) {
   // een val van grote hoogte. Het gaat om de klap: hoogte keer zwaartekracht
   if (!s.op && !s.hop) o.top = max(o.top ?? s.y, s.y); else if (o.top != null) { const val = (o.top - s.y) * s.g; o.top = null; if (val > 20 && s.e?.t !== 'vlieg' && !s.W?.aan && !(L('beweging') >= 3)) { raak(s, min(.5, .1 + (val - 20) / 150), 'val'); s.meldw(t_('valT'), 3200); } }
   // temperatuur: wat de wereld vraagt tegen wat je pak aankan
-  let buiten = o.leeft && !s.tun ? o.leeft[s.sch ? 1 : 0] : (s.temp ?? 0) + (s.tun ? 0 : P.heet || 0); const storm_ = s.ex?.storm; if (storm_?.stof && storm_.f && !beschut(s)) buiten -= 45; if (P.avond && !s.tun) { buiten -= min(P.avond, (s.duurt || 0) * .33); if (!o.waar.avond && s.duurt > 100) { o.waar.avond = 1; s.meldw(t_('avond'), 4200); } } if (o.zone && GROND[P.grond].warm && s.op) buiten += GROND[P.grond].warm; if (s.W?.koud && !s.tun && hypot(s.x - s.W.koud[0], s.z - s.W.koud[1]) < s.W.koud[2]) buiten = s.W.koud[3]; if (s.p.wereld === 'Mars') buiten = max(buiten, -140); if (s.W?.w === 'ballon') buiten -= max(0, s.y - (s.W.grond ??= s.H(0, 0))) * 5; o.buiten = buiten;
-  let k = kou(buiten, rho), h = hitte(buiten, rho); if (v || cab) k = h = 0; if (doet) { k = max(0, k - .07); h += h > .02 ? .07 : 0; }
+  let buiten = o.leeft && !s.tun ? (q => s.dn ? Dagnacht.temp(s, q, o.leeft[1]) : q)(o.leeft[s.sch ? 1 : 0]) : (s.temp ?? 0) + (s.tun ? 0 : P.heet || 0); const storm_ = s.ex?.storm; if (storm_?.stof && storm_.f && !beschut(s)) buiten -= 45; if (P.avond && !s.tun && (!s.dn || s.dn.uit)) { buiten -= min(P.avond, (s.duurt || 0) * .33); if (!o.waar.avond && s.duurt > 100) { o.waar.avond = 1; s.meldw(t_('avond'), 4200); } } if (o.zone && GROND[P.grond].warm && s.op) buiten += GROND[P.grond].warm; if (s.W?.koud && !s.tun && hypot(s.x - s.W.koud[0], s.z - s.W.koud[1]) < s.W.koud[2]) buiten = s.W.koud[3]; if (s.p.wereld === 'Mars') buiten = max(buiten, -140); if (s.W?.w === 'ballon' && !s.tun) buiten -= max(0, s.y - (s.W.grond ??= s.H(0, 0))) * 5; o.buiten = buiten;
+  let k = kou(buiten, rho), h = hitte(buiten, rho); if (s.tun) { k *= GROT; h *= GROT; } if (v || cab) k = h = 0; if (doet) { k = max(0, k - .07); h += h > .02 ? .07 : 0; }
   const heel = o.heel < .4 ? .75 + .6 * o.heel : 1, stroom = o.e > .001, patroonW = o.pw > 0, patroonK = o.pk > 0, cW = (stroom ? kan.warm() * heel : L('warm') >= 3 ? kan.warm() * .7 : TRAAG(P) < 1 ? .16 : .06) + (patroonW ? .7 : 0), cK = (stroom ? kan.koel() * heel : .06) + (patroonK ? .8 : 0);
   o.pw = max(0, (o.pw || 0) - dt); o.pk = max(0, (o.pk || 0) - dt);
   const tekK = k - cW, tekH = h - cK; let dT = 0; if (tekK > 0) dT -= .7 * tekK * TRAAG(P); if (tekH > 0) dT += .6 * tekH * TRAAG(P); if (dT === 0) dT = klem(21 - o.ti, -1, 1) * (v ? 2.4 : (o.ti < 21 ? .18 + max(0, -tekK) * .6 : (.18 + max(0, -tekH) * .6) * (L('koel') >= 3 ? 2 : 1))); else if (dT > 0 && o.ti < 21 || dT < 0 && o.ti > 21) dT *= 2.2;
@@ -239,19 +241,21 @@ const temp = p => { const P = profiel(p), [z, d] = meet(p); return [z + (P.heet 
 // Een beter pak mag nooit een kortere tijd geven. Sterker verwarmen of koelen trekt je accu eerder leeg, maar je mag je pak altijd lager zetten.
 // Dus telt de beste stand tot en met wat jij kunt. Het antwoord wordt onthouden, want het planscherm vraagt dit steeds voor alle werelden
 const onthoud = new Map();
-function schat(p) {
-  const P = profiel(p), M = meet(p), hoogst = max(M[0], M[1]) + (P.heet || 0), laagst = min(M[0], M[1]) + (P.heet || 0) - (P.avond || 0), W = L('warm'), C = L('koel');
-  const s = [Object.keys(PROFIEL).find(k => PROFIEL[k] === P), ...M.slice(0, 3), kan.warm(), kan.koel(), kan.straal(), kan.pantser(), kan.accu(), stook_(), tast_(P), Uitrusting.heel(), W, C].join(); let u = onthoud.get(s); if (u) return {...u};
-  for (let w = W; w >= (laagst < -40 ? 0 : W); w--) for (let c = C; c >= (hoogst > 45 ? 0 : C); c--) if (!(u?.t >= 900)) { const q = duurt(P, M, w, c); if (!u || q.t > u.t) u = q; }
+// dag = 1: zonder de nacht mee te tellen (daar rekent dagnacht.js de lengte van de middag mee uit). Anders telt de nacht mee vanaf het moment dat hij valt
+const nachtT = (p, schaduw, M) => !p.hip && Number.isFinite(M[3]) ? min(schaduw, M[3]) : schaduw - 14; // dezelfde regel als Dagnacht.temp
+function schat(p, dag = 0) {
+  const P = profiel(p), M = meet(p), D = dag ? null : Dagnacht.plan(p), nt = D && nachtT(p, M[1] + (P.heet || 0), M), hoogst = max(M[0], M[1]) + (P.heet || 0), laagst = min(min(M[0], M[1]) + (P.heet || 0), D ? nt : 1e9) - (D ? 0 : P.avond || 0), W = L('warm'), C = L('koel');
+  const s = [Object.keys(PROFIEL).find(k => PROFIEL[k] === P), ...M.slice(0, 3), D?.tel, nt, kan.warm(), kan.koel(), kan.straal(), kan.pantser(), kan.accu(), stook_(), tast_(P), Uitrusting.heel(), W, C].join(); let u = onthoud.get(s); if (u) return {...u};
+  for (let w = W; w >= (laagst < -40 ? 0 : W); w--) for (let c = C; c >= (hoogst > 45 ? 0 : C); c--) if (!(u?.t >= 900)) { const q = duurt(P, M, w, c, D, nt); if (!u || q.t > u.t) u = q; }
   if (onthoud.size > 400) onthoud.clear(); onthoud.set(s, u); return {...u};
 }
-function duurt(P, [z1, d1, rho], lw, lk) {
+function duurt(P, [z1, d1, rho], lw, lk, D, nt) {
   const z = z1 + (P.heet || 0), d = d1 + (P.heet || 0), cap = kan.accu(), warm = kan.warm(lw), koel = kan.koel(lk), pan = kan.pantser(), str = P.str * kan.straal(), stk = stook_(), tst = tast_(P) * pan, tr = TRAAG(P), leegW = lw >= 3 ? warm * .7 : tr < 1 ? .16 : .06; let e = 1, ti = 21, ds = 0, co = 1, he = Uitrusting.heel(), t = 0, wie = '';
-  for (; t < 900; t++) { const T_ = (floor(t / 25) % 3 === 2 ? d : z) - (P.avond ? min(P.avond, t * .33) : 0), k = kou(T_, rho), h = hitte(T_, rho), cw = e > 0 ? warm : leegW, ck = e > 0 ? koel : .06; e = klem(e - (rust + stk * stookt(ti, min(k, cw), min(h, ck)) + (P.stat || 0) * pan) / cap); const a = k - cw, b = h - ck; if (a > 0) ti -= .7 * tr * a * (ti > 21 ? 2.2 : 1); else if (b > 0) ti += .6 * tr * b * (ti < 21 ? 2.2 : 1); else ti += klem(21 - ti, -1, 1) * .3; ds = klem(ds + str); he = max(0, he - tst); const af = max(0, TEKOUD - ti, ti - TEWARM), kw = (af ? (1 + af / 6) / (tr < 1 ? 70 : 42) : 0) + (ds >= 1 ? 1 / 40 : 0) + (he < .4 && P.gif ? 1 / 60 : 0) + (he <= 0 ? 1 / 45 : 0); if (kw) { co -= kw; wie = af ? ti < 21 ? 'kou' : 'hitte' : ds >= 1 ? 'straling' : P.gif ? 'gif' : 'druk'; } if (co <= 0) break; } return {t, wie};
+  for (; t < 900; t++) { const T0 = floor(t / 25) % 3 === 2 ? d : z, T_ = D ? T0 + (nt - T0) * D.kou(t) : T0, k = kou(T_, rho), h = hitte(T_, rho), cw = e > 0 ? warm : leegW, ck = e > 0 ? koel : .06; e = klem(e - (rust + stk * stookt(ti, min(k, cw), min(h, ck)) + (P.stat || 0) * pan) / cap); const a = k - cw, b = h - ck; if (a > 0) ti -= .7 * tr * a * (ti > 21 ? 2.2 : 1); else if (b > 0) ti += .6 * tr * b * (ti < 21 ? 2.2 : 1); else ti += klem(21 - ti, -1, 1) * .3; ds = klem(ds + str); he = max(0, he - tst); const af = max(0, TEKOUD - ti, ti - TEWARM), kw = (af ? (1 + af / 6) / (tr < 1 ? 70 : 42) : 0) + (ds >= 1 ? 1 / 40 : 0) + (he < .4 && P.gif ? 1 / 60 : 0) + (he <= 0 ? 1 / 45 : 0); if (kw) { co -= kw; wie = af ? ti < 21 ? 'kou' : 'hitte' : ds >= 1 ? 'straling' : P.gif ? 'gif' : 'druk'; } if (co <= 0) break; } return {t, wie};
 }
 // de gevaren van een wereld tegenover je pak. oordeel: 0 goed, 1 krap, 2 te zwak
 function gevaren(p) {
-  const P = profiel(p), [z0, d0, rho] = meet(p).map((x, i) => i < 2 ? x + (P.heet || 0) : x), z = z0 - (P.avond || 0), d = d0 - (P.avond || 0), l = [], k = max(kou(z, rho), kou(d, rho)), kz = kou(z, rho), h = max(hitte(z, rho), hitte(d, rho)), oor = (n, c) => n <= c ? 0 : n <= c + .16 ? 1 : 2;
+  const P = profiel(p), [z0, d0, rho] = meet(p).map((x, i) => i < 2 ? x + (P.heet || 0) : x), D = Dagnacht.plan(p), z = z0, d = D ? min(d0, nachtT(p, d0, meet(p))) : d0, l = [], k = max(kou(z, rho), kou(d, rho)), kz = kou(z, rho), h = max(hitte(z, rho), hitte(d, rho)), oor = (n, c) => n <= c ? 0 : n <= c + .16 ? 1 : 2;
   if (k > .06) l.push({i: 'koud', n: 'gv_kou', w: abs(min(z, d) - z0) > 25 ? t_('totT', {t: graden(min(z, d))}) : graden(min(z, d)), f: min(1, k), o: max(oor(kz, kan.warm()), min(1, oor(k, kan.warm()))), h: 'warm'}); if (h > .06) l.push({i: 'warm', n: 'gv_hitte', w: graden(max(z0, d0)), f: min(1, h), o: oor(h, kan.koel()), h: 'koel'});
   if (P.str > .0004) { const t = 1 / (P.str * kan.straal()); l.push({i: 'dosis', n: 'gv_straling', w: P.dosis ? t_('svDag', {n: P.dosis}) : '', f: min(1, (P.str / .0062) ** .6), o: t > 560 ? 0 : t > 260 ? 1 : 2, h: 'straling'}); }
   if (P.tast) { const t = .6 / (tast_(P) * kan.pantser()); l.push({i: 'druk', n: P.gif ? 'gv_gif' : p.wereld === 'Io' ? 'gv_gas' : 'gv_druk', w: rho > 20 ? '92 bar' : '', f: min(1, P.tast / .003), o: t > 500 ? 0 : t > 250 ? 1 : 2, h: 'pantser'}); }
@@ -264,5 +268,5 @@ function paneel(s) { const o = s.ov, v = o.v, r = (i, n, w, f, k) => `<div class
   return `<div class="pakr">${r('stroom', 'p_stroom', round(o.e * 100) + '%', o.e, o.e < .14 ? 2 : 0)}${r(o.ti < 21 ? 'koud' : 'warm', 'p_lijf', graden(o.ti), (o.ti + 5) / 53, o.ti < KOUD || o.ti > WARM ? 2 : 0)}${r('dosis', 'p_dosis', round(o.dosis * 100) + '%', o.dosis, o.dosis > .78 ? 2 : o.dosis > .45 ? 1 : 0)}${r('pak', 'p_heel', round(o.heel * 100) + '%', o.heel, o.heel < .4 ? 2 : 0)}${r('cond', 'p_cond', round(o.cond * 100) + '%', o.cond, o.cond < .5 ? 2 : 0)}</div><p class="uitz">${t_(o.k > kan.warm() ? 'pu_koud' : o.h > kan.koel() ? 'pu_warm' : o.k > .06 ? 'pu_stook' : o.h > .06 ? 'pu_koel' : 'pu_goed', {n: graden(o.buiten ?? 0)})}</p><div class="vrr">${Object.keys(Uitrusting.VOORRAAD).filter(k => v[k] > 0).map(k => `<button data-vr="${k}">${Uitrusting.teken(k)}<b>${v[k]}×</b><span>${t_('vr_' + k)}</span></button>`).join('') || `<p>${t_('vrLeeg')}</p>`}</div>`; }
 $('vnood').onclick = e => { const w = e.currentTarget.dataset.w; if (w && $('vkaart').hidden) doe(Veld.v, w); };
 $('vpakk').onclick = () => { const s = Veld.v; if (!s?.ov || s.af || !$('vkaart').hidden) return; Veld.kaart(t_('p_titel'), paneel(s), [[t_('dicht'), () => 0]], 'land'); for (const b of $('vkaart').querySelectorAll('[data-vr]')) b.onclick = () => { $('vkaart').hidden = true; s.bij = null; Veld.knop(); doe(s, b.dataset.vr); }; };
-return {MILD, breekt: s => !!GROND[s.ov?.P.grond]?.barst, temp, vlam, voelt, PROFIEL, GROND, profiel, begin, tik, adem, lekt, schokLucht, druk: druk_, raak, slijt, lek, vast, storm, stof, scannerStuk, schok, doe, roepDrone, schat, gevaren, kan, veilig, beschut, tijd, I, hud, KOUD, WARM};
+return {MILD, GROT, leeft, breekt: s => !!GROND[s.ov?.P.grond]?.barst, temp, vlam, voelt, PROFIEL, GROND, profiel, begin, tik, adem, lekt, schokLucht, druk: druk_, raak, slijt, lek, vast, storm, stof, scannerStuk, schok, doe, roepDrone, schat, gevaren, kan, veilig, beschut, tijd, I, hud, KOUD, WARM};
 })();

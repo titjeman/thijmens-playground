@@ -101,7 +101,7 @@ const opUur = (k, nu, u) => new Date(+nu + (u - uur(k, nu)) / 24 * dagms(k));
 const dagloop = (k, nu, n = 48) => Array.from({length: n + 1}, (_, i) => { const t = tijd(opUur(k, nu, i / n * 24)), f = voet(k, t); return asin(klem(inp(een(maal(f.ik, -1)), f.U))) / G; });
 
 // ---- temperatuur: berekend tussen gemeten uitersten [warmste moment, koudste moment, in de schaduw overdag of null]. In graden Celsius
-const TEMP = {Moon: [117, -173, -130], Mercury: [300, -180, -160], Venus: [464, 464, null], Mars: [-15, -83, -40], Io: [-143, -183, -175], Europa: [-150, -200, -190], Ganymede: [-121, -190, -180], Callisto: [-108, -190, -180], Titan: [-179, -179, null], Pluto: [-226, -238, -234], enceladus: [-190, -210, -205], miranda: [-187, -213, -210], ceres: [-38, -130, -110], bennu: [90, -40, -20]};
+const TEMP = {Moon: [117, -173, -130], Mercury: [300, -180, -160], Venus: [464, 464, null], Mars: [-15, -83, -40], Io: [-143, -183, -175], Europa: [-150, -200, -190], Ganymede: [-121, -190, -180], Callisto: [-108, -190, -180], Titan: [-179, -179, null], Pluto: [-226, -238, -234], enceladus: [-190, -210, -205], miranda: [-187, -213, -210], ceres: [-38, -130, -110], bennu: [115, -73, -50]};
 function temp(k, hoogte, u, deel = 1) {
   const [w, kd, sch] = TEMP[k]; if (w === kd) return {zon: w, schaduw: w, nacht: false};
   if (k === 'Mars') { const f = u < 6 ? 0 : u < 14 ? sin((u - 6) / 8 * PI / 2) ** 1.2 : Math.exp(-(u - 14) / 4.2), n = kd + (u < 6 ? (6 - u) * 1.2 : 0), T = n + (w - n) * f; return {zon: T, schaduw: hoogte > 0 ? T - 12 : T, nacht: hoogte <= 0}; } // lucht op 2 meter, naar metingen van Perseverance

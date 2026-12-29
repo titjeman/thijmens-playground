@@ -105,6 +105,7 @@ function kring(s) {
 }
 // nacht op de Maan. Het licht dat er dan nog is, komt van de aarde: die schijnt er tientallen keren feller dan de volle maan bij ons. Het is er dan ongeveer 170 graden onder nul (kringTik)
 function maannacht(s, kr) {
+  if (s.dn) s.dn.uit = 1; // hier is het de hele tocht al nacht
   const zd = s.zd; for (const o of s.hemel.children) if (o.position.lengthSq() > 1e4 && o.position.clone().normalize().dot(zd) > .9995) o.visible = false; s.zon.intensity = .62; s.zon.color.set(0x9dbdff); for (const o of s.S.children) if (o.isHemisphereLight) o.intensity *= .45; s.S.environmentIntensity *= .4;
   if (s.ex) { s.ex.jager = false; for (const j of s.ex.J || []) j.g.visible = false; }
   // je basis: de ramen branden
