@@ -25,9 +25,11 @@ const met = (k, q, f) => { const oud = S_.PLEK[k]; if (q) S_.PLEK[k] = {...oud, 
 const stand = (d, ms) => met(d.k, d.plek, () => S_.stand(d.k, ms));
 // Hoeveel tellen je hebt tot de zon weg is, hangt af van hoelang jij het hier volhoudt (lucht en pak), zodat je de avond ook echt haalt: gemeten met tochtduur.py.
 // Hoe snel de zon zakt, hangt alleen af van de wereld: hoe langer de echte dag, hoe trager. Op een trage wereld land je dus later op de middag.
+// tel = het moment dat de zon de grond raakt en je de melding krijgt (LAAG graden). Vlak bij een pool zakt hij schuin en dus traag: het laatste stuk duurt dan hooguit SCHEMER tellen
+const LAAG = 2.5, SCHEMER = 18;
 const SNEL = 12, rond = u => 80 + (u - 4.2) * 3, traag = u => max(0, log10(max(1, u)) - 1.392), graad = u => .135 - .02 * traag(u);
 const lucht = p => (190 + 36 * Smid.lvl('zuurstof')) / (1 + max(0, (p.h || .08) - .08) * 1.2), urenVan = p => { const k = p.wereld || p.bron; return S_.PLEK[k]?.zondag || ZONDAG[k] || 0; };
-function tellen(p, u) { let t = .9 * lucht(p) * [1, 1.15, 1.35][Expeditie.zwaarte(p)]; try { const q = Overleven.schat(p, 1); t = min(t, (q.wie === 'kou' ? .33 : .4) * q.t); } catch {} if (Soorten.lief(p)) t *= .62; /* daar ligt minder en jaagt niets: een tocht is er korter */ return max(p.wereld === 'Venus' ? 30 : 100, min(420, t)) * (1 + .04 * traag(u || 24)); }
+function tellen(p, u) { let t = .9 * lucht(p) * [1, 1.15, 1.35][Expeditie.zwaarte(p)]; try { const q = Overleven.schat(p, 1); t = min(t, (q.wie === 'kou' ? .33 : .4) * q.t); } catch {} if (Soorten.lief(p)) t = min(t * .62, 101); /* daar ligt minder en jaagt niets: een tocht is er korter */ return max(p.wereld === 'Venus' ? 30 : Soorten.lief(p) ? 101 : 106, min(420, t)) * (1 + .04 * traag(u || 24)); }
 // voor het pakadvies: hoe ver de zon op tel t weg is, dus hoeveel van de nachtkou er dan is (0 tot 1). null: hier valt geen nacht
 function plan(p) { const k = p.wereld || p.bron; if (p.alarm || p.gas || VAST.includes(k)) return null; const u = urenVan(p); if (u > 0 && u < SNEL) { const r = rond(u); return {tel: round(r / 2), kou: t => zacht(8, -14, 60 * sin(2 * PI * t / r + .37))}; } const tel = round(tellen(p, u)); return {tel, kou: t => zacht(8, -14, 20 * (1 - t / tel))}; }
 
@@ -43,10 +45,10 @@ function echt(d, vast, kd, sc, p) {
   if (om) t0 = uur(q[2]); else { // na de middag, als de zon laag genoeg staat. Op een wereld die snel draait juist in de ochtend: dan zie je hem over je heen trekken
     const doel = k === 'Mercury' || k === 'Mars' ? 17 : 22; let u = d.snel ? 6 : 12; for (let i = 0; i < 240; i++, u += .05) { const h = stand(d, uur(u)).zon.hoogte; if (d.snel ? h > doel || u > 11.9 : h < doel) break; } t0 = uur(u);
   }
-  let u = .1; for (; u < 13; u += .1) if (stand(d, t0 + u * dag / 24).zon.hoogte < 0) break;
+  const wegOp = x => stand(d, t0 + x * dag / 24).zon.hoogte < (d.snel ? 0 : LAAG); let u = .1; for (; u < 13; u += .1) if (wegOp(u)) break; if (!d.snel) { u = max(0, u - .1); while (u < 13 && !wegOp(u)) u += .01; }
   d.tel = 0; if (!d.snel) { d.tel = tellen(p, d.uren); const w = d.tel * graad(d.uren) / 15; if (w < u || !om) { t0 += (u - w) * dag / 24; u = w; } } // land zoveel later op de middag dat de zon op tijd onder is
   if (k === 'Mars') { let bs = -1; const t = t0; for (let i = 0; i < 24; i++) { const l = stand(d, t + i * dag), f = l.l.find(o => o.b === 'Phobos'), s = f.hoogte < 8 || f.schaduw ? 0 : 40 - abs(f.hoogte - 34); if (s > bs) { bs = s; t0 = t + i * dag; } } } // een dag waarop Phobos boven je staat
-  d.echt = 1; d.t0 = t0; d.tempo = d.snel ? dag / 1000 / rond(d.uren) : u * dag / 24 / 1000 / d.tel; d.stap = d.snel ? .4 : 2; // echte seconden per tel in het spel, en om de hoeveel tellen we rekenen
+  d.echt = 1; d.t0 = t0; d.tempo = d.snel ? dag / 1000 / rond(d.uren) : u * dag / 24 / 1000 / d.tel; d.stap = d.snel ? .4 : 2; if (!d.snel) { let k2 = u; while (k2 < u + 4 && stand(d, t0 + k2 * dag / 24).zon.hoogte > -1) k2 += .05; d.na = max(1, (k2 - u) * dag / 24 / 1000 / d.tempo / SCHEMER); } // echte seconden per tel in het spel, en om de hoeveel tellen we rekenen
   const A = stand(d, t0), hero = om && A.l.find(o => o.b === om); let a;
   if (hero) { d.heldaz = atan2(hero.v[0], hero.v[2]); a = vast.yaw + kd.a * G - d.heldaz; } else { const z = sc.zon || [-.7, .35, .6]; a = atan2(z[0], z[2]) - atan2(A.zon.v[0], A.zon.v[2]); d.zonaz = atan2(A.zon.v[0], A.zon.v[2]) + a - vast.yaw; }
   d.psi = a; const v = draai(A.zon.v, a); sc.zon = [v[0], max(.16, v[1]), v[2]];
@@ -55,7 +57,7 @@ function echt(d, vast, kd, sc, p) {
 function nep(d, p, sc) {
   const z = sc.zon || [-.7, .35, .6], l = hypot(...z), a = atan2(z[0], z[2]), e = min(.5, asin(z[1] / l)); if (p.k === 'puin' || !p.hip) d.uren ||= 30; d.snel = d.uren > 0 && d.uren < SNEL; d.tel = d.snel ? 0 : tellen(p, d.uren); const y = d.snel || !d.uren ? max(.26, e) : max(.12, min(.6, d.tel * graad(d.uren) * G * .85)), S = [sin(a) * cos(y), sin(y), cos(a) * cos(y)], f = .55; d.S0 = S; d.as = [cos(a) * cos(f), sin(f), -sin(a) * cos(f)]; sc.zon = [...S];
   if (boog(d, .02)[1] > S[1]) d.as = d.as.map(x => -x);
-  if (d.snel) d.w = 2 * PI / rond(d.uren); else { let h = 0; while (h < 3 && boog(d, h)[1] > 0) h += .01; d.w = h / d.tel; }
+  if (d.snel) d.w = 2 * PI / rond(d.uren); else { let h = 0; while (h < 3 && boog(d, h)[1] > LAAG * G) h += .01; d.w = h / d.tel; let k2 = h; while (k2 < h + 1 && boog(d, k2)[1] > -G) k2 += .01; d.na = max(1, (k2 - h) / d.w / SCHEMER); }
 }
 const boog = (d, h) => { const [x, y, z] = d.S0, [a, b, c] = d.as, C = cos(h), S = sin(h), i = (a * x + b * y + c * z) * (1 - C); return [x * C + (b * z - c * y) * S + a * i, y * C + (c * x - a * z) * S + b * i, z * C + (a * y - b * x) * S + c * i]; };
 const draai = (v, a) => { const c = cos(a), s = sin(a); return [v[0] * c + v[2] * s, v[1], v[2] * c - v[0] * s]; };
@@ -119,8 +121,8 @@ function hoed(s, d) {
 
 // ---------------------------------------------------------------- elke tel (veld.js)
 function tik(s, dt) {
-  const d = s.dn; if (!d || d.uit || !d.zv) return; d.t += dt; zet(s, d); licht(s, d); vondstTik(s, d);
-  if (!d.zei && d.h < 2.5 && !s.tun && !s.bl && !s.schrik) { d.zei = 1; if (!d.snel) s.meldw(BT.t(d.k === 'Venus' || d.k === 'Titan' ? 'dnOnderW' : 'dnOnder'), 3000); }
+  const d = s.dn; if (!d || d.uit || !d.zv) return; d.t += dt * (d.na > 1 && d.h < LAAG && d.h > -1 ? d.na : 1); zet(s, d); licht(s, d); vondstTik(s, d);
+  if (!d.zei && d.h < LAAG && !s.tun && !s.bl && !s.schrik) { d.zei = 1; if (!d.snel) s.meldw(BT.t(d.k === 'Venus' || d.k === 'Titan' ? 'dnOnderW' : 'dnOnder'), 3000); }
 }
 // hoe koud het wordt: van de temperatuur van nu naar de echte nachttemperatuur (gemeten uitersten uit staanhemel.js), bij een andere ster een schatting
 const temp = (s, nu, schaduw) => { const d = s.dn; if (d.uit) return nu; const q = !s.p.hip && Metingen.van(s.p)[3], n = Number.isFinite(q) ? min(schaduw, q) : schaduw - 14; return nu + (n - nu) * d.kou; };

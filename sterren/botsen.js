@@ -47,3 +47,63 @@ function omheen(s, j, q) { const R = q.gang === 'zweef' ? 0 : q.onder ? q.sc * .
 const bijDier = s => { const G = s.steltG; if (G && G.st !== 'loopt' && G.L.some(q => hypot(q.x - s.x, q.z - s.z) < 40)) return true; return !!s.dieren?.l?.some(a => hypot(a.x - s.x, a.z - s.z) < 8); };
 return {duw, cam, omheen, bijDier, verzamel, zetT: q => { T = q; }, get L() { return L.slice(0, n); }};
 })();
+// Zicht: hoe ver de camera achter je kan staan zonder dat er een wand, klif of rots tussen zit. De proef gaat langs de getekende driehoeken zelf (rotsen, gebouwen, kristallen),
+// langs de hoogte van de grond, en in een grot of tunnel langs de vorm van de wand. Dieren en jagers lopen via Botsen.cam. Kleine stenen tellen niet: daar kijk je overheen.
+const Zicht = (() => {
+const {sin, cos, PI, min, max, hypot, abs, floor} = Math, KLEIN_ = .8, BEREIK = 13; let T = null, M = null, V = null;
+// driehoeken van een vorm, één keer uitgeschreven: [ax ay az, b - a, c - a]
+const soep = new WeakMap; function drie(g) { let q = soep.get(g); if (q) return q; const p = g.attributes.position, I = g.index, n = I ? I.count : p.count; q = new Float32Array(floor(n / 3) * 9); for (let i = 0, o = 0; i + 2 < n; i += 3, o += 9) { const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, c = I ? I.getX(i + 2) : i + 2, x = p.getX(a), y = p.getY(a), z = p.getZ(a); q[o] = x; q[o + 1] = y; q[o + 2] = z; q[o + 3] = p.getX(b) - x; q[o + 4] = p.getY(b) - y; q[o + 5] = p.getZ(b) - z; q[o + 6] = p.getX(c) - x; q[o + 7] = p.getY(c) - y; q[o + 8] = p.getZ(c) - z; } soep.set(g, q); return q; }
+const bol = g => { if (!g.boundingSphere) g.computeBoundingSphere(); return g.boundingSphere; };
+// wat er binnen bereik staat. Losse dingen staan in lijsten die niet veranderen, dus die meten we één keer op
+function lijst(s) {
+  const Z = s.zz ??= {c: new WeakMap, l: [], t: 0, x: 1e9, z: 0}, l = Z.l; l.length = 0; Z.x = s.x; Z.z = s.z; const y = s.cy + 1.5;
+  const bij = (g, m, x, h, z, r) => { if (r > KLEIN_ && r < 45 && hypot(x - s.x, h - y, z - s.z) < BEREIK + r) { let inv; try { inv = new T.Matrix4().copy(m).invert(); } catch { return; } l.push({g, i: inv.elements, x, y: h, z, r, d: drie(g), k: null}); } };
+  const meet = (g, m) => { const b = bol(g); V.copy(b.center).applyMatrix4(m); return [V.x, V.y, V.z, b.radius * m.getMaxScaleOnAxis()]; };
+  const eigen = new Set; if (!s.tun) for (const q of s.S.userData.stuks || []) { for (const o of q.q) eigen.add(o); const g = q.lod[0][0]; let c = Z.c.get(q); if (!c) { c = q.it.filter(i => i.r > .45).map(i => [i, ...meet(g, i.m)]).filter(i => i[4] > KLEIN_); Z.c.set(q, c); } for (const [i, x, h, z, r] of c) if (!i.weg) bij(g, i.m, x, h, z, r); }
+  const over = new Set([s.ik, s.hemel, s.la, s.wagen?.g, s.st?.g, s.tun?.grot?.wand, s.tun?.grot ? null : s.tun?.g, s.golf, s.vs, s.spm, ...(s.ex?.J || []).map(j => j.g), ...(s.dieren?.l || []).map(a => a.g)]);
+  const loop = o => { if (!o.visible || over.has(o)) return; if (o.isMesh && !eigen.has(o) && o.geometry?.attributes.position && o.name !== 'grond' && o.name !== 'zout') { const m = [].concat(o.material)[0], n = o.geometry.attributes.position.count; if (m && !m.isShaderMaterial && m.visible && m.depthWrite !== false && !(m.transparent && m.opacity < .9) && n < 60000) {
+      if (o.isInstancedMesh) { let c = Z.c.get(o); if ((!c || c.v !== o.instanceMatrix.version || c.n !== o.count)) { const nr = c ? c.nr + 1 : 0; c = []; c.nr = nr; c.v = o.instanceMatrix.version; c.n = o.count; if (nr < 6 && o.count < 3000) for (let i = 0; i < o.count; i++) { const q = new T.Matrix4; o.getMatrixAt(i, q); q.premultiply(o.matrixWorld); const e = meet(o.geometry, q); if (e[3] > KLEIN_) c.push([q, ...e]); } /* beweegt het steeds, dan is het geen rots */ Z.c.set(o, c); } if (c) for (const [q, x, h, z, r] of c) bij(o.geometry, q, x, h, z, r); }
+      else { const e = meet(o.geometry, o.matrixWorld); bij(o.geometry, o.matrixWorld, ...e); } } }
+    for (const k of o.children) loop(k); };
+  loop(s.S);
+  // van een groot ding alleen de driehoeken dicht bij jou
+  for (const e of l) if (e.d.length > 9 * 900) { const a = e.i, x = s.x, z = s.z, X = a[0] * x + a[4] * y + a[8] * z + a[12], Y = a[1] * x + a[5] * y + a[9] * z + a[13], W = a[2] * x + a[6] * y + a[10] * z + a[14], sc = max(hypot(a[0], a[1], a[2]), hypot(a[4], a[5], a[6]), hypot(a[8], a[9], a[10])), R = BEREIK * sc, d = e.d, k = []; for (let i = 0; i < d.length; i += 9) { const r = max(hypot(d[i + 3], d[i + 4], d[i + 5]), hypot(d[i + 6], d[i + 7], d[i + 8])); if (hypot(d[i] - X, d[i + 1] - Y, d[i + 2] - W) < R + r) k.push(i); } e.k = k; }
+}
+// het eerste punt waar de lijn iets raakt, als deel van de lijn (1 = vrij)
+function straal(l, ox, oy, oz, dx, dy, dz) { let f = 1; const L = hypot(dx, dy, dz);
+  for (const e of l) { const cx = e.x - ox, cy = e.y - oy, cz = e.z - oz, t = max(0, min(1, (cx * dx + cy * dy + cz * dz) / (L * L))); if (hypot(cx - dx * t, cy - dy * t, cz - dz * t) > e.r) continue; const a = e.i, d = e.d, k = e.k, X = a[0] * ox + a[4] * oy + a[8] * oz + a[12], Y = a[1] * ox + a[5] * oy + a[9] * oz + a[13], W = a[2] * ox + a[6] * oy + a[10] * oz + a[14], u = a[0] * dx + a[4] * dy + a[8] * dz, v = a[1] * dx + a[5] * dy + a[9] * dz, w = a[2] * dx + a[6] * dy + a[10] * dz;
+    for (let j = 0, n = k ? k.length : d.length / 9; j < n; j++) { const i = k ? k[j] : j * 9, e1x = d[i + 3], e1y = d[i + 4], e1z = d[i + 5], e2x = d[i + 6], e2y = d[i + 7], e2z = d[i + 8], px = v * e2z - w * e2y, py = w * e2x - u * e2z, pz = u * e2y - v * e2x, D = e1x * px + e1y * py + e1z * pz; if (abs(D) < 1e-9) continue; const q = 1 / D, tx = X - d[i], ty = Y - d[i + 1], tz = W - d[i + 2], b = (tx * px + ty * py + tz * pz) * q; if (b < 0 || b > 1) continue; const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, c = (u * qx + v * qy + w * qz) * q; if (c < 0 || b + c > 1) continue; const h = (e2x * qx + e2y * qy + e2z * qz) * q; if (h > .02 && h < f) f = h; } }
+  return f; }
+// binnen: hoe diep dit punt in de lucht zit (meters tot de wand)
+const binnen = s => { const G = s.tun?.grot; if (G) return (x, y, z) => min(-G.f(x, y, z), y - G.H(x, z)); if (s.tun) return (x, y, z) => min(2.62 - hypot(x - 2000 - sin(z * .09) * 4.2, (y + 58.65) * 1.05), z - .1, y + 60.8); return null; };
+const MARGE = .34, ZWAAI = [0, .22, -.22, .44, -.44, .7, -.7, 1, -1, 1.35, -1.35];
+// hoe ver je van (ox, oy, oz) naar (px, py, pz) komt met een camera van MARGE dik, in meters
+function vrij(s, ox, oy, oz, px, py, pz) {
+  const dx = px - ox, dy = py - oy, dz = pz - oz, L = hypot(dx, dy, dz); if (L < .05) return L; let R = L; const in_ = binnen(s);
+  if (in_) { for (let t = .3; t < R; t += .16) { const f = t / L; if (in_(ox + dx * f, oy + dy * f, oz + dz * f) < MARGE) { R = max(.3, t - .16); break; } } }
+  else for (let t = .8; t < R + .3; t += .55) { const f = min(1, t / L); if (oy + dy * f < s.H(ox + dx * f, oz + dz * f) + .3) { R = max(.3, t - .55); break; } }
+  const l = s.zz.l; if (l.length) { const h = hypot(dx, dz) || 1, zx = -dz / h * MARGE, zz = dx / h * MARGE, k = 1 + MARGE / L; let f = 1; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, -.8]]) f = min(f, straal(l, ox + zx * a * .5, oy + b * .2, oz + zz * a * .5, dx * k + zx * a * .5, dy * k + b * .2, dz * k + zz * a * .5)); if (f < 1) R = min(R, max(.3, f * L * k - MARGE)); }
+  return R; }
+// waar de camera nu staat. wil: hoe ver hij wil, zij: hoeveel hij over je schouder kijkt. Geeft {x, y, z, zij, r} terug
+const uit = {x: 0, y: 0, z: 0, zij: 0, r: 0};
+function camera(s, dt, wil, zij, extra) {
+  const Z = s.zz ??= {c: new WeakMap, l: [], t: 0, x: 1e9, z: 0}; if ((Z.t -= dt) < 0 || hypot(s.x - Z.x, s.z - Z.z) > 2.5 || Z.tun !== s.tun) { Z.t = .7; Z.tun = s.tun; lijst(s); }
+  const in_ = !!s.tun, oy = s.cy + 1.55; let sy = sin(s.yaw), cy = cos(s.yaw); const draai = o => { sy = sin(s.yaw + o); cy = cos(s.yaw + o); }, m = s.decor?.meer;
+  // de plek bij afstand R en hoek p, met de grond eronder. Op een helling achter je gaat hij een stukje mee omhoog, maar niet over een klif heen
+  const plek = (R, p, o) => { const x = s.x - sy * R * cos(p) - cy * zij, z = s.z - cy * R * cos(p) + sy * zij; let y = oy + R * sin(p); if (!in_) { let g = s.H(x, z) + .7; if (m && hypot(x - m[0], z - m[1]) < m[2] + 1) g = max(g, s.decor.meerH + .6); y = max(y, min(g, oy + 2.4 + R * .3)); } o[0] = x; o[1] = y; o[2] = z; return o; };
+  const P = Z.P ??= [0, 0, 0]; let R = wil, best = 0, bp = 0, bo = 0, top = -9; const lang = hypot(wil, zij);
+  // zit je klem, dan kijkt hij van iets hoger over de rand heen
+  // in een gang zwaait hij ook een stukje opzij, zodat hij de bocht volgt in plaats van tegen je rug te kruipen
+  if (in_) { const zoek = Z.o == null || (Z.nk = (Z.nk || 0) + 1) % 3 === 0; /* om de drie beelden zoeken is genoeg */ for (const o of zoek ? ZWAAI : [Z.o]) { draai(o); for (const p of zoek ? [0, .28] : [Z.p]) { plek(wil, min(1.25, s.pit + p), P); const r = vrij(s, s.x, oy, s.z, P[0], P[1], P[2]) * lang / hypot(P[0] - s.x, P[1] - oy, P[2] - s.z), w = min(r, 3.8) - abs(o) * 1.3 - p * 2 + (o === Z.o && p === Z.p ? .45 : 0); if (w > top) { top = w; best = r; bp = p; bo = o; } } if (!o && best > 3.3) break; } Z.o = bo; Z.p = bp; }
+  else for (const p of [0, .3, .6]) { plek(wil, min(1.25, s.pit + p), P); const r = vrij(s, s.x, oy, s.z, P[0], P[1], P[2]) * lang / hypot(P[0] - s.x, P[1] - oy, P[2] - s.z); if (r > best + (p ? .9 : 0)) { best = r; bp = p; } if (best > min(3, wil * .8)) break; }
+  draai(bo); // een dier of jager vlak achter je
+  for (let r = 2; r < best; r += 1.3) if (Botsen.cam(s.x - sy * r, oy + r * sin(s.pit), s.z - cy * r)) { best = max(1.9, r - .9); break; }
+  R = min(lang, best); s.af_ ??= R; Z.wacht = R < s.af_ - .05 ? .35 : max(0, (Z.wacht || 0) - dt); if (R < s.af_) s.af_ += (R - s.af_) * min(1, dt * 16); else if (!Z.wacht) s.af_ += (R - s.af_) * min(1, dt * 2.2); Z.bp = (Z.bp || 0) + (bp - (Z.bp || 0)) * min(1, dt * (bp > (Z.bp || 0) ? 6 : 1.5));
+  Z.bo = (Z.bo || 0) + (bo - (Z.bo || 0)) * min(1, dt * 4); if (!in_ && abs(Z.bo) < .01) Z.bo = 0; draai(Z.bo); const pit = min(1.25, s.pit + Z.bp); plek(wil, pit, P); let dx = P[0] - s.x, dy = P[1] - oy, dz = P[2] - s.z, L = hypot(dx, dy, dz) || 1, f = min(1, s.af_ / lang);
+  // de laatste stap mag nooit door een wand, ook niet terwijl hij nog onderweg is
+  const nu = vrij(s, s.x, oy, s.z, s.x + dx * f, oy + dy * f, s.z + dz * f) / L; if (nu < f - .01) { f = max(nu, in_ ? 0 : f - dt * 22 / L); s.af_ = f * lang; }
+  uit.x = s.x + dx * f; uit.y = oy + dy * f; uit.z = s.z + dz * f; if (!in_) uit.y = max(uit.y, s.H(uit.x, uit.z) + .5); uit.zij = zij * f; uit.r = f * L; uit.bp = Z.bp; return uit; }
+// kun je van a naar b kijken? Heuvels tellen, en rotsen dicht bij jou. los: zoveel meter voor b telt niets meer, want daar staat het ding zelf
+function ziet(s, a, b, los = 0) { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = hypot(dx, dy, dz) || 1, m = max(0, L - los) / L; if (!s.tun) for (let t = 1; t < L * m; t += .7) { const f = t / L; if (a[1] + dy * f < s.H(a[0] + dx * f, a[2] + dz * f)) return false; } if (!s.zz) camera(s, 0, 5, .9); return m <= 0 || straal(s.zz.l, a[0], a[1], a[2], dx * m, dy * m, dz * m) >= 1; }
+return {camera, vrij, ziet, lijst, zetT: q => { T = q; V = new T.Vector3; }};
+})();

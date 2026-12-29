@@ -53,6 +53,11 @@ Object.assign(BT.N, {
   // bediening
   ietsBew: ['Er beweegt iets', 'Something moves'],   scan_: ['Scan', 'Scan'], spring_: ['Spring', 'Jump'], stapUit: ['Stap uit', 'Get out'], inLinks: ['Linkshandig: knoppen gespiegeld', 'Left-handed: mirrored buttons'],
   // fotostand
+  peilRing: ['De kern ligt ergens op die cirkel', 'The core is somewhere on that circle'],
+  tdLava: ['Fotografeer een meer van gloeiende lava', 'Photograph a lake of glowing lava'], tdLavaK: ['Fotografeer de lava', 'Photograph the lava'],
+  tdHaalK: ['Breng dit in de oranje kring', 'Take this into the orange ring'],
+  hoosBloot: ['Kijk, de stofhoos legde iets bloot', 'Look, the dust devil uncovered something'],
+  foLava: ['Geen gloeiende lava in beeld', 'No glowing lava in the picture'], foNiet: ['Je opdracht staat er niet goed op', 'Your target is not clearly in the picture'],
   foTitel: ['Fotostand', 'Photo mode'], foMaak: ['Maak foto', 'Take photo'], foSleep: ['Sleep om te draaien, knijp om te zoomen', 'Drag to turn, pinch to zoom'], foBewaar: ['Bewaren', 'Save'], foDeel: ['Delen', 'Share'], foOpnieuw: ['Opnieuw', 'Again'], foKlaar: ['Klaar', 'Done'], foOk: ['Bewaard', 'Saved'], foMis: ['Bewaren lukte niet. Houd je vinger op de foto om hem te bewaren.', 'Saving did not work. Press and hold the photo to keep it.'], foIk: ['Mij', 'Me'], foDoel: ['De opdracht staat erop.', 'The assignment is in the shot.'],
   // rugzak
   zkK: ['Rugzak', 'Backpack'], zkVan: ['{a} van {b} kg', '{a} of {b} kg'], zkLeeg: ['Je rugzak is leeg. Scan de omgeving en raap iets op.', 'Your pack is empty. Scan the area and pick something up.'], zkVerz: ['Voor je verzameling', 'For your collection'], zkEen: ['Leg 1 neer', 'Drop 1'], zkAl: ['Leg alles neer', 'Drop all'], zkVeilig: ['Al veilig in de lander: {x}.', 'Already safe in the lander: {x}.'], zkNodig: ['Nodig voor: {x}.', 'Needed for: {x}.'], zkLev: ['{n}× {s}, samen {k} kg.', '{n}× {s}, {k} kg in total.'], zkGeen: ['Geen bouwstof, wel een mooi stuk. {k} kg.', 'Not a building material, but a fine piece. {k} kg.'], zkDicht: ['Rugzak sluiten', 'Close backpack'],

@@ -4,7 +4,7 @@
 // Nieuw stuk: regel in SET, functie in DOE, zo nodig een regel in LOOP. Opslag: Smid.s.grk (de twee die je koos), Smid.s.grg (wat je ooit gebruikte).
 const Gerei = (() => {
 const $ = i => document.getElementById(i), {sin, cos, PI, min, max, hypot, atan2, ceil, round, abs, random} = Math, t_ = BT.t; let T = null;
-Object.assign(BT.N, {ge_lading: ['Lading', 'Charge'], ge_lijn: ['Lier', 'Winch'], ge_lamp: ['Lamp', 'Lamp'], ge_ballon: ['Ballon', 'Balloon'], ge_schuim: ['Schuim', 'Foam'], ge_kop: ['Kies er twee', 'Pick two']});
+Object.assign(BT.N, {ge_lading: ['Lading', 'Charge'], ge_lijn: ['Lier', 'Winch'], ge_lamp: ['Lamp', 'Lamp'], ge_ballon: ['Ballon', 'Balloon'], ge_schuim: ['Schuim', 'Foam'], gu_lading: ['Lading: blaast een dichte steen open', 'Charge: blasts a sealed rock open'], gu_lijn: ['Lier: trekt dit los of mee', 'Winch: pulls this free or along'], gu_lamp: ['Lamp: laat kristal groeien', 'Lamp: makes crystal grow'], gu_ballon: ['Ballon: brengt dit naar je lander', 'Balloon: takes this to your lander'], ge_kop: ['Kies er twee', 'Pick two']});
 const SET = {
   lading: {n: 3, kl: '#ff8a5a', ic: 'M8 8h8v12H8zM8 12h8M8 16h8M12 8V5c0-2 3-1 4-3M18 1v2M20 4h-2'},
   lijn: {n: 0, kl: '#8fd3ff', ic: 'M12 2v11M12 2a2 2 0 100 .1M6 13c0 9 12 9 12 0M6 13l-2 3M6 13l3 2M18 13l2 3M18 13l-3 2'},
@@ -35,7 +35,10 @@ const voor = (s, d) => [s.x + sin(s.draai) * d, s.z + cos(s.draai) * d];
 const stofBij = (s, x, z, r) => s.dk.filter(q => q.s === 'stof' && !q.weg && !q.hoog && !q.gelegd && hypot(q.x - x, q.z - z) < r);
 // kan dit stuk hier iets bijzonders? Dan klopt zijn knop
 const KAN = {lading: s => !!doel(s, 5, ['dicht']) || !!s.ov?.zones.some(q => !q.weg && Overleven.breekt(s) && hypot(q.x - s.x, q.z - s.z) < q.r + 2), lijn: s => !!doel(s, 7, ['dicht', 'los']), lamp: s => !!doel(s, 6, ['dicht']) || stofBij(s, s.x, s.z, 6).length > 1, ballon: s => !!draagt(s) || !!doel(s, 5, ['los']) || s.kg > s.max * .8 && hypot(s.x, s.z) > 14, schuim: s => !!s.ex?.J?.some(j => j.st === 'jaagt') || !!(s.ex?.storm || s.e?.let) || !!s.ov?.zone};
-function knoppen(s) { const G = s.ger, v = $('vger'), weg = !!(s.tun || s.rijdt || s.schrik || s.af || s.sg?.st === 2); if (v.hidden !== weg) v.hidden = weg; if (weg) return; [...v.children].forEach((e, i) => { const k = G.k[i], n = G.n[k], op = SET[k].n ? n < 1 : G.cd > 0; if (e.op_ !== op) e.disabled = e.op_ = op; const b = SET[k].n ? n : s.sleept ? '✕' : ''; if (e.b_ !== b) { e.b_ = b; e.lastChild.textContent = b; } const kan = !op && KAN[k](s); if (e.kan_ !== kan) { e.kan_ = kan; e.classList.toggle('kan', kan); } }); }
+// ballon en lading zie je pas als je er voor het eerst iets aan hebt; dan staat er één keer bij wat het doet
+const bekend = k => gebruikt(k) || !!Smid.s.uitl?.['g_' + k], LATER = ['lading', 'ballon'];
+function leerKnop(s, k, e, kan) { if (bekend(k)) { if (e.style.visibility) e.style.visibility = ''; return; } if (!kan) { if (LATER.includes(k)) e.style.visibility = 'hidden'; return; } e.style.visibility = ''; if (k === 'schuim' || !(s.komt <= 0) || !$('vmeld').hidden) return; const G = Smid.s.uitl && typeof Smid.s.uitl === 'object' ? Smid.s.uitl : (Smid.s.uitl = {}); G['g_' + k] = 1; Smid.bewaar(); s.meldw(t_('gu_' + k), 3000); }
+function knoppen(s) { const G = s.ger, v = $('vger'), weg = !!(s.tun || s.rijdt || s.schrik || s.af || s.sg?.st === 2); if (v.hidden !== weg) v.hidden = weg; if (weg) return; [...v.children].forEach((e, i) => { const k = G.k[i], n = G.n[k], op = SET[k].n ? n < 1 : G.cd > 0; if (e.op_ !== op) e.disabled = e.op_ = op; const b = SET[k].n ? n : s.sleept ? '✕' : ''; if (e.b_ !== b) { e.b_ = b; e.lastChild.textContent = b; } const kan = !op && KAN[k](s); if (e.kan_ !== kan) { e.kan_ = kan; e.classList.toggle('kan', kan); } leerKnop(s, k, e, kan); }); }
 const op = (s, k) => { s.ger.n[k]--; };
 const DOE = {
   lading(s) { const [x, z] = voor(s, 1.3), g = MODEL.lading(); g.position.set(x, s.H(x, z), z); s.S.add(g); s.ger.o.push({k: 'lading', x, z, g, t: 3.4, p: 0}); s.buk = 1; Klank.bouw(); op(s, 'lading'); },

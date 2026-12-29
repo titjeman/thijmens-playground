@@ -189,6 +189,7 @@ const M = {
 };
 // hoe lang hij je daarna met rust laat, per manier
 const RUST = {ruit: 24, handen: 26, oor: 24, slinger: 22, getild: 20, sleep: 20, kooi: 18, roof: 26, zwerm: 20, vorst: 24, onder: 24, gezicht: 24, gil: 26, knip: 22, omhuld: 24, spiegel: 40};
+const VREDE = 20; // zoveel tellen na je landing grijpt niemand je (expeditie.js telt af)
 const REIS = {getild: 1, onder: 1, slinger: 1, sleep: 1, omhuld: 1}; // die hebben de buitenlucht nodig
 
 // ---------------------------------------------------------------- begin, elke tel, en altijd netjes eindigen
@@ -214,5 +215,5 @@ function dubbel(s, dt, n) {
 }
 // voor grepen in een eigen bestand (gruwels2.js en verder): M, WIE, RUST, MAAK en NODIG aanvullen, en deze hulpjes gebruiken
 const hulp = {licht, voorJe, mens, vizier, camera, strooi, deuk, ding, beweeg, zicht, glas, plek, kop, schoon, ijsbloem, maat: () => [W, H], get X() { return X; }, get W() { return W; }, get H_() { return H; }};
-return {WIE, M, RUST, MAAK, NODIG, hulp, klaarzet, warm, begin, tik, log, plek, strooi, veeg, get dwing() { return dwing; }, set dwing(v) { dwing = v; }};
+return {VREDE, WIE, M, RUST, MAAK, NODIG, hulp, klaarzet, warm, begin, tik, log, plek, strooi, veeg, get dwing() { return dwing; }, set dwing(v) { dwing = v; }};
 })();
