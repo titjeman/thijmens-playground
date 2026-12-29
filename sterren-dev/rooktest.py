@@ -17,7 +17,7 @@ try:
    from PIL import Image
    if g.evaluate("document.body.classList.contains('kantel')"): Image.open(f'{U}/{n}.png').rotate(90,expand=True).save(f'{U}/{n}.png')
   g.add_init_script("if(!localStorage.getItem('sterren.smid'))localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(OUD)))
-  g.goto('http://localhost:8175/');W(1200);sh('00start');g.evaluate("document.getElementById('zonder').click()");W(700);sh('01hemel')
+  g.goto('http://localhost:8175/');W(1200);sh('00start');g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");W(700);sh('01hemel')
   assert g.evaluate("Smid.heb('ijzer')")==30,'oude opslag kwijt'
   g.evaluate("basisknop.click()");W(3500);sh('02pad')
   for t in['pad','silo','taak','schip','sonde','verz']:

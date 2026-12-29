@@ -25,7 +25,7 @@ try:
  with sync_playwright() as p:
   bod={}
   for i,(w,k) in enumerate(WL.items()):
-   b,g=start(p);g.evaluate("document.getElementById('zonder').click()");g.evaluate(LAND,[w,'verzamel']);g.wait_for_function(VELD);l=loopt(g);s=g.evaluate(ST);bod[w]=s[3];ok(f'{w}: achtergrond {k}, bodem {s[3]}, lucht {s[4]}',l and s[0]==k,s)
+   b,g=start(p);g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");g.evaluate(LAND,[w,'verzamel']);g.wait_for_function(VELD);l=loopt(g);s=g.evaluate(ST);bod[w]=s[3];ok(f'{w}: achtergrond {k}, bodem {s[3]}, lucht {s[4]}',l and s[0]==k,s)
    if w=='p:Mars':
     g.evaluate('Klank.zet(false)');g.wait_for_timeout(300);ok('dempen: alles stil',not g.evaluate('Geluid.loopt') and g.evaluate('Klank.kanaal().hoofd.gain.value')==0);ok('gedempt klinkt er niets nieuws',not g.evaluate('Klank.klaar()'));g.evaluate('Klank.zet(true)');ok('dempen eraf: achtergrond terug',loopt(g))
     g.evaluate('Veld.pauze()');g.wait_for_timeout(400);ok('pauze: stil',not g.evaluate('Geluid.loopt'));ok('een klank tijdens pauze maakt het geluid niet wakker',not g.evaluate('Klank.stap(.4)') and g.evaluate('Klank.toestand')=='suspended',g.evaluate(ST));g.click('#pauze [data-d=verder]');ok('verder: achtergrond terug',loopt(g),g.evaluate(ST))
@@ -37,7 +37,7 @@ try:
   b,g=start(p);g.tap('#metbasis');g.wait_for_function('!!Basis.sc&&laad.hidden');ok('basis: rustige laag',loopt(g) and g.evaluate('Geluid.nu')=='basis',g.evaluate(ST));ok('motief bij de start',g.evaluate('Klank.teller.motief')==1,g.evaluate('Klank.teller'))
   g.evaluate(LAND,['p:Moon','verzamel']);g.wait_for_function(VELD);loopt(g);ok('van basis naar Maan',g.evaluate('Geluid.nu')=='Moon',g.evaluate(ST));g.evaluate("Veld.pauze()");g.click('#pauze [data-d=stop]');g.wait_for_selector('#vkaart:not([hidden])');g.click('#vkaart button');g.wait_for_timeout(600);g.evaluate("document.querySelector('#veld:not([hidden]) #vuit:not([hidden]) [data-u=basis]')?.click()");g.wait_for_function("veld.hidden&&!basis.hidden&&laad.hidden");g.wait_for_timeout(1500);ok('terug in de basis: rustige laag weer aan',loopt(g,9000) and g.evaluate('Geluid.nu')=='basis',g.evaluate(ST));b.close()
   for r in('Jupiter','Saturn','Uranus','Neptune'):
-   b,g=start(p);g.evaluate("document.getElementById('zonder').click()");g.evaluate("b=>Reus.open(__sterren.App,b)",r);g.wait_for_function('!!Reus.s&&laad.hidden');ok('gasreus '+r,loopt(g) and g.evaluate('Geluid.nu')==r,g.evaluate(ST))
+   b,g=start(p);g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("b=>Reus.open(__sterren.App,b)",r);g.wait_for_function('!!Reus.s&&laad.hidden');ok('gasreus '+r,loopt(g) and g.evaluate('Geluid.nu')==r,g.evaluate(ST))
    if r=='Jupiter':g.evaluate('Reus.pauze()');g.wait_for_timeout(300);ok('gasreus pauze: stil',g.evaluate('Klank.toestand')!='running',g.evaluate(ST))
    b.close()
   # iPhone

@@ -17,7 +17,7 @@ try:
   def begin(taal='nl',leeg=True):
    g.goto(f'http://localhost:{P}/');g.wait_for_timeout(700)
    if leeg:g.evaluate("t=>{localStorage.clear();if(t==='en')localStorage.setItem('sterren.taal','en')}",taal);g.reload();g.wait_for_timeout(700)
-   g.evaluate("()=>{const S=Smid.s;S.vl=9;S.leer=9;S.bh=1;S.bas=2;S.les2=9;S.kr=S.kr||0;Klank.zet(false);document.getElementById('zonder').click();Opening.nodig=()=>false}")
+   g.evaluate("()=>{const S=Smid.s;S.vl=9;S.leer=9;S.bh=1;S.bas=2;S.les2=9;S.kr=S.kr||0;Klank.zet(false);document.getElementById('zonder').click();Opening.nodig=()=>false}");g.wait_for_function("typeof Meet!=='undefined'")
   def land(doel,blij,w='',wie=''):
    g.evaluate("""([d,bl,w,wie])=>{Smid.s.tk=150;for(const i in Rijk.dwing)delete Rijk.dwing[i];const ka=Rijk.L[w]?.kansen||{};for(const i in ka)Rijk.dwing[i]=true;if(!bl){Zelden.dwing=d[0]==='s'?'kudde':null}if(w==='jungle'||w==='avond'){Rijk.dwing.regen=false}window.__uur=w==='avond'?700:undefined;const A=__sterren.App,o=A.obj[d];const q=d[0]=='x'?Smid.plek({bron:d.slice(2),n:d.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o});Bewoner.dwing=wie?{wie,dreig:null}:null;Verloop.dwing=wie?'direct':null;if(wie){Soorten.wie=()=>wie;Grepen.begin=()=>{}}if(bl)Tocht.kies('blij');A.veld(q,{})}""",[doel,blij,w,wie])
    g.wait_for_function("laad.hidden&&!!Veld.v&&!Veld.v.af&&vwacht.hidden",timeout=90000);g.wait_for_timeout(500);g.evaluate("()=>{if(!vkaart.hidden)[...vkaart.querySelectorAll('button')].find(e=>getComputedStyle(e).display!=='none')?.click()}");g.wait_for_timeout(300)

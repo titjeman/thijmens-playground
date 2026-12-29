@@ -7,7 +7,7 @@ srv=subprocess.Popen(['python3','-m','http.server','8179','-d',D],stderr=subproc
 PLEK="w=>{const o=__sterren.App.obj[w];return w[0]=='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek({n:o.naam,w:o.b,o})}"
 try:
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':844,'height':390},locale='nl-NL');g.on('pageerror',lambda e:(F.append(str(e)),print('FOUT',str(e)[:300])));g.goto('http://localhost:8179/');g.wait_for_timeout(1000);g.evaluate("document.getElementById('zonder').click()")
+  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':844,'height':390},locale='nl-NL');g.on('pageerror',lambda e:(F.append(str(e)),print('FOUT',str(e)[:300])));g.goto('http://localhost:8179/');g.wait_for_timeout(1000);g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'")
   z={w:g.evaluate("w=>{const p=(%s)(w),k=Mineralen.zeldzaam(p);return [k,!!Mineralen.lijst(p)[k],!!Mineralen.L[k].s]}"%PLEK,w) for w in W}
   for w,(k,er,stof) in z.items():
    goed=er and stof and sum(q[0]==k for q in z.values())==1;print('ok ' if goed else 'MIS',w,k)

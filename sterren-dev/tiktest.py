@@ -16,7 +16,7 @@ try:
   def open_(s):
    c=b.new_context(viewport={'width':393,'height':700},has_touch=True,is_mobile=True,locale='nl-NL',timezone_id='Europe/Amsterdam',service_workers='block',geolocation={'latitude':52.36,'longitude':6.59});g=c.new_page();g.set_default_timeout(60000);g.fouten=[];g.on('pageerror',lambda e:g.fouten.append(str(e)[:200]))
    g.add_init_script("localStorage.getItem('sterren.smid')||localStorage.setItem('sterren.smid',%s);localStorage.setItem('sterren.plek',JSON.stringify({lat:52.36,lon:6.59,naam:'Wierden',tz:'Europe/Amsterdam',bron:'gps'}))"%json.dumps(json.dumps(SAVE)))
-   g.goto('http://localhost:8203/');g.wait_for_selector('#start:not([hidden])');W=g.wait_for_timeout
+   g.goto('http://localhost:8203/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");W=g.wait_for_timeout
    for d in(SCHERM[s] or '').split(';'):
     if not d:continue
     if d=='App_sl()':g.evaluate("document.querySelector('.vel.open')&&__sterren.App.sluit()")

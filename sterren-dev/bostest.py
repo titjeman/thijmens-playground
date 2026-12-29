@@ -10,7 +10,7 @@ P=str(9100+os.getpid()%90);srv=subprocess.Popen(['python3','-m','http.server',P,
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']);g=b.new_page(viewport={'width':844,'height':390},locale='nl-NL');g.set_default_timeout(400000);z=[0];g.on('pageerror',lambda e:(z.__setitem__(0,z[0]+1),z[0]<5 and print('FOUT',str(e)[:300],str(e.stack)[:500],flush=True)))
-  g.on('console',lambda m:m.type=='log' and print('log',m.text[:900],flush=True));g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("()=>{const S=Smid.s;S.vl=9;S.leer=9;S.bh=1;S.bas=2;S.les2=9;Klank.zet(false);document.getElementById('zonder').click();Opening.nodig=()=>false}")
+  g.on('console',lambda m:m.type=='log' and print('log',m.text[:900],flush=True));g.goto(f'http://localhost:{P}/');g.wait_for_timeout(900);g.evaluate("()=>{const S=Smid.s;S.vl=9;S.leer=9;S.bh=1;S.bas=2;S.les2=9;Klank.zet(false);document.getElementById('zonder').click();Opening.nodig=()=>false}");g.wait_for_function("typeof Meet!=='undefined'")
   for f in('rotsbot','houtmeet','bosbot'):g.evaluate(open(f'{H}/{f}.js').read())
   if os.environ.get('VOOR'):g.evaluate(os.environ['VOOR'])
   g.evaluate("""w=>{window.__teken=0;Smid.s.tk=150;Tocht.kies('blij');const A=__sterren.App,o=A.obj[w];A.veld(Smid.plek({n:o.naam,ster:o,o}),{})}""",ST);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");g.evaluate("()=>{window.N=Veld.v.t+20;Bos.begin()}");print(g.evaluate("()=>Hout.begin()"))

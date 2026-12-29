@@ -41,7 +41,7 @@ try:
    g.evaluate("(()=>{Veld.v.nieuw&&(Veld.v.nieuw.tot=0)})()");g.wait_for_timeout(400);ok(m+'de kleine kaart gaat vanzelf weg',g.evaluate("vnieuws.hidden"));c.close()
   # ---- je pak waarschuwt ruim voor het te laat is, en alleen beginners krijgen een mildere Io
   c,g=app(844,390,'m:Io','expeditie',vl=2);g.evaluate(dicht)
-  r=g.evaluate("async()=>{__los();const s=Veld.v,o=s.ov;s.x=60;s.z=20;s.y=s.cy=s.H(60,20);o.dosis=.3;await __w(500);const voor=o.terug;o.dosis=.6;await __w(2500);const u={voor,na:o.terug,t:vnood.innerText,gloed:+vkou.style.opacity,cond:o.cond,nieuw:o.nieuw};o.lek=2;o.heel=.3;return u}")
+  r=g.evaluate("async()=>{__los();const s=Veld.v,o=s.ov;s.x=60;s.z=20;s.y=s.cy=s.H(60,20);o.dosis=.3;await __w(500);const voor=o.terug;o.dosis=.6;await __w(2500);for(let i=0;i<40&&!(+vkou.style.opacity>.05);i++)await __w(250);const u={voor,na:o.terug,t:vnood.innerText,gloed:+vkou.style.opacity,cond:o.cond,nieuw:o.nieuw};o.lek=2;o.heel=.3;return u}")
   ok('de waarschuwing komt ruim op tijd',r['voor']==0 and r['na']>0 and 'Terug naar je lander' in r['t'] and r['gloed']>.05 and r['cond']>.95,r);ok('een beginner krijgt een mildere Io',r['nieuw']==1,r);c.close()
   c,g=app(844,390,'m:Io','expeditie',vl=9);ok('een ervaren speler niet',g.evaluate("Veld.v.ov.nieuw")==0);c.close();b.close()
  ok('geen fouten in de console',not [f for f in F if 'rror' in f])

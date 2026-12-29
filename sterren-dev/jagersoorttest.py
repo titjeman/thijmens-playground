@@ -19,7 +19,7 @@ try:
   def app(save=None):
    c=b.new_context(viewport={'width':393,'height':700},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(150000);g.on('pageerror',lambda e:ok('geen fout',False,str(e)[:300]));g.on('console',lambda m:m.type=='warning' and any(k in m.text for k in('aanloop','afloop','stem','bouw','jager')) and (LET.append(m.text[:200]),print('  let op',m.text[:200],flush=True)))
    if save:g.add_init_script("localStorage.getItem('sterren.smid')||localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(save)))
-   g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.evaluate("window.Hemel&&(Hemel.gebeurtenis=()=>null);document.getElementById('zonder').click()");return g
+   g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.evaluate("window.Hemel&&(Hemel.gebeurtenis=()=>null);document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");return g
   def land(w,vl=9,soort='verzamel',save=None):
    g=app(save);g.evaluate(OPEN,[w,vl,soort]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.evaluate(HULP);return g
   if 'soort' in DEEL:

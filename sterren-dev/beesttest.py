@@ -19,7 +19,7 @@ LOOP="""([hoe,i])=>{const s=Veld.v,uit=[];const pak=()=>hoe==='dier'?s.dieren.l[
  // en dan opzij weg: kom je los?
  const p=[s.x,s.z];st(90,s=>{vast();s.yaw=s.draai=a+Math.PI/2;s.jy=1});uit.push([+mx.toFixed(2),raak,s.schrik?9:+Math.hypot(s.x-p[0],s.z-p[1]).toFixed(1),+mn.toFixed(2)]);s.jy=0}return uit}"""
 def land(b,w,vl=9):
- c=b.new_context(viewport={'width':852,'height':393},locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(150000);g.on('pageerror',lambda e:(F.append(str(e)[:80]),print('FOUT',str(e)[:300],(e.stack or '')[:300],flush=True)));g.goto('http://localhost:8471/');g.wait_for_timeout(700);g.evaluate("document.getElementById('zonder').click()");g.evaluate(OPEN,[w,vl]);g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v&&laad.hidden");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.evaluate(HULP);return g
+ c=b.new_context(viewport={'width':852,'height':393},locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(150000);g.on('pageerror',lambda e:(F.append(str(e)[:80]),print('FOUT',str(e)[:300],(e.stack or '')[:300],flush=True)));g.goto('http://localhost:8471/');g.wait_for_timeout(700);g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");g.evaluate(OPEN,[w,vl]);g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v&&laad.hidden");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.evaluate(HULP);return g
 def loop(g,n,hoe,i):
  r=g.evaluate(LOOP,[hoe,i])
  if r is None: return ok(n,False,'niet gevonden')

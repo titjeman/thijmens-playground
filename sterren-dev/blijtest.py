@@ -41,7 +41,7 @@ try:
   def app(save=None,maat=(844,390)):
    c=b.new_context(viewport={'width':maat[0],'height':maat[1]},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:ok('geen fout',False,str(e)[:300]));g.on('console',lambda m:m.type=='warning' and 'GL' not in m.text and 'GPU' not in m.text and print('   let op',m.text[:200]))
    if save is not None:g.add_init_script("localStorage.getItem('sterren.smid')||localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(save)))
-   g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.evaluate("window.Hemel&&(Hemel.gebeurtenis=()=>null);Opening.nodig=()=>false;document.getElementById('zonder').click()");return g
+   g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.evaluate("window.Hemel&&(Hemel.gebeurtenis=()=>null);Opening.nodig=()=>false;document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");return g
   RIJK={'vl':9,'leer':9,'tk':150,'bh':1,'bas':2,'les2':9,'m':{'ijs':40,'ijzer':40},'geb':{'kas':1,'smelter':1,'werkplaats':1},'kr':500}
   def land(g,w,soort='blij'):
    g.evaluate("([w,k])=>{"+PL+"Smid.s.tk=150;Tocht.kies(k);__sterren.App.veld(pl(w),{})}",[w,soort]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");g.wait_for_timeout(300)

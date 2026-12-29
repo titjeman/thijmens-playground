@@ -17,3 +17,5 @@ function begin() { uit = document.createElement('div'); uit.id = 'meet'; uit.sty
   const e = $('laad'); let t = 0; if (e) new MutationObserver(() => { const aan = !e.hidden && !e.classList.contains('weg'); if (aan && !t) t = performance.now(); else if (!aan && t) { laad.push(`${$('ldnaam')?.textContent || ''} ${d((performance.now() - t) / 1000)} s`); t = 0; } }).observe(e, {attributes: true, attributeFilter: ['hidden', 'class']}); requestAnimationFrame(tik); }
 begin(); return {tekst, P, laad};
 })();
+// het laatste script: nu staan alle lange teksten er, dus de korte nog een keer eroverheen
+window.Kort?.zet();

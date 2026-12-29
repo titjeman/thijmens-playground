@@ -12,7 +12,7 @@ try:
   for loc,save in(('nl-NL',VOL),('en-GB',VOL),('nl-NL',OUD)):
    nm=loc[:2]+(' oud' if save is OUD else '');c=b.new_context(viewport={'width':393,'height':852},locale=loc,service_workers='block');g=c.new_page();g.set_default_timeout(120000);fout=[];mis=[];g.on('pageerror',lambda e:fout.append(str(e)[:200]));g.on('response',lambda r:mis.append(r.url) if r.status==404 and '/ic/' in r.url else 0)
    g.add_init_script("if(!localStorage.getItem('sterren.smid'))localStorage.setItem('sterren.smid',%s);%s"%(json.dumps(json.dumps(save)),"localStorage.setItem('sterren.taal','en')" if loc[:2]=='en' else ''))
-   g.goto('http://localhost:8199/?test');g.wait_for_selector('#start:not([hidden])');g.evaluate("__sterren.App.basis()");g.wait_for_function("laad.hidden&&typeof Basis!=='undefined'&&!!Basis.sc");g.wait_for_timeout(600);g.evaluate("bwelkom.hidden=true;Basis.g.kaartDicht();Hemel.gebeurtenis=()=>null")
+   g.goto('http://localhost:8199/?test');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("__sterren.App.basis()");g.wait_for_function("laad.hidden&&typeof Basis!=='undefined'&&!!Basis.sc");g.wait_for_timeout(600);g.evaluate("bwelkom.hidden=true;Basis.g.kaartDicht();Hemel.gebeurtenis=()=>null")
    for k in('taak','verz','lab','winkel','silo','schip','sonde','niveau'):
     t=g.evaluate(f"(()=>{{Basis.paneel('{k}');return binh.innerHTML}})()");g.wait_for_timeout(250)
     import re;r=re.findall(r'undefined|NaN|\[object|>pr_\w+|\{\w+\}',t);ok(f'{nm}: {k} zonder rare tekst',len(t)>200 and not r,r[:4])
