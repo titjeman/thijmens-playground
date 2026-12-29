@@ -35,6 +35,8 @@ def neem(g,beeld=''):
   if k=='boor':g.evaluate("v=>{Veld.v.bo.h.houd=v}",h['heet']<.8 and h['vast']<=0)
   if k=='schep':g.evaluate("v=>{Veld.v.bo.h.houd=v}",h['z']<.68 if not gez else False);gez=1 if h['z']>=.68 else 0 if h['z']<.05 else gez
   if k=='kern':g.evaluate("Veld.v.bo.h.vinger=Veld.v.bo.h.v+.2")
+  if k=='wrijf':g.evaluate("i=>{const h=Veld.v.bo.h;h.raak=1;h.weg_=(h.weg_||0)+16;h.fx=.5+.3*Math.sin(i/2);h.fy=.5}",i)
+  if k=='blaas':g.evaluate("()=>{const h=Veld.v.bo.h;h.houd=!h.was&&(!(h.lucht>0)||h.t0>.7&&h.hg<.66&&h.hg>.44)}")
   g.evaluate("__st(.05)");T+=.05
   if beeld and i==60:foto(g,beeld)
  return -1
@@ -51,7 +53,7 @@ try:
     bij(g,id);knop=g.evaluate("[Veld.v.bij?.id,vdoe.textContent,vdoe.hidden]");ok('  '+id+' knop op de plek',knop[0]==id and not knop[2],knop);foto(g,f'{w}-{id}-1plek')
     if knop[0]!=id:g.evaluate("id=>{const s=Veld.v;Bodem.doe(s,s.bo.l.find(o=>o.q.id===id).d)}",id)
     else:g.evaluate("vdoe.click()")
-    sec=neem(g,f'{w}-{id}-2hand');ok('  met je handen',2<sec<16 and g.evaluate("id=>Bodem.stand(id).s===1",id),round(sec,1))
+    sec=neem(g,f'{w}-{id}-2hand');ok('  met je handen',2<sec<18 and g.evaluate("id=>Bodem.stand(id).s===1",id),round(sec,1))
    g.evaluate("Veld.einde(true)");ok('  mee naar huis en bewaard',g.evaluate("l=>{const s=JSON.parse(localStorage.getItem('sterren.smid'));return l.every(i=>s.bod[i].s===1)}",alles[w]))
    for id in alles[w]:
     ok('  '+id+' in onderzoek, een echte dag',g.evaluate("id=>Bodem.leg(id)&&Math.abs(Bodem.rest(id)-864e5)<5e3",id));g.evaluate("localStorage.setItem('__extra',(+localStorage.getItem('__extra')||0)+20*36e5)");ok('  na 20 uur nog niet klaar',g.evaluate("id=>!Bodem.onthul(id)&&Bodem.deel(id)>.8&&Bodem.deel(id)<.86",id))
@@ -59,7 +61,7 @@ try:
    land(g,w);p2=g.evaluate("Veld.v.bo.l.filter(o=>!o.q.bij).map(o=>[Math.round(o.x),Math.round(o.z)])");ok('  de plekken liggen nog op dezelfde plaats',p1==p2,[p1,p2])
    for id in alles[w]:
     bij(g,id);foto(g,f'{w}-{id}-3klaar');ok('  '+id+' iets nieuws te doen',g.evaluate("[Veld.v.bij?.id,vdoe.textContent]")[0]==id,g.evaluate("vdoe.textContent"))
-    g.evaluate("id=>{const s=Veld.v;Bodem.doe(s,s.bo.l.find(o=>o.q.id===id).d)}",id);g.evaluate("__st(1.4)");foto(g,f'{w}-{id}-4a');g.evaluate("__st(8)");foto(g,f'{w}-{id}-4b');g.evaluate("__st(45)")
+    g.evaluate("id=>{const s=Veld.v;Bodem.doe(s,s.bo.l.find(o=>o.q.id===id).d)}",id);g.evaluate("__st(1.4)");foto(g,f'{w}-{id}-4a');g.evaluate("__st(8)");foto(g,f'{w}-{id}-4b');g.evaluate("__st(9)");foto(g,f'{w}-{id}-4c');g.evaluate("__st(36)")
     ok('  het gebeurt en het houdt weer op',g.evaluate("id=>!Veld.v.bo.e&&Bodem.stand(id).u>=1",id))
     if id=='zout':
      g.evaluate("Bodem.doe(Veld.v,Veld.v.bo.l[0].d)")
@@ -74,9 +76,9 @@ try:
   g.evaluate("()=>{Smid.s.bod={klei:{s:'x',b:'a'},ijs:null,weg:{s:2}};}");ok('halve opslag ook niet',g.evaluate("Bodem.bezig().length===0&&Bodem.stand('ijs').s===0"));c.close()
   # thuis, in drie maten en twee talen
   for maat,taal in (((390,844),'nl'),((844,390),'en'),((667,375),'nl')):
-   s={**SAVE,'bod':{'ijs':{'s':3,'u':1},'glas':{'s':1,'u':0},'klei':{'s':1,'u':0}}};c,g=open_(b,maat,taal,s);n=f'thuis-{maat[0]}-';g.evaluate("window.__teken=1;__sterren.App.naarBasis()");g.wait_for_function("laad.hidden&&!!BodemBasis.groep");g.wait_for_timeout(3600);g.screenshot(path=f'{UIT}/{n}1.jpg',type='jpeg',quality=62) if UIT else 0
+   s={**SAVE,'bod':{'zout':{'s':3,'u':0},'ijs':{'s':3,'u':1},'glas':{'s':1,'u':0},'klei':{'s':1,'u':0}}};c,g=open_(b,maat,taal,s);n=f'thuis-{maat[0]}-';g.evaluate("window.__teken=1;__sterren.App.naarBasis()");g.wait_for_function("laad.hidden&&!!BodemBasis.groep");g.wait_for_timeout(3600);g.screenshot(path=f'{UIT}/{n}1.jpg',type='jpeg',quality=62) if UIT else 0
    ok(f'{maat} {taal} tafel staat er, met belletje',g.evaluate("!!document.querySelector('#bmerk [data-k=proefje]')"))
-   P="()=>{const r=document.querySelector('.kaart_').getBoundingClientRect(),l=[...document.querySelectorAll('.kaart_ button')].map(b=>b.getBoundingClientRect());return r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth&&l.every(b=>b.height>=43&&b.right<=innerWidth)}"
+   P="()=>{const r=document.querySelector('.kaart_').getBoundingClientRect(),l=[...document.querySelectorAll('.kaart_ button:not([hidden])')].map(b=>b.getBoundingClientRect());return r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth&&l.every(b=>b.height>=43&&b.right<=innerWidth)}"
    g.evaluate("BodemBasis.open()");g.wait_for_timeout(500);g.screenshot(path=f'{UIT}/{n}2.jpg',type='jpeg',quality=62) if UIT else 0;ok('  kaart past',g.evaluate(P));g.evaluate("document.querySelector('[data-leg=klei]').click()");ok('  klei loopt',g.evaluate("Bodem.bezig()[0]==='klei'"));g.wait_for_timeout(1200);g.screenshot(path=f'{UIT}/{n}3.jpg',type='jpeg',quality=62) if UIT else 0
    g.evaluate("BodemBasis.open()");g.wait_for_timeout(400);g.screenshot(path=f'{UIT}/{n}4.jpg',type='jpeg',quality=62) if UIT else 0;g.evaluate("localStorage.setItem('__extra',25*36e5)");g.wait_for_selector('.bouit.op');g.wait_for_timeout(2300);g.screenshot(path=f'{UIT}/{n}5.jpg',type='jpeg',quality=62) if UIT else 0
    ok('  uitslag past en is vertaald',g.evaluate(P) and g.evaluate("document.querySelector('.bouit h2').textContent")=={'nl':'Hier lag een meer','en':'There was a lake here'}[taal],g.evaluate("(e=>[e.scrollHeight,e.clientHeight])(document.querySelector('.bouit>div:last-child'))"));g.evaluate("document.querySelector('[data-dicht]').click()");g.wait_for_timeout(300);ok('  daarna wacht de volgende',g.evaluate("Bodem.stand('klei').s===3&&!!document.querySelector('[data-leg=glas]:not(:disabled)')"));c.close()
