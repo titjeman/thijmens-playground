@@ -39,7 +39,7 @@ try:
    for i in range(N):
     c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.goto('http://localhost:%d/'%(8100+__import__('os').getpid()%80));g.wait_for_selector('#start:not([hidden])')
     k=SRT or('verzamel','ontdek','expeditie')[i%3] if N>1 or SRT else 'expeditie'
-    g.evaluate(f"Smid.s.welkom=1;Smid.s.vl={VL};Smid.s.leer=5;Smid.s.uitl={{}};document.getElementById('zonder').click()")
+    g.evaluate(f"Smid.s.welkom=1;Smid.s.vl={VL};Smid.s.leer=5;Smid.s.uitl={{}};document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");g.wait_for_timeout(300)  # het laatste script is binnen
     if WIE: g.evaluate("w=>{Bewoner.dwing={wie:w,dreig:null}}",WIE)
     g.evaluate("([w,k])=>{const A=__sterren.App,o=A.obj[w];window.Tocht_?.kies?.(k);try{Tocht.kies(k)}catch{}A.veld(w[0]==='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort==='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o}),{zaad:Math.random()*1e9|0})}",[w,k]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden",timeout=120000)
     g.evaluate(open(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/red.js').read()+';0')
