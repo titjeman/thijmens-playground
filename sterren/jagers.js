@@ -144,7 +144,7 @@ function nachtTik(s, e, dt) {
   if (N.t < 14 && (e.vo || A.some(j => j.st === 'jaagt'))) return; if (N.t < 10 && !e.berg && A.some(j => j.g.visible && j.d < 70 && gezien(s, j, j.d))) return; // wisselen gebeurt nooit voor je ogen
   if (e.ao) Aanloop.uit(s, e); N.op = 1; for (const j of A) { j.wacht = j.sn = null; j.st = 'ver'; j.g.visible = false; } if (e.berg) { const j = N.berg = A[0]; [j.x, j.z] = e.berg; j.diep = .55; j.staat = 0; j.y = null; j.g.zet(s, j); j.g.visible = true; }
   Object.assign(e, {soort: N.soort, sid: N.sid, J: N.J, j: N.J[0], vo: null, gaat: null, naarN: 0, slaapT: 170, gemeld: 0, hoor0: undefined, hoor1: undefined, sl: 0, reeks: 0}); if (s.bew) { s.bew.wie = N.sid; s.bew.lamp = null; }
-  const a = s.yaw + (s.toeval() - .5) * .8; for (const j of e.J) { j.x = s.x + sin(a) * 50; j.z = s.z + cos(a) * 50; } vrijlaten(s, e); for (const j of e.J) { j.moe = max(j.moe, e.ster >= 4 ? 12 : 18); } dichterbij(s, e.J); stem(s, e, 'ver', e.J[0], true);
+  const a = s.yaw + (s.toeval() - .5) * .8; for (const j of e.J) { j.x = s.x + sin(a) * 50; j.z = s.z + cos(a) * 50; } vrijlaten(s, e); for (const j of e.J) { j.moe = max(j.moe, e.ster >= 4 ? 22 : 32); /* eerst kijken, dan pas oppassen */ } dichterbij(s, e.J); stem(s, e, 'ver', e.J[0], true);
 }
 // zijn licht hangt los in de wereld en volgt hem. Zo verandert het aantal lampen nooit als hij verschijnt: anders moet de telefoon alle oppervlakken opnieuw uitrekenen, en hapert het beeld net als hij er is
 function lampLos(s, e, j) { const l = []; j.g.traverse(o => { if (o.isPointLight) l.push(o); }); for (const o of l) { const a = new T.Object3D; a.position.copy(o.position); o.parent.add(a); s.S.add(o); (e.jl ??= []).push({o, a, j, i: o.intensity}); o.intensity = 0; } }
