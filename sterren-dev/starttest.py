@@ -62,6 +62,8 @@ try:
   def beeld():  # het gekozen gebouw staat voor minstens 90 procent in het vrije stuk boven het paneel, ongeveer in het midden
    if not g.evaluate("!!BasisWereld.PLAATS[Basis.gekozen]&&bkaart.hidden"): return
    rust(g);q=g.evaluate("[Basis.gekozen,Basis.zicht(Basis.gekozen)]");(q[1]<.9) and slecht.append(q)
+  def plan_uit():  # de robot liep vlak bij de raket: een tik daar opent de reiskaart. Een speler gaat dan gewoon terug
+   if g.evaluate("Plan.aan"): print('     let op: het plan ging open, terug',flush=True);g.evaluate("history.back()");g.wait_for_function("!Plan.aan",timeout=20000);g.wait_for_timeout(500);rust(g)
   naar=lambda k:(dicht(g),kaarten(g),g.evaluate("k=>Basis.kijk(BasisWereld.PLAATS[k][0],BasisWereld.PLAATS[k][1],36)",k),rust(g),tik(g,g.evaluate("k=>Basis.punt(k)",k)),g.wait_for_timeout(650),beeld())
   while time.time()-t0<840 and len(gebouwd)<3: # een kwartier is de belofte; deze machine doet er per handeling een paar tellen langer over dan een speler
    n+=1;k=kijkt();kaarten(g)
@@ -72,6 +74,8 @@ try:
    d=k[0] if not any(q=='bouw' for q in k) else 'bouw'
    if 'put' in k and g.evaluate("Smid.heb('ijs')<1"): d='put'
    if 'robot' in k and g.evaluate("Smid.heb('ijzer')<6") and op[-1:]!=['robot']: d='robot' # wie wil bouwen, haalt eerst zijn ijzer op
+   ander=[q for q in k if not q.endswith(' kas') and q!='put']
+   if ander and len(op)>4 and all(q.endswith(' kas') for q in op[-4:]): d=ander[0] # op een trage machine is de kas altijd weer klaar: een speler doet dan ook eens iets anders
    op.append(d);os.environ.get('KIJK') and print(round(time.time()-t0),d,g.evaluate("JSON.stringify([Niveau.nu(),Smid.s.erv,Smid.s.m,Productie.beds().map(q=>q&&Math.round((q.e-Date.now())/1000)),Basis.gekozen,Smid.s.les2])"),flush=True)
    if d=='oogst kas': dicht(g);g.evaluate("Basis.kijk(BasisWereld.PLAATS.kas[0],BasisWereld.PLAATS.kas[1],30)");rust(g);P=g.evaluate("Productie.beds().map((q,i)=>i).filter(i=>i<Productie.bedden()).map(i=>Basis.bedPunt(i).slice(0,2))");veeg(g,cd,P);g.wait_for_timeout(700)
    elif d=='maak kas':
@@ -89,7 +93,7 @@ try:
    elif d=='robot':  # hij loopt rond: alleen tikken als hij vrij in beeld staat, anders even wat anders kijken
     dicht(g);kaarten(g);g.evaluate("(()=>{const r=BasisWereld.robot.position;Basis.kijk(r.x,r.z,34)})()");rust(g);x,y=g.evaluate("(()=>{const r=BasisWereld.robot.position;return Basis.g.punt(r.x,.9,r.z).slice(0,2)})()")
     if g.evaluate("([x,y])=>document.elementFromPoint(x,y)?.id==='bcv'",[x,y]): tik(g,[x,y])
-    g.wait_for_timeout(600);g.evaluate("Plan.aan") and print('     let op: het plan ging open',flush=True)
+    g.wait_for_timeout(600);plan_uit()
    else:
     q=d.split()[1];naar(q)
     if d.startswith('maak'): e=g.locator('#bdok [data-rec=plaat]:not(:disabled)') if q=='smelter' and g.evaluate("Productie.heb('plaat')<3") else g.locator('#bdok [data-rec]:not(:disabled)').first;e.count() and e.first.is_visible() and pak(e.first);g.wait_for_timeout(300)
