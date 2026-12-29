@@ -1,6 +1,6 @@
 // Tikuitleg: tik tijdens een landing op iets, en een klein kaartje zegt wat het is en of het echt, berekend of verzonnen is. Het spel loopt gewoon door.
 // Het kaartje vangt zelf niets af: je loopt, draait en raapt er dwars doorheen. Een tik ergens anders vervangt het of haalt het weg.
-// Over dieren staat er nooit meer dan de naam die je al kent en dat ze verzonnen zijn (B7).
+// Een dier dat je gescand hebt, opent zijn hele blad uit het dierenboek. Elk ander dier, ook een jager, geeft precies dezelfde zinnen: zo verklapt een tik nooit wie het is (B7).
 const Tikuitleg = (() => {
 const {sin, cos, PI, min, max, hypot, abs, round, acos, tan} = Math, t_ = (...a) => BT.t(...a), $ = i => document.getElementById(i), G = PI / 180;
 Object.assign(BT.N, {
@@ -34,8 +34,8 @@ const vrij = (s, v) => { const c = s.cam.position; for (let t = 3; t < 260; t *=
 function kies(s, X, Y) {
   T = Veld.T; const W = Scherm.W(), H = Scherm.H(), P = kies.v ??= new T.Vector3, f = H / 2 / tan(s.cam.fov * G / 2), c = s.cam.position, L = []; s.cam.updateMatrixWorld();
   const op = (x, y, z) => { P.set(x, y, z).project(s.cam); return P.z > 1 ? null : [(P.x * .5 + .5) * W, (-P.y * .5 + .5) * H]; }, bij = (x, y, z, r, extra, doe) => { const q = op(x, y, z); if (!q) return; const d = hypot(x - c.x, y - c.y, z - c.z), R = min(170, r / max(.5, d) * f), a = hypot(q[0] - X, q[1] - Y); if (a < max(22, R * 1.05)) L.push([d + a / max(22, R) * 2 + extra, doe]); };
-  // dieren: precies wat het dierboek ook ziet, voor allemaal dezelfde zin
-  for (const q of Dierboek.zie(s, 45)) bij(q[1], q[2] + q[5] / 2, q[3], max(q[4], q[5] / 2), -3, () => { const k = Dierboek.ken(q[0]); return kaart(k ? Dierboek.naam(q[0]) : t_('tik_dier'), 'verzonnen', t_('tik_dierT')); });
+  // dieren: precies wat het dierboek ook ziet
+  for (const q of Dierboek.zie(s, 45)) bij(q[1], q[2] + q[5] / 2, q[3], max(q[4], q[5] / 2), -3, () => { if (Dierboek.ken(q[0])) { dicht(); return Dierboek.land(q[0]) && {blad: q[0]}; } return kaart(t_('tik_dier'), 'verzonnen', t_('tik_dierT') + ' ' + t_('dbScanH')); });
   if (!s.tun) bij(0, s.H(0, 0) + 2, 0, 2.4, 0, () => lander(s));
   for (const q of s.dk) { if (q.weg || !q.g || q.g.visible === false) continue; if (q.s === 'stof') bij(q.x, s.H(q.x, q.z) + (q.hoog || 0) + .4, q.z, .7, -2, () => kaart(Mineralen.L[q.m].n, 'echt', t_(q.glim2 ? 'tik_glim' : 'tik_min'))); else if (q.s === 'plaats') bij(q.x, s.H(q.x, q.z) + 1.2, q.z, q.ver || 2, -1, () => plaats(s, q)); else if (q.id === 'zonneblad') bij(q.x, s.H(q.x, q.z) + .8, q.z, .9, -1, () => kaart(t_('tik_plant'), 'verzonnen', q.kl || t_('tik_dierT'))); }
   // tik je recht op een lage zon, dan bedoel je niet de rots ernaast

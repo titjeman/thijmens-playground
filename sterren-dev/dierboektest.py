@@ -1,5 +1,5 @@
 # Het dierboek: is elke soort te vinden, te scannen met een echte vinger, en klopt het register?
-# python3 dierboektest.py [app] [beeldmap] [alleen: spuit,jungle,...]
+# python3 dierboektest.py [app] [beeldmap] [alleen: spuit,jungle,...]   jagers loopt ook het deel 'kaart' (kaartje, blad, tikken) en 'veraf' (een jager scannen buiten zijn greep)
 # Elke wereld wordt echt gestart. De speler wordt bij het dier neergezet (dieren lopen, vluchten en vliegen gewoon door), daarna houdt een aanraking de oogknop vast.
 import subprocess,time,sys,os,json
 from playwright.sync_api import sync_playwright
@@ -19,7 +19,7 @@ try:
    if leeg:g.evaluate("t=>{localStorage.clear();if(t==='en')localStorage.setItem('sterren.taal','en')}",taal);g.reload();g.wait_for_timeout(700)
    g.evaluate("()=>{const S=Smid.s;S.vl=9;S.leer=9;S.bh=1;S.bas=2;S.les2=9;S.kr=S.kr||0;Klank.zet(false);document.getElementById('zonder').click();Opening.nodig=()=>false}");g.wait_for_function("typeof Meet!=='undefined'")
   def land(doel,blij,w='',wie=''):
-   g.evaluate("""([d,bl,w,wie])=>{Smid.s.tk=150;for(const i in Rijk.dwing)delete Rijk.dwing[i];const ka=Rijk.L[w]?.kansen||{};for(const i in ka)Rijk.dwing[i]=true;if(!bl){Zelden.dwing=d[0]==='s'?'kudde':null}if(w==='jungle'||w==='avond'){Rijk.dwing.regen=false}window.__uur=w==='avond'?700:undefined;const A=__sterren.App,o=A.obj[d];const q=d[0]=='x'?Smid.plek({bron:d.slice(2),n:d.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o});Bewoner.dwing=wie?{wie,dreig:null}:null;Verloop.dwing=wie?'direct':null;if(wie){Soorten.wie=()=>wie;Grepen.begin=()=>{}}if(bl)Tocht.kies('blij');A.veld(q,{})}""",[doel,blij,w,wie])
+   g.evaluate("""([d,bl,w,wie])=>{Smid.s.tk=150;for(const i in Rijk.dwing)delete Rijk.dwing[i];const ka=Rijk.L[w]?.kansen||{};for(const i in ka)Rijk.dwing[i]=true;if(!bl){Zelden.dwing=d[0]==='s'?'kudde':null}if(w==='jungle'||w==='avond'){Rijk.dwing.regen=false}window.__uur=w==='avond'?700:undefined;const A=__sterren.App,o=A.obj[d];const q=d[0]=='x'?Smid.plek({bron:d.slice(2),n:d.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o});Bewoner.dwing=wie?{wie,dreig:null}:null;Verloop.dwing=wie?'direct':null;window.__wie0??=Soorten.wie;Soorten.wie=wie?()=>wie:window.__wie0;if(wie){Grepen.begin=()=>{}}if(bl)Tocht.kies('blij');A.veld(q,{})}""",[doel,blij,w,wie])
    g.wait_for_function("laad.hidden&&!!Veld.v&&!Veld.v.af&&vwacht.hidden",timeout=90000);g.wait_for_timeout(500);g.evaluate("()=>{if(!vkaart.hidden)[...vkaart.querySelectorAll('button')].find(e=>getComputedStyle(e).display!=='none')?.click()}");g.wait_for_timeout(300)
   def weg():g.evaluate("()=>{window.__volg=0;Veld.v&&Veld.einde(true);Veld.dicht();__sterren.App.terug()}");g.wait_for_timeout(300)
   # zet de speler steeds op een nette afstand voor het dichtstbijzijnde dier van deze soort, zoals iemand die rustig meeloopt
@@ -80,6 +80,62 @@ try:
     if scan(k,'scan_'+k if k in('zwavelgloeier','klemspin') else ''):gez.add(k);ok(g.evaluate("k=>Dierboek.boek().includes(Dierboek.naam(k))",k),k+' staat nu met naam in het boek')
     weg()
    print('klaar jagers',flush=True)
+  # een jager scannen van veraf: hij staat te wachten, jij staat stil buiten zijn greep. Klein, middelgroot en reus
+  if doe('jagers') or doe('veraf'):
+   for k in('snuffel','drukkrab','zwavelgloeier'):
+    land(g.evaluate("k=>{for(const w of['Mars','Mercury','Venus'])if(Object.values(Soorten.L[w]).includes(k))return'p:'+w;return'p:Mars'}",k),False,'',k)
+    m=g.evaluate("""k=>{delete (Smid.s.dbk||{})[k];const s=Veld.v,e=s.ex,j=e.J[0],D=16+(e.soort.r1||2.1);e.N=null;if(e.ao)Aanloop.uit(s,e);e.vo=null;e.fz=3;e.kr3=e.k;let b=null;for(let r=26;r<70&&!b;r+=6)for(let i=0;i<24&&!b;i++){const x=Math.sin(i*.262)*r,z=Math.cos(i*.262)*r;for(let n=0;n<16;n++){const a=n*.3927,X=x+Math.sin(a)*D,Z=z+Math.cos(a)*D;if(Math.hypot(X,Z)>s.rand-12||Math.hypot(X,Z)<14)continue;const y=s.H(X,Z);if(s.blok.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+3||Math.hypot(q[0]-X,q[1]-Z)<q[2]+1))continue;const o=[s.x,s.y,s.z];s.x=x;s.y=s.H(x,z);s.z=z;const v=Dierboek.zicht(s,[k,X,y,Z,1,1.6*(e.soort.sc||1)]);[s.x,s.y,s.z]=o;if(v){b=[x,z,X,Z];break}}}if(!b)return null;
+     for(const o of e.J)Object.assign(o,{x:b[2]+(o.i||0)*3,z:b[3],y:null,v:0,al:0,moe:0,op:0,los:0,diep:0,staat:0,st:'rust',slp:1,wacht:{tot:99999}}),o.g.visible=true;s.x=b[0];s.z=b[1];s.y=s.cy=s.H(s.x,s.z);s.op=true;s.vy=0;s.yaw=s.draai=Math.atan2(j.x-s.x,j.z-s.z);window.__vol=0;window.__joeg=0;const f=()=>{if(Veld.v!==s||window.__klaar)return;if(e.J.some(o=>!o.wacht||o.st==='jaagt'))window.__joeg=1;requestAnimationFrame(f)};window.__klaar=0;f();return{ver:D,sc:e.soort.sc||1,r1:e.soort.r1||2.1}}""",k)
+    if not ok(m,f'{k}: geen plek met vrij zicht gevonden'):weg();continue
+    try:g.wait_for_function("k=>Dierboek.Z.k===k&&!dbk.hidden",arg=k,timeout=30000);r=True
+    except Exception:r=False
+    ok(r,f'{k}: oogknop komt van veraf {m}')
+    # niet gescand: een tik op hem geeft dezelfde zinnen als bij elk onbekend dier
+    if r:
+     TIK="k=>{const s=Veld.v,q=Dierboek.zie(s,60).filter(q=>q[0]===k).sort((a,b)=>Dierboek.af(s,a)-Dierboek.af(s,b))[0];if(!q)return null;s.cam.updateMatrixWorld();const p=new Veld.T.Vector3(q[1],q[2]+q[5]/2,q[3]).project(s.cam);if(p.z>1||Math.abs(p.x)>1||Math.abs(p.y)>1)return null;return Tikuitleg.tik((p.x*.5+.5)*Scherm.W(),(-p.y*.5+.5)*Scherm.H())}"
+     u=g.evaluate(TIK,k);ok(u and u.get('kop')==g.evaluate("BT.t('tik_dier')") and u['tekst']==g.evaluate("BT.t('tik_dierT')+' '+BT.t('dbScanH')") and g.evaluate("vkaart.hidden"),f'{k}: tik voor de scan verklapt niets {u}')
+     if k=='snuffel':
+      g.evaluate("()=>{const s=Veld.v,j=s.ex.J[0];s.blok.push([(s.x+j.x)/2,(s.z+j.z)/2,9])}")
+      try:g.wait_for_function("dbk.hidden",timeout=20000);v=True
+      except Exception:v=False
+      ok(v,'een grote rots ertussen: geen oogknop');g.evaluate("Veld.v.blok.pop()");g.wait_for_function("k=>Dierboek.Z.k===k&&!dbk.hidden",arg=k,timeout=30000)
+     houd(1)
+     try:g.wait_for_function("k=>Dierboek.ken(k)",arg=k,timeout=80000);r=True
+     except Exception:r=False
+     houd(0);z=g.evaluate("()=>{window.__klaar=1;const s=Veld.v,j=s.ex.J[0];return[window.__joeg,j.st,!!j.wacht,+Math.hypot(j.x-s.x,j.z-s.z).toFixed(1),!!s.schrik]}");ok(r and not z[0] and not z[4] and z[3]>m['r1']+9.8,f'{k}: gescand van veraf zonder dat hij aanvalt {m} {z}');print('veraf',k,m,z,flush=True)
+     g.wait_for_function("document.querySelector('#dbn.aan')",timeout=5000);ok(g.evaluate("k=>dbn.textContent.includes(BT.t('dbd_'+k))",k),f'{k}: kaartje toont gedrag');g.screenshot(path=f'{U}/veraf_{k}.png')
+    weg()
+  # het kaartje na een scan, het blad erachter en de tik op een dier dat je kent
+  if doe('jagers') or doe('kaart'):
+   land('p:Moon',False);g.evaluate("()=>{delete (Smid.s.dbk||{}).stofpluis}");g.evaluate(VOLG,'stofpluis');g.wait_for_function("Dierboek.Z.k==='stofpluis'&&!dbk.hidden",timeout=60000)
+   houd(1);g.wait_for_function("Dierboek.ken('stofpluis')&&document.querySelector('#dbn.aan')",timeout=80000);houd(0)
+   r=g.evaluate("()=>({t:dbn.innerText,g:BT.t('dbd_stofpluis'),n:Dierboek.naam('stofpluis'),vrij:vkaart.hidden,k:Veld.v.ex?.k??Veld.v.duurt})");ok(r['g'] in r['t'] and r['n'] in r['t'] and r['vrij'],f'kaartje toont naam en gedrag, spel loopt door {r}')
+   e=g.evaluate("()=>{const r=dbn.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}");g.touchscreen.tap(*e)
+   try:g.wait_for_function("!vkaart.hidden&&vkaart.classList.contains('dbland')",timeout=20000);r=True
+   except Exception:r=False
+   BLAD="k=>{const t=vkaart.textContent,i=x=>t.indexOf(BT.t(x));return !vkaart.hidden&&t.includes(Dierboek.naam(k))&&i('dbd_'+k)>0&&i('dbd_'+k)<i('dbe_'+k)&&i('dbe_'+k)<i('dbf_'+k)&&i('dbMaat')>0&&!/undefined|NaN/.test(t)}"
+   ok(r and g.evaluate(BLAD,'stofpluis'),'tik op het kaartje opent het hele blad, gedrag bovenaan');ok(g.evaluate("!dbn.classList.contains('aan')"),'kaartje is weg als het blad open is')
+   # stil: twintig beelden lang beweegt er geen dier. window.__volg uit, anders verplaatst de test de speler
+   STIL="async()=>{window.__volg=0;const L=()=>JSON.stringify(Veld.v.dieren.l.map(a=>[a.x,a.z,a.hop]).concat((Veld.v.dieren.mini||[]).map(a=>[a.x,a.z,a.hop])));const a=L();for(let i=0;i<20;i++)await new Promise(requestAnimationFrame);return a===L()}"
+   ok(g.evaluate(STIL),'spel staat stil met het blad open');g.evaluate("document.querySelector('#vkaart .vk button').click()");ok(g.evaluate("vkaart.hidden&&!!Veld.v&&!Veld.v.af"),'sluiten brengt je terug in de landing')
+   TIKD="k=>{const s=Veld.v,L=Dierboek.zie(s,45).filter(q=>q[0]===k);s.cam.updateMatrixWorld();for(const q of L){const p=new Veld.T.Vector3(q[1],q[2]+q[5]/2,q[3]).project(s.cam);if(p.z>1||Math.abs(p.x)>.9||Math.abs(p.y)>.9)continue;return Tikuitleg.tik((p.x*.5+.5)*Scherm.W(),(-p.y*.5+.5)*Scherm.H())}return null}"
+   for ken in(1,0):
+    g.evaluate("ken=>{if(ken)Smid.s.dbk.stofpluis=1;else delete Smid.s.dbk.stofpluis}",ken);g.evaluate(VOLG,'stofpluis');u=None
+    for i in range(40):
+     u=g.evaluate(TIKD,'stofpluis')
+     if u and('blad' in u or 'kop' in u and u['kop']==g.evaluate("BT.t('tik_dier')")):break
+     g.wait_for_timeout(250)
+    if ken:ok(u and u.get('blad')=='stofpluis' and g.evaluate(BLAD,'stofpluis'),f'tik op een gescand dier opent zijn blad {u}');g.evaluate("window.__volg=0;document.querySelector('#vkaart:not([hidden]) .vk button')?.click()")
+    else:ok(u and g.evaluate("BT.t('dbScanH')") in u.get('tekst','') and g.evaluate("vkaart.hidden"),f'tik op een onbekend dier geeft de hint {u}')
+   # past het kaartje op elk scherm, met de langste tekst, zonder over de stick of een knop te liggen?
+   g.evaluate("window.__volg=0")
+   for W_,H_ in((667,375),(844,390),(390,844)):
+    g.set_viewport_size({'width':W_,'height':H_});g.wait_for_timeout(600)
+    for taal in(0,1):
+     r=g.evaluate("""async i=>{const was=BT.en;BT.zet(!!i);const k=DierTekst.soorten.reduce((a,b)=>BT.N['dbd_'+b][i].length>BT.N['dbd_'+a][i].length?b:a);vkaart.hidden=true;Dierboek.gescand(Veld.v,k);dbk.hidden=false;vdoe.hidden=false;vdoe.textContent='Geef hem iets lekkers';await new Promise(f=>setTimeout(f,450));const r=e=>e.getBoundingClientRect(),a=r(dbn),u=[];for(const e of document.querySelectorAll('#veld button,#vstok,#vkaartje')){const q=r(e),c=getComputedStyle(e);if(q.width<2||c.visibility==='hidden'||c.display==='none'||dbn.contains(e))continue;if(q.left<a.right-1&&q.right>a.left+1&&q.top<a.bottom-1&&q.bottom>a.top+1)u.push(e.id||e.textContent.slice(0,20))}vdoe.hidden=true;dbk.hidden=true;const uit={k,over:u,in:a.left>=0&&a.right<=innerWidth&&a.top>=0&&a.bottom<=innerHeight,m:[a.left,a.top,a.right,a.bottom].map(Math.round)};return uit}""",taal);ok(not r['over'] and r['in'],f'kaartje {W_}x{H_} taal {taal} {r}')
+     g.screenshot(path=f'{U}/kaartje_{W_}_{taal}.png')
+     r=g.evaluate("k=>{const j=Dierboek.land(k),v=vkaart.getBoundingClientRect(),b=vkaart.querySelector('.vk button').getBoundingClientRect();return[j,v.top>=0&&v.bottom<=innerHeight+1&&v.left>=0&&v.right<=innerWidth,b.top>=v.top&&b.bottom<=innerHeight,vkaart.scrollWidth<=vkaart.clientWidth+1]}",r['k']);ok(all(r),f'blad {W_}x{H_} taal {taal} {r}');g.wait_for_timeout(300);g.screenshot(path=f'{U}/landblad_{W_}_{taal}.png');g.evaluate("vkaart.querySelector('.vk button').click();BT.zet(false)")
+   g.set_viewport_size({'width':844,'height':390});weg();print('klaar kaart',flush=True)
   if not ALLEEN:ok(gez==set(ALLES),f'nooit bereikt: {sorted(set(ALLES)-gez)}')
   # opslaan en terugladen
   g.evaluate("l=>{Smid.s.dbk={};Smid.s.dbv={};for(const k of l)Smid.s.dbk[k]=1;Smid.bewaar()}",['stofpluis','stuiter','gapper','slurfgrazer','zwavelgloeier']);g.reload();g.wait_for_timeout(900);ok(g.evaluate("['stofpluis','stuiter','gapper'].every(Dierboek.ken)&&!Dierboek.ken('dobber')"),'bewaard na herladen')
@@ -92,7 +148,7 @@ try:
    # onderaan staan de jagers: lege vakken met een vraagteken
    g.evaluate("binh.querySelector('.dbg:last-child').scrollIntoView()");g.wait_for_timeout(400);g.screenshot(path=f'{U}/jagers_{taal}.png')
    for k in('zwavelgloeier','slurfgrazer'):
-    g.evaluate("k=>binh.querySelector(`button[data-db=${k}]`).click()",k);g.wait_for_timeout(400);t=g.evaluate("binh.innerText");ok(len(t)>90 and '!' not in t and 'undefined' not in t and g.evaluate("binh.scrollWidth<=binh.clientWidth+1"),f'blad {k} {taal}: {t[:90]}');g.screenshot(path=f'{U}/blad_{k}_{taal}.png');g.evaluate("binh.querySelector('button[data-db=\"\"]').click()")
-  tx=g.evaluate("()=>{const u=[];for(const k of DierTekst.soorten)for(const p of['dbe_','dbf_']){const v=BT.N[p+k];if(!v||v.length<2||!v[0]||!v[1]||/!/.test(v[0]+v[1]))u.push(p+k)}return u}");ok(not tx,f'teksten in twee talen {tx}');im=g.evaluate("async()=>{const i=new Image;i.src='plan/dieren.webp';await i.decode();return[i.width,i.height]}");ok(im==[1408,176*-(-len(ALLES)//8)],f'plaatjes {im}');b.close()
+    g.evaluate("k=>binh.querySelector(`button[data-db=${k}]`).click()",k);g.wait_for_timeout(400);t=g.evaluate("binh.innerText");ok(len(t)>90 and '!' not in t and 'undefined' not in t and 0<t.find(g.evaluate("k=>BT.t('dbd_'+k)",k))<t.find(g.evaluate("k=>BT.t('dbe_'+k)",k)) and g.evaluate("binh.scrollWidth<=binh.clientWidth+1"),f'blad {k} {taal}: {t[:90]}');g.screenshot(path=f'{U}/blad_{k}_{taal}.png');g.evaluate("binh.querySelector('button[data-db=\"\"]').click()")
+  tx=g.evaluate("()=>{const u=[];for(const k of DierTekst.soorten)for(const p of['dbe_','dbf_','dbd_']){const v=BT.N[p+k];if(!v||v.length<2||!v[0]||!v[1]||/!/.test(v[0]+v[1]))u.push(p+k);if(p==='dbd_'&&v&&v.some(x=>x.length>150||x.split(/[.](?= |$)/).length>3||x.split(/[.](?= |$)/).length<2))u.push(p+k+' lang')}return u}");ok(not tx,f'teksten in twee talen {tx}');im=g.evaluate("async()=>{const i=new Image;i.src='plan/dieren.webp';await i.decode();return[i.width,i.height]}");ok(im==[1408,176*-(-len(ALLES)//8)],f'plaatjes {im}');b.close()
 finally:srv.kill()
 print('KLAAR, controles:',n,'fouten:',len(F));sys.exit(1 if F else 0)
