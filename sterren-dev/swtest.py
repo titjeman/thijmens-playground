@@ -88,8 +88,14 @@ def deel(naam):
   except Exception as e:ok(naam+': liep vast',False,str(e)[:300])
   c.close();S.srv.shutdown()
  return d
+# een voortgang klaarzetten buiten het spel om. Een draaiend spel bewaart een paar tellen na het openen zelf ook (tips), en op een traag toestel schreef dat hieroverheen: herhaal tot het spel hem zelf geladen heeft
+def zet(g):
+ for _ in range(5):
+  g.evaluate(f"localStorage.setItem('sterren.smid',JSON.stringify({STAND}))");r=start(g)
+  if zelfde(r):break
+ return r
 def eerst(g,v):
- S.v=v;r=start(g);ok(f'versie {v} start',heel(r) and r['i']==v,r);g.evaluate(f"localStorage.setItem('sterren.smid',JSON.stringify({STAND}))");k=sw_klaar(g,v);r=start(g);ok(f'versie {v} staat op het toestel',k and heel(r),(k,r,g.evaluate(VAKKEN)) if not k else '')
+ S.v=v;r=start(g);ok(f'versie {v} start',heel(r) and r['i']==v,r);k=sw_klaar(g,v);r=zet(g);ok(f'versie {v} staat op het toestel',k and heel(r),(k,r,g.evaluate(VAKKEN)) if not k else '')
 def zelfde(r):return r.get('sm')==7 and r.get('geb')==1
 def zonder(g,v,n='zonder bereik'):
  S.dood=True;r=start(g);ok(f'{n}: versie {v} start, geen mengsel, opslag blijft',heel(r) and r['i']==v and zelfde(r),r);
@@ -112,7 +118,7 @@ with sync_playwright() as p:
    for _ in range(90):
     g.wait_for_timeout(1000);v=g.evaluate("async()=>(await(await caches.open('sterrensmid-970')).keys()).filter(q=>/\\.(jpg|webp|png)$/.test(q.url)).length")
     if v>=T:v=0;break
-   ok('plaatjes aangevuld terwijl er niet gespeeld wordt',v==0,v);print('     met alle plaatjes',len(S.log));S.log.clear();r=start(g);g.wait_for_timeout(5000);print('     tweede bezoek',len(S.log),S.log);ok('tweede bezoek onder 10 verzoeken',heel(r) and len(S.log)<10,len(S.log));g.evaluate(f"localStorage.setItem('sterren.smid',JSON.stringify({STAND}))");zonder(g,'970')
+   ok('plaatjes aangevuld terwijl er niet gespeeld wordt',v==0,v);print('     met alle plaatjes',len(S.log));S.log.clear();r=start(g);g.wait_for_timeout(5000);print('     tweede bezoek',len(S.log),S.log);ok('tweede bezoek onder 10 verzoeken',heel(r) and len(S.log)<10,len(S.log));zet(g);zonder(g,'970')
   @deel('69 naar nieuw')
   def _(g,fout):eerst(g,'69');over(g,fout,'69','970')
   @deel('69 naar nieuw, index traag')
