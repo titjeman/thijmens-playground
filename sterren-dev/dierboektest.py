@@ -77,7 +77,10 @@ try:
    for i,k in enumerate(JAGERS):
     if not doe('jagers') and k not in ALLEEN:continue
     land(g.evaluate("k=>{for(const w of['Mars','Mercury','Venus'])if(Object.values(Soorten.L[w]).includes(k))return'p:'+w;return'p:Mars'}",k),False,'',k)
-    g.evaluate("()=>{const e=Veld.v.ex;if(e?.vloop)e.vloop.t=1}") # niet wachten tot hij uit zichzelf komt
+    g.evaluate("()=>{const e=Veld.v.ex;if(e?.vloop)e.vloop.t=1;Veld.v.vrede=0}") # niet wachten tot hij uit zichzelf komt
+    # op een traag toestel duurt zijn aankomst langer: wacht op hem, niet op de klok
+    try:g.wait_for_function("k=>{const e=Veld.v.ex;if(e?.vloop&&e.vloop.t>1)e.vloop.t=1;return Dierboek.zie(Veld.v,900).some(q=>q[0]===k)}",arg=k,timeout=120000)
+    except Exception:print('  nog niet te zien na 120 s:',k,flush=True)
     if g.evaluate("Veld.v.ex?.sid")!=k:ok(False,f'jager {k} niet op de plek: {g.evaluate("Veld.v.ex?.sid")}');weg();continue
     # B7: zolang hij niet gescand is, noemt niets hem bij naam
     if not i:g.evaluate("Dierboek.dicht()");h=g.evaluate("Dierboek.boek()");ok(all(x not in h for x in g.evaluate("Object.values(Jagers.LIJST).flatMap(q=>q.n)")),'geen jagernaam in het boek vooraf')
