@@ -61,7 +61,7 @@ const KOUD = 10, WARM = 32, TEKOUD = 6, TEWARM = 36;
 
 // ---------------------------------------------------------------- begin van een landing
 function begin(s, T_) {
-  T = T_; const P = profiel(s.p), v = Uitrusting.mee();
+  T = T_; const P = profiel(s.p), v = Uitrusting.mee(); s.temp ??= (leeft(s.p) || Metingen.van(s.p))[0]; /* meteen goed, ook achter de landingskaart */
   s.ov = {P, e: 1, cap: kan.accu(), ti: 21, dosis: 0, heel: Uitrusting.heel(), lek: 0, tape: 0, cond: 1, v, zone: null, zones: [], weer: P.weer && (Smid.s.vl || 0) > 1 ? P.weer[1] * (.3 + random() * .4) : 1e9,
     chips: '', adem: 1, o2v: 0, waar: {}, kennis: 0, schade: 0, drone: 0, nieuw: nieuw(), terug: 0, leeft: leeft(s.p), top: null, oorzaak: ''};
   if (s.tocht === 'blij') return s.ov; grond(s); if (Uitrusting.heeft('kijker')) for (const q of s.ov.zones) if (hypot(q.x, q.z) < 70) q.zicht = true; Uitrusting.graf(s, T); return s.ov;

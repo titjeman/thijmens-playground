@@ -38,7 +38,9 @@ function kies(s, X, Y) {
   for (const q of Dierboek.zie(s, 45)) bij(q[1], q[2] + q[5] / 2, q[3], max(q[4], q[5] / 2), -3, () => { const k = Dierboek.ken(q[0]); return kaart(k ? Dierboek.naam(q[0]) : t_('tik_dier'), 'verzonnen', t_('tik_dierT')); });
   if (!s.tun) bij(0, s.H(0, 0) + 2, 0, 2.4, 0, () => lander(s));
   for (const q of s.dk) { if (q.weg || !q.g || q.g.visible === false) continue; if (q.s === 'stof') bij(q.x, s.H(q.x, q.z) + (q.hoog || 0) + .4, q.z, .7, -2, () => kaart(Mineralen.L[q.m].n, 'echt', t_(q.glim2 ? 'tik_glim' : 'tik_min'))); else if (q.s === 'plaats') bij(q.x, s.H(q.x, q.z) + 1.2, q.z, q.ver || 2, -1, () => plaats(s, q)); else if (q.id === 'zonneblad') bij(q.x, s.H(q.x, q.z) + .8, q.z, .9, -1, () => kaart(t_('tik_plant'), 'verzonnen', q.kl || t_('tik_dierT'))); }
-  for (const q of s.blok) { const r = q[2]; if (r < .7 || hypot(q[0], q[1]) < 2.6 || hypot(q[0] - s.x, q[1] - s.z) > 70) continue; bij(q[0], s.H(q[0], q[1]) + r * .5, q[1], r, 1, () => rots(s)); }
+  // tik je recht op een lage zon, dan bedoel je niet de rots ernaast
+  const z0 = s.dn?.zv && !s.dn.uit ? s.dn.zv : s.zd, zq = !s.tun && s.zonb?.some(([o]) => o.visible) && z0.y > 0 && vrij(s, z0) && op(c.x + z0.x * 500, c.y + z0.y * 500, c.z + z0.z * 500), opZon = zq && hypot(zq[0] - X, zq[1] - Y) < 26;
+  if (!opZon) for (const q of s.blok) { const r = q[2]; if (r < .7 || hypot(q[0], q[1]) < 2.6 || hypot(q[0] - s.x, q[1] - s.z) > 70) continue; bij(q[0], s.H(q[0], q[1]) + r * .5, q[1], r, 1, () => rots(s)); }
   L.sort((a, b) => a[0] - b[0]); if (L[0]) return L[0][1]; if (s.tun) return null;
   // de hemel: kies wat het dichtst bij je vinger staat, de zon en grote bollen eerst
   P.set(X / W * 2 - 1, 1 - Y / H * 2, .5).unproject(s.cam).sub(c).normalize(); const k = P.clone(); if (!vrij(s, k)) return null; const px = f * G, hoek = v => acos(max(-1, min(1, v.dot(k)))) / G, M = []; const zv = s.dn?.zv && !s.dn.uit ? s.dn.zv : s.zd, zz = s.zonb?.some(([o]) => o.visible); if (zz) { const a = hoek(zv); if (a * px < max(30, 2.2 * px)) M.push([a - 1, () => zon(s)]); }
