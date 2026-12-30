@@ -14,7 +14,7 @@ window.leef=()=>{s.o2=1;s.ov.cond=1;s.ov.ti=21;s.ov.dosis=0;s.ov.heel=1;s.ov.lek
 window.st=(k,f)=>{for(let i=0;i<k&&!s.af;i++){leef();document.querySelector('#vkaart:not([hidden]) .vk button')?.click();if(f?.(s)===false)break;__stap(N+=1000/30)}};
 window.naar=(x,z,v=1)=>{s.houd=true;s.yaw=Math.atan2(x-s.x,z-s.z);s.jx=0;s.jy=v};window.sta=()=>{s.jy=s.jx=0};
 window.zet=(x,z,yaw)=>{s.x=x;s.z=z;s.y=s.cy=s.H(x,z);s.op=true;s.vy=0;s.wx=s.wz=0;if(yaw!=null)s.yaw=s.draai=yaw};
-window.jz=(x,z,h=0)=>{const e=s.ex;e.N=null;e.jager=1;e.fz=3;e.k+=30;e.kr3=0;s.vrede=0;e.gaat=null;e.J.forEach((j,i)=>{Object.assign(j,{x:x+i*3,z,h,y:null,diep:0,wacht:null,schijn:0,st:'ver',t:0,al:0,moe:0,op:0,los:0,gr:0,v:0,lucht:0,lt:0,klaar:0,tx:x+Math.sin(h)*30,tz:z+Math.cos(h)*30,pt:30,j0:-99,jw:-99});j.sl=null;j.g.visible=true;j.g.zet(s,j)})}}"""
+window.jz=(x,z,h=0)=>{const e=s.ex;e.N=null;e.jager=1;e.fz=3;e.k+=30;e.kr3=0;s.vrede=0;e.gaat=null;e.J.forEach((j,i)=>{Object.assign(j,{x:x+i*3,z,h,y:null,diep:0,wacht:null,schijn:0,st:'ver',t:0,al:0,moe:0,op:0,los:0,gr:0,v:0,lucht:0,lt:0,klaar:0,tx:x+Math.sin(h)*30,tz:z+Math.cos(h)*30,pt:30,j0:-99,jw:-99,gt:null});j.sl=null;j.g.visible=true;j.g.zet(s,j)})}}"""
 def bladzij(b,P,F,w=844,h=390,save=None):
  c=b.new_context(viewport={'width':w,'height':h},locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(240000)
  g.on('pageerror',lambda e:(F.append(str(e)[:200]),print('PAGINAFOUT',str(e)[:400],flush=True)));g.on('console',lambda m:m.type in('warning','error') and any(k in m.text for k in('schuil','greep','jager','bouw')) and (F.append(m.text[:200]),print('  let op',m.text[:300],flush=True)))
