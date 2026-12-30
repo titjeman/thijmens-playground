@@ -56,7 +56,7 @@ for f in os.listdir(DEV):
     if not f.endswith(('.py','.js')) or f=='win.py':continue
     p=DEV+'/'+f;t=open(p,encoding='utf-8').read()
     t=t.replace('/usr/bin/google-chrome',CH).replace("'python3'",repr(PY)).replace('/tmp/',TMP+'/')
-    if 'ZACHT' not in os.environ:t=t.replace("'--use-gl=angle','--use-angle=swiftshader'","'--use-angle=d3d11'")   # ZACHT=1: zonder grafische kaart, zoals GitHub
+    if 'ZACHT' not in os.environ:t=t.replace("'--use-gl=angle','--use-angle=swiftshader'","'--use-angle=d3d11','--mute-audio','--disable-speech-api','--disable-speech-synthesis-api'")   # ZACHT=1: zonder grafische kaart, zoals GitHub
     t=re.sub(r"((?:localhost|127\.0\.0\.1):)([89]\d{3})\b",poort,t);t=re.sub(r"(http\.server',\s*')([89]\d{3})(?=')",poort,t)
     t=t.replace("'-m','http.server'",repr(DEV+'/winserver.py'))
     open(p,'w',encoding='utf-8',newline='\n').write(t)

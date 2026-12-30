@@ -1,4 +1,4 @@
-Bronnen van de Sterrenscanner
+Bronnen van Starhike
 
 PROGRAMMA EN STERRENDATA
 astronomy.js: Astronomy Engine 2.1.19 (Don Cross), MIT-licentie, https://github.com/cosinekitty/astronomy

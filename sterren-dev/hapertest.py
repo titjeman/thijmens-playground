@@ -29,9 +29,14 @@ LAAT="""()=>{const s=Veld.v;if(!s||s.af)return;s.o2=1;s.kg=0;if(s.ov){s.ov.ti=21
 STAP={
 'lopen':"0",
 'inslag':"(()=>{const K=Veld.v.ex?.K;if(!K)return 0;if(!K.V.includes('inslag'))K.V.push('inslag');K.ins_=0;K.it=.1;return 1})()",
+# ver van de lander en de wagen: wat je niet meer ziet gaat uit beeld, en zijn lamp dus ook. Dat was op elke wereld een stilstand (30 december)
+'ver weg':"(()=>{const s=Veld.v,r=s.rand-14,a=2.2;s.x=Math.sin(a)*r;s.z=Math.cos(a)*r;s.y=s.cy=s.H(s.x,s.z);s.wx=s.wz=0;return 1})()",
+'terug':"(()=>{const s=Veld.v;s.x=7;s.z=9;s.y=s.cy=s.H(7,9);s.wx=s.wz=0;return 1})()",
+# hoe hij zich aankondigt: elke manier van deze jager
+'aankondiging':"(()=>{const s=Veld.v,e=s.ex;if(!e?.J?.length||s.tun)return 0;(Aanloop.WIE[e.sid]||[]).forEach((k,i)=>setTimeout(()=>{if(Veld.v!==s||s.af||s.tun)return;if(e.ao)Aanloop.uit(s,e);e.stijl=k;e.fz=1;Aanloop.begin(s,e,Veld.T,{vrij:Jagers.vrij,hapert(){}})},i*4000));return 1})()",
 'grot in':"(()=>{const s=Veld.v,K=s.ex?.K;if(!K?.in_||s.zwaar)return 0;s.x=K.in_.x;s.z=K.in_.z;Grot.zetT(Veld.T);Grot.erin(s,K);return 1})()",
 'grot uit':"(()=>{const s=Veld.v;if(!s.tun)return 0;Grot.eruit(s);return 1})()",
-'jager':"(()=>{const s=Veld.v,e=s.ex;if(!e?.J?.length)return 0;for(const j of e.J){j.wacht=null;j.diep=0;j.x=s.x+Math.sin(s.yaw)*24+j.i*3;j.z=s.z+Math.cos(s.yaw)*24;j.g.visible=true;j.st='jaagt';j.jw=e.k;j.t=2;j.al=1.6;j.y=null}return 1})()",
+'jager':"(()=>{const s=Veld.v,e=s.ex;if(!e?.J?.length)return 0;if(e.ao)Aanloop.uit(s,e);e.fz=3;e.kr3=e.k;for(const j of e.J){j.wacht=null;j.diep=0;j.x=s.x+Math.sin(s.yaw)*24+j.i*3;j.z=s.z+Math.cos(s.yaw)*24;j.g.visible=true;j.st='jaagt';j.jw=e.k;j.t=2;j.al=1.6;j.y=null}return 1})()",
 'jager weg':"(()=>{for(const j of Veld.v.ex?.J||[]){j.g.visible=false}return 1})()",
 'opstijgen':"(()=>{const s=Veld.v;s.x=0;s.z=6;s.y=s.cy=s.H(0,6);s.jx=s.jy=0;s.zwaar=0;Veld.einde(true);return 1})()"}
 try:
@@ -73,7 +78,7 @@ try:
     g.evaluate("""w=>{const A=__sterren.App,o=A.obj[w],p=w[0]=='x'?Smid.plek({bron:w.slice(2),n:w.slice(2)}):Smid.plek(o.soort=='ster'?{n:o.naam,ster:o,o}:{n:o.naam,w:o.b,o});A.veld(p,{})}""",w)
     g.wait_for_function("!veld.hidden&&vwacht.hidden&&!!Veld.v&&laad.classList.contains('weg')");lp=g.evaluate("__H.p-__H.p0");ll=g.evaluate("Math.max(0,...__H.gat.map(q=>q[0]))");l0=g.evaluate("__H.wl=__H.tel()");print(f"\n{w}: laden {lp} programma's, langste beeld {ll} ms, lampen: {l0}",flush=True)
     R=[]
-    for st,sec in(('lopen',4 if kort else 24),('inslag',4 if kort else 22),('grot in',4 if kort else 9),('grot uit',3 if kort else 6),('jager',4 if kort else 10),('jager weg',2 if kort else 20),('opstijgen',4 if kort else 8)):
+    for st,sec in(('lopen',4 if kort else 24),('inslag',4 if kort else 22),('ver weg',4 if kort else 7),('terug',3 if kort else 5),('aankondiging',8),('grot in',4 if kort else 9),('grot uit',3 if kort else 6),('jager',4 if kort else 10),('jager weg',2 if kort else 20),('opstijgen',4 if kort else 8)):
      g.evaluate("n=>{__H.stap=n;__H.gat=[];__H.p0=__H.p}",st)
      if not g.evaluate(STAP[st]) and st!='lopen':print('     overgeslagen:',st);continue
      t=time.time()
