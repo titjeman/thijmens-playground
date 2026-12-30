@@ -1,5 +1,5 @@
 # Drie soorten spelers in een jacht op Mars (schuilen.js): wie overleeft? python3 jachtbot.py [app] [n=10] [soorten=recht,schuil,niets] [duur=90] [wie=snuffel]
-# recht: rent alleen rechtuit weg. schuil: rent naar de dichtstbijzijnde spleet of verstopplek. niets: raapt door alsof er niets is.
+# recht: rent alleen rechtuit weg. schuil: rent naar de dichtstbijzijnde spleet of verstopplek. niets: raapt door alsof er niets is; hij drukt nooit op de knop en blijft dus bij de eerste steen rondjes draaien. raapt: hetzelfde, maar pakt de stenen echt op en loopt door naar de volgende.
 # Overleven = nog heel, zoveel tellen (duur) na het eerste teken van de jager. Meet ook hoeveel tellen er tussen dat teken en de greep zitten.
 import sys,json
 from playwright.sync_api import sync_playwright
@@ -20,6 +20,7 @@ while(t<400&&!(t1!=null&&t-t1>duur)&&!dood()){const j=e.j,jg=e.J&&e.fz>=3&&e.J.s
     else{const[fx,fz]=[p.dk.x,p.dk.z];X=fx;Z=fz;if(Math.hypot(fx-s.x,fz-s.z)<1.6&&(j.zt>.6||!jg||j.d>17||t-plan.t>7)){Schuilen.doe(s,p.dk);schuil++;binnen=0;v=0}else if(Math.hypot(fx-s.x,fz-s.z)<3&&j.zie&&j.d<17){plan={oud:p};const k=plek();plan=k?{p:k[1],a:k[2],r:k[3],f:0,t,oud:p}:null}/* hij kijkt toe: verstoppen heeft geen zin, door naar de volgende */else if(Math.hypot(fx-s.x,fz-s.z)<1)v=0}
     if(plan&&t-plan.t>30)plan=null}}}
  if(t-vast>1){vast=t;b=v&&Math.hypot(s.x-lx,s.z-lz)<.5?(Math.random()<.5?-1:1)*1.2:0;lx=s.x;lz=s.z}
+ if(soort==='raapt'&&s.bij?.s==='stof'){const k=document.getElementById('vdoe');if(!k.hidden)k.click()}
  if(!s.schuil.in){if(v)naar(X,Z,v);else s.jy=0;s.yaw+=b}
  for(let i=0;i<3&&!dood();i++){st(1);t+=1/F}}
 const j=e.j;return{los,log:(s.schuil.log||[]).map(q=>q.join(':')).join(' '),tr:dood()&&soort==='schuil'||soort==='recht'&&!dood()?tr.slice(soort==='recht'?0:-22).join(' '):'',soort,leeft:!dood(),jacht:t1!=null,teken_greep:dood()&&t1!=null?+(t-t1).toFixed(1):null,laatste:dood()&&j0!=null?+(t-j0).toFixed(1):null,wie:e.sid,jachten,ontk:e.ontk||0,wat:wat.join(' '),schuil,dmin:+dmin.toFixed(1),t:Math.round(t)}}"""

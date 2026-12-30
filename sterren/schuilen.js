@@ -46,10 +46,10 @@ function maatvorm(g) { g.computeBoundingBox(); const b = g.boundingBox, x = (b.m
 const wit = g => { g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return g; };
 // een blok uit een kliffenwand: gelaagd zoals de tafelbergen hier, vlak genoeg om langs te lopen
 function klif(d) {
-  const g = new T.BoxGeometry(2, 1, 2, d ? 2 : 1, d ? 8 : 4, d ? 5 : 4).toNonIndexed(), p = g.attributes.position, C = [], k = new T.Color, a = new T.Color, n3 = Rotsen.n3, hs = Rotsen.hs, N = 6; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) + .5, z = p.getZ(i), u = (y + .05 * n3(x * 1.4 + 3, y, z * 1.4)) * N, l = floor(u), f = 1 - .16 * hs(l, 4) - (u - l < .3 ? .05 : 0) - .13 * y * y, w = (n3(x * 1.6, y * 5, z * 1.6 + 7) - .5) * .22; p.setXYZ(i, x * f + w, y * (1 - .16 * n3(x * 1.3, 9, z * 1.3) - .26 * n3(x * .6 + 2, 4, z * 1.2 + 6)), z * (1 - .05 * hs(l, 8) - .03 * y * y) + w * .6); }
-  for (let i = 0; i < p.count; i += 6) { let y = 0; for (let j = 0; j < 6; j++) y += p.getY(i + j) / 6; const l = floor(y * (d ? 9 : 5) + .01); k.setHex(0x6b3220).lerp(a.setHex(l % 3 ? 0xa85c38 : 0xb8764c), .4 + .5 * hs(l, 2)); for (let j = 0; j < 6; j++) C.push(k.r, k.g, k.b); } g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return maatvorm(Rotsen.kreukel(g, .6, T));
+  const g = new T.BoxGeometry(2, 1, 2, d ? 2 : 1, [2, 4, 6][d], [2, 3, 4][d]).toNonIndexed(), p = g.attributes.position, C = [], k = new T.Color, a = new T.Color, n3 = Rotsen.n3, hs = Rotsen.hs, N = 6; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) + .5, z = p.getZ(i), u = (y + .05 * n3(x * 1.4 + 3, y, z * 1.4)) * N, l = floor(u), f = 1 - .16 * hs(l, 4) - (u - l < .3 ? .05 : 0) - .13 * y * y, w = (n3(x * 1.6, y * 5, z * 1.6 + 7) - .5) * .22; p.setXYZ(i, x * f + w, y * (1 - .16 * n3(x * 1.3, 9, z * 1.3) - .26 * n3(x * .6 + 2, 4, z * 1.2 + 6)), z * (1 - .05 * hs(l, 8) - .03 * y * y) + w * .6); }
+  for (let i = 0; i < p.count; i += 6) { let y = 0; for (let j = 0; j < 6; j++) y += p.getY(i + j) / 6; const l = floor(y * [3, 5, 8][d] + .01); k.setHex(0x6b3220).lerp(a.setHex(l % 3 ? 0xa85c38 : 0xb8764c), .4 + .5 * hs(l, 2)); for (let j = 0; j < 6; j++) C.push(k.r, k.g, k.b); } g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return maatvorm(Rotsen.kreukel(g, .6, T));
 }
-const VORM = {wand: d => klif(d > 1), brok: d => wit(maatvorm(Rotsen.brok(T, {z: 66, d, k: 11, s: [1, .8, .9], rand: 15, ruw: .15, kreuk: .5})))};
+const VORM = {wand: d => klif(d > 1 ? 2 : d), brok: d => wit(maatvorm(Rotsen.brok(T, {z: 66, d, k: 11, s: [1, .8, .9], rand: 15, ruw: .15, kreuk: .5})))};
 // een stuk van een oud ruimteschip: een open buis met ribben, half in het zand
 function wrakvorm() {
   const P = [], N = [], C = [], k = new T.Color, bij = (g, f) => { g = g.index ? g.toNonIndexed() : g; const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); f(p.getX(i), p.getY(i), p.getZ(i), k); C.push(k.r, k.g, k.b); } };
@@ -84,9 +84,9 @@ function bouw(s, S) {
       s.blok.push([p.x, p.z, 1.8, 1]); }
     s.land.vrij(p.x, p.z, p.L ? 3.2 : 3); if (p.L) for (let v = -p.L / 2 - 2; v <= p.L / 2 + 2; v += 2) s.land.vrij(...wereld(p, 0, v), 2.8); else s.land.vrij(...wereld(p, 0, 3), 1.8);
   }
-  const m = s.land.rots(0, {stof: .5}); m.color.setRGB(1, 1, 1); m.vertexColors = true; m.customProgramCacheKey = () => 'schuil'; S.stuks = [[W, 'wand'], [B, 'brok']].filter(q => q[0].length).map(([items, k]) => new Rotsen.Stuks(T, s.S, {items, mat: m, naam: 'schuil', schaduw: 13, lod: [[VORM[k](k === 'wand' ? 3 : 2), 15], [VORM[k](k === 'wand' ? 1 : 0), k === 'wand' ? 115 : 80]]}));
+  const m = s.land.rots(0, {stof: .5}); m.color.setRGB(1, 1, 1); m.vertexColors = true; m.customProgramCacheKey = () => 'schuil'; S.stuks = [[W, 'wand'], [B, 'brok']].filter(q => q[0].length).map(([items, k]) => new Rotsen.Stuks(T, s.S, {items, mat: m, naam: 'schuil', schaduw: 9, lod: k === 'wand' ? [[VORM.wand(2), 10], [VORM.wand(1), 30], [VORM.wand(0), 115]] : [[VORM.brok(2), 5], [VORM.brok(1), 13], [VORM.brok(0), 60]]}));
   if (G.length) S.stuks.push(S.gat = new Rotsen.Stuks(T, s.S, {items: G, mat: new T.MeshBasicMaterial({vertexColors: true, side: 2}), naam: 'gat', schaduw: 0, ontvangt: false, lod: [[gatvorm(), 110]]}));
-  if (K.length) S.stuks.push(new Rotsen.Stuks(T, s.S, {items: K, mat: new T.MeshStandardMaterial({vertexColors: true, roughness: .55, metalness: .35, side: 2, shadowSide: 1 /* zelfde schaduwprogramma als alle rotsen, dus niets te vertalen als je er voor het eerst bij komt */}), naam: 'schuil', schaduw: 13, lod: [[wrakvorm(), 90]]}));
+  if (K.length) S.stuks.push(new Rotsen.Stuks(T, s.S, {items: K, mat: new T.MeshStandardMaterial({vertexColors: true, roughness: .55, metalness: .35, side: 2, shadowSide: 1 /* zelfde schaduwprogramma als alle rotsen, dus niets te vertalen als je er voor het eerst bij komt */}), naam: 'schuil', schaduw: 11, lod: [[wrakvorm(), 90]]}));
 }
 // een stofhoos als dichte, draaiende kolom: een mantel met een kern erin. Alleen de voorkant wordt getekend, dus hooguit twee lagen over elkaar
 let vegen = null; function veeg() { if (vegen) return vegen; const B = 128, H = 256, c = document.createElement('canvas'); c.width = B; c.height = H; const x = c.getContext('2d'), I = x.createImageData(B, H), w = (a, b, f = 0) => sin(2 * PI * (a + b) + f); for (let j = 0; j < H; j++) for (let i = 0; i < B; i++) { const u = i / B, v = j / H, k = w(u, v) * .7, a = .5 + .26 * w(3 * u, 2 * v, k) + .16 * w(7 * u, 3 * v, k * 2 + 1) + .1 * w(13 * u, 8 * v, k * 3), o = (j * B + i) * 4, l = 110 + 145 * klem(a, 0, 1); I.data[o] = I.data[o + 1] = I.data[o + 2] = l; I.data[o + 3] = 255 * klem(.62 + .6 * a, 0, 1); } x.putImageData(I, 0, 0); vegen = new T.CanvasTexture(c); vegen.wrapS = vegen.wrapT = T.RepeatWrapping; return vegen; }
@@ -130,20 +130,20 @@ const bezet = (s, x, z) => !!s.schuil?.l.some(p => { const [u, v] = lokaal(p, x,
 // ---------------------------------------------------------------- erin kruipen en eruit komen
 const knop = q => BT.t(Veld.v?.schuil?.in ? 'sl_uit' : 'sl_in'), naam = () => BT.t('sl_naam');
 function doe(s, q) { const S = s.schuil; if (S.in) return eruit(s); if (s.rijdt || s.schrik || s.af || S.trek) return; const p = q.sl; S.in = p; S.t = 0; S.los = 0; S.van = null; p.dk.ver = 9; s.zwaai = 0; s.yaw = s.draai = p.h; s.pit = 0; s.wx = s.wz = 0;
-  // zag hij je van dichtbij gaan, dan weet hij het. Van ver of zonder vrij zicht weet hij alleen ongeveer waar je bleef
+  // zag hij je gaan (tot 22 meter), dan weet hij het. Van verder of zonder vrij zicht weet hij alleen ongeveer waar je bleef
   // Keek hij al naar je terwijl hij nog niet achter je aan zat, dan heeft hij het ook gezien
-  for (const j of s.ex?.J || []) { const keek = j.st !== 'jaagt' && j.st !== 'rust' && !j.wacht && j.zie && S.J && !(s.ex.vertrek > 0); j.weet = (j.st === 'jaagt' && (j.zt ?? 9) < .8 || keek) && zicht(s, j, q.x, q.z, 16) ? p : null; if (keek && j.weet) begint(s, s.ex, j, S.J); } [s.x, s.z] = [p.x, p.z]; s.y = s.cy = s.H(p.x, p.z); s.ik.visible = false; Klank.stap(.6); Klank.speel('adem', {v: .9}); S.ad = 1.6; navigator.vibrate?.(20); Veld.knop(); }
+  for (const j of s.ex?.J || []) { const keek = j.st !== 'jaagt' && j.st !== 'rust' && !j.wacht && j.zie && S.J && !(s.ex.vertrek > 0); j.weet = (j.st === 'jaagt' && (j.zt ?? 9) < 1 || keek) && zicht(s, j, q.x, q.z, 22) ? p : null; if (keek && j.weet) begint(s, s.ex, j, S.J); } [s.x, s.z] = [p.x, p.z]; s.y = s.cy = s.H(p.x, p.z); s.ik.visible = false; Klank.stap(.6); Klank.speel('adem', {v: .9}); S.ad = 1.6; navigator.vibrate?.(20); Veld.knop(); }
 function eruit(s, stil) { const S = s.schuil, p = S.in; if (!p) return; S.in = null; p.dk.ver = .3; [s.x, s.z] = wereld(p, 0, 3); s.y = s.cy = s.H(s.x, s.z); s.wx = s.wz = 0; s.ik.visible = true; s.ikweg = undefined; s.draai = p.h; s.af_ = 1.2; if (!stil) { Klank.stap(.6); Veld.knop(); } }
 
 // ---------------------------------------------------------------- wat hij merkt
 function zicht(s, j, x, z, r) {
   const d = hypot(x - j.x, z - j.z); if (d > r) return false; if (!Jagers.vrij(s, j.x, j.z, x, z)) return false; if (s.tun || d < 6) return true; const a = s.H(j.x, j.z) + 1.9, b = s.H(x, z) + 1.3; for (const u of [.2, .4, .6, .8]) if (s.H(j.x + (x - j.x) * u, j.z + (z - j.z) * u) > a + (b - a) * u) return false; return true;
 }
-const ZIE = 32, HOOR = 24, BIJT = 6, KORTER = 2.8, ADEM = 80;
-const wacht = (e, j) => max(0, (j.j0 ?? -99) + BIJT - e.k); // zoveel tellen kan hij je nog niet grijpen
+const ZIE = 32, HOOR = 24, BIJT = 6, EERST = 8.5, KORTER = 2.8, ADEM = 60, MISSEN = 4; // EERST: de allereerste jacht van een landing begint met een langere dreiging
+const wacht = (e, j) => max(0, (j.j0 ?? -99) + (j.bijt || BIJT) - e.k); // zoveel tellen kan hij je nog niet grijpen
 function merk(s, e, j, q, dt, d, sn, klap, veilig) {
   j.zie = j.hoor = false; if (veilig || s.schuil.in || inHoos(s) || s.tun?.grot?.spleet(s.x, s.z)) return; const a = abs(hoek(atan2(s.x - j.x, s.z - j.z) - j.h)), jaagt = j.st === 'jaagt';
-  j.zw = (j.zw || 0) - dt; if (j.zw < 0) { j.zw = .12; j.zk = (a < (jaagt ? 1.35 : 1.05) || d < 2.4) && zicht(s, j, s.x, s.z, jaagt ? ZIE + 12 : ZIE); } j.zie = !!j.zk; const r = s.rijdt ? 44 : sn > 4.7 ? HOOR + (jaagt ? 10 : 0) : klap > 0 ? 18 : sn > 2.4 ? 5 : 0; j.hoor = d < r;
+  j.zw = (j.zw || 0) - dt; if (j.zw < 0) { j.zw = .12; j.zk = (a < (jaagt ? 1.35 : 1.05) || d < 2.4) && zicht(s, j, s.x, s.z, jaagt ? ZIE + 9 : ZIE); } j.zie = !!j.zk; const r = s.rijdt ? 44 : sn > 4.7 ? HOOR + (jaagt ? 14 : 0) : klap > 0 ? 18 : sn > 2.4 ? 5 : 0; j.hoor = d < r;
 }
 // lawaai dat je zelf maakt, verraadt waar je bent. Van een plek ver bij jou vandaan trekt hij zich niets aan: lokken bestaat hier niet
 function hoor(s, e, x, z, bereik) { if (!(e.fz >= 3) || s.schuil.in || hypot(x - s.x, z - s.z) > 12) return; for (const j of e.J || []) { const d = hypot(j.x - x, j.z - z); if (d > min(bereik, 80)) continue; if (j.wacht) { if (d < min(34, bereik * .6)) Verloop.wek(s, e, j, d); continue; } if (j.st === 'jaagt' || j.op > 0) continue; j.slp = 0; zoek(s, e, j, x, z); } }
@@ -157,7 +157,7 @@ function kwijt(s, e, j, J) { if (!J.stem(s, e, 'kwijt', j, true)) Roep.klink(s, 
 function gaweg(s, e, j) { const a = atan2(j.x - s.x, j.z - s.z) + (random() - .5) * 1.1, x = j.x + sin(a) * 50, z = j.z + cos(a) * 50, l = min(1, (s.rand - 10) / (hypot(x, z) || 1)); Object.assign(j, {st: 'ver', al: 0, zl: null, weet: null, tx: x * l, tz: z * l, pt: 14, op: 7, moe: 14, kw: 0, gt: [s.ex.k, hypot(j.x - s.x, j.z - s.z)]}); if (s.tun) j.wt = 0; }
 // hij heeft je gezien: vanaf nu duurt het altijd nog BIJT tellen. Raakte hij je net kwijt, dan is hij sneller weer bij de les
 function begint(s, e, j, J) {
-  const S = s.schuil, vers = !(e.k - (j.eind ?? -99) < 14); if (vers) j.j1 = e.k; J.jaag(s, e, j, e.soort, j.d); j.j0 = max(j.j1 ?? e.k, e.k - (BIJT - KORTER)); if (vers) j.j0 = j.j1 = e.k; j.zl = null; j.zt = 0; j.lx = s.x; j.lz = s.z; j.kw = 0; j.slp = 0; (S.log ??= []).push([+(e.k).toFixed(1), vers ? 'ziet' : 'weer']); if (!S.gevlucht && !s.tun) vlucht(s, S);
+  const S = s.schuil, vers = !(e.k - (j.eind ?? -99) < 14); if (vers) { j.j1 = e.k; j.mis = 0; j.bijt = S.gejaagd ? BIJT : EERST; S.gejaagd = 1; } J.jaag(s, e, j, e.soort, j.d); j.uv = null; j.uvt = 0; j.j0 = max(j.j1 ?? e.k, e.k - ((j.bijt || BIJT) - KORTER)); if (vers) j.j0 = j.j1 = e.k; j.zl = null; j.zt = 0; j.lx = s.x; j.lz = s.z; j.kw = 0; j.slp = 0; (S.log ??= []).push([+(e.k).toFixed(1), vers ? 'ziet' : 'weer']); if (!S.gevlucht && !s.tun) vlucht(s, S);
 }
 
 // ---------------------------------------------------------------- de weg: om een spleet heen, nooit erdoor
@@ -184,7 +184,7 @@ function jager(s, e, j, q, dt, n, sn, klap, J) {
 
   if (j.st === 'jaagt') {
     const wt = wacht(e, j); if (ziet) { j.lx = s.x; j.lz = s.z; j.zt = 0; j.lsp = sp; } else j.zt = (j.zt || 0) + dt; X = j.lx; Z = j.lz; j.jw = e.k; j.eind = e.k; e.dichtst = min(e.dichtst ?? 99, d); j.bezig = 1;
-    v = 1.06 * hard * (s.rijdt ? 1.8 : 1 + .3 * (s.sprint || 0) * (j.zie ? 1 : 0)); if (wt > 0) v = min(v, max(0, d - r1 - 2.6) / max(.6, wt) + .4);
+    v = 1.13 * hard * (s.rijdt ? 1.8 : 1 + .3 * (s.sprint || 0) * (j.zie ? 1 : 0)); if (wt > 0) v = min(v, max(0, d - r1 - 2.6) / max(.6, wt) + .4);
     if (veilig) { kwijt(s, e, j, J); gaweg(s, e, j); }
     else if (j.weet && S.in === j.weet) { // hij zag je erin kruipen
       const p = S.in, [a, b] = wereld(p, 0, 1.9 + r1 * .45); X = a; Z = b; j.zt = 0; v = max(v, 3.2); if (hypot(j.x - a, j.z - b) < .9) { v = 0; kijkt = p.h + PI; if (wt <= 0 && (j.pak = (j.pak || 0) + dt) > .9) { j.pak = 0; eruit(s, 1); J.begSchrik(s, e, j); return; } } else j.pak = 0; }
@@ -214,7 +214,8 @@ function jager(s, e, j, q, dt, n, sn, klap, J) {
   if (G) { if (n - (j.wt || 0) > 260) { j.wt = n; j.wp = G.weg(j.x, j.z, X, Z); } if (j.wp) { if (hypot(j.wp[0] - j.x, j.wp[1] - j.z) < 1.2) j.wt = 0; [X, Z] = j.wp; } } else if (v > 0) [X, Z] = weg(s, j, q, X, Z);
   if (j.vast > 0) { j.vast -= dt; const a = j.h + 1.6 * (j.kant || 1); X = j.x + sin(a) * 6; Z = j.z + cos(a) * 6; }
   const h0 = j.h, x0 = j.x, z0 = j.z, wil = kijkt ?? atan2(X - j.x, Z - j.z), da = hoek(wil - j.h), wt = j.st === 'jaagt' ? wacht(e, j) : 0; if (v > 0) v = min(v, max(1.2, hypot(X - j.x, Z - j.z) * 3));
-  const los = j.lucht > 0 || j.lt > 0 || j.klaar > 0; if (j.cd > .95) j.cd = .95; /* na een sprong staat hij hier maar even stil */ if (q.gang === 'spring' && (los || j.st === 'jaagt' && !(wt > .8) && !sp && !S.in && kijkt == null && d > 3 && Jagers.vrij(s, j.x, j.z, s.x, s.z)) && J.sprong(s, e, j, q, dt, d, da)) { /* in de lucht of zet af */ }
+  const los = j.lucht > 0 || j.lt > 0 || j.klaar > 0; if (j.cd > .95) j.cd = .95; /* na een sprong staat hij hier maar even stil */ if (uitval(s, e, j, q, dt, d, J, !sp && !S.in && !j.lsp && !(wt > 0) && !rustig && !veilig && kijkt == null, hoek(atan2(s.x - j.x, s.z - j.z) - j.h))) { if (s.schrik) return; }
+  else if (los) { j.klaar = j.lt = j.lucht = 0; j.v = 0; }
   else if (j.diep > 0) j.v = 0; else { const st = j.st === 'jaagt' ? q.gang === 'rol' ? 1.7 : 2.4 : draai; j.h += klem(da * 3, -1, 1) * dt * st; j.v = naar(j.v || 0, v * max(j.st === 'jaagt' ? .3 : .2, cos(da)), dt, q.gang === 'rol' ? .6 : .35); if (v === 0) j.v = naar(j.v, 0, dt, .12); if (j.tel > 0) j.v *= .6; const sx = sin(j.h), sz = cos(j.h), op = G ? 0 : (s.H(j.x + sx * .7, j.z + sz * .7) - s.H(j.x - sx * .7, j.z - sz * .7)) / 1.4, u = j.v * dt * (1 - klem(op * .2, 0, .2)); /* bergop kost hem net zoveel als jou */ j.x += sx * u; j.z += sz * u; }
   if (!(j.lucht > 0) && q.gang !== 'zweef' && !G) for (const [x, z, r] of s.blok) { if (r < .9) continue; const a = j.x - x, b = j.z - z, l = hypot(a, b) || 1, R = r + 1.05; if (l < R) { j.x = x + a / l * R; j.z = z + b / l * R; } }
   // zolang hij je nog niet mag grijpen, blijft hij een paar passen weg
@@ -225,9 +226,23 @@ function jager(s, e, j, q, dt, n, sn, klap, J) {
   // ---- grijpen
   if (arm) reik(s, e, j, dt, S, arm, J, n); if (S.trek?.j === j) { const o = S.trek; o.t += dt; const u = min(1, o.t / .45); [s.x, s.z] = [o.x0 + (o.x - o.x0) * u, o.z0 + (o.z - o.z0) * u]; s.wx = s.wz = 0; if (u >= 1) { S.trek = null; J.begSchrik(s, e, j); } return; }
   if (S.in || sp || rustig || veilig || j.st === 'rust' || j.los > 0 || j.diep > .02 || inHoos(s) && d > r1 * .6) return; const d2 = hypot(s.x - j.x, s.z - j.z); if (d2 > r1 || !Jagers.vrij(s, j.x, j.z, s.x, s.z)) return;
-  if (j.st !== 'jaagt') { if (!(e.vertrek > 0) && !(j.op > 0)) begint(s, e, j, J); } else if (wacht(e, j) <= 0) J.begSchrik(s, e, j);
+  if (j.st !== 'jaagt') { if (!(e.vertrek > 0) && !(j.op > 0)) begint(s, e, j, J); } else if (wacht(e, j) <= 0 && !j.uv && d2 < 1.15) J.begSchrik(s, e, j); // je liep tegen hem aan. Verder pakt hij je alleen met een uitval
 }
-const SNUIF = 3.2;
+// De uitval: hij duikt in elkaar en brult (dat zie, hoor en voel je), kiest dan een rechte lijn en schiet vooruit. Wie opzij stapt, wordt gemist; wie rechtdoor rent of blijft staan, niet.
+// Daarna staat hij te hijgen met zijn rug naar je toe. Na vier missers is hij het zat
+const DUIK = .95, DUIK1 = 1.4, VAST = .32, SCHIET = .82, HARD = 14.5, HIJG = 2.6;
+function uitval(s, e, j, q, dt, d, J, mag, da) {
+  const S = s.schuil, r1 = q.r1 || 2.1; let u = j.uv; j.uvt = max(0, (j.uvt || 0) - dt); if (j.st !== 'jaagt' || s.vrede > 0) { if (u) { j.uv = null; if (j.lucht > 0) { j.lucht = 0; j.g.zet(s, j); } j.klaar = 0; } return false; }
+  if (!u) { if (!mag || !j.zie || j.uvt > 0 || d > r1 + 4.6 || abs(da) > .9 || !Jagers.vrij(s, j.x, j.z, s.x, s.z)) return false; u = j.uv = {f: 0, t: S.gedoken ? DUIK : DUIK1, h: j.h}; S.gedoken = 1; J.stem(s, e, 'jaagt', j, true); navigator.vibrate?.([50, 50, 50, 50, 90]); Schaal.stof(s, j.x, j.z, .9); }
+  u.t -= dt; j.jw = j.eind = e.k;
+  if (u.f === 0) { j.klaar = max(.01, u.t); if (u.t > VAST) u.h = atan2(s.x - j.x, s.z - j.z); j.h += klem(hoek(u.h - j.h) * 6, -1, 1) * dt * 5; const wil = d > 4 ? .85 * 6.4 * Stappen.MENS * (u.t > VAST ? 1 : .4) : 0; j.v = naar(j.v || 0, min(wil, max(0, (d - 3.4) * 3)), dt, .12); j.x += sin(j.h) * j.v * dt; j.z += cos(j.h) * j.v * dt;
+    if (u.t <= 0) { u.f = 1; u.t = SCHIET; j.h = u.h; j.klaar = 0; s.beef = max(s.beef || 0, .06); } return true; }
+  if (u.f === 1) { const n = max(1, Math.ceil(dt * HARD / .5)); let bots = false; for (let i = 0; i < n && !bots; i++) { j.x += sin(u.h) * HARD * dt / n; j.z += cos(u.h) * HARD * dt / n; if (!S.in && !spleet(s, s.x, s.z, .4) && !inHoos(s) && hypot(j.x - s.x, j.z - s.z) < 1.3) { j.uv = null; j.lucht = 0; J.begSchrik(s, e, j); return true; } for (const b of s.blok) if (b[2] >= .9 && hypot(j.x - b[0], j.z - b[1]) < b[2] + .9) { bots = true; break; } }
+    j.v = HARD * .6; if (q.gang === 'spring') j.lucht = max(.01, sin((1 - max(0, u.t) / SCHIET) * PI) * 1.5); if (u.t <= 0 || bots) { if (j.lucht > 0) { j.lucht = 0; j.g.zet(s, j); } u.f = 2; u.t = HIJG + (bots ? 1.2 : 0); j.mis = (j.mis || 0) + 1; (S.log ??= []).push(['mis', +d.toFixed(1)]); Schaal.stof(s, j.x, j.z, 1.4); Klank.dreun(min(1, 9 / max(4, d))); navigator.vibrate?.(40); } return true; }
+  // hijgen: hij glijdt uit, schudt zijn kop en draait zich pas aan het eind weer om
+  j.v = naar(j.v, 0, dt, .16); j.x += sin(j.h) * j.v * dt; j.z += cos(j.h) * j.v * dt; if (u.t < .8) j.h += klem(da * 3, -1, 1) * dt * 2.2; if (u.t <= 0) { j.uv = null; j.uvt = 1; if (j.mis >= MISSEN) { (S.log ??= []).push(['zat', +d.toFixed(1)]); kwijt(s, e, j, J); gaweg(s, e, j); j.op = 14; j.moe = 34; } } return true;
+}
+const SNUIF = 3.45;
 // na een tel of vier in dezelfde spleet komt zijn arm naar binnen, elke tel wat verder
 const reikt = S => S.spt < 4 ? 0 : 1 + (S.spt - 4) * .42;
 function reik(s, e, j, dt, S, a, J, n) {
@@ -250,11 +265,15 @@ function dier(s, S, dt, n) {
 // ---------------------------------------------------------------- elke tel, na de gewone camera (veld.js)
 // een brokje erts van 40 centimeter kan 13.000 driehoeken hebben, ook als het 100 meter verderop ligt. Van ver tekenen we dezelfde vorm grover: punten die dicht bij elkaar liggen worden er een
 function grover(g) {
-  const p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count; g.computeBoundingSphere(); const st = g.boundingSphere.radius / 9, M = new Map, eerst = [], I = [], hok = i => { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v / st)).join(); let q = M.get(k); if (q == null) { M.set(k, q = eerst.length); eerst.push(i); } return q; };
+  const p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count; g.computeBoundingSphere(); const st = g.boundingSphere.radius / 7, M = new Map, eerst = [], I = [], hok = i => { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v / st)).join(); let q = M.get(k); if (q == null) { M.set(k, q = eerst.length); eerst.push(i); } return q; };
   for (let i = 0; i < n; i += 3) { const [a, b, c] = [0, 1, 2].map(k => hok(ix ? ix.getX(i + k) : i + k)); if (a !== b && b !== c && a !== c) I.push(a, b, c); }
   const u = new T.BufferGeometry; for (const [k, q] of Object.entries(g.attributes)) { const z = q.itemSize, A = new Float32Array(eerst.length * z); eerst.forEach((i, m) => { for (let c = 0; c < z; c++) A[m * z + c] = q.getComponent(i, c); }); u.setAttribute(k, new T.BufferAttribute(A, z)); } u.setIndex(I); u.computeVertexNormals(); return u;
 }
-let licht_ = []; function lichter(s, S) { for (const o of licht_) { o.vol.dispose(); o.dun.dispose(); } S.licht = licht_ = []; for (const q of s.dk) if (q.s === 'stof' && q.g) q.g.traverse(m => { const g = m.geometry; if (!m.isMesh || m.isInstancedMesh || Array.isArray(m.material) || !g?.attributes.position || (g.index?.count ?? g.attributes.position.count) < 6000) return; S.licht.push({q, m, vol: g, dun: grover(g)}); });
+// op een wereld met schuilplekken staat al meer: daar gaan de losse stenen eerder over op hun grove vorm, werpen ze alleen dichtbij schaduw en houdt het gruis eerder op
+function dunner(s) { for (const q of s.S.userData.stuks || []) { if (q.dun_) continue; q.dun_ = 1; const n = q.q[0]?.name; if (n === 'schuil') continue; q.sch = min(q.sch, 12); const keer = (a, f) => typeof a === 'function' ? r => a(r) * f : a * f, L = q.lod.length; q.lod = q.lod.map(([g, a], i) => [g, n === 'tapijt' ? keer(a, .75) : i < L - 1 ? keer(a, .7) : a]); q.vuil = 1; } }
+let licht_ = []; function lichter(s, S) { for (const o of licht_) { o.vol.dispose(); o.dun.dispose(); } S.licht = licht_ = []; dunnen(s, S, q => q.s === 'stof'); }
+// de vondsten van de tocht worden na begin nog samengevoegd (Bundel): die komen bij de eerste tel aan de beurt
+function dunnen(s, S, wie) { for (const q of s.dk) if (wie(q) && q.g) q.g.traverse(m => { const g = m.geometry; if (!m.isMesh || m.isInstancedMesh || Array.isArray(m.material) || !g?.attributes.position || (g.index?.count ?? g.attributes.position.count) < 3000) return; S.licht.push({q, m, vol: g, dun: grover(g)}); });
   // de grove vormen gaan achter het laadscherm al naar de videochip (Laden.verf tekent ook wat onzichtbaar is). In het eerste beeld van de tocht gaat dit groepje weer weg
   S.vooraf = new T.Group; S.vooraf.visible = false; for (const o of S.licht) S.vooraf.add(new T.Mesh(o.dun, o.m.material)); s.S.add(S.vooraf); }
 function camera(s, dt, n) {
@@ -267,7 +286,9 @@ function camera(s, dt, n) {
   // de arm schuift naar buiten en weer terug
   const A = S.arm, o = S.armT && S.armT.n === n && !s.schrik ? S.armT.a : null, wil = o ? min(o.diep, reikt(S)) : 0; if (o) S.armo = o; S.armr = naar(S.armr || 0, wil, dt, wil > (S.armr || 0) ? .3 : .18); A.visible = S.armr > .12 && !!S.armo && !s.schrik; if (!A.visible && !wil) S.armr = 0;
   if (A.visible) { const q = S.armo, y0 = s.H(q.p.x, q.p.z), L = S.armr + 1.6, k = 9, P = i => { const v = L * i / k, [x, z] = wereld(q.p, .16 * sin(i * 1.3 + n / 190) * min(1, i / 3) * (1 - i / 14), q.kant * (q.p.L / 2 + 1.6 - v)); return [x, y0 + 1.5 - .45 * (i / k) + .13 * sin(i * .9 + n / 260), z]; }; for (let i = 0; i < k; i++) { const a = P(i), b = P(i + 1), m = A.l[i]; m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.lookAt(b[0], b[1], b[2]); m.scale.z = hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / .6; } const a = P(k - 1), b = P(k), h = atan2(b[0] - a[0], b[2] - a[2]); A.k.forEach((m, i) => { m.position.set(...b); m.rotation.set(.2 + .25 * sin(n / 120 + i), h + (i - 1) * (.4 + .2 * sin(n / 150)), 0); }); }
-  if (S.licht.length && (S.lt = (S.lt || 0) - dt) < 0) { S.lt = .2; for (const o of S.licht) { const ver = hypot(o.q.x - s.x, o.q.z - s.z) > (o.m.geometry === o.dun ? 8 : 10) && o.q !== s.bij; o.m.geometry = ver ? o.dun : o.vol; } }
+  if (S.dt_ == null) dunnen(s, S, q => q.s === 'exp' && !['boor', 'plek', 'kern', 'post'].includes(q.id));
+  if ((S.dt_ = (S.dt_ || 0) - dt) < 0) { S.dt_ = 1; dunner(s); }
+  if (S.licht.length && (S.lt = (S.lt || 0) - dt) < 0) { S.lt = .2; for (const o of S.licht) { const ver = hypot(o.q.x - s.x, o.q.z - s.z) > (o.m.geometry === o.dun ? 7 : 9) && o.q !== s.bij; o.m.geometry = ver ? o.dun : o.vol; } }
   dier(s, S, dt, n); if (!s.tun) { const z = Rotsen.zicht(T, s.cam); for (const q of S.stuks) q.tik(z.x, z.z, z.a, z.h); if (S.gat) { if (S.in?.k === 'holte') { S.gat.q[0].visible = false; S.gat.vuil = 1; } } /* van binnen kijk je langs de steen zelf naar buiten */ }
 }
 return {WERELD, begin, camera, jager, hoor, dicht, spleet, inHoos, bezet, zicht, knop, naam, doe, eruit, wacht, wereld, lokaal, BIJT};
