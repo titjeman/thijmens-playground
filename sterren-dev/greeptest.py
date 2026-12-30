@@ -68,7 +68,7 @@ try:
    app=None;rij={0:{},1:{}}
    for m,(w,plek) in PLEK.items():
     if ALLEEN and m not in ALLEEN:continue
-    g=pagina(b);sl=g.evaluate("k=>{const O=__sterren.App.obj;if(O[k])return k;const n=k.slice(2);return Object.keys(O).find(q=>O[q].hip==n||O[q].o?.hip==n||q.endsWith(':'+n)||String(O[q].o?.id)===n)||Object.keys(O).find(q=>q==='p:Mars')}",plek);land(g,sl);print(m,plek,sl,flush=True)
+    g=pagina(b);g.evaluate("Expeditie.gepakt=(s,e)=>{e.pak=1;return true};0");sl=g.evaluate("k=>{const O=__sterren.App.obj;if(O[k])return k;const n=k.slice(2);return Object.keys(O).find(q=>O[q].hip==n||O[q].o?.hip==n||q.endsWith(':'+n)||String(O[q].o?.id)===n)||Object.keys(O).find(q=>q==='p:Mars')}",plek);land(g,sl);print(m,plek,sl,flush=True)
     for rust in(0,1):
      g.evaluate(ZET,[w,rust]);beeld=[];t=0
      for i,T in enumerate(MOM[m]):
