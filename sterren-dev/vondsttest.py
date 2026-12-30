@@ -27,12 +27,12 @@ try:
   # ---- de allereerste vondst ooit mag stoppen, daarna niets meer
   c,g=app(844,390,'p:Mars','expeditie',min={});g.evaluate(dicht);r=g.evaluate("async()=>{const a=await __raap(1);const stof=vkaart.innerText;document.querySelector('#vkaart:not([hidden]) .vk button')?.click();return{a,stof,b:await __raap(3)}}")
   ok('de allereerste vondst ooit krijgt de grote kaart',r['a'][0]['stop'],r);ok('daarna legt geen vondst het spel stil',all(q['weg'] and not q['stop'] for q in r['b']),r);c.close()
-  # ---- op Mars met het baken in je armen drie vondsten oprapen, op drie schermen
+  # ---- op de maan (op Mars bestaan de losse opdrachten niet meer) met het baken in je armen drie vondsten oprapen, op drie schermen
   for w,h in((844,390),(667,375),(390,844)):
    m=f'{w}x{h} '
    # een zaad waarbij het baken aan de beurt is
-   c,g=app(w,h,None,None);vl=g.evaluate("()=>{const p=Smid.bekend().find(p=>p.wereld==='Mars');let v=5;while(Tocht.opdracht(p,v+1)!=='zetten')v++;return v}");c.close()
-   c,g=app(w,h,'p:Mars','ontdek',vl=vl);g.evaluate(dicht)
+   c,g=app(w,h,None,None);vl=g.evaluate("()=>{const p=Smid.bekend().find(p=>p.wereld==='Moon');let v=5;while(Tocht.opdracht(p,v+1)!=='zetten')v++;return v}");c.close()
+   c,g=app(w,h,'p:Moon','ontdek',vl=vl,min={'hematiet':2});g.evaluate(dicht)
    r=g.evaluate("async()=>{__los();const s=Veld.v;s.x=20;s.z=20;s.y=s.cy=s.H(s.x,s.z);await __w(600);const id=s.ex.accu?.id,knop=!vneer.hidden&&vneer.textContent;return{id,knop,raap:await __raap(3),nog:s.ex.accu?.id}}")
    ok(m+'baken op je rug, met een kleine knop om het neer te leggen',r['id']=='baken' and r['knop']=='Neerleggen',r);ok(m+'drie vondsten opgeraapt met het baken in je armen',len(r['raap'])==3 and all(q['weg'] and q['klein'] and not q['stop'] for q in r['raap']) and r['nog']=='baken',r)
    ok(m+'niets over elkaar',not g.evaluate(RAAK),g.evaluate(RAAK));g.evaluate("(()=>{const s=Veld.v,q=s.dk.find(q=>q.s==='stof'&&!q.weg&&!q.hoog);q.zicht=true;s.x=q.x+1;s.z=q.z;s.y=s.cy=s.H(s.x,s.z)})()");g.wait_for_timeout(500)

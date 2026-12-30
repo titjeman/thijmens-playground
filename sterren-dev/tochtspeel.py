@@ -45,7 +45,7 @@ try:
   # ---- oude opslag, vijf opdrachten
   c,g=nieuw(OUD);g.evaluate("zonder.click()");W(g,300);ok('oude opslag',g.evaluate("Smid.heb('ijzer')===30"));zien=set()
   for vl in range(4,9):
-   g.evaluate("vl=>{window.__o=Tocht.opdracht(Smid.bekend().find(p=>p.wereld==='Mars'),vl+1)}",vl);land(g,'Mars','ontdek',vl);weg(g);g.evaluate("Veld.v.ex.v0=1e9;Veld.v.ov.weer=1e9");W(g,300);w=g.evaluate("Veld.v.opd.w");zien.add(w);ok('opdracht '+w,g.evaluate("Veld.v.opd.w===__o"))
+   g.evaluate("vl=>{window.__o=Tocht.opdracht(Smid.bekend().find(p=>p.wereld==='Moon'),vl+1)}",vl);land(g,'Moon','ontdek',vl);weg(g);g.evaluate("Veld.v.ex.v0=1e9;Veld.v.ov.weer=1e9");W(g,300);w=g.evaluate("Veld.v.opd.w");zien.add(w);ok('opdracht '+w,g.evaluate("Veld.v.opd.w===__o"))
    if w=='zetten': kijk(g,'op_zetten1');g.evaluate(f"(()=>{{const s=Veld.v,[x,z]=s.opd.doel;({NAAR})([x,z,2])}})()");W(g,600);sh(g,'op_zetten2');g.tap('#vdoe')
    else:
     ga(g,'Veld.v.opd.q',12 if w=='foto' else 1.6);W(g,900);kijk(g,'op_'+w+'1');g.tap('#vdoe');W(g,900)

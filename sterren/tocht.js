@@ -17,7 +17,7 @@ function nodig(p) {
   for (const o of Productie.bestellingen()) for (const k in o.v) if (!be && hier.includes(k) && Smid.heb(k) < o.v[k]) be = k;
   return {k: be || hier.sort((a, b) => Smid.heb(a) - Smid.heb(b))[0], be: !!be};
 }
-const raad = p => Blij.soort(p) ? 'blij' : nodig(p)?.be ? 'verzamel' : !Smid.s.plk?.[sleutel(p)] ? 'ontdek' : 'expeditie';
+const raad = p => Blij.soort(p) ? 'blij' : Draad.aan(p) && !Draad.open(p) ? 'ontdek' : nodig(p)?.be ? 'verzamel' : !Smid.s.plk?.[sleutel(p)] ? 'ontdek' : 'expeditie';
 const DOEL = {foto: 'foto', meten: 'meten', halen: 'halen', redden: 'redden', zetten: 'zetten'}, DL = Object.keys(DOEL);
 // dezelfde opdracht op het planscherm als straks op de grond. Elke volgende tocht een andere
 const opdracht = (p, vl = (+Smid.s.vl || 0) + 1) => Draad.aan(p) ? 'draad' : DL[(getal(sleutel(p)) + vl) % DL.length];
