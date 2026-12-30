@@ -2,7 +2,7 @@
 # python3 starttest.py [app] [uitmap] [393x700]
 import subprocess,time,sys,os,json
 from playwright.sync_api import sync_playwright
-D=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','sterren');U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/start';W_,H_=map(int,(sys.argv[3] if len(sys.argv)>3 else '393x700').split('x'));os.makedirs(U,exist_ok=True)
+D=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','sterren');U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/start';W_,H_=map(int,(sys.argv[3] if len(sys.argv)>3 else '852x393').split('x'));os.makedirs(U,exist_ok=True)
 srv=subprocess.Popen(['python3','-m','http.server','8198','-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);F=[]
 ok=lambda n,v,x='':(print('ok  ' if v else 'MIS ',n,x,flush=True),v or F.append(n))
 NU=0 # tijden in de opslag zijn ten opzichte van het moment dat de speler binnenkomt
@@ -103,7 +103,7 @@ try:
    kaarten(g);dicht(g);g.evaluate("k=>Basis.kies(k)",k);g.wait_for_timeout(500);rust(g);z=g.evaluate("k=>Basis.zicht(k)",k);sh(g,'z_'+k)
    if k!='ijsput' and k!='kas': X,Y=W_/2,190;veeg(g,cd,[[X,Y],[X-150,Y+60]]);g.wait_for_timeout(700);rust(g)
    ok(f'{k}: minstens 90 procent zichtbaar, ook na wegschuiven',z>=.9 and g.evaluate("k=>Basis.gekozen!==k||Basis.zicht(k)>=.9",k),f'{z:.2f}')
-  dicht(g);g.wait_for_timeout(300);rust(g);ok('na sluiten weer overzicht',g.evaluate("Math.abs(Basis.C.dx)<3&&Basis.C.dR>45"));sh(g,'z_dicht')
+  dicht(g);g.wait_for_timeout(300);rust(g);ok('na sluiten weer overzicht',g.evaluate("Math.abs(Basis.C.dx-4)<3&&Basis.C.dR>45"));sh(g,'z_dicht')
   u_=f'{len(op)} handelingen: '+' '.join(f'{k}x{op.count(k)}' for k in dict.fromkeys(op))+f', laatste {op[-6:]}, silo {g.evaluate("[Productie.inhoud(),Productie.cap(),JSON.stringify(Smid.s.m)]")}'
   # een volle silo: de robot houdt zijn ijzer, en verkopen met de knoppen van de speler maakt weer plek
   dicht(g);kaarten(g);v_=g.evaluate("(()=>{Smid.s.m.koolstof=(+Smid.s.m.koolstof||0)+Productie.plek();Smid.s.bak=1;return Productie.bakLeeg()})()");verkoop(g);n_=g.evaluate("Productie.plek()");ok('volle silo: verkopen maakt weer plek',v_=='vol' and n_>=5,f'{v_} {n_}')
@@ -123,7 +123,7 @@ try:
   # ---- 3. de balk volgen: elke stap die hij noemt, kan ook echt
   c,g=nieuw(NAMARS);g.wait_for_function(BASIS);g.wait_for_function("!SignaalBasis.bezig");g.wait_for_timeout(900);kaarten(g);fout=[];gezien=[]
   for i in range(14):
-   kaarten(g);dicht(g);g.wait_for_timeout(450);q=g.evaluate("(()=>{const s=Begin.stap();return[bdoel.innerText,s&&s.d,s&&Begin.klopt(s)]})()");gezien.append(q[0])
+   kaarten(g);dicht(g);g.wait_for_timeout(450);g.wait_for_function("bzeg.hidden&&!!bdoel.innerText",timeout=20000);q=g.evaluate("(()=>{const s=Begin.stap();return[bdoel.innerText,s&&s.d,s&&Begin.klopt(s)]})()");gezien.append(q[0])
    if q[1] and not q[2]: fout.append(q)
    if not q[1]: ok('loopt alles, dan wijst de balk naar een tocht','toon' in q[0],q[0]);break
    if q[1]=='tocht': ok('ligt het buiten, dan noemt de balk wat en waar',q[0].startswith('Haal '),q[0]);break

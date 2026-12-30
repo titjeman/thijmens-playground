@@ -19,6 +19,8 @@ def eph(plek,ms):
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--use-fake-device-for-media-stream'])
+  # een plek in het spel naar een plek op het scherm: met de telefoon rechtop ligt de basis een kwartslag gedraaid
+  echt=lambda g,q:(lambda k:[k-q[1],q[0]] if k else q[:2])(g.evaluate("document.body.classList.contains('kantel')&&innerWidth"))
   def nieuw(nu,plek=W,save=VOL,log=None,w=390,h=844,init='',**k):
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,locale=k.pop('locale','nl-NL'),timezone_id='Australia/Sydney' if plek is S else 'Europe/Amsterdam',service_workers='block',**k);g=c.new_page();g.set_default_timeout(90000);g.clock.install(time=nu);g.route(re.compile('celestrak|wheretheiss'),lambda r:r.abort())
    g.on('pageerror',lambda e:(F.append('fout '+str(e)[:80]),print('FOUT',(e.stack or str(e))[:500])))
@@ -60,7 +62,7 @@ try:
   ok('   kaart met knop naar je basis','Naar je basis' in g.inner_text('.hbuit') and 'Orion' in g.inner_text('.hbuit'));E(g,"Hemel.vond(__sterren.obj['s:27989'])");ok('   tweede keer op dezelfde avond telt niet',E(g,"Smid.heb('licht')")==r[0])
   tik(g,'.hbuit [data-hm="basis:"]');klaar(g);g.wait_for_timeout(5200);sh(g,'3b_basis');ok('je basis laat het zien',E(g,"Mooi.staat().some(q=>q.k==='st_Ori')&&Mooi.staat().some(q=>q.k==='h_kijker')&&Smid.s.hm.nw.length===0"));vrij(g,'#bterug');g.wait_for_timeout(900);ok('terug: dezelfde pagina staat nog open',E(g,"document.getElementById('basis').hidden&&info.classList.contains('open')&&__sterren.App.open_()?.id==='s:27989'"))
   E(g,"__sterren.App.sluit()");g.wait_for_timeout(400);g.tap('#basisknop');g.wait_for_function("!document.getElementById('basis').hidden");g.wait_for_timeout(900);E(g,"Basis.g.kaartDicht()");pt=E(g,"(()=>{const q=Mooi.staat().find(q=>q.k==='st_Ori');Basis.kijk(q.x,q.z,30);return[q.x,q.z]})()");g.wait_for_timeout(1500);xy=E(g,"([x,z])=>Basis.g.punt(x,1.2,z)") if False else g.evaluate("([x,z])=>Basis.g.punt(x,1.2,z)",pt);cam=E(g,"[Basis.C.dx,Basis.C.dz]")
-  g.touchscreen.tap(xy[0],xy[1]);g.wait_for_timeout(600);sh(g,'3c_bord');ok('tik op het bord: Orion, met de weg naar de hemel',E(g,"!bkaart.hidden") and 'Orion' in g.inner_text('#bkaart'));g.tap('#bkaart [data-hm^="kaartkijk"]');g.wait_for_timeout(2300);sh(g,'3d_hemel');ok('de kijker wijst Orion aan',E(g,"document.getElementById('basis').hidden&&__sterren.App.doel()?.id==='b:Ori'"));ok('   met een knop terug naar je basis',g.locator('#tips .hterug').is_visible())
+  g.touchscreen.tap(*echt(g,xy));g.wait_for_timeout(600);sh(g,'3c_bord');ok('tik op het bord: Orion, met de weg naar de hemel',E(g,"!bkaart.hidden") and 'Orion' in g.inner_text('#bkaart'));g.tap('#bkaart [data-hm^="kaartkijk"]');g.wait_for_timeout(2300);sh(g,'3d_hemel');ok('de kijker wijst Orion aan',E(g,"document.getElementById('basis').hidden&&__sterren.App.doel()?.id==='b:Ori'"));ok('   met een knop terug naar je basis',g.locator('#tips .hterug').is_visible())
   g.tap('#tips .hterug');g.wait_for_timeout(1500);r=E(g,"[Basis.C.dx,Basis.C.dz,document.getElementById('basis').hidden]");ok('terug op de basis, op dezelfde plek',not r[2] and abs(r[0]-cam[0])<.5 and abs(r[1]-cam[1])<.5,(r,cam));g.context.close()
   # ---- 4. overdag en binnen: eerlijk, zonder straf
   g=nieuw('2026-12-22T11:00:00Z',save={**VOL,'hm':{'gv':20809}});g.tap('#zonder');g.wait_for_timeout(500);E(g,"__sterren.open(__sterren.obj['s:27989'])");g.wait_for_timeout(900);t=g.inner_text('.hkaart');ok('overdag kun je Betelgeuze niet als gezien opgeven',not g.locator('[data-hm^="zie:"]').count() and 'vanaf' in t,t);r=E(g,"[Smid.heb('licht'),Hemel.vond(__sterren.obj['s:27989'],'cam').nee,Smid.heb('licht')]");ok('   ook niet via de camera (een lamp is geen ster)',r[1] in('dag','laag') and r[0]==r[2],r)
@@ -86,7 +88,7 @@ try:
        g.wait_for_timeout(400);nw=E(g,PT);stil=abs(nw[0]-xy[0])+abs(nw[1]-xy[1])<1;xy=nw
        if stil:break
       if i==1:sh(g,'6_glinster')
-      g.touchscreen.tap(xy[0],xy[1]);g.wait_for_timeout(500)
+      g.touchscreen.tap(*echt(g,xy));g.wait_for_timeout(500)
      r=E(g,"[Hemel.stof().l.filter(q=>!q.af).length,Smid.heb('licht'),Hemel.heeft('h_volle')]");ok('   vijf glinsters aangetikt: sterrenlicht en een maanlamp',r==[0,n0+1,True],r)
    if plek is S and wil[0]=='zwerm':ok('   kalender noemt ze in Sydney niet',not E(g,"Kalender.maak().some(k=>k.n==='Perseïden')"))
    g.context.close()

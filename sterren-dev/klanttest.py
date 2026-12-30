@@ -124,7 +124,7 @@ with sync_playwright() as p:
   s=S(extra={'bed':[{'r':'lucht','b':1,'e':2}]*3}).basis();q=s.e("()=>{for(const b of document.querySelectorAll('#bmerk button')){const r=b.getBoundingClientRect();if(b.style.visibility!=='hidden'&&r.width&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b)return[r.left+r.width/2,r.top+r.height/2,b.dataset.k]}}");a=s.e("[Basis.C.dx,Basis.C.dz]");k=s.e("JSON.stringify([Smid.s.m,Basis.tab,Basis.gekozen])");s.veeg(q[:2],[q[0]-90,q[1]-60]);s.w(400);b=s.e("[Basis.C.dx,Basis.C.dz]");ok(18,f'schuiven vanaf een belletje ({q[2]}) schuift',abs(a[0]-b[0])+abs(a[1]-b[1])>2,[a,b]);ok(18,'en het belletje gaat dan niet af',s.e("JSON.stringify([Smid.s.m,Basis.tab,Basis.gekozen])")==k)
   for _ in range(6):s.veeg([600,120],[330,360]);s.w(120)
   s.w(1800);s.foto('18');z=s.e("!!window.bmid&&!bmid.hidden");ok(18,'buiten je basis komt er een knop terug',z)
-  if z:s.tik('#bmid');s.w(1800);ok(18,'en die brengt je terug',s.e("bmid.hidden&&Math.abs(Basis.C.dx-6)<2"))
+  if z:s.tik('#bmid');s.w(1800);ok(18,'en die brengt je terug',s.e("bmid.hidden&&Math.abs(Basis.C.dx-4)<2"))
   s.dicht()
  # 19 t/m 25 en de saaie momenten, voor zover je ze kunt meten
  def t19():

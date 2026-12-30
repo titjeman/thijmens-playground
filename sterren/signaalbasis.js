@@ -32,7 +32,7 @@ function zet(b_, W_) { b = b_; T = b.T; W = W_; sc = W.sc; bouw(); }
 function komt() {
   if (!g || m) return !!m; const S = Smid.s, n = G.aantal(), f = G.fase(n); if (n <= (+S.sga || 0) && f <= (+S.sg || 0)) return false; m = {f: f > (+S.sg || 0) ? f : 0, k: 0, h: heb(), n}; S.sga = n; S.sg = max(f, +S.sg || 0); if (S.op1 === 1) { S.op1 = 2; m.eerst = 1; } Smid.bewaar(); $('basis').classList.add('moment'); if (stand !== heb().join()) bouw(); if (m.f === 1) stenen(0, -1); if (m.f) Basis.kijk(0, m.f > 1 ? -4 : -1, 99); else Basis.kijk(plek[0] + .4, plek[1] + 1.4, 22); kaart.lijn(0); return true;
 }
-function klaar() { if (!m) return; const f = m.f, eerst = m.eerst; m = null; $('basis').classList.remove('moment'); $('bmoment').hidden = true; golf.visible = false; G.stil(); stenen(G.fase() ? 1 : 0, 9); kaart.lijn(1); if (eerst && (Smid.s.les2 | 0) < 2) Basis.kijk(W.PLAATS.kas[0], W.PLAATS.kas[1], 32); else if (f) Basis.kijk(6, -3, 70); if (f) open(); }
+function klaar() { if (!m) return; const f = m.f, eerst = m.eerst; m = null; $('basis').classList.remove('moment'); $('bmoment').hidden = true; golf.visible = false; G.stil(); stenen(G.fase() ? 1 : 0, 9); kaart.lijn(1); if (eerst && (Smid.s.les2 | 0) < 2) Basis.kijk(W.PLAATS.kas[0], W.PLAATS.kas[1], 32); else if (f) Basis.kijk(4, 1.5, 80); if (f) open(); }
 const zin = k => { const e = $('bmoment'); e.textContent = t_(k); e.hidden = false; };
 const DUUR = [4.6, 9.5, 10.5, 19];
 function verloop(dt) {

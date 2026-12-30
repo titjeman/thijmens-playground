@@ -9,9 +9,9 @@ const kruis = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
 
 // ---- camera. Hij kijkt altijd dezelfde kant op; schuiven met één vinger, zoomen met twee
 const C = {x: 0, z: 2, R: 60, dx: 0, dz: 2, dR: 60, ox: 0, oy: 0};
-const recht = () => cam.aspect < 1, ver = () => max(recht() ? 15.3 / (tan(cam.fov * PI / 360) * cam.aspect) : 70, 40), EL = () => recht() ? .76 : .68;
+const recht = () => cam.aspect < 1, ver = () => max(recht() ? 15.3 / (tan(cam.fov * PI / 360) * cam.aspect) : 80, 40), EL = () => recht() ? .76 : .68;
 // de beginstand: het plein met de koepel mooi in beeld. Eén tik op het knopje rechtsboven brengt je hier terug
-const THUIS = () => recht() ? [0, -2.6] : [6, -3], isThuis = () => { const [x, z] = THUIS(); return abs(C.dx - x) < 3 && abs(C.dz - z) < 3 && C.dR / ver() > .88 /* helemaal uitgezoomd is ook thuis */; }, naarThuis = () => kijk(...THUIS(), ver());
+const THUIS = () => recht() ? [0, -2.6] : [4, 1.5], isThuis = () => { const [x, z] = THUIS(); return abs(C.dx - x) < 3 && abs(C.dz - z) < 3 && C.dR / ver() > .88 /* helemaal uitgezoomd is ook thuis */; }, naarThuis = () => kijk(...THUIS(), ver());
 function kijk(x, z, R) { C.dx = max(-24, min(24, x)); C.dz = max(-31, min(24, z)); if (R) C.dR = max(18, min(ver() * 1.25, R)); }
 // het stuk beeld dat vrij is: onder de tellers en boven (plat: links van) het open paneel. [x0, y0, x1, y1]
 function ruimte() { const w = $('bcv').clientWidth, h = $('bcv').clientHeight, u = $('bhud'), y0 = recht() ? u.offsetTop + u.offsetHeight : 0, e = tab ? $('bpan') : gekozen ? $('bdok') : V.aan ? $('bsier') : null; if (!e || e.hidden) return [0, y0, w, h]; return recht() ? [0, y0, w, h - min(e.offsetHeight, h * .7)] : [0, y0, w - min(e.offsetWidth, w * .6), h]; }
@@ -80,7 +80,7 @@ function schermPunt(x, y, z, uit = []) { const c = $('bcv'); mv ??= new b.T.Vect
 // het stuk beeld waar symbolen mogen staan: niet over tellers, knoppen, berichten of een open vel
 let lagen = null; function vrijStuk(n) {
   if (lagen && n - lagen.t < 300) return lagen; const w = $('bcv').clientWidth, h = $('bcv').clientHeight, r = recht(), H = [], doos = (e, ox = 0, oy = 0) => { if (e && !e.hidden && e.offsetWidth) H.push([ox + e.offsetLeft - 3, oy + e.offsetTop - 3, ox + e.offsetLeft + e.offsetWidth + 3, oy + e.offsetTop + e.offsetHeight + 6]); }, hud_ = $('bhud'), bar = $('bbar'), hoek = $('bhoek'), vel = tab ? $('bpan') : gekozen ? $('bdok') : V.aan ? $('bsier') : null;
-  for (const q of [hud_, hoek, bar]) for (const e of q.children) doos(e, q.offsetLeft, q.offsetTop); doos(vel); const vast = H.length; if (!mid.hidden) { const s = mid.s === 'groot' ? mid.offsetWidth / 2 : 0; doos(mid, -s); } const z = $('bzeg'); if (!z.hidden && !tab) doos(z, z.offsetLeft > w * .4 ? -z.offsetWidth / 2 : 0); /* liggend staat het bericht links, anders in het midden (opening.css) */
+  for (const q of [hud_, hoek, bar]) for (const e of q.children) doos(e, q.offsetLeft, q.offsetTop); if (!r) doos($('bdoel')); doos(vel); const vast = H.length; if (!mid.hidden) { const s = mid.s === 'groot' ? mid.offsetWidth / 2 : 0; doos(mid, -s); } const z = $('bzeg'); if (!z.hidden && !tab) doos(z, z.offsetLeft > w * .4 ? -z.offsetWidth / 2 : 0); /* liggend staat het bericht links, anders in het midden (opening.css) */
   return lagen = {t: n, hinder: H, vast, x0: 0, x1: !r && vel ? vel.offsetLeft : w, y0: r ? hud_.offsetTop + hud_.offsetHeight : 0, y1: r ? vel ? vel.offsetTop : $('bdoel').offsetWidth ? $('bdoel').offsetTop - 4 : bar.offsetWidth ? bar.offsetTop : h : h};
 }
 const mp = [0, 0, 0]; function merkPunt(k, m) { if (k === 'proefje') { const q = BodemBasis.plek || [0, 9]; return schermPunt(q[0], 3.7, q[1], mp); } const g = W.bouw[k]?.soort, q = k === 'robot' ? null : W.PLAATS[k], x = q ? q[0] : W.robot?.position.x || 0, z = q ? q[1] : W.robot?.position.z || 0; return schermPunt(x, !q ? 2.6 : g === 'kavel' ? 1.2 : k === 'kas' ? 3.2 : k === 'koepel' ? 5.2 : q[3] * .9 + .1, z, mp); }
