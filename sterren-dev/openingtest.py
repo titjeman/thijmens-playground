@@ -26,7 +26,7 @@ try:
    g.wait_for_timeout(1500);g.tap('#metbasis');t0=time.time();g.wait_for_timeout(350);ok('meteen beeld, geen laadbalk',g.evaluate("!opening.hidden&&laad.hidden&&getComputedStyle(oplaat).backgroundImage.includes('opening.webp')"));er(g);laad=time.time()-t0;ok('je loopt zelf binnen tien tellen, laden meegeteld',laad<10,f'{laad:.1f} s op deze machine');g.wait_for_timeout(900)
    if taal=='nl': ok('de opslag is nog leeg',g.evaluate("!Smid.s.op1&&!Smid.s.vl"));ok('kaal scherm',g.evaluate("[...document.querySelectorAll('#opening button')].filter(e=>e.offsetWidth).map(e=>e.id).join()==='oover,opauze'"));sh(g,'a1_boven')
    ok('grote knoppen',g.evaluate("[...document.querySelectorAll('#opening button')].filter(e=>e.offsetWidth).every(e=>{const r=e.getBoundingClientRect();return r.width>=43.5&&r.height>=43.5})"))
-   x,y=g.evaluate("(()=>{const r=ostok.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()");duw=(lambda:(T('touchStart',x,y),T('touchMove',x,y-60)));k=lambda:g.evaluate("Opening.v.t")
+   x,y=g.evaluate("(()=>{const r=ostok.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()");duw=(lambda:(T('touchStart',x,y),T('touchMove',*((x+60,y) if g.evaluate("document.body.classList.contains('kantel')") else (x,y-60)))));k=lambda:g.evaluate("Opening.v.t")
    duw();hand+=1;g.wait_for_function("Opening.v.liep>5");T('touchEnd') if 0 else 0
    if taal=='nl': sh(g,'a2_lopen')
    g.wait_for_selector('#odoe:not([hidden])');T('touchEnd');s1=g.evaluate("Opening.v.k");g.wait_for_timeout(300)

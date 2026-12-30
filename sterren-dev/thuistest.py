@@ -5,7 +5,7 @@ import subprocess,time,sys,os,json
 import thuisstand as T
 from playwright.sync_api import sync_playwright
 D=sys.argv[1] if len(sys.argv)>1 else os.path.join(T.H,'..','sterren');U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/thuis';KORT='kort' in sys.argv;os.makedirs(U,exist_ok=True)
-MATEN=[(393,700),(844,390)] if KORT else [(375,667),(393,700),(430,932),(844,390)];F=[];A=0
+MATEN=[(700,393),(844,390)] if KORT else [(667,375),(700,393),(932,430),(844,390)];F=[];A=0
 def ok(n,v,x=''):
  global A;A+=1
  print('ok  ' if v else 'MIS ',n,'' if v else x,flush=True)
@@ -54,24 +54,24 @@ try:
      if v<70:nog[k]=[slecht[k],v]
     ok(f'{t}: elk gebouw voor 70 procent zichtbaar, {len(z)-len(slecht)} van {len(z)} al vanuit het begin',not nog,nog);g.context.close()
   # ---- oude opslag met 40 versieringen en al het terrein
-  g=basis(b,'oud40',393,700);v=T.SIER['40'];s=lambda l:sorted(q['k'] for q in l);nu=g.evaluate("({mo:Mooi.staat(),mb:Mooi.berging()})");g.screenshot(path=U+'/oud40.png');terug=[k for k,n in nu['mb'].items() for _ in range(n)]
+  g=basis(b,'oud40',844,390);v=T.SIER['40'];s=lambda l:sorted(q['k'] for q in l);nu=g.evaluate("({mo:Mooi.staat(),mb:Mooi.berging()})");g.screenshot(path=U+'/oud40.png');terug=[k for k,n in nu['mb'].items() for _ in range(n)]
   ok('oude opslag: alle 40 versieringen zijn er nog',sorted(s(nu['mo'])+terug)==s(v),[len(nu['mo']),terug]);ok('   en ze staan allemaal, niet in de berging',len(nu['mo'])==40,terug)
   ok('   geen enkele staat in een gebouw of in een ander',not g.evaluate("Mooi.staat().filter(o=>!Mooi.past(o.k,o.x,o.z,o)).map(o=>o.k)"),g.evaluate("Mooi.staat().filter(o=>!Mooi.past(o.k,o.x,o.z,o)).map(o=>o.k)"))
   kl=lambda l:sorted((q['k'],q['d'],q['c']) for q in l);ok('   kleur en draai zijn gebleven',kl(nu['mo'])==kl(v));zelfde=sum(q in nu['mo'] for q in v);print('     op dezelfde plek gebleven:',zelfde,'van 40');ok('   wat niet in de weg stond, is niet verschoven',zelfde>=15,zelfde)
   g.evaluate("BasisWereld.opbouw()");ok('   een tweede keer verandert niets',g.evaluate("JSON.stringify(Mooi.staat())")==json.dumps(nu['mo'],separators=(',',':')));g.context.close()
   # ---- terug naar het midden, pijlen aan de rand, versieren, en de testmodus
   for proef in(False,True):
-   g=basis(b,'vol',393,700,proef);t='testmodus: ' if proef else '';m=g.evaluate(RAAK);ok(t+'begin: niets over elkaar',not m['uit'],m['uit']);ok(t+'thuis is er geen terugknop',g.evaluate("!document.getElementById('bmid')||bmid.hidden"))
+   g=basis(b,'vol',844,390,proef);t='testmodus: ' if proef else '';m=g.evaluate(RAAK);ok(t+'begin: niets over elkaar',not m['uit'],m['uit']);ok(t+'thuis is er geen terugknop',g.evaluate("!document.getElementById('bmid')||bmid.hidden"))
    if proef:ok('testmodus: tellers staan op oneindig en passen in beeld',g.evaluate("[...bhud.children].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})&&bkr.textContent.includes('∞')"));g.screenshot(path=U+'/proef.png');g.context.close();continue
    H=g.evaluate("[Basis.C.dx,Basis.C.dz,Basis.C.dR]");kijk(g,16,18,34);g.screenshot(path=U+'/pijl.png');q=g.evaluate("(()=>{const e=[...document.querySelectorAll('#bmerk .pijl')].find(e=>e.style.visibility!=='hidden');if(!e)return 0;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,e.dataset.k]})()");ok('buiten beeld: een pijl aan de rand',q)
    if q:g.touchscreen.tap(*q[:2]);rust(g);d=g.evaluate("k=>{const q=BasisWereld.PLAATS[k]||[BasisWereld.robot.position.x,BasisWereld.robot.position.z];return[Math.abs(Basis.C.dx-q[0]),Math.abs(Basis.C.dz-q[1])]}",q[2]);ok('   en die brengt je naar '+q[2],max(d)<6,d)
    v=g.evaluate("!!document.getElementById('bmid')&&!bmid.hidden");ok('weggeschoven: knop terug',v)
    if v:g.tap('#bmid');rust(g);ok('   één tik en je bent thuis',g.evaluate(f"Math.abs(Basis.C.dx-({H[0]}))+Math.abs(Basis.C.dz-({H[1]}))+Math.abs(Basis.C.dR-{H[2]})<.1&&bmid.hidden"))
    g.evaluate("Basis.sier(true)");g.wait_for_timeout(600);g.evaluate("Basis.pakVast('bank')");rust(g);g.screenshot(path=U+'/versieren.png');ok('versieren: je ziet waar het past',g.evaluate("(BasisWereld.waar||0)>100"))
-   P="(()=>{const q=Basis.V.q,p=Basis.g.punt(q.x,.5,q.z);return[p[0],p[1],bsier.offsetTop]})()";a=g.evaluate(P);ok('   wat je neerzet staat vrij boven het paneel',110<a[1]<a[2]-20 and 20<a[0]<373,a)
-   cd=g.context.new_cdp_session(g);z0=g.evaluate("Basis.C.dz");cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':a[0],'y':a[1]}]})
-   for i in range(1,9):cd.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':a[0],'y':a[1]+(a[2]-14-a[1])*i/8}]})
-   g.wait_for_timeout(2500);c=g.evaluate(P);z1=g.evaluate("Basis.C.dz");cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});ok('   slepen naar het paneel schuift het beeld mee',z1>z0+2 and c[1]<c[2]+12,(z0,z1,c));g.context.close()
+   P="(()=>{const q=Basis.V.q,p=Basis.g.punt(q.x,.5,q.z);return[p[0],p[1],bsier.offsetLeft]})()";a=g.evaluate(P);ok('   wat je neerzet staat vrij naast het paneel',60<a[1]<370 and 20<a[0]<a[2]-20,a)
+   cd=g.context.new_cdp_session(g);z0=g.evaluate("Basis.C.dx");cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':a[0],'y':a[1]}]})
+   for i in range(1,9):cd.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':a[0]+(a[2]-14-a[0])*i/8,'y':a[1]}]})
+   g.wait_for_timeout(2500);c=g.evaluate(P);z1=g.evaluate("Basis.C.dx");cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});ok('   slepen naar het paneel schuift het beeld mee',z1>z0+2 and c[0]<c[2]+12,(z0,z1,c));g.context.close()
   b.close()
 finally:srv.kill()
 print('KLAAR, controles:',A,'fouten:',len(F));sys.exit(1 if F else 0)

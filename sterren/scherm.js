@@ -1,5 +1,5 @@
 // Hoe de telefoon ligt. Landingen speel je horizontaal: houdt iemand de telefoon rechtop, dan draait het spel zelf een kwartslag.
-// De basis (recht) blijft zoals je je telefoon vasthoudt, want daar kijk je even in met één hand.
+// De basis ligt net zo: je draait je telefoon dus niet meer om tussen thuis en een landing.
 const Scherm = (() => {
 const vinger = matchMedia('(pointer:coarse)'); let spel = false, op = false;
 const kantel_ = () => spel && !op && vinger.matches && innerHeight > innerWidth;
@@ -20,6 +20,15 @@ for (const e of ['resize', 'orientationchange', 'pageshow', 'fullscreenchange', 
 let zone = null; const vz = () => { if (zone) return zone; const v = document.getElementById('veld'); if (!v) return [0, 0, 0, 0]; let e = document.getElementById('vzone'); if (!e) { e = document.createElement('i'); e.id = 'vzone'; e.hidden = true; e.style.cssText = 'padding:var(--t) var(--r) var(--b) var(--l)'; v.append(e); } const c = getComputedStyle(e), n = k => parseFloat(c[k]) || 0; return zone = [n('paddingLeft'), n('paddingRight'), n('paddingTop'), n('paddingBottom')]; };
 // vingerpositie omrekenen naar het gedraaide beeld
 const xy = e => kantel() ? [e.clientY, meet().b - e.clientX] : [e.clientX, e.clientY];
+// waar een onderdeel staat, zoals het spel het ziet: draait het spel zelf een kwartslag, dan geeft de browser nog de plek op het echte scherm
+const vak = e => { const r = e.getBoundingClientRect(); if (!kantel()) return r; const b = meet().b; return {left: r.top, right: r.bottom, top: b - r.right, bottom: b - r.left, width: r.height, height: r.width, x: r.top, y: b - r.right}; };
+// Opmaakregels voor 'liggend' kijken naar het echte scherm. Draait het spel zelf, dan zetten we ze op wat je ziet, en daarna weer terug
+const REGELS = new Map();
+function regels() {
+  const k = kantel(), w = W(), h = H(); if (!k && !REGELS.size) return;
+  const na = (l, d) => { for (const r of l) if (r.media && r.cssRules) { const m = REGELS.get(r) ?? r.media.mediaText; if (/orientation/.test(m)) { if (k) { REGELS.set(r, m); const ja = m.split(',').some(q => (!/portrait/.test(q)) && [...q.matchAll(/(min|max)-(width|height):\s*([\d.]+)px/g)].every(([, a, b, n]) => a === 'min' ? (b === 'width' ? w : h) >= +n : (b === 'width' ? w : h) <= +n)); const t = ja ? 'all' : 'not all'; if (r.media.mediaText !== t) r.media.mediaText = t; } else if (r.media.mediaText !== m) r.media.mediaText = m; } else if (d < 2) na(r.cssRules, d + 1); } };
+  for (const b of document.styleSheets) { let l; try { l = b.cssRules; } catch { continue; } if (l) na(l, 0); } if (!k) REGELS.clear();
+}
 // een korte aanwijzing om de telefoon te draaien. Er wordt niets mee tegengehouden en hij gaat vanzelf weg, ook zodra je echt draait
 let vorig = false, dt = 0;
 function draai(plat) {
@@ -30,15 +39,13 @@ function draai(plat) {
 const weg = () => { const e = document.getElementById('draai'); clearTimeout(dt); if (e) e.hidden = true; };
 // even wachten: bij het openen van de basis wisselt de stand twee keer in hetzelfde moment, en op Android draait het scherm vaak zelf al
 let kt = 0; const kijk = () => { clearTimeout(kt); kt = setTimeout(() => { vers(); const nu = kantel(); if (nu === vorig) return; vorig = nu; if (nu) draai(true); else if (op && innerHeight > innerWidth) draai(false); else weg(); }, spel && !op ? 350 : 40); };
-function zet() { zone = null; vers(); setTimeout(() => { zone = null; vers(); }, 400); kijk(); document.documentElement.classList.toggle('langer', langer()); vers(); /* 'langer' verandert de hoogte */ const b = document.body.classList, s = document.documentElement.style; b.toggle('kantel', kantel()); b.toggle('liggend', spel && W() > H() && H() < 620); s.setProperty('--sw', W() + 'px'); s.setProperty('--sh', H() + 'px'); s.setProperty('--kort', hoog() - laag() + 'px'); }
+function zet() { zone = null; vers(); setTimeout(() => { zone = null; vers(); }, 400); kijk(); document.documentElement.classList.toggle('langer', langer()); vers(); /* 'langer' verandert de hoogte */ const b = document.body.classList, s = document.documentElement.style; b.toggle('kantel', kantel()); b.toggle('liggend', spel && W() > H() && H() < 620); s.setProperty('--sw', W() + 'px'); s.setProperty('--sh', H() + 'px'); s.setProperty('--kort', hoog() - laag() + 'px'); regels(); }
 addEventListener('resize', zet, true); addEventListener('pageshow', () => setTimeout(zet, 300)); addEventListener('scroll', () => { if (document.documentElement.classList.contains('langer') && (scrollY || scrollX)) scrollTo(0, 0); }); vinger.addEventListener?.('change', zet);
 // op Android kan het scherm echt draaien; lukt dat niet, dan doet de kanteling hierboven het werk
 async function aan() { spel = true; op = false; zet(); if (!vinger.matches) return; try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI: 'hide'}); await slot(); } catch {} }
 const slot = async () => { try { if (op) screen.orientation.unlock(); else if (spel) await screen.orientation.lock('landscape'); } catch {} };
-// aan: de basis is open. uit: een landing mag weer kantelen
-// Wie in Instellingen voor een platte basis koos, hoeft nooit te draaien
-const plat = () => { try { return !!JSON.parse(localStorage.getItem('sterren.instel') || '{}').plat; } catch { return false; } };
-function recht(a) { a = !!a && !plat(); if (op === a) return; op = a; zet(); slot(); dispatchEvent(new Event('resize')); }
+// de basis riep dit aan om rechtop te mogen staan. Alles is nu liggend, dus er valt niets meer om te zetten
+function recht() { if (!op) return; op = false; zet(); slot(); dispatchEvent(new Event('resize')); }
 function uit() { if (!spel) return; spel = false; op = false; zet(); try { screen.orientation.unlock(); } catch {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} dispatchEvent(new Event('resize')); }
-return {aan, uit, recht, draai, weg, W, H, vz, xy, kantel, get spel() { return spel; }, get op() { return op; }};
+return {aan, uit, recht, draai, weg, W, H, vz, xy, vak, kantel, get spel() { return spel; }, get op() { return op; }};
 })();

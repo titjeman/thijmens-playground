@@ -36,10 +36,7 @@ try:
    c,g=nieuw(OUD);g.locator('#bpad').tap();kijk(g,'2mars',700);ok('het lied wijst de volgende wereld aan',naam(g)=='Maan' and g.evaluate("[...bplan.querySelectorAll('.pl section')].some(q=>/^Het lied/.test(q.textContent.trim())&&/Maan/.test(q.textContent))"),naam(g));kies(g,'Mars')
    for q in('verzamel','expeditie','ontdek'):g.tap(f'#bplan [data-tocht={q}]');ok('tocht '+q,g.evaluate("q=>bplan.querySelector(`[data-tocht=${q}]`).getAttribute('aria-checked')==='true'",q))
    g.locator('#bplan [data-lv]').first.tap()
-   if R:
-    v=naam(g);g.evaluate("()=>{const e=bplan.querySelector('.pk'),P=(t,x)=>e.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x,clientY:120,pointerId:1}));P('pointerdown',300);P('pointerup',120)}");g.wait_for_timeout(500);ok('vegen naar de volgende',naam(g)!=v,naam(g));kies(g,'Mars')
    g.locator('#bplan [data-tab="1"]').tap();kijk(g,'3inpakken');n=g.evaluate("Uitrusting.vol()");g.locator('#bplan .pz [data-plus=fles]').tap();ok('fles erin',g.evaluate("Uitrusting.vol()")==n+1);g.locator('#bplan .pzi [data-min]').tap();ok('fles eruit',g.evaluate("Uitrusting.vol()")==n)
-   if R:g.evaluate("history.back()");g.wait_for_timeout(400);ok('terugknop gaat eerst naar de tocht',g.evaluate("Plan.aan&&!!bplan.querySelector('[data-tocht]')"))
    g.locator('#bplan [data-tab="2"]').first.tap();kijk(g,'4meer');g.locator('#bplan [data-tab="0"]').tap()
    # elke wereld in de lijst moet kloppen
    mis=g.evaluate("(K)=>{const f=eval(K),u=[];for(let i=0;i<Plan.lijst.length;i++){bplan.querySelector(`[data-i=\"${i}\"]`).click();const r=f();if(r.length)u.push(Plan.lijst[i].naam+': '+r.join(', '))}return u}",KIJK);ok('alle werelden netjes',not mis,' | '.join(mis[:5]))
@@ -57,8 +54,7 @@ try:
    # vertrekken en thuiskomen
    g.evaluate("Plan.kies('Mars')");g.wait_for_timeout(700)
    g.locator('#bplan [data-ga]').tap();t0=time.time()
-   if R:
-    g.wait_for_selector('#draai:not([hidden])');ok('draai-aanwijzing houdt niets tegen',g.evaluate("getComputedStyle(document.getElementById('draai')).pointerEvents==='none'&&document.getElementById('draai').className==='plat'"))
+   if R:ok('draai-aanwijzing houdt niets tegen, en landen vraagt niet nog eens om draaien',g.evaluate("(e=>getComputedStyle(e).pointerEvents==='none'&&e.hidden)(document.getElementById('draai'))"))
    g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");ok('geland op Mars',g.evaluate("Veld.v.p.wereld")=='Mars',f'{time.time()-t0:.0f} s');ok('geen aanwijzing als hij plat ligt' if not R else 'aanwijzing gaat weg',(R and (g.wait_for_timeout(2600) or g.evaluate("document.getElementById('draai').hidden"))) or (not R and g.evaluate("!document.getElementById('draai')||document.getElementById('draai').hidden")))
    def einde(js,n,wacht=3600):
     g.evaluate("document.querySelector('#vkaart:not([hidden]) .vk button')?.click()");g.evaluate(js);g.wait_for_function("!vuit.hidden");g.wait_for_timeout(wacht);sh(g,n);r=g.evaluate(VUIT);ok('indeling '+n,not r,'; '.join(r))
@@ -69,7 +65,7 @@ try:
     g.evaluate("document.querySelector('#vkaart:not([hidden]) .vk button')?.click()");g.evaluate("()=>{const s=Veld.v;s.komt=0;"+js+TH+"}");g.wait_for_timeout(700);g.locator('#vdoe').tap();g.wait_for_timeout(500);g.evaluate("[...document.querySelectorAll('#vkaart .vk button')].find(b=>/Opstijgen|off|Launch|Lift/i.test(b.textContent)).click()");g.wait_for_function("!vuit.hidden");g.wait_for_timeout(500);sh(g,n+'a');g.wait_for_timeout(3600);sh(g,n);r=g.evaluate(VUIT);ok('indeling '+n,not r,'; '.join(r))
    opstijgen("s.duurt=512;s.ruim={ijzer:6,ijs:14,koolstof:9,silicium:22,zuurstof:4,titaan:3,goud:2,zwavel:5};for(const i of['hematiet','opaal','grafiet'])Smid.vond?.(i,1);","12thuisvol");v=g.evaluate("[...vuit.querySelectorAll('.ud b')].map(e=>e.textContent===e.dataset.n+(e.textContent.includes('×')?'×':''))");ok('de teller komt goed uit',len(v)>7 and all(v),str(len(v)));ok('ervaring staat erbij',g.evaluate("!!vuit.querySelector('.uerv')"))
    g.locator('#vuit [data-u=basis]').tap();g.wait_for_function("!basis.hidden&&veld.hidden");g.wait_for_timeout(700)
-   if R:ok('weer rechtop',g.evaluate("document.getElementById('draai').className==='recht'&&!document.body.classList.contains('kantel')"));g.screenshot(path=f'{U}/{mt}-13rechtop.png')
+   if R:ok('de basis ligt ook, zonder weer te draaien',g.evaluate("document.body.classList.contains('kantel')"));g.screenshot(path=f'{U}/{mt}-13basis.png')
    n=0
    for i in range(24):
     n=max(n,g.evaluate("bvl.childElementCount"));

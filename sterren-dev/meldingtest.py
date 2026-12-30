@@ -11,7 +11,7 @@ S={'m':{'ijzer':60,'ijs':50},'sch':{'schild':2},'geb':{k:1 for k in'zon kas gara
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
-  c=b.new_context(viewport={'width':393,'height':700},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:ok('geen fout',False,str(e)[:200]))
+  c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,locale='nl-NL',service_workers='block');g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:ok('geen fout',False,str(e)[:200]))
   g.add_init_script("localStorage.getItem('sterren.smid')||localStorage.setItem('sterren.smid',%s)"%json.dumps(json.dumps(S)));g.goto('http://localhost:8232/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("window.Hemel&&(Hemel.gebeurtenis=()=>null);metbasis.click()");g.wait_for_function("laad.hidden&&!!Basis.sc");g.wait_for_timeout(1500)
   # elke bestemming, elk soort tocht, in twee talen: geen tekst die niet bestaat
   r=g.evaluate("""()=>{const A=__sterren.App,Q=[...Smid.bekend()];for(const k of'vesta psyche bennu apophis dimorphos trojaan schroot ceres staart halley arrokoth oort enceladus chariklo eris oumuamua proxima barnard siriusb trappist zwerver pulsar krab'.split()){const p=Smid.plek({n:k,bron:k,o:{id:k}});if(p)Q.push(p)}for(const o of A.sterren.slice(0,60)){const p=Smid.plek({n:o.naam,ster:o,o});if(p)Q.push(p)}

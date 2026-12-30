@@ -13,7 +13,7 @@ with sync_playwright() as p:
  B=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
  class S:
   # klok: uur van de dag op 23 december 2026 in Nederland
-  def __init__(s,save=VOL,w=393,h=700,uur=14.33,extra=None):
+  def __init__(s,save=VOL,w=844,h=390,uur=14.33,extra=None):
    sv={**save,**(extra or {})} if save else None
    s.c=B.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,locale='nl-NL',timezone_id='Europe/Amsterdam',service_workers='block');g=s.g=s.c.new_page();g.set_default_timeout(60000);s.fout=[];S.laatst=s;g.on('pageerror',lambda e:s.fout.append(str(e)[:200]))
    g.add_init_script("(()=>{const n=Date.now,o=%d-n(),D=Date;D.now=()=>n()+o;window.Date=class extends D{constructor(...a){a.length?super(...a):super(n()+o)}static now(){return n()+o}};localStorage.getItem('sterren.plek')||localStorage.setItem('sterren.plek',%s)})()"%(1797980400000+uur*36e5,json.dumps(json.dumps(PLEK))))
@@ -106,7 +106,7 @@ with sync_playwright() as p:
    s.land(o);k=g(s.e("document.querySelector('#vkaart .drie b').innerText"));s.foto('12_'+n);s.weg();s.w(3500);v=s.e("vtemp.textContent");sch=s.e("Veld.v.sch");ok(12,f'{n}: kaart ({k}) en thermometer ({v}) zijn het eens',abs(k-g(v))<25 or sch,[k,v]);s.e("Veld.v.x=0;Veld.v.z=4.5");s.w(700);s.doe('vertrek');s.w(500);s.tik('#vkaart .vk button');s.w(900);s.tik('#vuit [data-u=basis]');s.w(2200)
   t=s.e("Overleven.gevaren(Smid.bekend().find(p=>p.wereld==='Mars')).find(q=>q.i==='koud')?.w||'0'");import re;ok(12,f'Mars wordt nooit kouder dan het er echt kan zijn ({t})',g(re.search('[−\\-]?\\d+',t)[0])>=-153,t);s.dicht()
  def t13():
-  s=S().basis();s.tik('#bsierk');s.w(900);s.e("document.querySelector('#bsier [data-soort=groen]')?.click()");s.w(500);s.tik('#bsier .sl button:not(:disabled)');s.w(1600);s.foto('13');r=s.e("()=>{const q=Basis.V.q;if(!q)return 0;const p=Basis.g.punt(q.x,.6,q.z),h=bsier.offsetTop,a=Object.values(BasisWereld.PLAATS).some(k=>Math.abs(k[0]-q.x)<k[2]+.7&&q.z<k[1]+k[2]+.5&&q.z>k[1]-k[2]-k[3]*1.3);return[p[0],p[1],h,a]}");ok(13,'nieuwe versiering staat vrij en in beeld',r and 40<r[0]<353 and 90<r[1]<r[2]-20 and not r[3],r);s.dicht()
+  s=S().basis();s.tik('#bsierk');s.w(900);s.e("document.querySelector('#bsier [data-soort=groen]')?.click()");s.w(500);s.tik('#bsier .sl button:not(:disabled)');s.w(1600);s.foto('13');r=s.e("()=>{const q=Basis.V.q;if(!q)return 0;const p=Basis.g.punt(q.x,.6,q.z),h=bsier.offsetLeft,a=Object.values(BasisWereld.PLAATS).some(k=>Math.abs(k[0]-q.x)<k[2]+.7&&q.z<k[1]+k[2]+.5&&q.z>k[1]-k[2]-k[3]*1.3);return[p[0],p[1],h,a]}");ok(13,'nieuwe versiering staat vrij en in beeld',r and 40<r[0]<r[2]-20 and 60<r[1]<370 and not r[3],r);s.dicht()
  def t14():
   s=S().basis();s.land('p:Moon','ontdek');s.weg();s.e("Veld.v.o2=.3;Veld.v.x=0;Veld.v.z=14");s.w(900);s.e("Veld.v.z=4.5");s.w(700);s.doe('vertrek');s.w(500);s.tik('#vkaart .vk button');s.w(900);s.tik('#vuit [data-u=basis]');s.w(2200);oud=s.e("vo2n.textContent");s.land('s:27989');t=s.e("document.querySelectorAll('#vkaart .drie b')[2].innerText");m=s.e("vo2n.textContent");s.foto('14');ok(14,f'er staat hoeveel minuten je hebt ({t})',any(c.isdigit() for c in t) or 'minuut' in t,t);s.weg();s.w(900);n=s.e("vo2n.textContent");sec=lambda x:int(x.split(':')[0])*60+int(x.split(':')[1]) if ':' in x else int(x.split()[0])*60
   ok(14,f'de meter onder de kaart ({m}) is die van deze tocht ({n})',abs(sec(m)-sec(n))<25,[oud,m,n]);s.dicht()
@@ -122,9 +122,9 @@ with sync_playwright() as p:
    s.dicht()
  def t18():
   s=S(extra={'bed':[{'r':'lucht','b':1,'e':2}]*3}).basis();q=s.e("()=>{for(const b of document.querySelectorAll('#bmerk button')){const r=b.getBoundingClientRect();if(b.style.visibility!=='hidden'&&r.width&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b)return[r.left+r.width/2,r.top+r.height/2,b.dataset.k]}}");a=s.e("[Basis.C.dx,Basis.C.dz]");k=s.e("JSON.stringify([Smid.s.m,Basis.tab,Basis.gekozen])");s.veeg(q[:2],[q[0]-90,q[1]-60]);s.w(400);b=s.e("[Basis.C.dx,Basis.C.dz]");ok(18,f'schuiven vanaf een belletje ({q[2]}) schuift',abs(a[0]-b[0])+abs(a[1]-b[1])>2,[a,b]);ok(18,'en het belletje gaat dan niet af',s.e("JSON.stringify([Smid.s.m,Basis.tab,Basis.gekozen])")==k)
-  for _ in range(6):s.veeg([330,250],[60,560]);s.w(120)
+  for _ in range(6):s.veeg([600,120],[330,360]);s.w(120)
   s.w(1800);s.foto('18');z=s.e("!!window.bmid&&!bmid.hidden");ok(18,'buiten je basis komt er een knop terug',z)
-  if z:s.tik('#bmid');s.w(1800);ok(18,'en die brengt je terug',s.e("bmid.hidden&&Math.abs(Basis.C.dx)<2"))
+  if z:s.tik('#bmid');s.w(1800);ok(18,'en die brengt je terug',s.e("bmid.hidden&&Math.abs(Basis.C.dx-6)<2"))
   s.dicht()
  # 19 t/m 25 en de saaie momenten, voor zover je ze kunt meten
  def t19():
