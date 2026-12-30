@@ -123,7 +123,7 @@ function kleuren(d) { const a = d.dr_.geometry.attributes.color; for (let k = 0;
 // ---------------------------------------------------------------- elke tel
 const jaagt = s => !!s.ex?.J?.some(j => j.st === 'jaagt'), pan = (s, x, z) => -sin(atan2(x - s.x, z - s.z) - s.yaw) * .85;
 // hij hoort het. De eerste toon maakt hem wakker, elke volgende brengt hem dichterbij
-function lawaai(s, r) { const e = s.ex; if (!e?.J?.length || s.schrik) return; if (e.fz >= 3) Schuilen.hoor(s, e, s.x, s.z, r); else if (!(e.fz > 0)) e.v0 = min(e.v0 ?? 99, (e.k || 0) + 5); }
+function lawaai(s, r) { const e = s.ex; if (!e?.J?.length || s.schrik) return; if (e.fz >= 3) Schuilen.hoor(s, e, s.x, s.z, r); else if (!(e.fz > 0)) { e.v0 = min(e.v0 ?? 99, (e.k || 0) + 5); const q = e.vloop; /* welk verloop deze landing ook heeft (jagerverloop.js) */ if (q?.t > 0) q.t = min(q.t, 5); if (q?.k === 'terug') q.n = max(q.n || 0, 165); } }
 // de poort en de vorken roepen om de beurt, elk uit hun eigen richting: wat je hebt klinkt bij de poort, wat ontbreekt klinkt waar je het moet halen
 function roep(s, d, dt) {
   if ((d.kt -= dt) > 0) return; d.stap = (d.stap + 1) % 4; d.kt = d.stap === 3 ? 3.4 : .62; const k = d.stap; if (jaagt(s) || s.schuil?.in) return; if (k === 3) { const a = hypot(d.x - s.x, d.z - s.z); d.puls[3] = 1; Klank.opzij(pan(s, d.x, d.z), () => Klank.dreun(.45 * max(0, 1 - a / 130))); return; }

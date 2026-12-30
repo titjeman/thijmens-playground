@@ -58,8 +58,8 @@ def main(b):
   g.context.close()
  if 'jacht' in DEEL:
   g=bladzij(b,P,F);g.evaluate(wis);n=0
-  for z in range(3):
-   L(g,nr=z,zaad=50+z);r=g.evaluate("""()=>{const s=Veld.v,d=s.dr,e=s.ex;if(!e.J)return null;const p=d.V[0],[x,z]=punt(p,0,1.4);const v0=[e.fz||0,+(e.v0??-1).toFixed()];zet(x,z);let f=0,t=0,z_=0;st(30*75,s=>{sta();t++;if(!(d.bits&1))return;if(!f&&e.fz>0)f=t;if(!z_&&e.J.some(j=>j.st==='jaagt'))z_=t;return!z_&&!s.schrik&&!s.af});return{v0,wakker:+(f/30).toFixed(1),jaagt:+(z_/30).toFixed(1),fz:e.fz}}""");ok(f'de eerste toon maakt hem wakker ({z})',r and r['fz']>0 and 0<r['wakker']<20,r)
+  for z,vl_ in enumerate(('lang','direct','schijn','terug','aanloop')):
+   L(g,nr=z%4,zaad=50+z);r=g.evaluate("""([vl])=>{Veld.v.ex.vloop={k:vl,t:vl==='lang'||vl==='schijn'||vl==='direct'?200:0,u:.5,ver:0};const s=Veld.v,d=s.dr,e=s.ex;if(!e.J)return null;const p=d.V[0],[x,z]=punt(p,0,1.4);const v0=[e.fz||0,+(e.v0??-1).toFixed()];zet(x,z);let f=0,t=0,z_=0;st(30*75,s=>{sta();t++;if(!(d.bits&1))return;if(!f&&e.fz>0)f=t;if(!z_&&e.J.some(j=>j.st==='jaagt'))z_=t;return!z_&&!s.schrik&&!s.af});return{v0,wakker:+(f/30).toFixed(1),jaagt:+(z_/30).toFixed(1),fz:e.fz}}""",[vl_]);ok(f'de eerste toon maakt hem wakker, verloop {vl_}',r and r['fz']>0 and 0<r['wakker']<20,r)
   # in de poort ben je veilig: hij past er niet door. En in de kloof kan hij wel komen
   L(g,nr=1,zaad=61);g.evaluate("()=>{const d=Veld.v.dr;vork(0);vork(1);vork(2);ga(20);st(420,()=>{rust();sta();return d.deur<1})}")
   r=g.evaluate("""()=>{const s=Veld.v,d=s.dr,e=s.ex;zet(...punt(d,0,-3.6));const[x,z]=punt(d,3,20);jz(x,z,Math.atan2(d.x-x,d.z-z));for(const j of e.J)j.op=0;let m=99,k=0;st(30*40,s=>{sta();for(const j of e.J){const a=j.x-d.x,c=j.z-d.z;m=Math.min(m,a*d.q+c*d.c);if(j.st==='jaagt')k++}return!s.schrik&&!s.af});return{diepst:+m.toFixed(1),jaagt:k/30,gegrepen:!!s.schrik||!!s.af}}""");ok('binnen de poort kan hij niet bij je',not r['gegrepen'] and r['diepst']>-.2 and r['jaagt']>1,r)
