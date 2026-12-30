@@ -20,6 +20,7 @@ def bladzij(b,P,F,w=844,h=390,save=None):
  g.on('pageerror',lambda e:(F.append(str(e)[:200]),print('PAGINAFOUT',str(e)[:400],flush=True)));g.on('console',lambda m:m.type in('warning','error') and any(k in m.text for k in('schuil','greep','jager','bouw')) and (F.append(m.text[:200]),print('  let op',m.text[:300],flush=True)))
  g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.evaluate("window.Hemel&&(Hemel.gebeurtenis=()=>null);document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'&&typeof Bewoner!=='undefined'");return g
 def land(g,w='p:Mars',vl=9,soort='expeditie',zaad=7,wie=None):
- g.evaluate("window.Veld&&Veld.v&&(Veld.v.af=true)") if False else None
+ # de vorige landing eerst echt afsluiten, anders blijft die hele wereld in het geheugen staan (15 landingen achter elkaar liepen zo vast)
+ if g.evaluate("typeof Veld!=='undefined'&&!!Veld.v&&(Veld.dicht(),__sterren.App.terug(),true)"):g.wait_for_timeout(500)
  g.evaluate(OPEN,[w,vl,soort,zaad,wie]);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");g.evaluate("document.querySelector('#vkaart .vk button')?.click()");g.evaluate(HULP)
 CH=dict(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader'])

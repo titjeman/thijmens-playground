@@ -1,10 +1,10 @@
 # De eerlijke jacht (schuilen.js): spleten, verstopplekken, stofhoos en één regel voor elke jager. python3 schuiltest.py [app] [uitmap] [deel,deel]
-# delen: plek (altijd een uitweg, 20 zaden) jacht (6 tellen, spleet, arm, kwijt) verstop hoos soort (alle jagers van Mars) elders (andere werelden als eerst) beeld (vier schermafdrukken) maat (het tekenwerk)
+# delen: plek (altijd een uitweg, 20 zaden) jacht (6 tellen, spleet, arm, kwijt) verstop hoos soort (alle jagers van Mars) elders (andere werelden als eerst) beeld (vier schermafdrukken) maat (het tekenwerk) vertaal (niets wordt pas tijdens de tocht vertaald)
 import sys,json,os
 from playwright.sync_api import sync_playwright
 from schuilhulp import *
-D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/schuil';os.makedirs(U,exist_ok=True);DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else 'plek jacht verstop hoos soort elders maat'.split()
-BEELD='beeld' in DEEL;K,P,srv=begin(D,'sl',BEELD or 'maat' in DEEL);F=[]
+D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/schuil';os.makedirs(U,exist_ok=True);DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else 'plek jacht verstop hoos soort elders maat vertaal'.split()
+BEELD='beeld' in DEEL;K,P,srv=begin(D,'sl',BEELD or 'maat' in DEEL or 'vertaal' in DEEL);F=[]
 def ok(n,v,x=''):
  print('ok  ' if v else 'MIS ',n,x if x!='' else '',flush=True)
  if not v:F.append(n)
@@ -25,7 +25,7 @@ try:
     g.evaluate("z=>{Wereldplek.dwing={nr:z%4,dag:z%3}}",z);land(g,zaad=100+z*13);r=g.evaluate(UITWEG);goed=not r['mis'] and not r['raak'] and min(r['bij'])>=4 and r['L'][0]>=6 and r['L'][1]<=10 and abs(r['breed'][0]-1.1)<.02 and abs(r['breed'][1]-1.1)<.02
     ok(f"zaad {100+z*13}, plek {z%4}: vanaf {r['n']} punten altijd een uitweg binnen 32 m ({r['sp']} spleten, {r['k']-r['sp']} verstopplekken, dicht bij de lander {r['bij']})",goed,'' if goed else r)
     if z%4==0:
-     zelfde=eerst and len(set(eerst)&set(r['plek']));eerst=eerst or r['plek'];z and ZF.append(round(zelfde/len(eerst),2))
+     print('     vormen en plaatjes op de videochip',g.evaluate("(()=>{const m=Veld.ren?.info.memory;return m?[m.geometries,m.textures]:null})()"),flush=True);zelfde=eerst and len(set(eerst)&set(r['plek']));eerst=eerst or r['plek'];z and ZF.append(round(zelfde/len(eerst),2))
    ok('dezelfde landingsplek heeft bijna dezelfde schuilplekken, wat er ook aan losse stenen ligt',min(ZF)>=.6,ZF)
    g.context.close()
   if 'jacht' in DEEL or 'verstop' in DEEL or 'hoos' in DEEL:
@@ -72,6 +72,11 @@ try:
    g.evaluate("""()=>{const s=Veld.v,e=s.ex,h=s.e.l[0];s.schuil.in&&Schuilen.eruit(s);s.schrik=null;let o=null;for(let i=0;i<300&&!o;i++){const a=i*2.4,r=35+i%50,x=Math.sin(a)*r,z=Math.cos(a)*r;if(!s.blok.some(b=>b[2]>.9&&Math.hypot(b[0]-x,b[1]-z)<b[2]+9)&&!s.schuil.l.some(p=>Math.hypot(p.x-x,p.z-z)<14))o=[x,z]}h.x=o[0];h.z=o[1];zet(h.x,h.z,Math.PI/2);jz(h.x+13,h.z+2,-Math.PI/2);Jagers.wil(s,e,e.J[0],e.soort,14);st(60,s=>{s.vrede=0;s.schrik=null;zet(h.x,h.z);s.yaw=1.2;s.pit=.12;s.houd=true;s.jy=.3})}""");schiet('stofhoos')
    print('rekentijd hoos in ms per beeld (ervoor en erin, met en zonder kolom):',g.evaluate("""()=>{const s=Veld.v,r=Veld.ren,gl=r?.getContext(),h=s.e.l[0];if(!gl)return'geen ren';const px=new Uint8Array(4),een=()=>{const t=performance.now();for(let i=0;i<30;i++)r.render(s.S,s.cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return(performance.now()-t)/30},meet=()=>{const o=[[],[]];for(let i=0;i<8;i++)for(const k of[0,1]){(s.schuil.hoos||[]).forEach(g=>g.visible=!k);o[k].push(een())}(s.schuil.hoos||[]).forEach(g=>g.visible=true);return o.map(l=>+l.sort((a,b)=>a-b)[3].toFixed(2))},uit=[r.getPixelRatio(),meet()];return uit.concat([[r.info.render.triangles,r.info.render.calls]])}"""),flush=True)
    g.evaluate("""()=>{const s=Veld.v,h=s.e.l[0];s.ex.J.forEach(j=>{j.st='ver';j.op=99;j.x=j.z=-90});const x=h.x-26,z=h.z-6;zet(x,z,Math.atan2(h.x-x,h.z-z)+.12);st(20,s=>{s.vrede=9;s.pit=.02;s.schrik=null})}""");schiet('hoos_ver')
+  if 'vertaal' in DEEL:
+   g=bladzij(b,P,F);g.evaluate("()=>{window.__l=[];const p=WebGL2RenderingContext.prototype,o=p.linkProgram;p.linkProgram=function(q){const t=(this.getAttachedShaders(q)||[]).map(s=>this.getShaderSource(s)||'').join('');__l.push([(t.match(/#define SHADER_NAME (.*)/)||[])[1]||'?',...new Set([...t.matchAll(/#define (USE_\\w+|FLAT_SHADED|DOUBLE_SIDED|FLIP_SIDED)/g)].map(e=>e[1]))].join(' ').slice(0,260));return o.call(this,q)}}");land(g,wie='snuffel')
+   r=g.evaluate("""()=>{const s=Veld.v,n0=__l.length,laat=[];let n=n0;window.__teken=1;Expeditie.gepakt=()=>true;const kijk=waar=>{st(4,s=>{s.vrede=9;s.schrik=null});while(n<__l.length)laat.push([waar,__l[n++]])},bij=(waar,x,z,h)=>{zet(x,z,h);s.pit=.05;s.houd=true;s.jy=0;kijk(waar)};
+    kijk('begin');for(const k of['spleet','holte','wrak']){const p=s.schuil.l.find(p=>p.k===k);if(!p){laat.push(['geen '+k]);continue}for(const v of[30,12,5]){const[x,z]=Schuilen.wereld(p,1.5,v+(p.L||0)/2);bij(k+' '+v+' m',x,z,Math.atan2(p.x-x,p.z-z))}if(p.L)bij('in de spleet',p.x,p.z,p.h);else{Schuilen.doe(s,p.dk);kijk('in '+k);Schuilen.eruit(s,1)}}
+    for(const h of s.e.l){bij('hoos ver',h.x-20,h.z,Math.PI/2);bij('in de hoos',h.x,h.z,0)}for(const o of s.schuil.licht.slice(0,3))bij('erts',o.q.x-3,o.q.z,Math.PI/2);s.schuil.arm.visible=true;s.schuil.g.visible=true;kijk('arm en diertje');return{voor:n0,laat}}""");ok('niets van de schuilplekken, stofhoos of erts wordt pas tijdens de tocht vertaald',r['voor']>0 and not r['laat'],r);g.context.close()
   if 'maat' in DEEL:
    g=bladzij(b,P,F);land(g,wie='snuffel')
    r=g.evaluate("""()=>{const s=Veld.v,o=[];s.schuil.in&&Schuilen.eruit(s);s.ex.J.forEach(j=>{j.st='ver';j.op=99});for(const p of s.schuil.l.slice(0,14))for(let i=0;i<4;i++){const[x,z]=Schuilen.wereld(p,3.2,6);zet(x,z);s.houd=true;let f=0;st(5,s=>{window.__teken=++f===5;s.vrede=9;s.yaw=i*1.571+Math.atan2(p.x-x,p.z-z);s.schrik=null});o.push(__info);if(__info[0]>(window.TOP?.[0]||0)){const Q=s.schuil.stuks.flatMap(q=>q.q),v=Q.map(q=>q.count);window.TOP=[__info[0],Q.reduce((a,q)=>a+(q.visible?q.count*(q.geometry.index?.count??q.geometry.attributes.position.count)/3*(q.castShadow?2:1):0),0),p.k,i,s.ex.J.map(j=>Math.round(j.d)+(j.g.visible?'v':''))]}}return[Math.max(...o.map(q=>q[0])),Math.max(...o.map(q=>q[1])),s.kwal||0,window.TOP]}""");ok('hooguit 165.000 driehoeken en 160 tekenopdrachten in beeld',r[0]<=165000 and r[1]<=160,r)
