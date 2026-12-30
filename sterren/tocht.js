@@ -20,9 +20,9 @@ function nodig(p) {
 const raad = p => Blij.soort(p) ? 'blij' : nodig(p)?.be ? 'verzamel' : !Smid.s.plk?.[sleutel(p)] ? 'ontdek' : 'expeditie';
 const DOEL = {foto: 'foto', meten: 'meten', halen: 'halen', redden: 'redden', zetten: 'zetten'}, DL = Object.keys(DOEL);
 // dezelfde opdracht op het planscherm als straks op de grond. Elke volgende tocht een andere
-const opdracht = (p, vl = (+Smid.s.vl || 0) + 1) => DL[(getal(sleutel(p)) + vl) % DL.length];
+const opdracht = (p, vl = (+Smid.s.vl || 0) + 1) => Draad.aan(p) ? 'draad' : DL[(getal(sleutel(p)) + vl) % DL.length];
 const aantal = z => [12, 15, 18][z];
-function doelTekst(p, k) { if (k === 'blij') return Blij.doet(p); const pl = plekNaam(p); if (k === 'verzamel') { const q = nodig(p); return q ? t_(q.be ? 'tdVerzB' : 'tdVerz', {n: aantal(Expeditie.zwaarte(p)), s: t_(q.k).toLowerCase()}) : t_('tk_verzamel'); } if (k === 'ontdek') return t_('td_' + opdracht(p), {p: pl}); return k === 'eerste' ? t_('tdEerste') : kernDoel(p); }
+function doelTekst(p, k) { if (k === 'blij') return Blij.doet(p); const pl = plekNaam(p); if (k === 'verzamel') { const q = nodig(p); return q ? t_(q.be ? 'tdVerzB' : 'tdVerz', {n: aantal(Expeditie.zwaarte(p)), s: t_(q.k).toLowerCase()}) : t_('tk_verzamel'); } if (k === 'ontdek') return Draad.aan(p) ? Draad.tekst('td', Draad.open(p)) : t_('td_' + opdracht(p), {p: pl}); return k === 'eerste' ? t_('tdEerste') : kernDoel(p); }
 // wat de kern juist op deze wereld bijzonder maakt
 const kernDoel = p => { let k = 'tdE_' + sleutel(p); if (k === 'tdE_rood' && Diepte.ster(p.ster || p.o)?.T > 3800) k = 'tdE_ster'; return t_(BT.N[k] ? k : 'tdExp'); };
 const reden = p => Keuzes.reden(p) || t_('tr_' + sleutel(p)), plekNaam = p => Keuzes.plek(p)?.naam || t_('tp_' + sleutel(p));
@@ -32,7 +32,7 @@ function gemeten(s) { const k = s.tocht, t = s.duurt; if (!DUUR[k] || !(t > 20))
 
 // ---------------------------------------------------------------- begin van een landing (veld.js)
 // voor het neerzetten: welke soort is dit, en waar komt de bijzondere plek
-function voor(s, p, opt) { const vl = +Smid.s.vl || 0; s.tocht = opt.tocht || (p.wereld === 'Moon' && vl <= 1 ? 'eerste' : gekozen) || 'expeditie'; gekozen = null; if (p.alarm || s.tocht === 'blij' && !Blij.nu) s.tocht = 'expeditie'; s.zaad = opt.zaad ?? zaad(p, vl); s.toeval = bron(s.zaad); }
+function voor(s, p, opt) { const vl = +Smid.s.vl || 0; s.tocht = opt.tocht || (p.wereld === 'Moon' && vl <= 1 ? 'eerste' : gekozen) || 'expeditie'; gekozen = null; if (p.alarm || s.tocht === 'blij' && !Blij.nu) s.tocht = 'expeditie'; s.zaad = opt.zaad ?? zaad(p, vl); s.toeval = bron(s.zaad); Draad.voor(s, p); }
 // [van, tot, richting, spreiding] voor de eerste bijzondere plek. Hij ligt altijd voor je, zodat je hem na de landing ziet
 const plek = (s, p) => { const R = s.rand, k = s.tocht, V = s.vast; if (V?.L?.[0]) return [V.d - 3, V.d + 3, V.h, .08]; const h = V?.yaw ?? .12; return k === 'eerste' ? [98, 110, .12 - .45, .22] : k === 'ontdek' ? [min(R * .55, 100), min(R * .66, 118), h + (s.toeval() < .5 ? -.34 : .34), .5] : [40, 58, h + (s.toeval() < .5 ? -.36 : .36), .7]; };
 const minder = (s, n) => s.tocht === 'blij' ? 0 : s.tocht === 'eerste' ? 3 : s.tocht === 'verzamel' ? round(n * .6) : n;
@@ -55,7 +55,7 @@ const MODEL = {
 function begin(s, T_) {
   T = T_; if (s.tocht === 'blij') { s.opd = {k: 'blij', w: 'blij', klaar: 0, f: 0}; return; } const e = s.ex, k = s.tocht, p = s.p, z = e.z; let q = s.dk.find(o => o.s === 'plaats' && o.eerst); if (!q && k !== 'eerste') q = boog(s); s.site = q; const o = s.opd = {k, w: '', klaar: 0, f: 0};
   if (k === 'ontdek' && e.J) e.v0 = 60; if (k !== 'expeditie') { e.fase = 9; if (q) { e.x = q.x; e.y = q.z; } }
-  if (q && (k === 'ontdek' || k === 'eerste')) { q.zicht = true; q.doel = 1; Veld.baken(q); if (q.straal) { q.straal.scale.set(2.2, 2.4, 2.2); q.straal.position.y += 11; } }
+  if (s.dr && k === 'ontdek') { o.w = 'draad'; if (q) { q.zicht = true; Veld.baken(q); } return; } /* daar is de oude poort het doel */ if (q && (k === 'ontdek' || k === 'eerste')) { q.zicht = true; q.doel = 1; Veld.baken(q); if (q.straal) { q.straal.scale.set(2.2, 2.4, 2.2); q.straal.position.y += 11; } }
   else if (q) { q.zicht = true; Veld.baken(q); }
   if (k === 'verzamel') spoor(s, o); if (k === 'eerste') pad(s, q); if (k !== 'ontdek' || !q) return;
   o.w = opdracht(p, +Smid.s.vl || 1); const a = atan2(q.x, q.z), r = q.q.open ? 2 : q.ver + 1.4, x = q.x - sin(a) * r + cos(a) * 1.8, y = q.z - cos(a) * r - sin(a) * 1.8, zet = (id, g, u = {}) => { g.position.set(x, s.H(x, y), y); s.S.add(g); const d = {s: 'exp', tc: 1, id, x, z: y, g, ver: 1.6, ...u}; s.dk.push(d); s.land.vrij(x, y, 1.6); return d; };
@@ -82,7 +82,7 @@ const gehaald = s => { const o = s.opd, m = Mineralen.naarStof(s.tas); return (s
 function bereikt(s) { if (s.tocht === 'ontdek') { const l = Smid.s.plk && typeof Smid.s.plk === 'object' ? Smid.s.plk : (Smid.s.plk = {}); l[sleutel(s.p)] = 1; Smid.bewaar(); } wek(s); }
 const wek = s => { const e = s.ex; if (e?.J && !(e.fz > 0) && s.tocht !== 'expeditie') e.v0 = min(e.v0 ?? 99, (e.k || 0) + 3); };
 // je staat na de landing naast je lander, met vrij zicht op waar je heen gaat
-const mikpunt = s => s.opd?.mik || s.site;
+const mikpunt = s => s.opd?.mik || (s.opd?.w === 'draad' ? s.dr : s.site);
 function opstelling(s) { const q = mikpunt(s); if (!q || s.tocht !== 'ontdek' && s.tocht !== 'eerste') return; const a = atan2(q.x, q.z), P = [-1, 1].map(k => [sin(a) * -4.4 + cos(a) * 5.4 * k, cos(a) * -4.4 - sin(a) * 5.4 * k]), vrij = ([x, z]) => s.blok.every(c => hypot(c[0] - x, c[1] - z) > c[2] + 1) && !(s.wagen && hypot(s.wagen.x - x, s.wagen.z - z) < 3), p = P.find(vrij); if (!p) return; s.x = p[0]; s.z = p[1]; s.y = s.cy = s.H(s.x, s.z); s.yaw = s.draai = atan2(q.x - s.x, q.z - s.z); }
 function af(s, k = 'tcKlaar') { const o = s.opd; if (o.klaar) return; o.klaar = 1; bereikt(s); Klank.klaar(); navigator.vibrate?.([30, 50, 90]); const w = o.w || o.k, P = o.w === 'meten' ? o.m : o.w === 'zetten' ? {x: o.doel[0], z: o.doel[1]} : null; if (w !== 'eerste') Afloop.klaar(s, w, P?.x, P?.z); }
 // iets zwaars voor de lander: binnen LAAD meter neerzetten is inladen, en een kring op de grond laat zien waar dat is
@@ -139,9 +139,9 @@ function bekijk(s, q) {
   Veld.kaart(q.q.n, q.q.t + '<br>' + t_('teK'), Object.assign([[t_('teA'), () => { if (Tn) { Tn.zicht = true; Tn.doel = 1; Veld.baken(Tn); } af(s, 'teA1'); }, t_('teAs')], [t_('teB'), () => { Veld.pak({oranjeglas: 4}); s.opd.klaar = 1; Klank.korrel(.4); s.meldw(t_('teB1'), 5200); schim(); }, t_('teBs')]], {dwing: 1})); if (Tn) s.opd.na = schim; return true;
 }
 // de regel linksboven, alleen als er iets te zeggen is
-function regel(s) { const o = s.opd; if (!o) return ''; if (o.k === 'verzamel') return o.klaar ? t_('tcVolK') : t_('tdkVerz', {n: o.n, s: t_(o.s).toLowerCase()}); if (o.k === 'eerste') return t_(o.keus ? 'tdTerug' : 'tdEersteK'); if (o.klaar) return s.sg?.st === 1 ? '' : t_('tdTerug'); /* wijzen de lichtjes de weg, dan zegt de regel niets anders */ if (o.mik) return t_('tdLavaK'); if (o.w === 'meten' && o.m) return t_('tdMeetK'); if (o.w === 'redden' && o.maat) return t_('tdMaatK'); return t_('tdk_' + o.w); }
+function regel(s) { const o = s.opd; if (!o) return ''; if (o.k === 'verzamel') return o.klaar ? t_('tcVolK') : t_('tdkVerz', {n: o.n, s: t_(o.s).toLowerCase()}); if (o.k === 'eerste') return t_(o.keus ? 'tdTerug' : 'tdEersteK'); if (o.klaar) return s.sg?.st === 1 ? '' : t_('tdTerug'); /* wijzen de lichtjes de weg, dan zegt de regel niets anders */ if (o.w === 'draad') return Draad.tekst('tdk', s.dr.bits === 7); if (o.mik) return t_('tdLavaK'); if (o.w === 'meten' && o.m) return t_('tdMeetK'); if (o.w === 'redden' && o.maat) return t_('tdMaatK'); return t_('tdk_' + o.w); }
 // de hele zin, voor de kaart na de landing
-const doelNu = s => { const o = s.opd; return !o || o.k === 'expeditie' ? kernDoel(s.p) : o.k === 'eerste' ? t_('tdEerste') : o.k === 'verzamel' ? t_('tdVerz', {n: o.n, s: t_(o.s).toLowerCase()}) : o.mik ? t_('tdLava') : t_('td_' + o.w, {p: plekNaam(s.p)}); };
+const doelNu = s => { const o = s.opd; return !o || o.k === 'expeditie' ? kernDoel(s.p) : o.k === 'eerste' ? t_('tdEerste') : o.k === 'verzamel' ? t_('tdVerz', {n: o.n, s: t_(o.s).toLowerCase()}) : o.w === 'draad' ? Draad.tekst('td', s.dr.bits === 7) : o.mik ? t_('tdLava') : t_('td_' + o.w, {p: plekNaam(s.p)}); };
 const bezig = s => { const o = s.opd; return !o || o.klaar ? 0 : o.w === 'meten' && o.m || o.k === 'verzamel' && o.f ? max(.02, o.f) : 0; };
 // levend terug: wat de opdracht oplevert
 function thuis(s) { gemeten(s); const o = s.opd, z = s.ex?.z || 0; if (!o || !o.klaar || o.betaald) return; o.betaald = 1; const kr = {verzamel: 25, ontdek: 45, eerste: 30, blij: 20}[o.k] * (z + 1) || 0; if (kr) { Smid.s.kr = (+Smid.s.kr || 0) + kr; if (s.ov) s.ov.kennis += o.k === 'ontdek' ? 4 + 2 * z : 1; const q = Smid.s.tcht && typeof Smid.s.tcht === 'object' ? Smid.s.tcht : (Smid.s.tcht = {}); q[o.w || o.k] = (+q[o.w || o.k] || 0) + 1; Smid.bewaar(); } }

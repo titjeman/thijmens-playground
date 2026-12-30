@@ -24,15 +24,16 @@ function kies(s, ver) {
   P.sort((a, b) => a[2] - b[2]); const mond = p => p.L ? [wereld(p, 0, p.L / 2), wereld(p, 0, -p.L / 2)] : [wereld(p, 0, 2)];
   const plat = (p, hl, hb) => { let a = 1e9, b = -1e9; for (const u of [-hb, 0, hb]) for (const v of [-hl, 0, hl]) { const [x, z] = wereld(p, u, v), y = s.H(x, z); a = min(a, y); b = max(b, y); } return b - a; };
   const raakt = (p, l, los) => { const hl = p.L ? p.L / 2 + 1.5 : 2.6, hb = p.L ? HB + .4 : 2.2; return l.some(([x, z, m]) => { const [u, v] = lokaal(p, x, z); return hypot(max(0, abs(u) - hb), max(0, abs(v) - hl)) < m * los; }); };
-  const mag = (p, los) => { const hl = p.L ? p.L / 2 + 1.5 : 2.6, hb = p.L ? HB + .4 : 2.2; if (hypot(p.x, p.z) + hl > R || hypot(p.x, p.z) < 20 || raakt(p, bezet, los)) return 99; for (const o of L) if (hypot(o.x - p.x, o.z - p.z) < (los < .4 ? 10 : 15)) return 99; return plat(p, hl, hb); };
+  const mag = (p, los) => { const hl = p.L ? p.L / 2 + 1.5 : 2.6, hb = p.L ? HB + .4 : 2.2; if (s.dr && Draad.raakt(s, p.x, p.z, hl + .6) || hypot(p.x, p.z) + hl > R || hypot(p.x, p.z) < 20 || raakt(p, bezet, los)) return 99; for (const o of L) if (hypot(o.x - p.x, o.z - p.z) < (los < .4 ? 10 : 15)) return 99; return plat(p, hl, hb); };
   const alle = P.slice(); let n = 0; const vul = () => { while (P.length && n < 400) { const [px, pz] = P[0]; let b = null, bs = -1e9;
     // om en om, zodat je dicht bij de lander van allebei genoeg vindt
     r = bron(px, pz); const lot = r(), bij = L.filter(p => hypot(p.x, p.z) < 75), spleet = hypot(px, pz) < 75 ? bij.filter(p => p.L).length * 2 <= bij.length : lot < .5 + (L.length - 2 * L.filter(p => p.L).length) * .02; for (const los of [1, .6, .3]) { for (let i = 0; i < (los < .5 ? 240 : 60); i++) { const a = r() * 6.283, d = 5 + r() * (ver - 7), h = r() * 6.283, p = {x: px + sin(a) * d, z: pz + cos(a) * d, h, c: cos(h), q: sin(h), L: spleet && i < 120 ? 6 + r() * 4 : 0}, f = mag(p, los); if (f > (los < .5 ? 6 : 2.6)) continue; const M = mond(p); if (!M.some(m => hypot(m[0] - px, m[1] - pz) < ver)) continue; let t = 0; for (const q of P) if (abs(q[0] - p.x) < ver + 5 && M.some(m => hypot(m[0] - q[0], m[1] - q[1]) < ver)) t++; t -= f * 3; if (t > bs) { bs = t; b = p; } } if (b) break; }
     n++; if (!b) { P.shift(); (L.mis ??= []).push([px, pz]); continue; } b.k = b.L ? 'spleet' : lot % .1 < .033 ? 'wrak' : 'holte'; b.y = s.H(b.x, b.z); b.m = mond(b); L.push(b); for (let i = P.length - 1; i >= 0; i--) if (b.m.some(m => hypot(m[0] - P[i][0], m[1] - P[i][1]) < ver)) P.splice(i, 1); } };
   // een los raster van grote zeshoeken met in elke cel een plek, om en om een spleet en een verstopplek: elke cel kiest voor zichzelf
+  if (s.dr) { const p = Draad.hol(s); p.y = s.H(p.x, p.z); p.m = mond(p); L.push(p); } /* het hol achter in de diepste kloof */
   const zet_ = (p, k) => { p.k = p.L ? 'spleet' : k < .33 ? 'wrak' : 'holte'; p.y = s.H(p.x, p.z); p.m = mond(p); L.push(p); }, g0 = bron(9999, 0), ox = g0() * 40, oz = g0() * 34, oh = g0() * 6.283;
   for (let i = -5; i <= 5; i++) for (let k = -5; k <= 5; k++) { const u = (i + (k & 1) / 2) * 40 + ox - 20, w = k * 34.6 + oz - 17, X = u * cos(oh) - w * sin(oh), Z = u * sin(oh) + w * cos(oh); if (hypot(X, Z) > R + 4) continue; const r = bron(5000 + i, k), lot = r(), sp = (i + k & 1) === 0; for (let n = 0; n < 90; n++) { const a = r() * 6.283, d = sqrt(r()) * (n < 45 ? 7 : 12), h = r() * 6.283, L_ = 6 + r() * 4, p = {x: X + sin(a) * d, z: Z + cos(a) * d, h, c: cos(h), q: sin(h), L: sp ? L_ : 0}; if (mag(p, n < 45 ? 1 : .5) < 2.6) { zet_(p, lot); break; } } }
-  for (let i = L.length - 1; i >= 0; i--) if (raakt(L[i], los_, .55)) L.splice(i, 1); P.length = 0; P.push(...alle.filter(q => !L.some(p => p.m.some(m => hypot(m[0] - q[0], m[1] - q[1]) < ver)))); bezet = [...vast, ...los_]; vul();
+  for (let i = L.length - 1; i >= 0; i--) if (!L[i].vast && raakt(L[i], los_, .55)) L.splice(i, 1); P.length = 0; P.push(...alle.filter(q => !L.some(p => p.m.some(m => hypot(m[0] - q[0], m[1] - q[1]) < ver)))); bezet = [...vast, ...los_]; vul();
   // en nog eens met een fijne zeef: nergens een gat
   for (let x = -R - 5; x <= R + 5; x += 2.5) for (let z = -R - 5; z <= R + 5; z += 2.5) { const d = hypot(x, z); if (d > 15 && d < s.rand && !L.some(p => p.m.some(m => hypot(m[0] - x, m[1] - z) < ver + .2))) P.push([x, z, d]); } vul();
   // erts dat precies hier lag, schuift een paar passen opzij
@@ -84,7 +85,8 @@ function bouw(s, S) {
       s.blok.push([p.x, p.z, 1.8, 1]); }
     s.land.vrij(p.x, p.z, p.L ? 3.2 : 3); if (p.L) for (let v = -p.L / 2 - 2; v <= p.L / 2 + 2; v += 2) s.land.vrij(...wereld(p, 0, v), 2.8); else s.land.vrij(...wereld(p, 0, 3), 1.8);
   }
-  const m = s.land.rots(0, {stof: .5}); m.color.setRGB(1, 1, 1); m.vertexColors = true; m.customProgramCacheKey = () => 'schuil'; S.stuks = [[W, 'wand'], [B, 'brok']].filter(q => q[0].length).map(([items, k]) => new Rotsen.Stuks(T, s.S, {items, mat: m, naam: 'schuil', schaduw: 9, lod: k === 'wand' ? [[VORM.wand(2), 10], [VORM.wand(1), 30], [VORM.wand(0), 115]] : [[VORM.brok(2), 5], [VORM.brok(1), 13], [VORM.brok(0), 60]]}));
+  if (s.dr) Draad.stenen(s, zet, W, B, r);
+  const m = s.land.rots(0, {stof: .5}); m.color.setRGB(1, 1, 1); m.vertexColors = true; m.customProgramCacheKey = () => 'schuil'; S.stuks = [[W, 'wand'], [B, 'brok']].filter(q => q[0].length).map(([items, k]) => new Rotsen.Stuks(T, s.S, {items, mat: m, naam: 'schuil', schaduw: 9, lod: k === 'wand' ? [[VORM.wand(2), r => r > 4.2 ? 32 : 10], [VORM.wand(1), r => r > 4.2 ? 85 : 30], [VORM.wand(0), r => r > 4.2 ? 400 : 115]] : [[VORM.brok(2), 5], [VORM.brok(1), 13], [VORM.brok(0), 60]]}));
   if (G.length) S.stuks.push(S.gat = new Rotsen.Stuks(T, s.S, {items: G, mat: new T.MeshBasicMaterial({vertexColors: true, side: 2}), naam: 'gat', schaduw: 0, ontvangt: false, lod: [[gatvorm(), 110]]}));
   if (K.length) S.stuks.push(new Rotsen.Stuks(T, s.S, {items: K, mat: new T.MeshStandardMaterial({vertexColors: true, roughness: .55, metalness: .35, side: 2, shadowSide: 1 /* zelfde schaduwprogramma als alle rotsen, dus niets te vertalen als je er voor het eerst bij komt */}), naam: 'schuil', schaduw: 11, lod: [[wrakvorm(), 90]]}));
 }
@@ -106,7 +108,7 @@ function armvorm(k) { const g = new T.Group, m = new T.MeshStandardMaterial({col
 
 // ---------------------------------------------------------------- begin van een landing, na alles wat een plek nodig heeft (veld.js)
 function begin(s, T_) {
-  T = T_; const w = WERELD[s.p.wereld]; if (!w || s.bl || s.tocht === 'eerste') return; Wereldplek.zaai(s, 'schuil', 1); const S = {l: [], in: null, t: 0, sp: null, spt: 0}; try { S.l = kies(s, w.ver); s.schuil = S; bouw(s, S); } finally { Wereldplek.klaar(); }
+  T = T_; const w = WERELD[s.p.wereld]; if (!w || s.bl || s.tocht === 'eerste') return; if (s.dr) Draad.vrijgeven(s); Wereldplek.zaai(s, 'schuil', 1); const S = {l: [], in: null, t: 0, sp: null, spt: 0}; try { S.l = kies(s, w.ver); s.schuil = S; bouw(s, S); } finally { Wereldplek.klaar(); }
   for (const p of S.l) if (!p.L) { const g = new T.Group, [x, z] = wereld(p, 0, 2.3); g.position.set(x, s.H(x, z), z); s.S.add(g); s.dk.push(p.dk = {s: 'exp', sl: p, id: 'schuil', x, z, g, ver: .3, stil: 1, stil_: 1}); }
   s.S.add(S.arm = armvorm(s.ex?.soort?.k?.[0] ?? 0x40302a)); { const g = S.g = Dieren.model(T, 'stofpluis'); g.scale.setScalar(.62); g.visible = false; s.S.add(g); }
   hozen(s, S); lichter(s, S); const oud = s.grens; s.grens = (x0, z0) => { oud?.(x0, z0); duw(s, S); };
