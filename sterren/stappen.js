@@ -3,7 +3,7 @@
 // je houdt je vaart in een sprong, en een tik op Spring telt ook als je net nog in de lucht bent.
 const Stappen = (() => {
 const {min, max, sin, cos, hypot, atan2, exp, abs, sqrt} = Math;
-const STRAAL = .45, RAND = 136, STEIL = 1.5;
+const RAND = 136, STEIL = 1.5, KANT = 8;
 const naar = (a, b, dt, tau) => a + (b - a) * (1 - exp(-dt / tau));
 const hoek = a => atan2(sin(a), cos(a));
 // van slenteren naar rennen zonder sprong ertussen (meter per seconde)
@@ -11,36 +11,30 @@ const tempo = j => j < .08 ? 0 : 1.2 + 5.2 * ((j - .08) / .92) ** 1.35;
 const MENS = .8; // Thijmen, 27 december: rennen moet menselijk ogen. Alles in dit spel is afgesteld op het oude tempo; wie buiten dit bestand naar je snelheid kijkt, krijgt hem daarom omgerekend
 const VOL = 7; // zoveel tellen kun je sprinten
 
-// alles waar je niet doorheen kunt: [x, z, straal]
-function hindernissen(s) {
-  // kleine stenen zijn geen muur: daar stap je overheen (zie stenen). Planten en gebouwen staan vast (vierde waarde)
-  const l = s.tun ? [] : [[0, 0, 2.9]]; if (!s.tun) for (const q of s.blok) if ((q[2] >= 1 || q[3]) && !(q[4] && s.y > q[4])) { const dx = q[0] - s.x, dz = q[1] - s.z; if (dx * dx + dz * dz < (q[2] + 2) ** 2) l.push(q); }
-  for (const q of s.dk) if (!q.weg && (q.s === 'plaats' && !q.q.open || q.s === 'keus' && q.q.v === 'kei')) l.push([q.x, q.z, q.straal_ || 2.1]);
-  return l;
-}
-
-// hoe hoog de steen onder je voeten is
-function stenen(s) { if (s.tun) return 0; let h = 0; for (const q of s.blok) if (q[2] < 1 && !q[3]) { const dx = s.x - q[0], dz = s.z - q[1], d = dx * dx + dz * dz, r = q[2] * 1.15; if (d < r * r) h = max(h, sqrt(1 - d / (r * r)) * q[2] * .72); } return h; }
-
-// duw de speler naar de rand en haal alleen de vaart tegen de rots in weg: zo glijd je erlangs
-function duw(s, l) {
-  for (const [bx, bz, r] of l) {
-    const dx = s.x - bx, dz = s.z - bz, d = hypot(dx, dz), R = r + (r < 2.9 ? STRAAL * .5 : 0);
-    if (d >= R) continue;
-    const nx = d > .001 ? dx / d : 1, nz = d > .001 ? dz / d : 0, in_ = s.wx * nx + s.wz * nz;
-    const uit = min(R - d, .35); s.x += nx * uit; s.z += nz * uit;
-    if (in_ < 0) { s.wx -= in_ * nx; s.wz -= in_ * nz; }
-  }
-}
-
 // te steil? dan schuif je langs de helling
 function helling(s) {
   const e = .35, gx = (s.H(s.x + e, s.z) - s.H(s.x - e, s.z)) / (2 * e), gz = (s.H(s.x, s.z + e) - s.H(s.x, s.z - e)) / (2 * e), g = hypot(gx, gz);
-  if (g < .01) return 1;
+  s.hg = 0; if (g < .01) return 1;
   const op = (s.wx * gx + s.wz * gz) / g;
-  if (g > STEIL && op > 0 && s.op) { s.wx -= op * gx / g; s.wz -= op * gz / g; }
+  if (g > STEIL && op > 0 && s.op && s.bl) { s.wx -= op * gx / g; s.wz -= op * gz / g; }
+  s.hx = gx / g; s.hz = gz / g; s.hg = g;
   const v = hypot(s.wx, s.wz) || 1;
   return 1 - min(.2, max(0, op / v * g * .2)); // bergop gaat langzamer
+}
+
+// de grond zelf als wand: hoe steiler, hoe minder je omhoog komt, zonder grens waar je op blijft haperen. Helemaal dicht zit het nooit, zodat je altijd uit een kuil komt. En aan de rand van het land loop je je langzaam vast
+function rem(s) {
+  if (!s.bl && s.op && s.hg > STEIL) { const op = s.wx * s.hx + s.wz * s.hz; if (op > 0) { const k = op * min(.85, (s.hg - STEIL) / .7); s.wx -= k * s.hx; s.wz -= k * s.hz; } }
+  if (s.tun) return; const r = hypot(s.x, s.z), R = s.rand || RAND; if (r < R - KANT) return; const uit = (s.wx * s.x + s.wz * s.z) / r; if (uit > 0) { const k = uit * (1 - max(0, (R - r) / KANT) ** .7) / r; s.wx -= k * s.x; s.wz -= k * s.z; }
+}
+// een stap in stukjes van hooguit 12 cm: zo ga je nergens doorheen, ook niet op een trage telefoon
+function stap(s, dt) {
+  const R = s.rijdt ? Wand.WAGEN : Wand.LIJF, n = max(1, min(8, Math.ceil(max(hypot(s.wx, s.wz) * abs(dt) / .12, abs(dt) / .034)))), h = dt / n; let raak = false; if (!s.rijdt) Wand.help(s, dt);
+  for (let i = 0; i < n; i++) { const px = s.x, pz = s.z; s.x += s.wx * h; s.z += s.wz * h; if (s.tun?.grot) continue;
+    // in de lucht tegen een steile helling: niet ineens bovenop staan
+    if (!s.op && !s.bl && !s.tun && s.H(s.x, s.z) > s.y + .6) { helling(s); const op = s.wx * s.hx + s.wz * s.hz; if (s.hg && op > 0) { s.wx -= op * s.hx; s.wz -= op * s.hz; s.x = px + s.wx * h; s.z = pz + s.wz * h; if (s.H(s.x, s.z) > s.y + .8) { s.x = px; s.z = pz; } } }
+    if (Wand.duw(s, R, px, pz, s.y, h)) raak = true; }
+  return raak;
 }
 
 // Een sprong is kort en strak: je raketrugzak helpt omhoog en drukt je ook weer naar beneden. Hoe lager de zwaartekracht, hoe hoger en langer.
@@ -84,7 +78,7 @@ function tik(s, dt, o) {
   const v0 = hypot(s.wx, s.wz), mee = s.houd || s.kr != null || s.camVrij || abs(jx) < .2 ? 0 : jx * min(1, v0 / 3) * (jy < -.3 ? .45 : .95);
   s.yv = naar(s.yv, mee * 1.35, dt, .14); s.yaw -= s.yv * dt; volg(s, dt, j, jx, jy, v0);
 
-  const wens = s.yaw + (s.kr || 0) - atan2(jx, jy);
+  const wens = s.yaw + (s.kr || 0) - atan2(jx, jy); let doel_ = 0; // hoe hard je wilt
   if (s.rijdt) {
     const da = j > .08 ? hoek(wens - s.draai) : 0, doel = j > .08 ? (s.accu > 0 ? 14 : 2.6) * (s.rem ?? 1) * j * max(.25, cos(da)) : 0;
     s.vaart = naar(s.vaart || 0, doel, dt, j > .08 ? .8 : .45);
@@ -94,12 +88,14 @@ function tik(s, dt, o) {
     // volle duim vooruit: na een tel ga je sprinten, tot je adem op is
     s.lucht_ ??= 1; s.vol = j > .95 && jy > .2 ? (s.vol || 0) + dt : 0; const sprint = s.vol > .3 && !s.moe && !s.zwaar && !nat && !s.krachtrem && !(s.kg > s.max); s.sprint = naar(s.sprint || 0, sprint ? 1 : 0, dt, .18); s.lucht_ = max(0, min(1, s.lucht_ + dt * (sprint ? -1 / VOL : j < .5 ? .22 : .1))); if (s.lucht_ <= 0) s.moe = true; if (s.lucht_ > .35) s.moe = false;
     const t = MENS * (tempo(j) + 2 * s.sprint) * (s.stijf ?? 1) * (s.rem ?? 1) * (s.ballonrem ?? 1) * (s.last_ ?? 1) * (1 + .07 * motor) * (vliegt ? 1.7 : 1) * (nat ? .45 : 1) * (s.zwaar ? .72 : 1) * helling(s), licht = 1 - min(1, s.g / 9.81);
-    const tau = vliegt ? .35 : s.op ? (j > .08 ? .1 : .07) * (1 + licht * .25) : j > .08 ? .28 : .9;
+    doel_ = t; const tau = vliegt ? .35 : s.op ? (j > .08 ? .1 : .07) * (1 + licht * .25) : j > .08 ? .28 : .9;
     s.wx = naar(s.wx, j > .08 ? sin(wens) * t : 0, dt, tau); s.wz = naar(s.wz, j > .08 ? cos(wens) * t : 0, dt, tau);
   }
 
-  const x0 = s.x, z0 = s.z; s.x += s.wx * dt; s.z += s.wz * dt;
-  duw(s, hindernissen(s)); Botsen.duw(s, dt, () => hindernissen(s)); s.grens?.(x0, z0); if (s.rijdt) helling(s);
+  if (s.rijdt) helling(s); rem(s); const x0 = s.x, z0 = s.z; { const W = Wand.dichtbij(s, dt); W.hx = sin(wens); W.hz = cos(wens); W.hv = s.rijdt || j <= .08 ? 0 : doel_; } const raak = stap(s, dt), lijf = Botsen.duw(s, dt);
+  // sta je ergens tegenaan te duwen, dan sta je stil: een piepklein stapje terug naar waar je net vandaan kwam telt niet
+  { const dx = s.x - x0, dz = s.z - z0, d = hypot(dx, dz); if (raak && !lijf && d < 1.4 * dt && dx * (s.vdx || 0) + dz * (s.vdz || 0) < 0) { s.x = x0; s.z = z0; } else if (d > 1e-5) { s.vdx = dx; s.vdz = dz; } }
+  s.grens?.(x0, z0);
   if (s.tun) { const c = 2000 + bocht(s.z); s.x = max(c - 1.5, min(c + 1.5, s.x)); s.z = max(1.5, min(57, s.z)); if (s.tun.grot) { s.x = x0 + s.wx * dt; s.z = z0 + s.wz * dt; s.tun.grot.duw(s, .5); } }
   else { const r = hypot(s.x, s.z); const R = s.rand || RAND; if (r > R) { s.x *= R / r; s.z *= R / r; } }
   if (s.rijdt) s.vaart = min(s.vaart, hypot(s.wx, s.wz) + .01);
@@ -109,18 +105,23 @@ function tik(s, dt, o) {
   s.stap += weg * (1.9 - .5 * min(1, (9.81 - s.g) / 9)) / (s.rijdt ? 1 : 1 + .2 * sn); // hoe harder je gaat, hoe langer je pas: hooguit drie stappen per tel
 
   // omhoog en omlaag
-  const g0 = s.H(s.x, s.z) + stenen(s), gr = nat || inMeer && !s.op ? max(g0, s.decor.meerH - .75) : g0; let klap = 0;
+  const H0 = s.H(s.x, s.z), op_ = Wand.op(s, s.x, s.z, s.y, H0), top = op_ > max(H0, s.y) + .02 && !Wand.past(s, s.x, s.z, op_) ? s.y : op_, g0 = max(H0, top), gr = nat || inMeer && !s.op ? max(g0, s.decor.meerH - .75) : g0; let klap = 0;
+  // s.trede: hoeveel je boven de grond staat, op een steen. Dat loopt vloeiend op en af; de grond zelf volg je meteen
+  if (s.op) { const wil = gr - H0, d = wil - (s.trede ??= 0); s.trede += max(-dt * 4, min(dt * 3.6, d * (1 - exp(-dt / .06)))); } else s.trede = 0;
   if (s.op) {
-    s.y = naar(s.y, gr, dt, gr > s.y ? .045 : .07);
+    const doel = nat ? gr : H0 + s.trede; s.y = naar(s.y, doel, dt, doel > s.y ? .045 : .07);
     if (s.wil > 0 && !s.rijdt) { spring(s); klap = -1; }
+    // van een rots of rand af: dan val je, in plaats van naar beneden gezogen te worden
+    else if (!s.bl && gr < s.y - .4 - 1.6 * weg) { s.op = false; s.hop = true; s.sp = true; s.knop = 2; s.vy = 0; s.gs = max(s.g, 2.5); s.net = .15; }
   } else {
+    if (s.net > 0 && (s.net -= dt) <= 0) s.hop = false; // net van de rand: een tik op Spring telt nog even
     if (s.sp && s.vy > 0 && s.knop === 1) { s.vy *= .5; s.knop = 2; } // knop losgelaten
     s.vy -= (s.sp ? s.gs : s.g) * dt; if (s.e?.t === 'vlieg') s.vy = max(s.vy, -1.1); s.y += s.vy * dt;
-    if (s.y <= gr) { if (s.vy < -1.6) klap = -s.vy; s.y = gr; s.vy = 0; s.op = true; s.hop = s.sp = false; }
+    if (s.y <= gr) { if (s.vy < -1.6) klap = -s.vy; if (s.bl || gr - s.y < .1) { s.y = gr; s.trede = gr - H0; } else s.trede = max(0, s.y - H0); s.vy = 0; s.op = true; s.hop = s.sp = false; }
   }
   // het beeld veert minder dan je benen
   s.cy = s.cy == null || abs(s.y - s.cy) > 6 ? s.y : naar(s.cy, s.y, dt, s.op ? .11 : .06);
   return {sn: s.rijdt ? sn : sn / MENS, gr, nat, klap};
 }
-return {tik, spring, wil, tempo, MENS};
+return {tik, spring, wil, tempo, MENS, muur: Wand.muur};
 })();
