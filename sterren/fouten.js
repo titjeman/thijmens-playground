@@ -30,7 +30,7 @@ function tekst(max = 1e5) {
   for (const q of l) { const r = `\n${q.t} v${q.v}${q.n > 1 ? ` ${q.n}x` : ''} ${q.m}${q.w ? '\n  ' + q.w : ''}\n`; if (encodeURIComponent(u + r).length > max) break; u += r; }
   return u;
 }
-const link = () => `mailto:${MAIL}?subject=${encodeURIComponent('Sterrenscanner ' + versie())}&body=${encodeURIComponent(tekst(1700))}`;
+const link = () => `mailto:${MAIL}?subject=${encodeURIComponent('Starhike ' + versie())}&body=${encodeURIComponent(tekst(1700))}`;
 const html = () => `<div class="fm"><a class="leeg" href="mailto:" data-fm="mail">${BT.t('fmKnop')}</a><button class="leeg" data-fm="kopie">${BT.t('fmKopie')}</button><p>${BT.t('fmUitleg')}</p><p class="fmv">${versie()}</p></div>`;
 document.addEventListener('click', async e => {
   const b = e.target.closest?.('[data-fm]'); if (!b) return;
