@@ -23,7 +23,7 @@ const KORT = {
   heBovenT: ['', ''], heNiks: ['Geen wereld te zien', 'No world in view'], hbU0: ['', ''], hbU1: ['', ''], hbU2: ['', ''], hbNoot: ['', ''], hbVan: ['vanavond', 'tonight'],
   // je doel bij de landing
   tdVerz: ['Haal {n} {s}', 'Collect {n} {s}'], tdVerzB: ['Haal {n} {s} voor je volgende bouwsel', 'Collect {n} {s} for your next build'], tdExp: ['Zoek de kern. Breng hem naar je lander', 'Find the core. Bring it to your lander'], tdEerste: ['Er glinstert iets in de verte', 'Something glints in the distance'], td_foto: ['Fotografeer {p}', 'Photograph {p}'], td_meten: ['Zet een meter bij {p} en wacht', 'Place a sensor at {p} and wait'], td_halen: ['Haal de zware sonde bij {p}', 'Fetch the heavy probe at {p}'], td_redden: ['Breng de robot bij {p} naar je lander', 'Bring the robot at {p} to your lander'], td_zetten: ['Breng een baken naar {p}', 'Carry a beacon to {p}'], tdZetK: ['Zet het baken in de ring', 'Place the beacon in the ring'], tdMaatK: ['Loop rustig voorop', 'Walk ahead calmly'],
-  uDubbel: ['× 2', '× 2'], hePlanNu: ['Dubbele buit: {o} staat nu boven je', 'Double loot: {o} is above you now'], hePlanVan: ['Dubbele buit: {o} staat vanaf {t} boven je', 'Double loot: {o} is above you from {t}'], heStrip: ['{s}. Dubbele buit in het spel:', '{s}. Double loot in the game:'], heGewoon: ['Gewone buit vanavond', 'Normal loot tonight']};
+  };
 zet();
 return {plaatje, MELD, zet};
 })();

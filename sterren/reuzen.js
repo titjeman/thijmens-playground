@@ -18,7 +18,7 @@ function leeg() {
   for (const b of ballonnen()) { const q = van(b).b, i = inBallon(b); if (i.d) pak('diamant', i.d, q, 'td', diaPerDag(b, q.d)); if (i.w) pak('waterstof', i.w, q, 't', perDag(q.d)); }
   const n = (u.waterstof || 0) + (u.diamant || 0); if (n) { Smid.bewaar(); } return n ? u : null;
 }
-const hang = (b, d) => { const q = van(b); if (q.b && trede(q.b.d) >= trede(d)) return false; if (q.b) leeg(); q.b = {d: round(d * 100) / 100, t: Date.now(), td: Date.now()}; Smid.bewaar(); return true; }, beter = (b, d) => { const q = van(b); return !q.b || trede(d) > trede(q.b.d); };
+const hang = (b, d) => { const q = van(b); if (q.b && trede(q.b.d) >= trede(d)) return false; q.b = {d: round(d * 100) / 100, t: Date.now(), td: Date.now()}; Smid.bewaar(); return true; }, beter = (b, d) => { const q = van(b); return !q.b || trede(d) > trede(q.b.d); };
 
 // ---- vertrekken: brandstof zoals bij elke vlucht. Lukt het openen niet, dan krijg je alles terug
 let voor = null; const p = b => ({gas: b});
@@ -51,13 +51,13 @@ const kost = k => Object.entries(k).map(([a, n]) => `<span class="${Productie.he
 // per laag wat er te halen is: ook voor andere schermen
 const lagen = b => ReusDiep.E[b].map((k, i) => ({k, i, van: ReusLagen.L[b].top[i], tot: ReusLagen.L[b].tot(i), bekend: (van(b).e[k] || 0) > 0 || kent(k), hier: van(b).e[k] || 0, romp: ReusLagen.L[b].nodig[i], open: romp() >= ReusLagen.L[b].nodig[i]}));
 function plan(b, taal = BT.t) {
-  const q = van(b), B = d => ReusVlucht.bar(b, -d * 1000), bar = d => taal('rzBar', {n: B(d) < 10 ? B(d).toFixed(1).replace('.', BT.en ? '.' : ',') : round(B(d))}), i = inBallon(b);
+  const q = van(b), B = d => ReusVlucht.bar(b, -d * 1000), bar = d => taal('rzBar', {n: B(d) < 10 ? B(d).toFixed(1).replace('.', BT.en ? '.' : ',') : round(B(d))});
   const rij = lagen(b).map(l => `<li style="--k:${ReusLagen.L[b].k[l.i]}" class="${l.open ? '' : 'opslot'}">${l.bekend ? `<img src="ic/${l.k}.webp" alt="">` : '<u>?</u>'}<div><b>${l.bekend ? taal(l.k) : '???'}</b><small>${bar(l.van)}</small></div><i class="rzw" aria-hidden="true">${'<b></b>'.repeat(l.i + 1)}</i>${l.open ? l.hier ? `<em>${l.hier}×</em>` : '<em></em>' : `<em class="slot">${pijl}${stip(l.romp, l.romp)}</em>`}</li>`).join('');
   const D_ = {bliksem: '<path d="M13 2L5 13h5l-2 9 9-12h-5z" fill="#ffd45c"/>', surf: '<path d="M2 15c4-7 8-7 11-2s6 4 9 0M2 20c4-7 8-7 11-2s6 4 9 0" fill="none" stroke="#ffd45c" stroke-width="2.4" stroke-linecap="round"/>', kou: '<path d="M12 2v20M3.500 7l17 10M20.500 7l-17 10" fill="none" stroke="#bfeaff" stroke-width="2.4" stroke-linecap="round"/>', lift: '<path d="M2 9c6-1 7 3 10 3s4-4 10-3c-3 2-5 6-10 6S5 11 2 9zM12 17v5m-3-3l3 3 3-3" fill="none" stroke="#8fd0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'}[ReusLagen.L[b].daad];
   const deel = Object.keys(DEEL).map(k => { const c = kostDeel(k), t = trap(k); return `<button data-rzd="${k}" ${c ? '' : 'disabled'} class="${c && !kanDeel(k) ? 'dicht_' : ''}"><img class="rzi" src="ic/d_${k}.webp" alt=""><b>${taal('rzd_' + k)}</b>${stip(t, DEEL[k].length)}<small>${taal('rzdt_' + k)}</small>${c ? `<div class="rzk">${kost(c)}</div>` : ''}</button>`; }).join('');
   const mooi = Object.keys(MOOI).map(k => `<button data-rzm="${k}" class="${kanMooi(k) ? '' : 'dicht_'}"><b>${taal('m_' + k)}</b><div class="rzk">${kost(MOOI[k])}</div></button>`).join('');
   return `<div class="rzp" data-reus="${b}"><h4>${taal('rzLagen')}<span class="ov"><svg viewBox="0 0 24 24" width="26" height="26" role="img" aria-label="${taal('rzDaad_' + ReusLagen.L[b].daad)}">${D_}</svg></span></h4><ol class="rzl">${rij}${q.d ? `<li class="punt" style="top:${(diepPlek(b, q.d) * 100).toFixed(1)}%"></li>` : ''}</ol>
-<div class="rzs"><div><small>${taal('rzDiepst')}</small><b>${q.d ? bar(q.d) : taal('rzNooit')}</b></div><div><small>${taal('rzBallon')}</small><b>${q.b ? taal('rzHangt', {b: bar(q.b.d)}) : taal('rzGeen')}</b>${q.b ? `<small>${taal('rzDag', {n: perDag(q.b.d)})}${i.w ? `, ${taal('rzIn', {n: i.w})}` : ''}</small>` : ''}</div></div>
+<div class="rzs"><div><small>${taal('rzDiepst')}</small><b>${q.d ? bar(q.d) : taal('rzNooit')}</b></div><div><small>${taal('rzBallon')}</small><b>${q.b ? taal('rzHangt', {b: bar(q.b.d)}) : taal('rzGeen')}</b>${q.b ? `<small>${taal('rzDag', {n: 2 * trede(q.b.d)})}</small>` : ''}</div></div>
 <h4>${taal('rzToestel')}</h4><div class="rzd">${deel}</div><h4>${taal('rzMooi')}</h4><div class="rzd mooi">${mooi}</div></div>`;
 }
 // waar een diepte op de even hoge rijen valt (0 tot 1)
