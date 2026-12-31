@@ -108,7 +108,7 @@ function armvorm(k) { const g = new T.Group, m = new T.MeshStandardMaterial({col
 
 // ---------------------------------------------------------------- begin van een landing, na alles wat een plek nodig heeft (veld.js)
 function begin(s, T_) {
-  T = T_; const w = WERELD[s.p.wereld]; if (!w || s.bl || s.tocht === 'eerste') return; if (s.dr) Draad.vrijgeven(s); Wereldplek.zaai(s, 'schuil', 1); const S = {l: [], in: null, t: 0, sp: null, spt: 0}; try { S.l = kies(s, w.ver); s.schuil = S; bouw(s, S); } finally { Wereldplek.klaar(); }
+  T = T_; const w = WERELD[s.p.wereld]; if (!w || s.bl || s.tocht === 'eerste') return; if (s.dr) Draad.vrijgeven(s); Wereldplek.zaai(s, 'schuil', 1); const S = {l: [], in: null, t: 0, sp: null, spt: 0}; try { S.l = kies(s, w.ver).sort((a, b) => (a.vast || 0) - (b.vast || 0)); s.schuil = S; bouw(s, S); } finally { Wereldplek.klaar(); }
   for (const p of S.l) if (!p.L) { const g = new T.Group, [x, z] = wereld(p, 0, 2.3); g.position.set(x, s.H(x, z), z); s.S.add(g); s.dk.push(p.dk = {s: 'exp', sl: p, id: 'schuil', x, z, g, ver: .3, stil: 1, stil_: 1}); }
   s.S.add(S.arm = armvorm(s.ex?.soort?.k?.[0] ?? 0x40302a)); { const g = S.g = Dieren.model(T, 'stofpluis'); g.scale.setScalar(.62); g.visible = false; s.S.add(g); }
   hozen(s, S); lichter(s, S); const oud = s.grens; s.grens = (x0, z0) => { oud?.(x0, z0); duw(s, S); };
