@@ -80,6 +80,7 @@ def main(b):
   for ger in('','abc'):
    for nr in(0,2):
     t=L(g,ger,nr);g.evaluate(HD);r=g.evaluate("""()=>{const s=Veld.v,o=[];for(const q of s.dp.l)for(const d of[5,14,40])for(let i=0;i<4;i++){const a=q.k==='a'?0:q.h;zet(q.x+Math.sin(a)*d,q.z+Math.cos(a)*d);let f=0;st(5,()=>{sta();window.__teken=++f===5;rust();s.yaw=i*1.571+a+Math.PI});o.push([...__info,q.k,d,i])}o.sort((a,b)=>b[0]-a[0]);return[o[0],Math.max(...o.map(q=>q[1])),s.kwal]}""");ok(f'gereedschap "{ger}", plek {nr}: hooguit 165.000 driehoeken en 160 tekenopdrachten',r[0][0]<=165000 and r[1]<=160,[r,'laden',round(t,1)])
+  L(g,'abc',1,dwing={'n':1});print('     buit [stuks, kg]',g.evaluate("()=>{const f=l=>{const m=l.filter(q=>q.m&&!q.weg);return[m.length,m.reduce((a,q)=>a+q.n,0),+m.reduce((a,q)=>a+q.n*Mineralen.kg(q.m),0).toFixed(1)]},s=Veld.v;return{buiten:f(s.dk),...Object.fromEntries(s.dp.l.map(o=>[o.k,f(o.K.dk)])),rugzak:s.max}}"),flush=True)
   for k in 'abc':
    L(g,'abc',1,dwing={'gev':'instort,nevel'});g.evaluate(HD);n=g.evaluate("()=>{let n=0;Veld.v.S.traverse(o=>{if(o.isLight)n++});return n}");in_(g,k);r=g.evaluate("""k=>{const s=Veld.v,P=pl(k).plan.P,o=[];pl(k).puin.visible=true;P.Z.forEach(q=>{for(let i=0;i<4;i++){zet(q.x,q.z);let f=0;st(4,()=>{sta();window.__teken=++f===4;rust();s.yaw=i*1.571});o.push([...__info])}});return[Math.max(...o.map(q=>q[0])),Math.max(...o.map(q=>q[1]))]}""",k);ok(f'binnen in {k}',r[0]<=165000 and r[1]<=160,[r,n])
   g.context.close()
