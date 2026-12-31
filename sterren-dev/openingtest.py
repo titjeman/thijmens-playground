@@ -64,7 +64,13 @@ try:
    g.evaluate(f"(q=>({NA})(q,q.fu*.2,q.fv+1.7))(Veld.v.dr.V[{i}])");g.wait_for_function(f"Veld.v.dr.bits>>{i}&1",timeout=60000)
    if i==0:sh(g,'d2_toon');ok('de eerste toon wekt hem',g.evaluate("(Veld.v.ex.fz||0)>0||Veld.v.ex.v0-Veld.v.ex.k<6"))
   g.evaluate(f"({NA})(Veld.v.dr,0,12)");g.wait_for_function("Veld.v.dr.deur>=1",timeout=60000);g.evaluate(f"({NA})(Veld.v.dr,0,-3.2)");g.wait_for_function("!!Veld.v.bij&&!vdoe.hidden");g.wait_for_timeout(300);g.locator('#vdoe').tap(force=True);g.wait_for_function("Veld.v.relik==='Mars'");g.evaluate("clearInterval(__vr)");g.wait_for_timeout(1500);sh(g,'d3_kaart');g.wait_for_function("(Veld.v.ex.fz||0)>0");ok('de terugweg is spannend',True)
-  g.evaluate("(()=>{const s=Veld.v;s.x=0;s.z=5;s.y=s.cy=s.H(0,5);s.schrik=0;Veld.v.weggeweest=true})()");g.wait_for_timeout(900);g.locator('#vdoe').tap(force=True);g.wait_for_timeout(500);g.evaluate("[...document.querySelectorAll('#vkaart .vk button')].find(b=>/Opstijgen/.test(b.textContent)).click()");g.wait_for_timeout(1500);g.locator('#vuit [data-u=basis]').tap();g.wait_for_function("SignaalBasis.bezig");ok('Mars klinkt mee',g.evaluate("Smid.s.rel.Mars===1&&Signaal.aantal()===2"));ok('daarna Mercurius',g.evaluate("Signaal.volgende()==='Mercury'"));c.close()
+  # er loopt een jager rond: schrikt hij je net weg, dan loop je gewoon nog eens naar je lander
+  for _ in range(8):
+   g.evaluate("(()=>{const s=Veld.v;s.x=0;s.z=5;s.y=s.cy=s.H(0,5);s.schrik=0;s.weggeweest=true})()");g.wait_for_timeout(900)
+   if g.evaluate("vdoe.hidden"):continue
+   g.locator('#vdoe').tap(force=True);g.wait_for_timeout(500)
+   if g.evaluate("(b=>b&&(b.click(),1))([...document.querySelectorAll('#vkaart .vk button')].find(b=>/Opstijgen/.test(b.textContent)))"):break
+  g.wait_for_timeout(1500);g.locator('#vuit [data-u=basis]').tap();g.wait_for_function("SignaalBasis.bezig");ok('Mars klinkt mee',g.evaluate("Smid.s.rel.Mars===1&&Signaal.aantal()===2"));ok('daarna Mercurius',g.evaluate("Signaal.volgende()==='Mercury'"));c.close()
   # ---- het hele lied, met een volle opslag
   c,g=nieuw({**OUD,'rel':{},'sg':2,'sga':18});g.evaluate("for(const k of Signaal.LIED)Smid.s.rel[k]=1");g.tap('#metbasis');basis(g);g.locator('#bkaart button').first.tap();g.wait_for_function("SignaalBasis.m?.f===3");g.wait_for_function("SignaalBasis.m?.k>12");sh(g,'e1_einde');ok('waardig einde',g.evaluate("!bmoment.hidden&&Smid.s.sg===3"));g.wait_for_function("!SignaalBasis.bezig");g.wait_for_timeout(700);ok('het lied is af, en het heet verzonnen',g.evaluate("/af|complete/.test(bkaart.innerText)&&/verzonnen|made up/.test(bkaart.innerText)"));sh(g,'e2_lied');ok('elke combinatie zuiver: vaste ladder',g.evaluate("Signaal.LIED.every((_,i)=>{const n=Math.round(12*Math.log2(Signaal.hoogte(i)/130.81));return [0,2,4,7,9].includes(((n%12)+12)%12)})"));c.close();b.close()
 finally: srv.kill()
