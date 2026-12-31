@@ -24,7 +24,10 @@ function soort(s, x, z) {
 }
 const vrijVan = (s, x, z) => s.dk.every(q => q.weg && !q.glim2 || hypot(q.x - x, q.z - z) > (q.s === 'stof' ? 13 : (q.ver || 1.6) + 3.5)) && !(s.ex?.fase < 5 && hypot(s.ex.x - x, s.ex.y - z) < 7) && hypot(s.x - x, s.z - z) > 14 && !(s.dr && Draad.raakt(s, x, z, 2));
 function begin(s) {
-  s.kan = null; if (s.tocht === 'blij') return; const kan = s.kan = kaart(s); s.kaartH = null; const R = s.toeval, z = Expeditie.zwaarte(s.p), L = Mineralen.lijst(s.p), vl = +Smid.s.vl || 0, eerst = s.tocht === 'eerste', e = s.ex, al = stof(s);
+  s.kan = null; if (s.tocht === 'blij') return; const kan = s.kan = kaart(s); s.kaartH = null;
+  // boven op een rots: alleen als je er aan minstens één kant naast kunt staan
+  for (const q of stof(s)) if (q.hoog && ![0, 1, 2, 3, 4, 5, 6, 7].some(k => kan(q.x + cos(k * PI / 4) * 3, q.z + sin(k * PI / 4) * 3, 0))) { s.S.remove(q.g); s.dk.splice(s.dk.indexOf(q), 1); }
+  const R = s.toeval, z = Expeditie.zwaarte(s.p), L = Mineralen.lijst(s.p), vl = +Smid.s.vl || 0, eerst = s.tocht === 'eerste', e = s.ex, al = stof(s);
   const pronk = s.lees ? Pronk.nog(s.p) : 0, nacht = !eerst && vl > 1 && !e?.lief ? 2 : 0, n = max(0, min(MEEST, AANTAL[z] + (R() < .5 ? 1 : 0)) - al.length - pronk - nacht); if (!n) return;
   // plekken: van dichtbij naar ver, elke keer de sprekendste van een handvol, en niet steeds dezelfde soort
   const P = [], teller = {}, tot = min(s.rand * .84, eerst ? 104 : VER);
