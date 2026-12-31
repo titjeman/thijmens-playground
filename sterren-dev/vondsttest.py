@@ -24,6 +24,11 @@ try:
   ok('schat wordt nooit korter met een beter pak',r['n']>100 and not r['u'],r)
   r=g.evaluate("()=>{const u=[],z=new Set();for(const en of[0,1]){BT.zet(en);for(const p of Smid.bekend()){if(p.gas||p.alarm)continue;const t=Tocht.doelTekst(p,'expeditie');z.add(t);if(/undefined|\\{/.test(t)||!(en?/core/:/kern/).test(t)||t.length>75)u.push(t)}}BT.zet(0);return{u,n:z.size}}")
   ok('elke wereld heeft een eigen doel, in twee talen',not r['u'] and r['n']>=20,r);c.close()
+  # ---- een kern naar de lander brengen: buit binnen, het spel loopt door, en op een diepe wereld wacht de tweede kern
+  for w in('p:Moon','p:Pluto'):
+   c,g=app(844,390,w,'expeditie');g.evaluate(dicht)
+   r=g.evaluate("""async()=>{const s=Veld.v,e=s.ex;__los();const n=e.Z.kr.length,voor=Smid.s.kernen||0,m={...Smid.s.m};e.fase=3;Expeditie.doe(s,{s:'exp',id:'kern_',g:e.g});const rug=e.fase;s.x=0;s.z=5;s.y=s.cy=s.H(0,5);await __w(900);__los();const k=e.k;await __w(700);return{rug,n,nr:e.nr,fase:e.fase,erbij:(Smid.s.kernen||0)-voor,buit:Object.keys(Smid.s.m).filter(i=>(Smid.s.m[i]||0)>(m[i]||0)).length,loopt:Veld.v?.ex.k>k,licht:Smid.s.m.licht||0}}""")
+   ok(w+' kern binnen: buit, spel loopt door'+(', tweede kern klaar' if r['n']>1 else ''),r['rug']==4 and r['erbij']==1 and r['buit']>0 and r['loopt'] and not r['licht'] and(r['nr']==1 and r['fase']==0 if r['n']>1 else r['fase']==5),r);c.close()
   # ---- de allereerste vondst ooit mag stoppen, daarna niets meer
   c,g=app(844,390,'p:Mars','expeditie',min={});g.evaluate(dicht);r=g.evaluate("async()=>{const a=await __raap(1);const stof=vkaart.innerText;document.querySelector('#vkaart:not([hidden]) .vk button')?.click();return{a,stof,b:await __raap(3)}}")
   ok('de allereerste vondst ooit krijgt de grote kaart',r['a'][0]['stop'],r);ok('daarna legt geen vondst het spel stil',all(q['weg'] and not q['stop'] for q in r['b']),r);c.close()
