@@ -85,6 +85,8 @@ function bouw(s, S) {
       s.blok.push([p.x, p.z, 1.8, 1]); }
     s.land.vrij(p.x, p.z, p.L ? 3.2 : 3); if (p.L) for (let v = -p.L / 2 - 2; v <= p.L / 2 + 2; v += 2) s.land.vrij(...wereld(p, 0, v), 2.8); else s.land.vrij(...wereld(p, 0, 3), 1.8);
   }
+  // een brok vlak naast een andere rots geeft een hoekje waar je in blijft haken: die laten we weg
+  { const vr = s.blok.filter(b => !b[3] && b[2] > .5); for (let i = B.length - 1; i >= 0; i--) { const q = B[i]; if (vr.some(b => { const d = hypot(b[0] - q.x, b[1] - q.z); return d < b[2] * 2 + q.r + .75 /* een tafelrots is boven twee keer zo breed als zijn paal */; })) B.splice(i, 1); } }
   if (s.dr) Draad.stenen(s, zet, W, B, r);
   const m = s.land.rots(0, {stof: .5}); m.color.setRGB(1, 1, 1); m.vertexColors = true; m.customProgramCacheKey = () => 'schuil'; S.stuks = [[W, 'wand'], [B, 'brok']].filter(q => q[0].length).map(([items, k]) => new Rotsen.Stuks(T, s.S, {items, mat: m, naam: 'schuil', schaduw: 9, lod: k === 'wand' ? [[VORM.wand(2), r => r > 4.2 ? 32 : 10], [VORM.wand(1), r => r > 4.2 ? 85 : 30], [VORM.wand(0), r => r > 4.2 ? 400 : 115]] : [[VORM.brok(2), 5], [VORM.brok(1), 13], [VORM.brok(0), 60]]}));
   if (G.length) S.stuks.push(S.gat = new Rotsen.Stuks(T, s.S, {items: G, mat: new T.MeshBasicMaterial({vertexColors: true, side: 2}), naam: 'gat', schaduw: 0, ontvangt: false, lod: [[gatvorm(), 110]]}));

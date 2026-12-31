@@ -110,7 +110,7 @@ function volg(s, o, dt, n) {
 function tips(s, dt) {
   const v = s.ov; if (!v || s.komt > 0 || (s.tpT = (s.tpT ?? 3) - dt) > 0) return; s.tpT = 1; const G = Smid.s.uitl && typeof Smid.s.uitl === 'object' ? Smid.s.uitl : (Smid.s.uitl = {}), zeg = (k, t) => { G[k] = 1; Smid.bewaar(); s.meldw(t_(t || 'tl_' + k), 6500); s.tpT = 9; };
   if (s.ex?.J?.some(j => j.st === 'jaagt')) return; if (!G.lucht && s.o2 < .6) return zeg('lucht'); if (!G.warmte && v.dT < 0 && v.ti < 19) return zeg('warmte'); if (!G.hitte && v.dT > 0 && v.ti > 24) return zeg('hitte'); if (!G.stroom && v.e < .6) return zeg('stroom');
-  const k = 'w' + sleutel(s.p); if (!G[k] && (Smid.s.vl || 0) > 1 && (s.duurt || 0) > 7 && BT.N['tw_' + sleutel(s.p)]) return zeg(k, 'tw_' + sleutel(s.p));
+  const k = 'w' + sleutel(s.p); if (!s.dr /* daar is de oude poort het doel, geen tekst eroverheen */ && !G[k] && (Smid.s.vl || 0) > 1 && (s.duurt || 0) > 7 && BT.N['tw_' + sleutel(s.p)]) return zeg(k, 'tw_' + sleutel(s.p));
 }
 
 // ---------------------------------------------------------------- aanraken

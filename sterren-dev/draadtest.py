@@ -4,7 +4,7 @@
 import sys,json,os
 from playwright.sync_api import sync_playwright
 from schuilhulp import *
-D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/draad';os.makedirs(U,exist_ok=True);DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else 'plek toon blijft jacht elders maat vertaal'.split()
+D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/draad';os.makedirs(U,exist_ok=True);DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else 'plek toon stil blijft jacht elders maat vertaal'.split()
 K,P,srv=begin(D,'dr',bool({'beeld','maat','vertaal'}&set(DEEL)));F=[]
 def ok(n,v,x=''):
  print('ok  ' if v else 'MIS ',n,x if x!='' else '',flush=True)
@@ -39,6 +39,13 @@ def main(b):
    dicht=g.evaluate("Veld.v.dr.deur===0&&!Veld.v.dr.bin.visible");r=g.evaluate("""()=>{const s=Veld.v,d=s.dr;ga(20);st(420,()=>{rust();sta();return d.deur<1});const deur=d.deur,t=+d.t.toFixed(1),in_=loop(d,[[0,4],[0,0],[0,-3.2]]);const q=s.bij===d.buit;Veld.doe?.();document.getElementById('vdoe').click();st(40,()=>{rust();sta()});return{deur,t,in_,q,relik:s.relik,klaar:s.opd.klaar,meld:MELD.slice(-2)}}""")
    ok(f'volgorde {v}: open, naar binnen, de vondst in je handen',dicht and r['deur']==1 and not isinstance(r['in_'],list) and r['relik']=='Mars' and (i%3>0 or r['klaar']==1),[t,r])
   g.context.close()
+ if 'stil' in DEEL:
+  # een hele landing als in het echt: van de lander langs de drie vorken naar de poort, met een stofhoos vlakbij. Wat komt er aan tekst door het beeld?
+  for vl,nw in((3,1),(9,0)):
+   g=bladzij(b,P,F);g.evaluate(wis);g.evaluate("n=>{if(n){Smid.s.uitl={};delete Smid.s.onderz}}",nw);L(g,nr=1,vl=vl)
+   r=g.evaluate("""()=>{const s=Veld.v,d=s.dr,T=[],m=document.getElementById('vmeld');let oud='',bloot=0;const kijk=()=>{const t=m.hidden?'':m.textContent;if(t&&t!==oud)T.push([Math.round(s.duurt||0),t]);oud=t;if(s.e?.gezegd)bloot=1},hoos=()=>{const q=s.e?.l?.[0];if(q){q.x=s.x+20;q.z=s.z;q.m=31;q.n=0}};
+    st(30*12,s=>{sta();rust();kijk()});for(const i of[0,1,2]){hoos();vork(i,kijk);st(30*6,s=>{sta();rust();kijk()})}ga(20);st(420,()=>{rust();sta();kijk();return d.deur<1});loop(d,[[0,4],[0,0],[0,-3.2]],kijk);document.getElementById('vdoe').click();st(30*8,()=>{rust();sta();kijk()});return{T,bloot,relik:s.relik}}""");print('     teksten',r['T'],flush=True)
+   ok(f'landing {vl}: de stofhoos legt iets bloot, zonder tekst over de poort en de vorken',r['bloot'] and r['relik']=='Mars' and not any('stof' in t.lower() for _,t in r['T']),r);g.context.close()
  if 'blijft' in DEEL:
   g=bladzij(b,P,F);g.evaluate(wis);weg="k=>{Veld.einde(k==='goed',k==='op');}";B=lambda:g.evaluate("()=>[Smid.s.drd?.Mars??null,Smid.s.rel?.Mars??null]")
   L(g,nr=0);g.evaluate("vork(0)");ok('een toon staat nog niet vast zolang je er bent',B()==[None,None],B());g.evaluate(weg,'goed');ok('levend weg met een toon: die blijft',B()==[1,None],B());ok('  de uitslag zegt het',g.evaluate("/1 van 3 tonen/.test(vuit.innerText)||(()=>{const s=Veld.v;return Draad.gedaan(s)})()"))

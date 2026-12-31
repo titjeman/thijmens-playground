@@ -2,6 +2,8 @@
 // Zonnestelsel: dingen die er echt zijn of die onderzoekers er verwachten (zie WAAROM). Bij andere sterren: verzonnen leven, dat in het donker oplicht.
 const Vulling = (() => {
 const {sin, cos, PI, min, max, hypot, floor, round, sqrt, abs} = Math; const random = () => Wereldplek.r(); let T = null;
+// een groot stuk rots dat half over de rand van het land staat, schuift er net achter: anders loop je je daar opeens dood in plaats van langzaam vast
+const buiten = (q, m, R) => { const l = hypot(...q); return m > 1.5 && R - l < m * 1.35 + 1 ? [q[0] / l * (R + m * 1.35), q[1] / l * (R + m * 1.35)] : q; };
 const hs = (a, b = 0) => { const q = sin(a * 127.1 + b * 311.7) * 43758.5453; return q - floor(q); };
 const WAAROM = {
   penitent: BT.tw('Zonlicht kan ijs wegsmelten tot rijen naalden. In de Andes gebeurt dat, en onderzoekers verwachten ze in 2018 ook op Europa.','Sunlight can melt ice into rows of needles. That happens in the Andes, and in 2018 researchers predicted them on Europa too.'),
@@ -118,7 +120,7 @@ function maak(T_, s, p, sc) {
     const per = new Map, N = round(n * opp * (op.x || (ster ? op.kl ? 3.4 : 2.4 : op.kl ? 2.4 : 1.9))), nv = v === 'wrak' ? 3 : 2, G = [0, 1, 2].slice(0, nv).map(i => (v === 'wrak' ? [0] : [0, 1]).map(d => VORM[v](kl, i + (v === 'wrak' ? 0 : zaad % 9), d)));
     let hx = 0, hz = 0, hr = 1, in_ = 0; for (let i = 0; i < N; i++) {
       if (op.kl && (!in_ || in_-- < 1)) { const r = sqrt(random()) * R, h = random() * 2 * PI; hx = cos(h) * r; hz = sin(h) * r; hr = v === 'gras' ? 8 : op.wijd ? 16 + random() * 18 : 7 + random() * 10; in_ = v === 'gras' ? 46 : 14 + floor(random() * 14); }
-      const maat = a + (b - a) * random() ** (op.kl ? 1.5 : 1.25), h = random() * 2 * PI, r = op.kl ? sqrt(random()) * hr : sqrt(.02 + .98 * random()) * R, [x, z] = Wereldplek.naar(s.vast, (op.kl ? hx : 0) + cos(h) * r, (op.kl ? hz : 0) + sin(h) * r, R); if (!vrij(x, z, maat * (op.d || .3)) || steil(x, z) > (v === 'gras' || v === 'varen' ? .9 : .7)) continue; if (op.d > .4 && s.blok.some(q => hypot(q[0] - x, q[1] - z) < q[2] + maat * op.d + 1.3)) continue;
+      const maat = a + (b - a) * random() ** (op.kl ? 1.5 : 1.25), h = random() * 2 * PI, r = op.kl ? sqrt(random()) * hr : sqrt(.02 + .98 * random()) * R, [x, z] = buiten(Wereldplek.naar(s.vast, (op.kl ? hx : 0) + cos(h) * r, (op.kl ? hz : 0) + sin(h) * r, R), op.d > .4 ? maat : 0, R); if (!vrij(x, z, maat * (op.d || .3)) || steil(x, z) > (v === 'gras' || v === 'varen' ? .9 : .7)) continue; if (op.d > .4 && s.blok.some(q => hypot(q[0] - x, q[1] - z) < q[2] + maat * op.d + 1.3)) continue;
       const key = i % nv; if (!per.has(key)) per.set(key, []); per.get(key).push([x, z, maat, h]);
       if (op.d && maat * op.d > .22) s.blok.push([x, z, maat * op.d * (v === 'penitent' ? .9 : 1), op.d < .2 ? 1 : 0]); if (op.poort) for (const k of [-1, 1]) s.blok.push([x + cos(h) * maat * 1.15 * k, z - sin(h) * maat * 1.15 * k, maat * .42, 1]); }
     const klein = v === 'gras' || v === 'varen', ver = r => op.ver || min(230, 48 + r * 46), dicht_ = r => ruim * (klein ? 16 + r * 6 : v === 'koraal' || v === 'krul' ? 7 + r * 3.5 : 13 + r * 8); // die twee zijn van dichtbij het zwaarst
