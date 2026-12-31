@@ -52,7 +52,12 @@ try:
    # één leven per landing: de eerste dodelijke greep is meteen het einde
    land(g,'p:Mars');g.evaluate(ZET,['roodmantel',0]);naarbasis(g,'greep',"s.schrik=null;Grepen.begin(s,s.ex,s.ex.J[0])")
    for naam,js in(('lucht',"s.flessen=0;s.ov.v={};s.o2=.0001"),('kou',"s.ov.oorzaak='kou';s.ov.cond=-9"),('hitte',"s.ov.oorzaak='hitte';s.ov.cond=-9"),('straling',"s.ov.oorzaak='straling';s.ov.cond=-9")):land(g,'p:Mars');naarbasis(g,naam,js)
-   land(g,'p:Mars');naarbasis(g,'in_de_les',"s.ov.oorzaak='kou';s.ov.cond=-9",2);g.close()
+   land(g,'p:Mars');naarbasis(g,'in_de_les',"s.ov.oorzaak='kou';s.ov.cond=-9",2)
+   # na je eerste tocht wijst het handje naar de werkplaats, ook als je doodging: het overzicht blijft staan en het handje is er echt
+   g.evaluate("SignaalBasis.bezig&&SignaalBasis.klaar()")
+   try:g.wait_for_function("bkaart.hidden&&!bvinger.hidden",timeout=30000)
+   except Exception:pass
+   r=g.evaluate("(()=>{const v=Scherm.vak(bvinger),b=Scherm.vak(bbouw);return{hand:!bvinger.hidden,loop:BasisLoop.aan,les4:Smid.s.les4,bij:Math.round(Math.hypot(Math.max(b.left-v.left-22,0,v.left+22-b.right),Math.max(b.top-v.top,0,v.top-b.bottom)))}})()");g.screenshot(path=f'{U}/dood_handje.png');eis(r['hand'] and not r['loop'] and r['les4'] in(1,2),f'na een dood op je eerste tocht wijst het handje je verder {r}');g.close()
    # de allereerste landing van een nieuwe speler
    g=pagina(b);g.evaluate("(()=>{Smid.s.op1=1;Smid.s.vl=1;Smid.s.leer=0;Tocht.kies('eerste');const A=__sterren.App;A.veld(A.maan(),{zaad:7})})()");g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");print('soort eerste landing:',g.evaluate("Veld.v.tocht"));g.evaluate("document.querySelector('#vkaart .vk button')?.click()");naarbasis(g,'eerste_landing',"s.flessen=0;s.ov.v={};s.o2=.0001",0);g.wait_for_timeout(1500);r=g.evaluate("()=>({knop:!!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#basis'),vl:Smid.s.vl})");eis(r['knop'],f'na een dood in de eerste landing gaat de basisles gewoon door {r}');g.close()
   if DEEL in('snel','alles'):
