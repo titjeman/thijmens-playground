@@ -18,9 +18,11 @@ const KORT = 2.6, NET = {getild: 3.8, knip: 3.6, kring: 3.4}; // zo lang zie je 
 const rust = () => !!Instel.S.rust;
 
 // ---------------------------------------------------------------- hulpjes
+// raakt hier een rotswand: een spleet, een verstopplek of de poort? Die staan niet in s.blok
+const inWand = (s, x, z, ruim = 1) => !s.tun && (Schuilen.bezet(s, x, z) && ruim > .5 || (s.muren || []).some(([ax, az, bx, bz, m]) => { const dx = bx - ax, dz = bz - az, u = klem(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return hypot(x - ax - dx * u, z - az - dz * u) < m + ruim; }));
 // een plek waar je kunt staan: niet in een rots, een meer of iets heets, en niet over de rand
 function plek(s, x, z, ver = 11) {
-  let best = null, bs = 1e9; for (let i = 0; i < 60; i++) { const r = i * .55, a = i * 2.4; let X = x + cos(a) * r, Z = z + sin(a) * r; const l = hypot(X, Z), m = s.rand - 9; if (l > m) { X *= m / l; Z *= m / l; } if (hypot(X, Z) < ver) continue; if (s.blok.some(q => hypot(q[0] - X, q[1] - Z) < q[2] + 1)) continue; const w = s.decor.meer; if (w && hypot(X - w[0], Z - w[1]) < w[2] + 2) continue; if (s.decor.heet?.(X, Z) > 0) continue; const st = max(abs(s.H(X + 1, Z) - s.H(X - 1, Z)), abs(s.H(X, Z + 1) - s.H(X, Z - 1))), f = r + st * 6; if (f < bs) { bs = f; best = [X, Z]; } if (st < .9) return [X, Z]; } return best || [s.x, s.z];
+  let best = null, bs = 1e9; for (let i = 0; i < 60; i++) { const r = i * .55, a = i * 2.4; let X = x + cos(a) * r, Z = z + sin(a) * r; const l = hypot(X, Z), m = s.rand - 9; if (l > m) { X *= m / l; Z *= m / l; } if (hypot(X, Z) < ver) continue; if (s.blok.some(q => hypot(q[0] - X, q[1] - Z) < q[2] + 1) || inWand(s, X, Z)) continue; const w = s.decor.meer; if (w && hypot(X - w[0], Z - w[1]) < w[2] + 2) continue; if (s.decor.heet?.(X, Z) > 0) continue; const st = max(abs(s.H(X + 1, Z) - s.H(X - 1, Z)), abs(s.H(X, Z + 1) - s.H(X, Z - 1))), f = r + st * 6; if (f < bs) { bs = f; best = [X, Z]; } if (st < .9) return [X, Z]; } return best || [s.x, s.z];
 }
 // een richting waarin niets in de weg staat, het liefst weg van je lander
 function kant(s, ver, wens) { let best = wens ?? 0, bs = 1e9; for (let i = 0; i < 16; i++) { const a = (wens ?? 0) + (i % 2 ? 1 : -1) * ceil(i / 2) * .3; let f = abs(hoek(a - (wens ?? 0))) * 2; for (let u = 4; u <= ver; u += 4) { const X = s.x + sin(a) * u, Z = s.z + cos(a) * u; if (hypot(X, Z) > s.rand - 10) f += 3; if (hypot(X, Z) < 9) f += 5; for (const q of s.blok) if (q[2] > .8 && hypot(q[0] - X, q[1] - Z) < q[2] + 1.6) f += 1.5; } if (f < bs) { bs = f; best = a; } } return best; }
@@ -205,7 +207,10 @@ function tik(s, dt, n) {
   // wat doe je? stuur je heen en weer, sleep je over het scherm: alles telt als spartelen
   const d = klem(hoek(s.yaw - q.yv), -.2, .2); q.dk = d - (s.jx || 0) * 2 * dt; q.kijk += q.dk; q.wrijf = min(.12, hypot(s.jx - q.jx, s.jy - q.jy) * .16 + abs(d) * .35 + veeg.m / 1500); q.wrijf = 0; q.jx = s.jx; q.jy = s.jy; veeg.m = 0; s.op = true; s.vy = 0; let uit; try { uit = M[q.m].tik(s, e, q, dt, n); } catch (o) { console.warn('greep', q.m, o?.message); uit = 'dood'; } veeg.stip.length = 0; q.yv = s.yaw; if (!uit && q.n < (NET[q.m] || KORT)) return; uit = 'dood';
   const j = q.j, m = q.m, elders = q.elders; q.uitslag = uit; s.schrik = null; opruimen(s); (e.grepen ??= []).push([m, uit, +q.n.toFixed(1)]); if (uit === 'dood' && !Expeditie.gepakt(s, e)) return; // dood: de landing is voorbij. Anders ruk je je los waar je staat
-  if (elders || m === 'slinger' && !s.tun) Jagers.weg(s, e, null, RUST[m]); gaat(s, e, RUST[m] || 18); for (const o of e.J) { o.y = null; o.g.zet(s, o); } s.pit = max(s.pit, .12); if (!s.op) return; s.y = s.cy = s.H(s.x, s.z);
+  if (elders || m === 'slinger' && !s.tun) Jagers.weg(s, e, null, RUST[m]); gaat(s, e, RUST[m] || 18); for (const o of e.J) { o.y = null; o.g.zet(s, o); } s.pit = max(s.pit, .12);
+  // je wordt nooit losgelaten in een rotswand of in een steen
+  if (!s.tun && (inWand(s, s.x, s.z, .4) || s.blok.some(b => b[2] > .8 && hypot(b[0] - s.x, b[1] - s.z) < b[2] + .2))) [s.x, s.z] = plek(s, s.x, s.z);
+  if (!s.op) return; s.y = s.cy = s.H(s.x, s.z);
 }
 // je spiegelbeeld, na de greep: het loopt naar je lander met jouw spullen
 function dubbel(s, dt, n) {
