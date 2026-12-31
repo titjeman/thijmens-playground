@@ -25,6 +25,8 @@ function helling(s) {
 // de grond zelf als wand: hoe steiler, hoe minder je omhoog komt, zonder grens waar je op blijft haperen. Helemaal dicht zit het nooit, zodat je altijd uit een kuil komt. En aan de rand van het land loop je je langzaam vast
 function rem(s) {
   if (!s.bl && s.op && s.hg > STEIL) { const op = s.wx * s.hx + s.wz * s.hz; if (op > 0) { const k = op * min(.85, (s.hg - STEIL) / .7); s.wx -= k * s.hx; s.wz -= k * s.hz; } }
+  // een steile helling loop je op je benen af: je zakt of stijgt nooit harder dan 5,5 meter per tel
+  if (!s.bl && !s.rijdt && !s.tun && s.op && s.hg > .7) { const op = s.wx * s.hx + s.wz * s.hz, m = 5.5 / s.hg; if (abs(op) > m) { const k = op - (op < 0 ? -m : m); s.wx -= k * s.hx; s.wz -= k * s.hz; } }
   if (s.tun) return; const r = hypot(s.x, s.z), R = s.rand || RAND; if (r < R - KANT) return; const uit = (s.wx * s.x + s.wz * s.z) / r; if (uit > 0) { const k = uit * (1 - max(0, (R - r) / KANT) ** .7) / r; s.wx -= k * s.x; s.wz -= k * s.z; }
 }
 // een stap in stukjes van hooguit 12 cm: zo ga je nergens doorheen, ook niet op een trage telefoon
@@ -109,7 +111,7 @@ function tik(s, dt, o) {
   // s.trede: hoeveel je boven de grond staat, op een steen. Dat loopt vloeiend op en af; de grond zelf volg je meteen
   if (s.op) { const wil = gr - H0, d = wil - (s.trede ??= 0); s.trede += max(-dt * 4, min(dt * 3.6, d * (1 - exp(-dt / .06)))); } else s.trede = 0;
   if (s.op) {
-    const doel = nat ? gr : H0 + s.trede; s.y = naar(s.y, doel, dt, doel > s.y ? .045 : .07);
+    const doel = nat ? gr : H0 + s.trede; const y0 = s.y, m = s.rijdt || s.bl || s.tun ? 1e9 : 6.5 * dt; s.y = naar(s.y, doel, dt, doel > s.y ? .045 : .07); s.y = max(y0 - m, min(y0 + m, s.y)); /* duwt een steen je op een helling opzij, dan komt je lijf rustig mee */
     if (s.wil > 0 && !s.rijdt) { spring(s); klap = -1; }
     // van een rots of rand af: dan val je, in plaats van naar beneden gezogen te worden
     else if (!s.bl && gr < s.y - .4 - 1.6 * weg) { s.op = false; s.hop = true; s.sp = true; s.knop = 2; s.vy = 0; s.gs = max(s.g, 2.5); s.net = .15; }
