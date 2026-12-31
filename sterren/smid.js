@@ -57,7 +57,7 @@ function oud(){const m=s.m;if(m.stikstof){m.vluchtig=(+m.vluchtig||0)+(+m.stikst
 function vul(){for(const k in STOF)s.m[k]=Proef.VEEL;s.tk=ruimte();s.tkt=Date.now();s.vl=max(20,+s.vl||0);alles()}
 // en alles is op zijn hoogst: niveau, pak, schip, gebouwen, uitvindingen, gereedschap, relieken. Zo is elke wereld meteen te bezoeken (Thijmen, 27 december)
 function alles(){try{const M=Niveau.MAX,vul_=(k,l,n=1)=>{s[k]=ob(s[k]);for(const i of l)s[k][i]=n};s.erv=max(+s.erv||0,Niveau.TOT[M-1]);s.ervt=2;s.nvl=M;s.nvq=[];for(const k of[...PAK,...Object.keys(SCHIP)])s.sch[k]=5;s.sch.schild=5;
-const d=Avond.dag();for(const k in BOUW)if(!BOUW[k].op)s.geb[k]??=d;s.nv=ob(s.nv);s.nv.tank=5;s.k2=1;s.bw=s.bw2=s.pw=null;s.les3=9;s.leer=max(9,+s.leer||0);
+const d=Avond.dag();for(const k in BOUW)if(!BOUW[k].op)s.geb[k]??=d;s.nv=ob(s.nv);s.nv.tank=5;s.k2=1;s.bw=s.bw2=s.pw=null;s.les2=9;s.les3=9;s.leer=max(9,+s.leer||0);
 vul_('mv',MEE);vul_('ut',Object.keys(Uitrusting.ONTWIKKEL));vul_('sets',Object.keys(Uitrusting.SETS));vul_('ger',Bezig.GER);vul_('tech',Object.keys(Eigen.TECH));vul_('mst',Object.keys(Nest.MEESTER));vul_('plan',Object.keys(Uitrusting.ONTWIKKEL));vul_('rel',Nest.PLEK)}catch(e){/* bij het laden bestaan nog niet alle onderdelen: dan de volgende keer */}}
 const bewaar=()=>{if(window.OPSLAG_DICHT)return;if(Proef.aan)vul();try{localStorage.setItem(Proef.key(KEY),JSON.stringify(s));if(s.vl>0&&Date.now()-kop>6e4){kop=Date.now();localStorage.setItem(Proef.key(KEY)+'.kopie',JSON.stringify(s));navigator.storage?.persist?.().catch(()=>0)}}catch{if(!kop){kop=1;App?.meld?.(BT.t('opslagVol'))}}};
 // wisselen tussen testmodus en normaal: elk zijn eigen opslag

@@ -30,7 +30,7 @@ const boek = () => ob(Smid.s.bod) ? Smid.s.bod : (Smid.s.bod = {}), stand = id =
 const zet = (id, o) => { const q = {...stand(id), ...o}; boek()[id] = q; Smid.bewaar(); return q; };
 
 // ---------------------------------------------------------------- het onderzoek zelf: alleen rekenen, geen beeld
-const duur = () => Proef.aan ? 45e3 : DAG, plekken = () => Smid.geb('lab') ? 2 : 1, ids = s => Object.keys(L).filter(i => stand(i).s === s);
+const duur = () => Proef.aan ? 45e3 : DAG, plekken = () => Smid.geb('lab') || Niveau.nu() >= 12 ? 2 : 1, ids = s => Object.keys(L).filter(i => stand(i).s === s);
 // staat de klok ineens eerder dan het begin, dan telt wat er nog over was vanaf nu
 const rest = id => { const q = stand(id); if (q.s !== 2) return 0; const nu = Date.now(), b = +q.b || nu, e = min(+q.e || nu, b + DAG); if (nu < b - 6e4) { zet(id, {b: nu, e: nu + e - b}); return e - b; } return max(0, e - nu); };
 const bezig = () => ids(2), klaar = () => bezig().filter(i => !rest(i)), wacht = () => ids(1), bekend = () => ids(3), kan = () => wacht().length > 0 && bezig().length < plekken();

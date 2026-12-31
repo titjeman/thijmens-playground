@@ -33,9 +33,9 @@ function omzet(s) {
   // kennis was er voor uitvindingen: wie er genoeg voor had, heeft het bouwplan. Wat al ontwikkeld was, blijft gewoon van jou
   s.ozk = {...ob(s.ozk), ...Object.fromEntries(Object.keys(ob(s.dbk)).map(k => ['dier:' + k, 1]))}; // wat je van een dier al had gelezen, weet je nog
   { let kn = n(s.kn); s.plan = ob(s.plan); for (const [k, p] of [['seismo', 6], ['weer', 10], ['kijker', 14], ['drone', 18], ['cabine', 24], ['autofix', 32]]) if (!ob(s.ut)[k] && kn >= p) { kn -= p; s.plan[k] = 1; } }
-  const gaf = {}; for (const k in u) { const a = round(u[k]); if (a > 0) { m[k] = (+m[k] || 0) + a; gaf[k] = a; } } if (n(s.les2) > 1) s.les2 = 9; if (Object.keys(gaf).length || n(s.vl) > 1) s.k2m = gaf; return true;
+  const gaf = {}; for (const k in u) { const a = round(u[k]); if (a > 0) { m[k] = (+m[k] || 0) + a; gaf[k] = a; } } if (n(s.les2) > 1) s.les2 = 9; for (const k in s.dbk || {}) (s.ozk ??= {})['dier:' + k] = 1; /* wat al in je dierboek stond, blijft leesbaar */ if (Object.keys(gaf).length || n(s.vl) > 1) s.k2m = gaf; return true;
 }
 // de eerste keer op je basis?
-function begin() { Niveau.begin(); omzet(S()); if (!S().k2b) { S().k2b = 1; window.Reuzen?.leeg(); } const eerst = !S().bh, nieuw = eerst && (!(+S().vl > 0) || S().op1 === 1); if (S().bas !== 2) { Mooi.oud(); S().bas = 2; if (!nieuw) S().les2 = 9; } S().bh = 1; Smid.bewaar(); return nieuw; }
+function begin() { Niveau.begin(); omzet(S()); if (!S().k2b) { S().k2b = 1; window.Reuzen?.leeg(); } const eerst = !S().bh, nieuw = eerst && (!(+S().vl > 0) || S().op1 === 1); if (S().bas !== 2) { Mooi.oud(); S().bas = 2; if (!nieuw) S().les2 = 9; } S().bh = 1; if (nieuw && !(S().les2 > 1)) for (const k in Uitrusting.VOORRAAD.fles.m) S().m[k] = Math.max(+S().m[k] || 0, Uitrusting.VOORRAAD.fles.m[k]); /* genoeg voor je eerste zuurstoffles, zodat je meteen iets kunt maken */ Smid.bewaar(); return nieuw; }
 return {mooi, heb, bij, geef: bij, kan, betaal, begin, omzet, RUW, KOOP, GEBOUW};
 })();

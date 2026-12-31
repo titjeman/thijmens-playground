@@ -8,7 +8,7 @@ const ZIEN = {Moon: [0xe8e2d0, 0], Mercury: [0xffc45a, 1], Venus: [0xd86a2a, 2],
 const MEESTER = {oog: ['Moon', 'Mercury', 'Callisto'], hart: ['Venus', 'Io', 'enceladus'], anker: ['bennu', 'psyche', 'ceres'], long: ['Mars', 'Europa', 'Ganymede'], mantel: ['Pluto', 'h21421', 'h27989'], kompas: ['h91262', 'h65474', 'h24436', 'h32349']};
 const id = p => { const k = Uitrusting.sleutel(p); return PLEK.includes(k) ? k : null; }, heeft = k => !!Smid.s.rel?.[k], meester = k => !!Smid.s.mst?.[k], aantal = () => PLEK.filter(heeft).length;
 const kan = k => !meester(k) && MEESTER[k].every(heeft), open = () => Object.keys(MEESTER).some(kan);
-function maak(k) { if (!kan(k)) return false; (Smid.s.mst = Smid.s.mst || {})[k] = 1; Smid.bewaar(); Smid.telt('smeed'); return true; }
+function maak(k) { if (!kan(k)) return false; (Smid.s.mst = Smid.s.mst || {})[k] = 1; Smid.bewaar(); return true; }
 // het model in het nest: een glanzend ding dat duidelijk niet bij de grond hoort
 function model(T, k) { const [c, v] = ZIEN[k] || [0xe0c8ff, 0], m = new T.MeshStandardMaterial({color: c, metalness: .55, roughness: .18, emissive: c, emissiveIntensity: .45, flatShading: v % 2 === 1}), g = new T.Group(), G = [() => new T.TorusKnotGeometry(.26, .08, 90, 12), () => new T.OctahedronGeometry(.42, 0), () => new T.SphereGeometry(.36, 26, 18), () => new T.DodecahedronGeometry(.38, 0), () => new T.TorusGeometry(.3, .11, 14, 34)][v](), q = new T.Mesh(G, m); q.castShadow = true; q.position.y = 1.05; q.scale.setScalar(1.5); g.add(q); g.q = q; return g; }
 // buit rond het nest: meer en zeldzamer naarmate de wereld zwaarder is. Elke landing opnieuw
