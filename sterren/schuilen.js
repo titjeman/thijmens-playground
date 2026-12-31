@@ -216,7 +216,8 @@ function jager(s, e, j, q, dt, n, sn, klap, J) {
   if (G) { if (n - (j.wt || 0) > 260) { j.wt = n; j.wp = G.weg(j.x, j.z, X, Z); } if (j.wp) { if (hypot(j.wp[0] - j.x, j.wp[1] - j.z) < 1.2) j.wt = 0; [X, Z] = j.wp; } } else if (v > 0) [X, Z] = weg(s, j, q, X, Z);
   if (j.vast > 0) { j.vast -= dt; const a = j.h + 1.6 * (j.kant || 1); X = j.x + sin(a) * 6; Z = j.z + cos(a) * 6; }
   const h0 = j.h, x0 = j.x, z0 = j.z, wil = kijkt ?? atan2(X - j.x, Z - j.z), da = hoek(wil - j.h), wt = j.st === 'jaagt' ? wacht(e, j) : 0; if (v > 0) v = min(v, max(1.2, hypot(X - j.x, Z - j.z) * 3));
-  const los = j.lucht > 0 || j.lt > 0 || j.klaar > 0; if (j.cd > .95) j.cd = .95; /* na een sprong staat hij hier maar even stil */ if (uitval(s, e, j, q, dt, d, J, !sp && !S.in && !j.lsp && !(wt > 0) && !rustig && !veilig && kijkt == null, hoek(atan2(s.x - j.x, s.z - j.z) - j.h))) { if (s.schrik) return; }
+  const tegen = j.tegen && hypot(s.jx, s.jy) > .3; j.tegen = 0; // jij loopt zelf tegen zijn lijf aan (botsen.js)
+  const los = j.lucht > 0 || j.lt > 0 || j.klaar > 0; if (j.cd > .95) j.cd = .95; /* na een sprong staat hij hier maar even stil */ if (uitval(s, e, j, q, dt, d, J, !sp && !S.in && !j.lsp && !(wt > 0) && !rustig && !veilig && kijkt == null, hoek(atan2(s.x - j.x, s.z - j.z) - j.h), tegen)) { if (s.schrik) return; }
   else if (los) { j.klaar = j.lt = j.lucht = 0; j.v = 0; }
   else if (j.diep > 0) j.v = 0; else { const st = j.st === 'jaagt' ? q.gang === 'rol' ? 1.7 : 2.4 : draai; j.h += klem(da * 3, -1, 1) * dt * st; j.v = naar(j.v || 0, v * max(j.st === 'jaagt' ? .3 : .2, cos(da)), dt, q.gang === 'rol' ? .6 : .35); if (v === 0) j.v = naar(j.v, 0, dt, .12); if (j.tel > 0) j.v *= .6; const sx = sin(j.h), sz = cos(j.h), op = G ? 0 : (s.H(j.x + sx * .7, j.z + sz * .7) - s.H(j.x - sx * .7, j.z - sz * .7)) / 1.4, u = j.v * dt * (1 - klem(op * .2, 0, .2)); /* bergop kost hem net zoveel als jou */ j.x += sx * u; j.z += sz * u; }
   if (!(j.lucht > 0) && q.gang !== 'zweef' && !G) for (const [x, z, r] of s.blok) { if (r < .9) continue; const a = j.x - x, b = j.z - z, l = hypot(a, b) || 1, R = r + 1.05; if (l < R) { j.x = x + a / l * R; j.z = z + b / l * R; } }
@@ -228,15 +229,16 @@ function jager(s, e, j, q, dt, n, sn, klap, J) {
   // ---- grijpen
   if (arm) reik(s, e, j, dt, S, arm, J, n); if (S.trek?.j === j) { const o = S.trek; o.t += dt; const u = min(1, o.t / .45); [s.x, s.z] = [o.x0 + (o.x - o.x0) * u, o.z0 + (o.z - o.z0) * u]; s.wx = s.wz = 0; if (u >= 1) { S.trek = null; J.begSchrik(s, e, j); } return; }
   if (S.in || sp || rustig || veilig || j.st === 'rust' || j.los > 0 || j.diep > .02 || inHoos(s) && d > r1 * .6) return; const d2 = hypot(s.x - j.x, s.z - j.z); if (d2 > r1 || !Jagers.vrij(s, j.x, j.z, s.x, s.z)) return;
-  if (j.st !== 'jaagt') { if (!(e.vertrek > 0) && !(j.op > 0)) begint(s, e, j, J); } else if (wacht(e, j) <= 0 && !j.uv && d2 < 1.15) J.begSchrik(s, e, j); // je liep tegen hem aan. Verder pakt hij je alleen met een uitval
+  if (j.st !== 'jaagt') { if (!(e.vertrek > 0) && !(j.op > 0)) begint(s, e, j, J); } else if (wacht(e, j) <= 0 && !j.uv && (tegen || d2 < 1.15)) J.begSchrik(s, e, j); // je liep tegen hem aan. Verder pakt hij je alleen met een uitval
 }
 // De uitval: hij duikt in elkaar en brult (dat zie, hoor en voel je), kiest dan een rechte lijn en schiet vooruit. Wie opzij stapt, wordt gemist; wie rechtdoor rent of blijft staan, niet.
 // Daarna staat hij te hijgen met zijn rug naar je toe. Na vier missers is hij het zat
 const DUIK = .95, DUIK1 = 1.4, VAST = .32, SCHIET = .82, HARD = 14.5, HIJG = 2.6;
-function uitval(s, e, j, q, dt, d, J, mag, da) {
+function uitval(s, e, j, q, dt, d, J, mag, da, tegen) {
   const S = s.schuil, r1 = q.r1 || 2.1; let u = j.uv; j.uvt = max(0, (j.uvt || 0) - dt); if (j.st !== 'jaagt' || s.vrede > 0) { if (u) { j.uv = null; if (j.lucht > 0) { j.lucht = 0; j.g.zet(s, j); } j.klaar = 0; } return false; }
   if (!u) { if (!mag || !j.zie || j.uvt > 0 || d > r1 + 4.6 || abs(da) > .9 || !Jagers.vrij(s, j.x, j.z, s.x, s.z)) return false; u = j.uv = {f: 0, t: S.gedoken ? DUIK : DUIK1, h: j.h}; S.gedoken = 1; J.stem(s, e, 'jaagt', j, true); navigator.vibrate?.([50, 50, 50, 50, 90]); Schaal.stof(s, j.x, j.z, .9); }
   u.t -= dt; j.jw = j.eind = e.k;
+  if (u.f === 0 && wacht(e, j) <= 0 && !S.in && !spleet(s, s.x, s.z, .4) && !inHoos(s) && (tegen || hypot(j.x - s.x, j.z - s.z) < 1.15)) { j.uv = null; j.klaar = 0; J.begSchrik(s, e, j); return true; } // wie tegen hem aan loopt terwijl hij in elkaar duikt, is hij ook kwijt
   if (u.f === 0) { j.klaar = max(.01, u.t); if (u.t > VAST) u.h = atan2(s.x - j.x, s.z - j.z); j.h += klem(hoek(u.h - j.h) * 6, -1, 1) * dt * 5; const wil = d > 4 ? .85 * 6.4 * Stappen.MENS * (u.t > VAST ? 1 : .4) : 0; j.v = naar(j.v || 0, min(wil, max(0, (d - 3.4) * 3)), dt, .12); j.x += sin(j.h) * j.v * dt; j.z += cos(j.h) * j.v * dt;
     if (u.t <= 0) { u.f = 1; u.t = SCHIET; j.h = u.h; j.klaar = 0; s.beef = max(s.beef || 0, .06); } return true; }
   if (u.f === 1) { const n = max(1, Math.ceil(dt * HARD / .5)); let bots = false; for (let i = 0; i < n && !bots; i++) { j.x += sin(u.h) * HARD * dt / n; j.z += cos(u.h) * HARD * dt / n; if (!S.in && !spleet(s, s.x, s.z, .4) && !inHoos(s) && hypot(j.x - s.x, j.z - s.z) < 1.3) { j.uv = null; j.lucht = 0; J.begSchrik(s, e, j); return true; } for (const b of s.blok) if (b[2] >= .9 && hypot(j.x - b[0], j.z - b[1]) < b[2] + .9) { bots = true; break; } }
