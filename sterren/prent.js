@@ -58,7 +58,7 @@ const stip = n => `<span class="pun">${[0, 1, 2, 3, 4].map(i => `<i class="${i <
 // ---- je voorraad: alles wat je hebt. Staat je telescoop er, dan zie je ook waar het ligt
 tekst.kist = () => {
   const L = Object.keys(Smid.STOF).filter(k => k !== 'licht' && (Smid.heb(k) > 0 || KERN.includes(k))), tel = Smid.geb('telescoop');
-  return `<div class="wrs vrd">${L.map(k => `<div><span class="nh ok" role="img" aria-label="${Smid.heb(k)} ${esc(naam(k))}">${ic(k)}<b>${Proef.aan ? '∞' : Smid.heb(k)}</b></span><em>${cap(naam(k))}</em>${tel ? Maken.waarAl(k).slice(0, 3).map(p => naarW(p)).join('') : ''}</div>`).join('')}</div>${tel ? '' : `<article class="kies telh"><img class="foto" src="${BasisWereld.plaatje('g', 'telescoop', 1)}" alt=""><p>${t_('kiTel')}</p></article>`}`;
+  return `<div class="wrs vrd${tel ? ' tel' : ''}">${L.map(k => `<div><span class="nh ok" role="img" aria-label="${Smid.heb(k)} ${esc(naam(k))}">${ic(k)}<b>${Proef.aan ? '∞' : Smid.heb(k)}</b></span><em>${cap(naam(k))}</em>${tel ? Maken.waarAl(k).slice(0, 3).map(p => naarW(p)).join('') : ''}</div>`).join('')}</div>${tel ? '' : `<article class="kies telh"><img class="foto" src="${BasisWereld.plaatje('g', 'telescoop', 1)}" alt=""><p>${t_('kiTel')}</p></article>`}`;
 };
 const KERN = ['ijzer', 'silicium', 'koolstof', 'ijs', 'zuurstof', 'titaan'];
 // ---- niveau: waar je ervaring vandaan komt, in vier plaatjes

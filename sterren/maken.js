@@ -35,7 +35,7 @@ const aandeel = (p, k) => { const l = Mineralen.lijst(p); let som = 0, n = 0; fo
 const veilig = p => { try { const e = Overleven.schat(p).t; return e < 330 ? 0 : min(1, e / 900); } catch { return 1; } };
 // de beste wereld voor alles wat je mist: waar het meeste ervan ligt, waar je pak het uithoudt en waar je tank ver genoeg voor is. Kristal ligt diep in de grotten van zware werelden
 function waar(nodig, lijst = Smid.bekend()) {
-  const G = Object.values(nodig).reduce((a, n) => a + n, 0) || 1; let b = null, m = 0; for (const p of lijst) { let v = 0; for (const k in nodig) v += (k === 'kristal' ? (Expeditie.zwaarte(p) ? .3 : 0) : min(1, aandeel(p, k) * 1.8)) * nodig[k] / G; if (v < .08) continue; v *= .35 + .65 * veilig(p); if (!Smid.haalt(p)) v *= .5; if (p.half || Smid.half(p)) v *= 1.15; if (v > m) { m = v; b = p; } } return b;
+  const G = Object.values(nodig).reduce((a, n) => a + n, 0) || 1; let b = null, m = 0; for (const p of lijst) { let v = 0; for (const k in nodig) v += (k === 'kristal' ? (Expeditie.zwaarte(p) ? .3 : 0) : min(1, aandeel(p, k) * 1.8)) * nodig[k] / G; if (v < .08) continue; v *= .35 + .65 * veilig(p); if (!Smid.haalt(p)) v *= .5; if (p.half || Smid.half(p)) v *= 1.15; { const n = Niveau.nu(), z = typeof Expeditie === 'undefined' ? 0 : Expeditie.zwaarte?.(p) || 0; v *= (1 - .45 * min(1, Smid.vlucht(p) / Smid.ruimte())) / (1 + z * z * 1.4 * max(0, 1 - n / 12)); } /* wie net begint, gaat eerst dichtbij en rustig kijken */ if (v > m) { m = v; b = p; } } return b;
 }
 // alle werelden waar deze stof ligt, de rijkste eerst
 const waarAl = (k, lijst = Smid.bekend()) => lijst.map(p => [p, k === 'kristal' ? (Expeditie.zwaarte(p) ? .2 : 0) : aandeel(p, k)]).filter(q => q[1] >= .08).sort((a, b) => b[1] - a[1]).map(q => q[0]);
