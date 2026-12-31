@@ -4,7 +4,7 @@
 const Gaven = (() => {
 const {min, max, round, ceil} = Math, UUR = 36e5, t_ = (...a) => BT.t(...a);
 Object.assign(BT.N, {
-  gv_vlucht: ['Methaan in de tank', 'Methane in the tank'], gv_water: ['Water in de tank', 'Water in the tank'], gv_bouw: ['Bouwsteen van Bennu', 'Building stone from Bennu'], gv_plein: ['Zingbloemen', 'Singing flowers'],
+  gv_vlucht: ['Methaan in de tank', 'Methane in the tank'], gv_water: ['Water in de tank', 'Water in the tank'], gv_bouw: ['Bouwsteen van Bennu', 'Building stone from Bennu'], gv_plein: ['Zingbloemen', 'Singing flowers'], gv_kas: ['Water in de tank', 'Water in the tank'], gv_oven: ['Bouwsteen van Bennu', 'Building stone from Bennu'],
   gvt_vlucht: ['Je volgende {n} vluchten kosten de helft.', 'Your next {n} flights cost half.'], gvt_vlucht1: ['Je volgende vlucht kost de helft.', 'Your next flight costs half.'], gvt_water: ['Je tank is vol en vult zich {t} lang drie keer zo snel.', 'Your tank is full and refills three times as fast for {t}.'],
   gvt_bouw: ['Je volgende {n} klussen zijn in de helft van de tijd klaar.', 'Your next {n} jobs take half the time.'], gvt_bouw1: ['Je volgende klus is in de helft van de tijd klaar.', 'Your next job takes half the time.'], gvt_plein: ['Een zingbloem om op je basis neer te zetten.', 'A singing flower to place at your base.'],
   gvu_uur: ['{n} uur', '{n} hours'], gvu_uur1: ['een uur', 'an hour'], gvu_min: ['{n} minuten', '{n} minutes'], gvk_uur: ['{n} u', '{n} h'], gvk_min: ['{n} m', '{n} m']});
