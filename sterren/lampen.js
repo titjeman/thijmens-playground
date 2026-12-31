@@ -20,7 +20,7 @@ function mist(S) { const m = S.fog; if (!m) S.fog = new T.FogExp2(0, 1e-6); /* n
 function vast(S) { const w = W.get(S); if (!w || w.n != null) return; let n = 0; S.traverse(o => { if (o.isPointLight && o.intensity > 0 && inBeeld(o, S)) n++; }); mist(S); w.n = n + EXTRA;
   // Schijnwerpers net zo. De wagen verdwijnt uit beeld als je ver genoeg wegloopt, en zijn koplamp dus ook: dat was één lamp minder, en alles werd midden in het spel opnieuw vertaald.
   // Een grot brengt een eigen schijnwerper mee als je er nog geen op je helm hebt. Ook daarvoor houden we dan een plek vrij
-  let st = 0, er = 0; S.traverse(o => { if (o.isSpotLight && !o.castShadow) { er++; if (inBeeld(o, S)) st++; } }); w.st = st || (er || w.s.ex?.K?.in_ && !w.s.ex.lamp ? 1 : 0);
+  let st = 0, er = 0; S.traverse(o => { if (o.isSpotLight && !o.castShadow) { er++; if (inBeeld(o, S)) st++; } }); w.st = st || (er || (w.s.ex?.K?.in_ || w.s.dp?.l.some(o => o.K)) && !w.s.ex.lamp ? 1 : 0);
   for (let i = 0; i < w.st; i++) { const l = new T.SpotLight(0xffffff, 0, 1); l.name = 'reserve'; S.add(l); w.stvul.push(l); }
   for (let i = 0; i < w.n; i++) w.vul.push(lamp(S)); }
 function kies(w, l) {

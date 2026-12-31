@@ -16,6 +16,9 @@ const L = {
   gips:        {n: 'Gipsader', s: 'ijs', v: 'ader', k: [0xf0e9e0, 0x9a5238], r: .35, t: 'Witte aders in rode rots. Gips ontstaat als water verdampt, en een vijfde van het gewicht is nog steeds water. Opportunity vond zo’n ader in 2011.'},
   olivijn:     {n: 'Olivijn', s: 'silicium', v: 'korrels', k: [0x66783a, 0x39481f], r: .22, t: 'Groen en glazig. Olivijn valt in water snel uit elkaar. Dat het hier nog ligt, betekent dat het al heel lang droog is.'},
   marsilmeniet:{n: 'Titanomagnetiet', s: 'titaan', v: 'octa', k: [0x33353b, 0x6a6e78], m: .75, r: .3, t: 'Magnetisch mineraal met titanium. Het Marsstof plakte er zo goed mee aan de magneten van de rovers dat je het van ver kon zien.'},
+  // diep onder mars (dieper.js), niet aan de oppervlakte te vinden
+  sideriet:    {n: 'Sideriet', s: 'koolstof', v: 'blokken', k: [0xb98a5a, 0x6a4326], r: .4, t: 'IJzer met koolstof uit de lucht van heel lang geleden. De rover Curiosity boorde het in 2025 aan. Zo weten we waar een deel van de oude, dikke Marslucht gebleven is: in de steen.'},
+  marszwavel:  {n: 'Zuivere Marszwavel', s: 'zwavel', v: 'kristal', k: [0xf6e04a, 0xb8921a], r: .25, g: .1, t: 'De rover Curiosity reed in 2024 per ongeluk een steen kapot en er zaten gele kristallen van pure zwavel in. Hoe die daar kwamen, weet nog niemand.'},
   // mercurius
   grafiet:     {n: 'Grafiet', s: 'koolstof', v: 'platen', k: [0x2a2c31, 0x63676e], m: .45, r: .38, t: 'Mercurius is donkerder dan hij hoort te zijn. De sonde MESSENGER vond de reden: koolstof, waarschijnlijk van een oeroude korst van grafiet.'},
   enstatiet:   {n: 'Enstatiet', s: 'silicium', v: 'naald', k: [0xcfd0c0, 0x8d9078], r: .35, t: 'Een bleek mineraal met veel magnesium. De korst van Mercurius zit er vol mee en bevat juist opvallend weinig ijzer.'},
@@ -96,7 +99,7 @@ const GROOT = {Mercury: 'grafiet', Europa: 'co2ijs', Ganymede: 'zuurstofijs', Ca
 const zeldzaam = p => { const g = GROOT[p.wereld] || GROOT[p.bron]; if (g) return g; const l = lijst(p), m = Object.keys(l).filter(i => L[i].s); return m.sort((a, b) => l[a] - l[b])[0]; };
 // zeldzaamheid: 0 gewoon, 1 ongewoon, 2 zeldzaam, 3 episch, 4 legendarisch. Dezelfde schaal in labels, rugzak, boek en kennis
 const RAAR = {oranjeglas: 1, maanijs: 1, gips: 1, olivijn: 1, meteorijzer: 1, anhydriet: 1, so2rijp: 1, co2ijs: 1, peroxide: 1, soda: 1, magnetiet: 1, methaanijs: 1, kwarts: 1,
-  ilmeniet: 2, opaal: 2, zwavel: 2, lavaglas: 2, zeezout: 2, silica: 2, zuurstofijs: 2, stikstofijs: 2, pallasiet: 2, sic: 2, marsilmeniet: 3, ventitaan: 3, korund: 3, amethist: 3, rutiel: 3, grotkristal: 3, goudader: 3, diamant: 4, klokijs: 4};
+  ilmeniet: 2, opaal: 2, zwavel: 2, lavaglas: 2, zeezout: 2, silica: 2, zuurstofijs: 2, stikstofijs: 2, pallasiet: 2, sic: 2, marsilmeniet: 3, sideriet: 2, marszwavel: 2, ventitaan: 3, korund: 3, amethist: 3, rutiel: 3, grotkristal: 3, goudader: 3, diamant: 4, klokijs: 4};
 const raar = id => RAAR[id] || 0, RKL = ['#c4d0cc', '#7fd98a', '#6fb6ff', '#c98aff', '#ffb52e'], AANTAL = [1, .9, .75, .55, .4];
 // in plaats van het woord: een kristal in de kleur van de soort. Voorlezen doet hij wel
 const kris = id => { const n = raar(id); return `<svg class="kris" viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="${BT.t('r_' + n)}" style="vertical-align:-3px"><path d="M7 3h10l5 6.500L12 22 2 9.500z" fill="${RKL[n]}"/><path d="M7 3l5 6.500L17 3zM2 9.500h10V22z" fill="#fff" opacity=".45"/></svg>`; };

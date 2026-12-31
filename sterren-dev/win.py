@@ -43,7 +43,7 @@ S_=slot(1);T=sys.argv[1].removesuffix('.py');R=sys.argv[2:]
 APP=os.path.join(H,'..','sterren')
 if R and os.path.isdir(R[0]):APP=R.pop(0)
 APP=os.path.realpath(APP).replace('\\','/')
-TMP=os.path.join(tempfile.gettempdir(),'sd%d'%os.getpid()).replace('\\','/');DEV=TMP+'/sterren-dev';UIT=TMP+'/uit'
+TMP=os.path.join(tempfile.gettempdir(),'sd%d-%d'%(os.getpid(),time.time())).replace('\\','/');DEV=TMP+'/sterren-dev';UIT=TMP+'/uit'
 if R and ('/' in R[0] or '\\' in R[0]):UIT=R.pop(0)
 CH=next((c for c in(r'C:\Program Files\Google\Chrome\Application\chrome.exe',r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')if os.path.exists(c)),'').replace('\\','/')
 PY=getattr(sys,'_base_executable',sys.executable).replace('\\','/')
@@ -63,6 +63,6 @@ for f in os.listdir(DEV):
 r=1
 try:r=subprocess.run([sys.executable,'-u',DEV+'/'+T+'.py',APP,UIT,*R],env={**os.environ,'PYTHONUTF8':'1'}).returncode
 finally:
-    if r==0 or 'NAKIJK' not in os.environ:shutil.rmtree(DEV,ignore_errors=True)
+    if r==0 or 'NAKIJK' not in os.environ:shutil.rmtree(DEV if UIT.startswith(TMP) else TMP,ignore_errors=True)
     print('klaar, code',r,'beelden in',UIT)
 sys.exit(r)

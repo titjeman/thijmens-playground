@@ -102,7 +102,7 @@ function begin(s, T_) {
   // de band om de vork die volloopt zolang hij klinkt, en de vonk die daarna naar de poort vliegt
   d.band = new T.Mesh(new T.CylinderGeometry(BIJ - .5, BIJ - .5, .42, 60, 1, true), glans({opacity: .55})); d.band.visible = false; s.S.add(d.band); d.vonk = s.b.gloed(0xffffff, 5); d.vonk.visible = false; s.S.add(d.vonk);
   // wat je hier zoekt. De poort zelf heeft geen knop; wat erin ligt wel
-  const doel = s.tocht === 'ontdek' ? 1 : 0, P0 = new T.Group; P0.position.set(d.x, d.y + 6, d.z); s.S.add(P0); { const [x, z] = plek(d, 0, 2); s.dk.push(d.pq = {s: 'exp', sg: 1, dr: 1, id: 'poort', x, z, g: P0, ver: -40, zicht: !!doel, stil: 1, doel}); }
+  /* hij is nooit meer de opdracht: je ontdekt hem zelf, en wat je opende blijft open */ const doel = 0, P0 = new T.Group; P0.position.set(d.x, d.y + 6, d.z); s.S.add(P0); { const [x, z] = plek(d, 0, 2); s.dk.push(d.pq = {s: 'exp', sg: 1, dr: 1, id: 'poort', x, z, g: P0, ver: -40, zicht: !!doel, stil: 1, doel}); }
   const [x, z] = plek(d, 0, -5), nw = !Nest.heeft(id); if (nw) { const g = Nest.model(T, id); g.position.set(x, d.y + .1, z); g.q.scale.setScalar(1.7); s.S.add(g); s.dk.push(d.buit = {s: 'exp', sg: 1, dr: 1, id: 'toon', x, z, g, ver: 1.7, stil: 1}); } else d.buit = s.erts(Mineralen.zeldzaam(s.p), 8 + 2 * (s.ex?.z || 0), x, z, {y: d.y + .85, vast: 1, groot: 1.3});
   d.buit.g.visible = d.deur > 0; if (!d.deur) d.buit.weg = true; licht(s, d, 0); kleuren(d);
 }

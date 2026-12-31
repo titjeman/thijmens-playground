@@ -33,7 +33,9 @@ const set = () => ob('sets')[Smid.s.pakset] ? Smid.s.pakset : '', heeftSet = k =
 const draag = k => { Smid.s.pakset = heeftSet(k) && Smid.s.pakset !== k ? k : ''; Smid.bewaar(); };
 
 // ---- uitvindingen. Het bouwplan (Smid.s.plan) komt uit een steen die je op je werktafel onderzoekt (st, zie onderzoek.js); daarna maak je hem op de werkbank
-const ONTWIKKEL = {kijker: {st: 'ilmeniet', k: {silicium: 8, koolstof: 8}}, weer: {st: 'opaal', k: {silicium: 8, ijzer: 10}}, drone: {st: 'ventitaan', k: {titaan: 8, ijzer: 8}}, autofix: {st: 'goudader', k: {titaan: 8, goud: 2}}, seismo: {st: 'kwarts', k: {silicium: 12}}, cabine: {st: 'korund', k: {ijzer: 18, silicium: 10}, eis: 'garage'}};
+const ONTWIKKEL = {kijker: {st: 'ilmeniet', k: {silicium: 8, koolstof: 8}}, weer: {st: 'opaal', k: {silicium: 8, ijzer: 10}}, drone: {st: 'ventitaan', k: {titaan: 8, ijzer: 8}}, autofix: {st: 'goudader', k: {titaan: 8, goud: 2}}, seismo: {st: 'kwarts', k: {silicium: 12}}, cabine: {st: 'korund', k: {ijzer: 18, silicium: 10}, eis: 'garage'},
+  // zonder steen: het bouwplan krijg je bij de dichte plek zelf (dieper.js)
+  lier: {k: {ijzer: 14, silicium: 8}}, kernboor: {k: {ijzer: 12, titaan: 3, kristal: 3}}};
 const heeft = k => !!Smid.s.ut?.[k], plan = k => !!Smid.s.plan?.[k];
 // wat je ontdekte telde vroeger als kennis; nu is het gewoon ervaring
 const geefKennis = n => { if (n > 0) window.Niveau?.geef('vondst', n * 2); };

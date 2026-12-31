@@ -31,7 +31,7 @@ const dood = id => id === 'pak:' + S().dz?.k, ORDE = {los: 0, pak: 1, tas: 2}, k
 // liever iets anders: het volgende uit dezelfde groep, en pas daarna de rest
 function anders(id) { const l = ververs(), i = l.indexOf(id); if (i < 0) return false; const w = S().wilw && typeof S().wilw === 'object' ? S().wilw : (S().wilw = {}); w[id] = (w[id] || 0) + 1.5; const kan = alle().filter(q => !l.includes(q)); if (!kan.length) return false; const n = kan.filter(q => groep(q) === groep(id)).sort((a, b) => zin(b) - zin(a))[0] || kan.sort((a, b) => zin(b) - zin(a))[0]; l[i] = n; Smid.bewaar(); return n; }
 // ---- waar ligt het? Per wereld: welk deel van wat daar ligt is deze stof
-const aandeel = (p, k) => { const l = Mineralen.lijst(p); let som = 0, n = 0; for (const i in l) { som += l[i]; if (Mineralen.L[i]?.s === k) n += l[i]; } return som ? n / som : 0; };
+const aandeel = (p, k) => { const l = Mineralen.lijst(p); let som = 0, n = 0; for (const i in l) { som += l[i]; if (Mineralen.L[i]?.s === k) n += l[i]; } return Math.max(som ? n / som : 0, Dieper.deel(p, k)); };
 const veilig = p => { try { const e = Overleven.schat(p).t; return e < 330 ? 0 : min(1, e / 900); } catch { return 1; } };
 // de beste wereld voor alles wat je mist: waar het meeste ervan ligt, waar je pak het uithoudt en waar je tank ver genoeg voor is. Kristal ligt diep in de grotten van zware werelden
 function waar(nodig, lijst = Smid.bekend()) {

@@ -93,7 +93,7 @@ function bouw() {
 }
 // één verborgen model van elke soort bewerking: zo is alles al vertaald achter het laadscherm en hapert er niets als je straks iets op tafel legt
 let proef = null; function prent() {
-  if (proef) return; proef = new T.Group; proef.visible = false; proef.name = 'klaargezet'; const st = Object.keys(Uitrusting.ONTWIKKEL).map(O.steen).filter(s => !O.ken('steen:' + s)), bo = Object.keys(B.L), een = {}; for (const id of [...st.map(s => 'steen:' + s), ...['laag', 'bol', 'ijs'].map(v => bo.find(i => B.L[i].beeld === v)).filter(Boolean).map(i => 'bodem:' + i), 'tech:koeling', 'dier:' + DierTekst.soorten[0]]) { const s = soort(id); if (een[s] && !id.startsWith('steen')) continue; een[s] = 1; try { proef.add(MAAK[s](id).g); } catch (e) { console.warn('werktafel', id, e.message); } } g.add(proef);
+  if (proef) return; proef = new T.Group; proef.visible = false; proef.name = 'klaargezet'; const st = Object.keys(Uitrusting.ONTWIKKEL).map(O.steen).filter(s => s && !O.ken('steen:' + s)), bo = Object.keys(B.L), een = {}; for (const id of [...st.map(s => 'steen:' + s), ...['laag', 'bol', 'ijs'].map(v => bo.find(i => B.L[i].beeld === v)).filter(Boolean).map(i => 'bodem:' + i), 'tech:koeling', 'dier:' + DierTekst.soorten[0]]) { const s = soort(id); if (een[s] && !id.startsWith('steen')) continue; een[s] = 1; try { proef.add(MAAK[s](id).g); } catch (e) { console.warn('werktafel', id, e.message); } } g.add(proef);
 }
 // ligt er iets anders dan net? Dan alleen die plek opnieuw
 function gelijk() {

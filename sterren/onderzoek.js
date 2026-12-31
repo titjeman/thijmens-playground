@@ -9,7 +9,7 @@ const deelT = id => id.split(':'), ken = id => !!ob('ozk')[id], loopt = () => S(
 const steen = k => Uitrusting.ONTWIKKEL[k].st, wat = st => Object.keys(Uitrusting.ONTWIKKEL).find(k => steen(k) === st);
 // wat je nu op tafel kunt leggen, het nuttigste eerst
 function lijst() {
-  const l = []; for (const k in Uitrusting.ONTWIKKEL) if (!Uitrusting.plan(k) && !Uitrusting.heeft(k) && Smid.ken(steen(k))) l.push('steen:' + steen(k)); for (const k in Eigen.TECH || {}) if (Eigen.kan(k)) l.push('tech:' + k);
+  const l = []; for (const k in Uitrusting.ONTWIKKEL) if (steen(k) && !Uitrusting.plan(k) && !Uitrusting.heeft(k) && Smid.ken(steen(k))) l.push('steen:' + steen(k)); for (const k in Eigen.TECH || {}) if (Eigen.kan(k)) l.push('tech:' + k);
   for (const k in ob('dbk')) if (!ken('dier:' + k)) l.push('dier:' + k); return l.filter(id => S().oz?.id !== id);
 }
 const duur = id => { const [s, k] = deelT(id), jager = s === 'dier' && typeof DierTekst !== 'undefined' && k in DierTekst.J, u = s === 'steen' ? 1 + Mineralen.raar(k) : s === 'tech' ? 3 : jager ? 2 : .5; return Productie.mooi(Begin.kort(u * UUR) * (Proef.aan ? 1 / 60 : 1)); };
