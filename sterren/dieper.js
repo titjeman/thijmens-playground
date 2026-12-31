@@ -87,7 +87,7 @@ function indeling(k, r, n = 0, vorig = '', jager = true) {
   // valt de gang in, dan is alleen de ingang dicht. Alles wat je vanuit de diepste zaal haalt blijft open, en daar hoort de tweede uitgang bij
   const prop = gev.includes('instort') ? P.Z[0].b.filter(b => b in in_) : [], uit = {P, uit2, gev, buit: B, prop, licht: pad(P, P.diep, uit2, 0) || [P.diep], jager: jager && (k === 'a' || gev.includes('jager'))};
   // a: gaten in de vloer van de buis. Er is altijd ruimte om eromheen te lopen
-  if (P.hal) { const N = gev.includes('gaten') ? 8 : 6; for (const i of P.hal) for (let t = 0, m = 0; t < 200 && m < N; t++) { const q = P.Z[i], a = r() * 2 * PI, d = q.r * .72 * Math.sqrt(r()), R = 1.25 + r() * .6, w = !m && t < 25 && P.G.filter(g => g[4] >= 4 && (g[0] === q.x && g[1] === q.z || g[2] === q.x && g[3] === q.z)), lg = w && w[floor(r() * w.length)], u = r(), /* het eerste gat ligt op de looplijn */ x = lg ? lg[0] + (lg[2] - lg[0]) * u + (r() - .5) * 2 : q.x + cos(a) * d, z = lg ? lg[1] + (lg[3] - lg[1]) * u + (r() - .5) * 2 : q.z + sin(a) * d; if (P.g.some(o => hypot(o[0] - x, o[1] - z) < o[2] + R + 2.3) || P.K.some(o => hypot(o[0] - x, o[1] - z) < o[2] + R + 2) || P.N.some(o => hypot(o.vx - x, o.vz - z) < R + 1.8) || P.G.some(g => g[4] < 4 && (hypot(g[2] - x, g[3] - z) < R + 4.6 || hypot(g[0] - x, g[1] - z) < R + 4.6 && !P.hal.some(h => P.Z[h].x === g[0] && P.Z[h].z === g[1])))) continue; P.g.push([x, z, R]); m++; } }
+  if (P.hal) { const N = gev.includes('gaten') ? 8 : 6; for (const i of P.hal) for (let t = 0, m = 0; t < 200 && m < N; t++) { const q = P.Z[i], a = r() * 2 * PI, d = q.r * .85 * Math.sqrt(r()), R = 1.25 + r() * .6, w = m < 2 && t < 40 && P.G.filter(g => g[4] >= 4 && (g[0] === q.x && g[1] === q.z || g[2] === q.x && g[3] === q.z)), lg = w && w[floor(r() * w.length)], u = r(), /* de eerste twee gaten liggen op de looplijn */ x = lg ? lg[0] + (lg[2] - lg[0]) * u + (r() - .5) * 2 : q.x + cos(a) * d, z = lg ? lg[1] + (lg[3] - lg[1]) * u + (r() - .5) * 2 : q.z + sin(a) * d; if (P.g.some(o => hypot(o[0] - x, o[1] - z) < o[2] + R + 2.3) || P.K.some(o => hypot(o[0] - x, o[1] - z) < o[2] + R + 2) || P.N.some(o => hypot(o.vx - x, o.vz - z) < R + 1.8) || P.G.some(g => g[4] < 4 && (hypot(g[2] - x, g[3] - z) < R + 4.6 || hypot(g[0] - x, g[1] - z) < R + 4.6 && !P.hal.some(h => P.Z[h].x === g[0] && P.Z[h].z === g[1])))) continue; P.g.push([x, z, R]); m++; } }
   // c: waar de zon tot op de bodem komt. Nooit in de diepste zaal, en nooit te ver uit elkaar
   if (P.kloof) uit.warm = [0, ...(gev.includes('schaduw') ? [] : [2]), 4 + floor(r() * 2), P.op, P.diep - (r() < .5 ? 1 : 2)].filter((v, i, l) => l.indexOf(v) === i);
   return uit;
@@ -169,7 +169,7 @@ const VERF = {
 const WAND = {a: [[.27, .17, .13], [0xffd98a, 0x8a4a12, 0xffa63a]], b: [[.4, .3, .26], [0xe8c9a0, 0x7a4a2a, 0xe08a4a]], c: [[.42, .47, .54], [0xfff6b0, 0xb89a20, 0xe8d23a]]}, DAG = 0xffd9b0;
 function zaalklaar(s, o) {
   const {P, uit2, prop, licht, jager, warm} = o.plan, [wand, kl] = WAND[o.k], E = {P, kleur: wand, kl, li: [], ...SFEER[o.k], verf: VERF[o.k], naam: t_('dpr_v' + o.k), jager, klaar: G => binnen(s, o, G)}, G = Grot.maak(T, s, 0, E); o.K = {T, E, G, klaar: 1};
-  G.eigen = 1; G.ziet = () => [19, 1]; /* in krappe gangen vol stof of mist ziet hij niet ver */ EIGENDOM[o.k](s, o, G); s.S.add(G.g); const pl = (i, k, st, r, y) => { const q = P.Z[i], l = new T.PointLight(k, st, r, 1.6); l.position.set(q.x, G.H(q.x, q.z) + y, q.z); G.g.add(l); return l; }; pl(P.diep, kl[2], o.k === 'c' ? 5 : 13, 17, 2.6); o.li2 = pl(uit2, DAG, 34, 16, 4);
+  G.eigen = 1; G.ziet = () => [16, .95]; /* in krappe gangen vol stof of mist ziet hij niet ver */ EIGENDOM[o.k](s, o, G); s.S.add(G.g); const pl = (i, k, st, r, y) => { const q = P.Z[i], l = new T.PointLight(k, st, r, 1.6); l.position.set(q.x, G.H(q.x, q.z) + y, q.z); G.g.add(l); return l; }; pl(P.diep, kl[2], o.k === 'c' ? 5 : 13, 17, 2.6); o.li2 = pl(uit2, DAG, 34, 16, 4);
   // bundels daglicht: waar je binnenkwam, waar je er ook uit kunt, en in de kloof waar de zon de bodem haalt
   { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 64; const D = x.createImageData(64, 64); for (let i = 0; i < 4096; i++) { const u = (i % 64 - 31.5) / 32, v = (i >> 6) / 63, b = .42 + .5 * v, q = max(0, 1 - (u / b) ** 2) ** 2 * (1 - v * .75) * min(1, (1 - v) * 6) * 255; D.data.set([q, q, q, 255], i * 4); } x.putImageData(D, 0, 0);
     const wl = [...new Set([0, uit2, ...(warm || [])])], I = o.bundel = new T.InstancedMesh(new T.PlaneGeometry(4.6, 9).translate(0, 4.4, 0), new T.MeshBasicMaterial({map: new T.CanvasTexture(c), color: 0x3a2c1e, transparent: true, side: 2, depthWrite: false, blending: T.AdditiveBlending}), wl.length * 3), m = new T.Matrix4; wl.forEach((i, j) => { const q = P.Z[i]; for (let k = 0; k < 3; k++) { m.makeRotationY(k * PI / 3); m.setPosition(q.x, G.H(q.x, q.z), q.z); I.setMatrixAt(j * 3 + k, m); } }); I.frustumCulled = false; G.g.add(I); }
@@ -212,7 +212,7 @@ function onder(s, o, G, dt, n) {
   const P = o.plan.P; if (!s.ex?.jager) { const l = s.ex?.lamp || s.tun.la; if (l.isLight) l.intensity = s.ex?.lampAan === false ? 0 : 42; }
   if (s.ex?.jager && s.ex.J) {
     // hij begint niet altijd bij de buit, wel altijd ver weg
-    if (!o.start) { o.start = 1; if (!o.gewekt) { const l = P.Z.map((q, i) => i).filter(i => P.ver[i] >= min(3, P.ver[P.diep])), z = P.Z[l[floor(o.r() * l.length)]]; s.ex.J.forEach((j, i) => { j.x = z.x + i; j.z = z.z; j.op = 13; j.g.zet(s, j); }); } /* en de eerste tellen merkt hij je niet */ }
+    if (!o.start) { o.start = 1; if (!o.gewekt) { const l = P.Z.map((q, i) => i).filter(i => P.ver[i] >= P.ver[P.diep] - 1), z = P.Z[l[floor(o.r() * l.length)]]; s.ex.J.forEach((j, i) => { j.x = z.x + i; j.z = z.z; j.op = 13; j.g.zet(s, j); }); } /* en de eerste tellen merkt hij je niet */ }
   }
   // je pakt het beste: het dak van de heenweg houdt het nog een paar tellen. Nooit waar jij staat
   if (o.dicht && o.val == null && s.dk.some(q => q.diep && (q.mee > 0 || q.weg))) { o.val = VAL; Klank.kraak(1); navigator.vibrate?.([80, 60, 160]); }
@@ -228,7 +228,7 @@ const EIGENDOM = {
     const {P} = o.plan, m = new T.MeshBasicMaterial({color: 0x000000, fog: false, polygonOffset: true, polygonOffsetFactor: -4}), I = new T.InstancedMesh(new T.CircleGeometry(1, 26).rotateX(-PI / 2), m, max(1, P.g.length)), M = new T.Matrix4, l = [];
     P.g.forEach(([x, z, R], i) => { let y = -1e9; for (let k = 0; k < 10; k++) y = max(y, G.H(x + cos(k * .628) * R, z + sin(k * .628) * R)); M.makeScale(R, 1, R); M.setPosition(x, y + .06, z); I.setMatrixAt(i, M); const N = 11; for (let k = 0; k < N; k++) { const a = k / N * 2 * PI + .2 * sin(k * 3 + i), q = R * 1.06, X = x + cos(a) * q, Z = z + sin(a) * q, w = .24 + .2 * sin(k * 2.3 + i) ** 2; l.push([X, G.H(X, Z) + .05, Z, k + i, k * 1.7, w, w * .7, w * 1.2]); } }); I.frustumCulled = false; const K = keien(44, kleur(s, .5, .36, .28), l, 1); K.castShadow = false; K.frustumCulled = false; G.g.add(I, K);
     // de jager ziet je lamp in het donker van heel ver, ook schuin achter zich. Zonder lamp moet hij bijna op je staan
-    G.ziet = () => s.ex?.lampAan === false ? [3.5, .9] : [40, 2]; const duw = G.duw; G.duw = (q, m) => { duw(q, m); if (m > .8) for (const [x, z, R] of P.g) { const a = q.x - x, b = q.z - z, d = hypot(a, b) || .01, r = R + 1; if (d < r) { const u = (r - d) / d; q.x += a * u - b * u * .5; q.z += b * u + a * u * .5; } } };
+    G.ziet = () => s.ex?.lampAan === false ? [3.5, .9] : [30, 1.5]; const duw = G.duw; G.duw = (q, m) => { duw(q, m); if (m > .8) for (const [x, z, R] of P.g) { const a = q.x - x, b = q.z - z, d = hypot(a, b) || .01, r = R + 1; if (d < r) { const u = (r - d) / d; q.x += a * u - b * u * .5; q.z += b * u + a * u * .5; } } };
   },
   b(s, o, G) {
     // scheuren in het plafond en de wand: ze liggen klaar en worden een voor een zichtbaar
@@ -250,7 +250,7 @@ const REGEL = {
     if (lamp && !o.zegG && P.g.some(g => hypot(g[0] - s.x, g[1] - s.z) < 8)) { o.zegG = 1; s.meldw(t_('dpr_gat'), 3000); } if (j && lamp && !o.zegL && j.d < 34 && j.st !== 'jaagt' && Jagers.vrij(s, j.x, j.z, s.x, s.z)) { o.zegL = 1; s.meldw(t_('dpr_lamp'), 3200); const k = document.getElementById('vlamp'); k.classList.remove('klop'); void k.offsetWidth; k.classList.add('klop'); }
     if (!s.op || s.hop || o.glij > 0) return; for (const [x, z, R] of P.g) { const d = hypot(x - s.x, z - s.z); if (d > R * .82) continue;
       // je valt erin en klimt er aan de kant weer uit: dat kost je veel, en iedereen hoort het
-      const [gx, gz] = o.goed, l = hypot(gx - x, gz - z) || 1; s.x = x + (gx - x) / l * (R + .7); s.z = z + (gz - z) / l * (R + .7); s.wx = s.wz = 0; s.y = s.cy = s.H(s.x, s.z); o.glij = 1.6; s.ov.val = 1.6; s.beef = .5; Klank.dreun(.8); navigator.vibrate?.([140, 60, 90]); if (pijn(s, .5, .16, 'dpr_viel')) return; if (e?.jager) Jagers.hoor(e, s.x, s.z, 45, 1); return; }
+      const [gx, gz] = o.goed, l = hypot(gx - x, gz - z) || 1; s.x = x + (gx - x) / l * (R + .7); s.z = z + (gz - z) / l * (R + .7); s.wx = s.wz = 0; s.y = s.cy = s.H(s.x, s.z); o.glij = 1.6; s.ov.val = 1.6; s.beef = .5; Klank.dreun(.8); navigator.vibrate?.([140, 60, 90]); if (pijn(s, .56, .16, 'dpr_viel')) return; if (e?.jager) Jagers.hoor(e, s.x, s.z, 45, 1); return; }
     if (!P.g.some(g => hypot(g[0] - s.x, g[1] - s.z) < g[2] + .8)) o.goed = [s.x, s.z];
   },
   b(s, o, G, dt, n) {
@@ -265,7 +265,7 @@ const REGEL = {
     if (o.druk >= 1) { o.eind = (o.eind ?? 6) - dt; s.beef = max(s.beef || 0, .22); if (o.eind <= 0) { Klank.barst(); Klank.dreun(1); s.ov.cond = 0; Veld.dood(t_('dpr_dood')); } }
   },
   c(s, o, G, dt) {
-    const {P, warm} = o.plan, v = s.ov, w = 1.27 - .135 * min(4, Smid.lvl('warm')), zon = warm.some(i => hypot(P.Z[i].x - s.x, P.Z[i].z - s.z) < WARM); o.tk = zon ? min(21, o.tk + 2.8 * dt) : max(-5, o.tk - (G.zaal(s.x, s.z) === P.diep ? 1.15 : .8) * w * dt + (v.pw > 0 ? 1.4 * dt : 0)); v.ti = o.tk; if (!zon && o.tk < 5) v.cond = max(0, v.cond - dt * .08); if (o.tk < 14 && !o.zegK) { o.zegK = 1; s.meldw(t_('dpr_kou'), 3400); Klank.sis?.(.5); }
+    const {P, warm} = o.plan, v = s.ov, w = 1.27 - .135 * min(4, Smid.lvl('warm')), zon = warm.some(i => hypot(P.Z[i].x - s.x, P.Z[i].z - s.z) < WARM); o.tk = zon ? min(21, o.tk + 2.8 * dt) : max(-5, o.tk - (G.zaal(s.x, s.z) === P.diep ? 1.2 : .85) * w * dt + (v.pw > 0 ? 1.4 * dt : 0)); v.ti = o.tk; if (!zon && o.tk < 5) v.cond = max(0, v.cond - dt * .08); if (o.tk < 14 && !o.zegK) { o.zegK = 1; s.meldw(t_('dpr_kou'), 3400); Klank.sis?.(.5); }
     if (v.cond <= 0) Veld.dood(t_('u_kou'));
   }};
 
