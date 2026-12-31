@@ -5,7 +5,7 @@ import sys,json,os,time
 from playwright.sync_api import sync_playwright
 from schuilhulp import *
 D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/dieper';os.makedirs(U,exist_ok=True);DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else 'reken plek open opdracht'.split()
-TEKEN=bool({'beeld','maat'}&set(DEEL));K,P,srv=begin(D,'dp',TEKEN);F=[]
+TEKEN=bool({'beeld','maat','vertaal'}&set(DEEL));K,P,srv=begin(D,'dp',TEKEN);F=[]
 def ok(n,v,x=''):
  print('ok  ' if v else 'MIS ',n,x if x!='' else '',flush=True)
  if not v:F.append(n)
@@ -60,7 +60,7 @@ def main(b):
    if g.evaluate("typeof Veld!=='undefined'"):pass
    L(g,'abc',i%4,zaad=40+i,dwing={'gev':gev} if gev else None);g.evaluate(HD);ok(f'{k} {gev or "zoals het valt"}: naar binnen',in_(g,k))
    r=g.evaluate("""k=>{const s=Veld.v,o=pl(k),P=o.plan.P,Q=o.plan,start=[s.x,s.z],h=[s.tun.x,s.tun.z];const langs=Dieper.pad(P,P.diep,0);const heen=lp(pt(P,Dieper.pad(P,0,P.diep)),1.3);let hak=0;const D=s.dk.filter(q=>q.diep);for(const q of D){const a=Math.atan2(q.x-P.Z[P.diep].x,q.z-P.Z[P.diep].z);lp([[q.x-Math.sin(a)*1.6,q.z-Math.cos(a)*1.6]],.8);for(let i=0;i<8&&!q.weg;i++){s.yaw=s.draai=Math.atan2(q.x-s.x,q.z-s.z);st(3,()=>{rust();sta()});if(s.bij===q){duw();hak++}st(45,()=>{rust();sta()})}}
-     const mee=D.filter(q=>q.weg).length;st(200,()=>{rust();sta();return!(o.val>0)});const dicht=o.dicht?o.val===0:null;let terug=null;if(dicht){terug=lp(pt(P,langs),1.3)}
+     const mee=D.filter(q=>q.weg).length;st(200,()=>{rust();sta();return o.val!==0});const dicht=o.dicht?o.val===0:null;let terug=null;if(dicht){terug=lp(pt(P,langs),1.3)}
      if(dicht)zet(P.Z[P.diep].x,P.Z[P.diep].z);const weg=dicht?Q.licht:langs;const uit=lp(pt(P,weg),1.2);st(3,()=>{rust();sta()});const b=s.bij;if(b?.s==='uit')duw();st(30,()=>{rust();sta()});return{heen,hak,mee,van:D.length,dicht,terug,uit,buiten:!s.tun,kan:!s.kan||s.kan(s.x,s.z),ver:+Math.hypot(s.x-h[0],s.z-h[1]).toFixed(1),kg:+s.kg.toFixed(1),tas:s.tas,buit:o.K.dk.filter(q=>q.m).map(q=>[q.m,Math.round(q.x-3000),Math.round(q.z)])}}""",k)
    BU.setdefault(k,[]).append(r['buit']);ok('  heen en het diepste stuk loshakken',not isinstance(r['heen'],list) and r['mee']==r['van']>0,{x:r[x] for x in('heen','hak','mee','van','kg','tas')})
    if gev and 'instort' in gev:ok('  de terugweg is echt dicht, de andere weg brengt je boven',r['dicht'] and isinstance(r['terug'],list) and not isinstance(r['uit'],list) and r['buiten'] and r['ver']>8,{x:r[x] for x in('dicht','terug','uit','buiten','ver')})
@@ -82,6 +82,13 @@ def main(b):
     t=L(g,ger,nr);g.evaluate(HD);r=g.evaluate("""()=>{const s=Veld.v,o=[];for(const q of s.dp.l)for(const d of[5,14,40])for(let i=0;i<4;i++){const a=q.k==='a'?0:q.h;zet(q.x+Math.sin(a)*d,q.z+Math.cos(a)*d);let f=0;st(5,()=>{sta();window.__teken=++f===5;rust();s.yaw=i*1.571+a+Math.PI});o.push([...__info,q.k,d,i])}o.sort((a,b)=>b[0]-a[0]);return[o[0],Math.max(...o.map(q=>q[1])),s.kwal]}""");ok(f'gereedschap "{ger}", plek {nr}: hooguit 165.000 driehoeken en 160 tekenopdrachten',r[0][0]<=165000 and r[1]<=160,[r,'laden',round(t,1)])
   for k in 'abc':
    L(g,'abc',1,dwing={'gev':'instort,nevel'});g.evaluate(HD);n=g.evaluate("()=>{let n=0;Veld.v.S.traverse(o=>{if(o.isLight)n++});return n}");in_(g,k);r=g.evaluate("""k=>{const s=Veld.v,P=pl(k).plan.P,o=[];pl(k).puin.visible=true;P.Z.forEach(q=>{for(let i=0;i<4;i++){zet(q.x,q.z);let f=0;st(4,()=>{sta();window.__teken=++f===4;rust();s.yaw=i*1.571});o.push([...__info])}});return[Math.max(...o.map(q=>q[0])),Math.max(...o.map(q=>q[1]))]}""",k);ok(f'binnen in {k}',r[0]<=165000 and r[1]<=160,[r,n])
+  g.context.close()
+ if 'vertaal' in DEEL:
+  # niets mag pas onderweg vertaald worden, en er komt geen lamp bij of af in de telling (Lampen.vast)
+  g=bladzij(b,P,F);g.evaluate("()=>{window.__l=[];const p=WebGL2RenderingContext.prototype,o=p.linkProgram;p.linkProgram=function(q){const t=(this.getAttachedShaders(q)||[]).map(s=>this.getShaderSource(s)||'').join('');__l.push([(t.match(/#define SHADER_NAME (.*)/)||[])[1]||'?',...new Set([...t.matchAll(/#define (USE_\\w+|NUM_\\w+ \\d+|FLAT_SHADED|DOUBLE_SIDED)/g)].map(e=>e[1]))].join(' ').slice(0,400));return o.call(this,q)}}")
+  for k,gev in(('a','instort'),('b','jager'),('c','instort,nevel')):
+   L(g,'abc',1,dwing={'gev':gev});g.evaluate(HD);g.evaluate("()=>{window.__teken=1;st(10,()=>{rust();sta()});window.__n=__l.length;window.__ms=0;const o=__stap;window.__stap=n=>{const t=performance.now();o(n);window.__ms=Math.max(__ms,performance.now()-t)}}");w=in_(g,k)
+   r=g.evaluate("""k=>{const s=Veld.v,o=pl(k),P=o.plan.P;const buiten=__l.length-__n,pts=[];s.S.traverse(o=>{if(o.isPoints&&o.visible){let p=o,z=1;while(p=p.parent)z=z&&p.visible;if(z)pts.push([o.material.color.getHexString(),o.material.size,o.geometry.attributes.position.count,!!o.material.map])}});lp(pt(P,Dieper.pad(P,0,P.diep)),1.4);const D=s.dk.find(q=>q.diep);D.weg=true;D.g.visible=false;zet(P.Z[P.diep].x,P.Z[P.diep].z);st(200,()=>{rust();sta();s.yaw+=.05;return o.val!==0});st(60,()=>{rust();sta();s.yaw+=.1});return{buiten,pts,laat:__l.slice(__n),ms:Math.round(__ms),dicht:o.val===0}}""",k);ok(f'{k} {gev}: binnen wordt niets meer vertaald',w and not r['laat'],r)
   g.context.close()
  if 'bot' in DEEL:
   N=int(os.environ.get('BOTS','8'));g=bladzij(b,P,F);R={}
