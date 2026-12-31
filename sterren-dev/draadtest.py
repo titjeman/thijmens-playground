@@ -44,7 +44,7 @@ def main(b):
   for vl,nw in((3,1),(9,0)):
    g=bladzij(b,P,F);g.evaluate(wis);g.evaluate("n=>{if(n){Smid.s.uitl={};delete Smid.s.onderz}}",nw);L(g,nr=1,vl=vl)
    r=g.evaluate("""()=>{const s=Veld.v,d=s.dr,T=[],m=document.getElementById('vmeld');let oud='',bloot=0;const kijk=()=>{const t=m.hidden?'':m.textContent;if(t&&t!==oud)T.push([Math.round(s.duurt||0),t]);oud=t;if(s.e?.gezegd)bloot=1},hoos=()=>{const q=s.e?.l?.[0];if(q){q.x=s.x+20;q.z=s.z;q.m=31;q.n=0}};
-    st(30*12,s=>{sta();rust();kijk()});for(const i of[0,1,2]){hoos();vork(i,kijk);st(30*6,s=>{sta();rust();kijk()})}ga(20);st(420,()=>{rust();sta();kijk();return d.deur<1});loop(d,[[0,4],[0,0],[0,-3.2]],kijk);document.getElementById('vdoe').click();st(30*8,()=>{rust();sta();kijk()});return{T,bloot,relik:s.relik}}""");print('     teksten',r['T'],flush=True)
+    st(30*12,s=>{sta();rust();kijk()});for(const i of[0,1,2]){hoos();vork(i,kijk);/* vork springt naar een andere plek: de hoos moet mee tot er iets bloot ligt */st(30*6,s=>{sta();rust();if(!bloot)hoos();kijk()})}ga(20);st(420,()=>{rust();sta();kijk();return d.deur<1});loop(d,[[0,4],[0,0],[0,-3.2]],kijk);document.getElementById('vdoe').click();st(30*8,()=>{rust();sta();kijk()});return{T,bloot,relik:s.relik,gebeurt:s.e?.t??null}}""");print('     teksten',r['T'],flush=True)
    ok(f'landing {vl}: de stofhoos legt iets bloot, zonder tekst over de poort en de vorken',r['bloot'] and r['relik']=='Mars' and not any('stof' in t.lower() for _,t in r['T']),r);g.context.close()
  if 'blijft' in DEEL:
   g=bladzij(b,P,F);g.evaluate(wis);weg="k=>{Veld.einde(k==='goed',k==='op');}";B=lambda:g.evaluate("()=>[Smid.s.drd?.Mars??null,Smid.s.rel?.Mars??null]")
