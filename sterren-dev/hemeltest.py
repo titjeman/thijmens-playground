@@ -88,7 +88,7 @@ try:
        g.wait_for_timeout(400);nw=E(g,PT);stil=abs(nw[0]-xy[0])+abs(nw[1]-xy[1])<1;xy=nw
        if stil:break
       if i==1:sh(g,'6_glinster')
-      g.touchscreen.tap(*echt(g,xy));g.wait_for_timeout(500)
+      ex=echt(g,xy);wat=E(g,f"(e=>e&&(e.id||e.className||e.tagName)+' '+(e.closest('[data-k]')?.dataset.k||''))(document.elementFromPoint({ex[0]},{ex[1]}))");g.touchscreen.tap(*echt(g,xy));g.wait_for_timeout(500);print('     glinster',i,wat,[round(v) for v in ex],E(g,f"(q=>[q.x,q.z,q.af])(Hemel.stof().l[{i}])"))
      r=E(g,"[Hemel.stof().l.filter(q=>!q.af).length,Smid.s.erv,Hemel.heeft('h_volle')]");ok('   vijf glinsters aangetikt: ervaring en een maanlamp',r[0]==0 and r[1]>n0 and r[2],r)
    if plek is S and wil[0]=='zwerm':ok('   kalender noemt ze in Sydney niet',not E(g,"Kalender.maak().some(k=>k.n==='Perseïden')"))
    g.context.close()

@@ -18,7 +18,7 @@ try:
    g.evaluate("()=>{Smid.s.vl=9;Smid.s.tk=150;Smid.s.kernen=5;const A=__sterren.App,o=A.obj['m:Europa'];A.veld(Smid.plek({n:o.naam,w:o.b,o}),{})}");g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden",timeout=90000);g.evaluate("document.querySelector('#vkaart .vk button')?.click();Veld.v.komt=0;for(const j of Veld.v.ex.J||[])j.st='rust',j.t=1e9;Veld.v.ov.weer=1e9")
    V=g.evaluate("Veld.v.ex.K.V");print('mix',V);gezien|=set(V)
    if 'boor' in V:
-    r=g.evaluate("""()=>{const s=Veld.v,K=s.ex.K,q=K.boor,kr=+Smid.s.kr||0;__goed();__naar(q.x+1.5,q.z);__klik();for(let i=0;i<12;i++){__goed();__st(1)}__naar(q.x+30,q.z);__st(1);const stil=K.bt;__naar(q.x+1.5,q.z);for(let i=0;i<30&&!q.weg;i++){__goed();__st(1)}return{stil,weg:!!q.weg,kr:(+Smid.s.kr||0)-kr}}""")
+    r=g.evaluate("""()=>{const s=Veld.v,K=s.ex.K,q=K.boor,kr=+Smid.s.erv||0;__goed();__naar(q.x+1.5,q.z);__klik();for(let i=0;i<12;i++){__goed();__st(1)}__naar(q.x+30,q.z);__st(1);const stil=K.bt;__naar(q.x+1.5,q.z);for(let i=0;i<30&&!q.weg;i++){__goed();__st(1)}return{stil,weg:!!q.weg,kr:(+Smid.s.erv||0)-kr}}""")
     ok('boren: stopt als je wegloopt, klaar na 21 tellen',r['stil']<1 and r['weg'] and r['kr']>0,r)
    if 'inslag' in V:
     r=g.evaluate("""()=>{const s=Veld.v,K=s.ex.K;K.it=0;__goed();__st(.2);const q=K.ins?.q;if(!q)return{q:0};__naar(q.x+1,q.z);__klik();return{q:1,weg:q.weg,tas:s.tas.meteorijzer||0}}""")
