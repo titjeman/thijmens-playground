@@ -58,7 +58,7 @@ function tik(s, e, dt) { const K = e.K; if (!K || s.af) return;
 }
 const zet_ = (s, id, x, z, g, o) => { g.position.set(x, s.H(x, z), z); s.S.add(g); const q = {s: 'exp', kl: 1, id, x, z, g, ver: 1.6, ...o}; s.dk.push(q); return q; };
 const naam = q => q.bo ? Bodem.naam(q) : q.po ? Plekopen.naam(q) : t_('k_' + (q.id === 'doosL' ? 'wrak' : q.id)), knop = (q, s) => { if (q.bo) return Bodem.knop(q); if (q.po) return Plekopen.knop(q, s); const K = s.ex.K; return t_(q.id === 'doosL' ? 'kb_wrak' : q.id === 'station' ? s.ex.accu ? 'kb_accuIn' : K.aan ? 'kb_rust' : 'kb_station' : 'kb_' + q.id); };
-function loon(s, kr, r, t) { s.ov.kennis += 2; Smid.s.kr = (+Smid.s.kr || 0) + kr; for (const k in r || {}) Smid.geef(k, r[k]); Smid.bewaar(); Klank.klaar(); navigator.vibrate?.([30, 40, 80]); const K = s.ex.K, w = {stationAan: 'station', palenKlaar: 'palen', boorKlaar: 'boor', inslagOp: 'inslag', doosIn: 'doos', grotKlaar: 'grot', schubOp: 'schub', allesKlaar: 'alles'}[t], P = t === 'stationAan' ? K.st : t === 'boorKlaar' ? K.boor : null; Afloop.klaar(s, w, P?.x, P?.z); }
+function loon(s, kr, r, t) { s.ov.kennis += 2; kr = Niveau.eer(kr); for (const k in r || {}) Smid.geef(k, r[k]); Smid.bewaar(); Klank.klaar(); navigator.vibrate?.([30, 40, 80]); const K = s.ex.K, w = {stationAan: 'station', palenKlaar: 'palen', boorKlaar: 'boor', inslagOp: 'inslag', doosIn: 'doos', grotKlaar: 'grot', schubOp: 'schub', allesKlaar: 'alles'}[t], P = t === 'stationAan' ? K.st : t === 'boorKlaar' ? K.boor : null; Afloop.klaar(s, w, P?.x, P?.z); }
 function doe(s, q) {
   if (q.bo) return Bodem.doe(s, q); if (q.po) return Plekopen.doe(s, q);
   const e = s.ex, K = e.K, z = e.z; switch (q.id) {
@@ -81,7 +81,7 @@ function klaar(s) { const e = s.ex, K = e.K; if (!K || K.klaar) return; if ((K.a
 // gepakt of neergezet: de accu blijft liggen waar je was
 function laatvallen(s, x, z) { const e = s.ex, q = e.accu; if (!q) return; if (q.pr) return Pronk.leg(s, q, x, z); if (q.doos) { e.accu = null; s.zwaar = 0; s.ik.remove(q.g); q.weg = false; q.zicht = true; q.x = x; q.z = z; q.ver = 1.4; q.g.position.set(x, s.H(x, z) + .2, z); s.S.add(q.g); if (!s.dk.includes(q)) s.dk.push(q); Veld.baken(q); return; } e.accu = null; s.zwaar = 0; s.ik.remove(q.g); q.weg = false; q.zicht = true; q.x = x; q.z = z; q.g.position.set(x, s.H(x, z) + .3, z); q.g.rotation.set(0, 0, 1.2); s.S.add(q.g); if (q.straal) { q.straal.visible = true; q.straal.position.set(x, s.H(x, z) + 8, z); } }
 // de zwarte doos afgeven bij je lander
-function lander(s) { const e = s.ex; if (!e?.accu?.doos) return false; if (e.accu.pr) return Pronk.binnen(s); if (e.accu.tc) return Tocht.binnen(s); s.ik.remove(e.accu.g); e.accu = null; s.zwaar = 0; e.K.doosIn = 1; loon(s, 90 * e.z, {titaan: 3}, 'doosIn'); Productie.geef('chip', 1); Smid.bewaar(); klaar(s); return true; }
+function lander(s) { const e = s.ex; if (!e?.accu?.doos) return false; if (e.accu.pr) return Pronk.binnen(s); if (e.accu.tc) return Tocht.binnen(s); s.ik.remove(e.accu.g); e.accu = null; s.zwaar = 0; e.K.doosIn = 1; loon(s, 90 * e.z, {titaan: 3}, 'doosIn'); Smid.bewaar(); klaar(s); return true; }
 const veilig = s => { const K = s.ex?.K; return !!K?.aan && !!K.st && !s.tun && hypot(s.x - K.st.x, s.z - K.st.z) < 15; };
 
 // ---------------------------------------------------------------- de regie: kleine dingen die niet kloppen. Vaker naarmate je langer blijft

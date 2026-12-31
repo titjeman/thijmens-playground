@@ -119,7 +119,7 @@ function speel(s) {
 }
 function slot(s, kr) {
   kr.eind = .001; if (kr.kaart) kr.kaart.position.set(sin(s.yaw) * 13, 6.6, cos(s.yaw) * 13); for (const [n, na] of [[0, 0], [5, .05], [3, .1], [14, .3]]) if (kr.f === 3 || kr.h[n]) toon(n, {v: .2, na, lang: 5}); navigator.vibrate?.([60, 60, 60, 60, 200]);
-  if (!kr.eerst) return; Smid.s.sgp = (+Smid.s.sgp || 0) | 1 << kr.f - 1; Uitrusting.inLander(s, {[Mineralen.zeldzaam(s.p)]: 4 + kr.f * 2}); Productie.geef('licht', kr.f); Productie.geef('kr', 100 * kr.f); s.ov.kennis += 8 * kr.f; Smid.bewaar(); setTimeout(() => Veld.v === s && !s.af && s.meldw(t_('sgP' + kr.f), 9000), kr.f === 3 ? 5200 : 2200);
+  if (!kr.eerst) return; Smid.s.sgp = (+Smid.s.sgp || 0) | 1 << kr.f - 1; Uitrusting.inLander(s, {[Mineralen.zeldzaam(s.p)]: 4 + kr.f * 2}); Smid.geef('kristal', 2 * kr.f); Niveau.eer(100 * kr.f); s.ov.kennis += 8 * kr.f; Smid.bewaar(); setTimeout(() => Veld.v === s && !s.af && s.meldw(t_('sgP' + kr.f), 9000), kr.f === 3 ? 5200 : 2200);
 }
 function kringTik(s, dt, n) {
   const kr = s.kring; if (!kr || s.af || s.tun) return; if (kr.nacht && s.ov?.P) { if (!kr.kou) { kr.kou = 1; s.ov.P = {...s.ov.P}; } s.ov.P.heet = -170 - (s.temp || 0); } const X = s.x - kr.x, Z = s.z - kr.z, d = hypot(X, Z); if (d > 70 && !kr.t) return; let w = 0; for (let i = 0; i < N; i++) if (kr.fl[i] > 0) { kr.fl[i] = max(0, kr.fl[i] - dt * .9); w = 1; }

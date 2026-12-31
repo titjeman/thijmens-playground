@@ -1,5 +1,5 @@
-// Uitrusting: wat je meeneemt op expeditie, welk pak je aantrekt, en wat je met kennis uit het veld kunt ontwikkelen.
-// Opslag in Smid.s: vk (gekozen voorraad per soort), pakset (aan), sets (gemaakt), kn (kennis), ut (ontwikkeld), heel (hoe heel je pak is), graf (je rugzak op de plek waar je doodging)
+// Uitrusting: wat je meeneemt op expeditie, welk pak je aantrekt, en wat je met een onderzochte steen kunt uitvinden.
+// Opslag in Smid.s: vk (gekozen voorraad per soort), pakset (aan), sets (gemaakt), plan (bouwplannen), ut (uitgevonden), heel (hoe heel je pak is), graf (je rugzak op de plek waar je doodging)
 const Uitrusting = (() => {
 const {min, max, floor, round, random, hypot, sin, cos, PI} = Math, t_ = BT.t, ob = k => Smid.s[k] && typeof Smid.s[k] === 'object' ? Smid.s[k] : (Smid.s[k] = {});
 // ---- voorraad: elk stuk neemt een vak in. Je betaalt bij vertrek, en wat je niet gebruikt komt terug
@@ -28,17 +28,15 @@ const mee = () => { const v = {kit: 0, fles: 0, cel: 0, warmte: 0, koelte: 0, pi
 const terug = v => { for (const k in v) { for (let i = 0; i < v[k]; i++) for (const s in VOORRAAD[k].k) Smid.geef(s, VOORRAAD[k].k[s]); } };
 
 // ---- paksets: één tegelijk, elk met een nadeel
-const SETS = {vorst: {k: {koolstof: 12, plaat: 4}, c: '#a8dcff'}, hitte: {k: {silicium: 10, glas: 4}, c: '#ffa05a'}, lood: {k: {ijzer: 20, plaat: 6}, c: '#c8d0a0'}, licht: {k: {titaan: 6, koolstof: 8}, c: '#8fe8d0'}};
+const SETS = {vorst: {k: {koolstof: 14, ijzer: 6}, c: '#a8dcff'}, hitte: {k: {silicium: 14, ijs: 6}, c: '#ffa05a'}, lood: {k: {ijzer: 24}, c: '#c8d0a0'}, licht: {k: {titaan: 6, koolstof: 8}, c: '#8fe8d0'}};
 const set = () => ob('sets')[Smid.s.pakset] ? Smid.s.pakset : '', heeftSet = k => !!ob('sets')[k];
-function maakSet(k) { if (heeftSet(k) || !Productie.kan(SETS[k].k)) return false; Productie.betaal(SETS[k].k); ob('sets')[k] = 1; Smid.s.pakset = k; Smid.bewaar(); Smid.telt('smeed'); return true; }
 const draag = k => { Smid.s.pakset = heeftSet(k) && Smid.s.pakset !== k ? k : ''; Smid.bewaar(); };
 
-// ---- kennis: verdiend door te ontdekken, uitgegeven aan nieuwe mogelijkheden
-const ONTWIKKEL = {seismo: {n: 6, k: {silicium: 6}}, weer: {n: 10, k: {silicium: 6, ijzer: 8}}, drone: {n: 18, k: {titaan: 5, plaat: 4}}, cabine: {n: 24, k: {plaat: 10, glas: 6}, eis: 'garage'}, autofix: {n: 32, k: {titaan: 8, goud: 2}}, kijker: {n: 14, k: {glas: 4, koolstof: 8}}};
-const heeft = k => !!Smid.s.ut?.[k], kennis = () => +Smid.s.kn || 0, geefKennis = n => { if (n > 0) { Smid.s.kn = kennis() + n; Smid.bewaar(); } };
-const kostO = k => Math.ceil(ONTWIKKEL[k].n * (window.Monster ? Monster.korting() : 1)); // een monster kan de volgende goedkoper maken
-const kanO = k => !heeft(k) && kennis() >= kostO(k) && Productie.kan(ONTWIKKEL[k].k) && (!ONTWIKKEL[k].eis || Smid.geb(ONTWIKKEL[k].eis)), open = () => Object.keys(ONTWIKKEL).some(kanO);
-function ontwikkel(k) { if (!kanO(k)) return false; Smid.s.kn = kennis() - kostO(k); window.Monster?.kortingOp(); Productie.betaal(ONTWIKKEL[k].k); ob('ut')[k] = 1; Smid.bewaar(); return true; }
+// ---- uitvindingen. Het bouwplan (Smid.s.plan) komt uit een steen die je op je werktafel onderzoekt (st, zie onderzoek.js); daarna maak je hem op de werkbank
+const ONTWIKKEL = {kijker: {st: 'ilmeniet', k: {silicium: 8, koolstof: 8}}, weer: {st: 'opaal', k: {silicium: 8, ijzer: 10}}, drone: {st: 'ventitaan', k: {titaan: 8, ijzer: 8}}, autofix: {st: 'goudader', k: {titaan: 8, goud: 2}}, seismo: {st: 'kwarts', k: {silicium: 12}}, cabine: {st: 'korund', k: {ijzer: 18, silicium: 10}, eis: 'garage'}};
+const heeft = k => !!Smid.s.ut?.[k], plan = k => !!Smid.s.plan?.[k];
+// wat je ontdekte telde vroeger als kennis; nu is het gewoon ervaring
+const geefKennis = n => { if (n > 0) window.Niveau?.geef('vondst', n * 2); };
 const WAARDE = [1, 2, 4, 7, 12];
 // hoeveel kennis deze landing opleverde: nieuwe soorten, bijzondere stukken, plekken en kernen
 function oogst(s, tas) { let n = s.ov?.kennis || 0; for (const id of Object.keys(Smid.s.min || {})) if (!s.ken0.has(id)) n += WAARDE[Mineralen.raar(id)]; for (const id in tas) if (s.ken0.has(id) && Mineralen.raar(id) > 1) n += Mineralen.raar(id) - 1; const e = s.ex; if (e) n += 3 * (e.fase === 5 ? e.Z.kr.length : e.nr || 0); return n * (Doelen.zwaar() ? 2 : 1); }
@@ -73,5 +71,5 @@ function doe(s, q) {
   else if (q.id === 'spoor') { q.weg = true; if (q.ding) q.g.remove(q.ding); if (q.straal) q.straal.visible = false; s.buk = 1; s.bij = null; Klank.klaar('vondst'); Nest.pak(s); Wereldplek.laat(s, 'nest', q.x, q.z); Jagers.nestGepakt(s, s.ex); }
 }
 const meeT = s => { const l = Object.entries(s.ov?.v || {}).filter(e => e[1] > 0); return !l.length ? '' : `<p class="uitz">${t_('meeT')}: ${l.map(([k, n]) => `${n}× ${t_('vr_' + k).toLowerCase()}`).join(', ')}.</p>`; };
-return {sleutel, meeT, VOORRAAD, ORDE, vrij, volgende, speelVrij, SETS, ONTWIKKEL, teken, vakken, keus, vol, kosten, kanErbij, erbij, eraf, pakIn, mee, terug, set, heeftSet, maakSet, draag, heeft, kennis, geefKennis, kostO, kanO, open, ontwikkel, oogst, heel, zetHeel, herstelK, herstel, laatLiggen, grafVan, graf, zetKist, inLander, schuif, kgVan, naam, knop, doe};
+return {sleutel, meeT, VOORRAAD, ORDE, vrij, volgende, speelVrij, SETS, ONTWIKKEL, teken, vakken, keus, vol, kosten, kanErbij, erbij, eraf, pakIn, mee, terug, set, heeftSet, draag, heeft, plan, geefKennis, oogst, heel, zetHeel, herstelK, herstel, laatLiggen, grafVan, graf, zetKist, inLander, schuif, kgVan, naam, knop, doe};
 })();

@@ -5,7 +5,7 @@
 // Een nieuwe soort heeft ook een rij in dierboektekst.js nodig en een vakje in plan/dieren.webp (sterren-dev/dierplaat.py maakt dat).
 // Opslag: Smid.s.dbk = {soort: 1}, Smid.s.dbv = {groep: 1} voor een beloning die al gegeven is.
 const Dierboek = (() => {
-const $ = i => document.getElementById(i), {min, max, hypot, abs, ceil, sin, cos, atan2} = Math, t_ = BT.t, KOL = 8, LOON = 60, D = DierTekst;
+const $ = i => document.getElementById(i), {min, max, hypot, abs, ceil, sin, cos, atan2} = Math, t_ = BT.t, KOL = 8, LOON = 6, D = DierTekst;
 const klem = (x, a, b) => min(b, max(a, x)), ob = k => Smid.s[k] && typeof Smid.s[k] === 'object' && !Array.isArray(Smid.s[k]) ? Smid.s[k] : (Smid.s[k] = {});
 const ken = k => !!ob('dbk')[k], jager = k => k in D.J, maat = k => jager(k) ? D.J[k][0] : D.L[k][1], waar = k => t_('dbw_' + D.L[k][0]);
 const naam = k => jager(k) ? Jagers.LIJST[k].n[BT.en ? 1 : 0] : BT.N['dbn_' + k] ? t_('dbn_' + k) : t_('d_' + k);
@@ -65,8 +65,8 @@ function tik(s, dt) {
 // losgelaten of het dier is weg: de ring loopt leeg, op een klein beetje na
 function zak(dt, niet) { for (const k in Z.u) if (k !== niet) { const v = Z.u[k], r = v.top * .3; v.u = max(min(v.u, r), v.u - dt * .5); } }
 function gescand(s, k) {
-  ob('dbk')[k] = 1; toon(0); Z.k = ''; Z.q = null; const g = D.G.find(q => q[1].includes(k)); let vol = 0; if (g && !ob('dbv')[g[0]] && g[1].every(ken)) { ob('dbv')[g[0]] = 1; vol = 1; Smid.geef('licht', 1); Smid.s.kr = (+Smid.s.kr || 0) + LOON; } try { window.Niveau?.geef('scan'); } catch {} Smid.bewaar();
-  try { Klank.speel('vind', {v: .8}); navigator.vibrate?.([14, 40, 24]); } catch {} const n = $('dbn'); n.dataset.k = k; n.innerHTML = `${prent(k, 60)}<span><small>${t_('dbNieuw')}</small><b>${naam(k)}</b><p>${t_('dbd_' + k)}</p>${vol ? `<small class="vol">${t_('dbVol', {n: LOON})}</small>` : ''}<small class="meer">${t_('dbMeer')} ›</small></span>`; n.classList.add('aan'); clearTimeout(kaartT); kaartT = setTimeout(kaartWeg, vol ? 8500 : LEES);
+  ob('dbk')[k] = 1; toon(0); Z.k = ''; Z.q = null; const g = D.G.find(q => q[1].includes(k)); let vol = 0; if (g && !ob('dbv')[g[0]] && g[1].every(ken)) { ob('dbv')[g[0]] = 1; vol = 1; Niveau.eer(LOON * 5); } try { window.Niveau?.geef('scan'); } catch {} Smid.bewaar();
+  try { Klank.speel('vind', {v: .8}); navigator.vibrate?.([14, 40, 24]); } catch {} const n = $('dbn'); n.dataset.k = k; n.innerHTML = `${prent(k, 60)}<span><small>${t_('dbNieuw')}</small><b>${naam(k)}</b><p>${t_('dbf_' + k)}</p>${vol ? `<small class="vol">${t_('dbVol')}</small>` : ''}<small class="meer">${t_('dbMeer')} ›</small></span>`; n.classList.add('aan'); clearTimeout(kaartT); kaartT = setTimeout(kaartWeg, vol ? 8500 : LEES);
 }
 const LEES = 7000, kaartWeg = () => { clearTimeout(kaartT); $('dbn')?.classList.remove('aan'); };
 // het hele blad tijdens een landing, in de gewone kaart: zolang die open ligt staat het spel stil
@@ -82,7 +82,7 @@ function schaal(k) { const m = maat(k), h = max(m, 1.8), px = 104, mens = max(5,
 const inhoud = k => `<ul><li class="doet">${ic('let')}<span><b>${t_('dbGedrag')}</b>${t_('dbd_' + k)}</span></li><li>${ic('eet')}<span><b>${t_('dbEet')}</b>${t_('dbe_' + k)}</span></li><li>${ic('maat')}<span><b>${t_('dbMaat')}</b>${t_('dbHoog', {n: nl(maat(k))})}</span>${schaal(k)}</li><li>${ic('aarde')}<span><b>${t_('dbFeit')}</b>${t_('dbf_' + k)}</span></li></ul>`;
 function blad(k) { return `<button class="leeg" data-db="">‹ ${t_('dbTab')}</button><article class="kiezen dbb"><div class="dbkop">${prent(k, 148)}<div><h3>${naam(k)}</h3><p class="fijn">${t_('dbVerz')}</p></div></div>${inhoud(k)}</article>`; }
 function vak(k) { return ken(k) ? `<button class="dbv" data-db="${k}">${prent(k, 92)}<b>${naam(k)}</b></button>` : jager(k) ? `<div class="dbv op"><i class="dbq" role="img" aria-label="${t_('dbOnb')}">?</i></div>` : `<div class="dbv op">${prent(k, 92, 1)}<span>${waar(k)}</span></div>`; }
-function boek() { if (open && ken(open)) return blad(open); open = ''; const n = D.soorten.filter(ken).length; return `<div class="dbt"><b>${t_('dbTel', {n, m: D.soorten.length})}</b><span>${t_(n ? 'dbVerz2' : 'dbHoe')}</span></div>${D.G.map(([g, l]) => { const a = l.filter(ken).length; return `<section class="dbg"><h3>${t_('dbg_' + g)}<span>${t_('dbTel', {n: a, m: l.length})}</span></h3><p class="fijn">${t_(ob('dbv')[g] ? 'dbVol' : 'dbLoon', {n: LOON})}</p><div class="dbr">${l.map(vak).join('')}</div></section>`; }).join('')}`; }
+function boek() { if (open && ken(open)) return blad(open); open = ''; const n = D.soorten.filter(ken).length; return `<div class="dbt"><b>${t_('dbTel', {n, m: D.soorten.length})}</b><span>${t_(n ? 'dbVerz2' : 'dbHoe')}</span></div>${D.G.map(([g, l]) => { const a = l.filter(ken).length; return `<section class="dbg"><h3>${t_('dbg_' + g)}<span>${t_('dbTel', {n: a, m: l.length})}</span></h3><p class="fijn">${t_(ob('dbv')[g] ? 'dbVol' : 'dbLoon')}</p><div class="dbr">${l.map(vak).join('')}</div></section>`; }).join('')}`; }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-db]'); if (!b) return; const i = $('binh'); if (!i?.contains(b)) return; const y = open ? boek.y || 0 : (boek.y = i.scrollTop, 0); open = b.dataset.db; i.innerHTML = boek(); i.scrollTop = open ? 0 : y; });
 return {tik, zie, af, ver, ken, naam, maat, jager, boek, prent, gescand, land, zicht, Z, DUUR, dicht: () => { open = ''; }, LOON};
 })();

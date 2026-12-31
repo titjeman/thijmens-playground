@@ -75,7 +75,7 @@ function pakKern(s, q) { const e = s.ex; e.fase = 4; s.zwaar = 1; if (q.id === '
 // veilig in de lander
 function binnen(s) {
   const e = s.ex; e.fase = 5; s.zwaar = 0; s.ik.remove(e.rug); const u = {}, lijst = Object.keys(s.p.b || {}), h = lijst[0] || 'ijzer'; u[h] = [6, 6, 7][e.z]; if (e.z) u.titaan = (u.titaan || 0) + 1 + e.nr; if (e.z === 2 && e.nr) { u.goud = 2; u.licht = 2; }
-  const kr = round(e.Z.kr[e.nr] * e.eng); for (const k in u) Smid.geef(k, u[k]); Smid.s.kr = (+Smid.s.kr || 0) + kr; Smid.s.kernen = (Smid.s.kernen || 0) + 1; const kn = Smid.s.kern && typeof Smid.s.kern === 'object' ? Smid.s.kern : (Smid.s.kern = {}); { const k = Smid.vnaam(s.p); kn[k] = (kn[k] || 0) + 1; }; Smid.bewaar(); s.wk.push(t_('kern').toLowerCase());
+  for (const k in u) Smid.geef(k, u[k]);  Smid.s.kernen = (Smid.s.kernen || 0) + 1; const kn = Smid.s.kern && typeof Smid.s.kern === 'object' ? Smid.s.kern : (Smid.s.kern = {}); { const k = Smid.vnaam(s.p); kn[k] = (kn[k] || 0) + 1; }; Smid.bewaar(); s.wk.push(t_('kern').toLowerCase());
   Klank.klaar(); Afloop.klaar(s, 'kern'); navigator.vibrate?.([30, 50, 30, 50, 120]); s.meldw(t_('kernVeilig', {n: kr, x: Object.entries(u).map(([k, n]) => `${n} ${t_(k)}`).join(', ')}), 6500); 
   // dieper zit er nog een die meer waard is. Opstijgen mag altijd
   if (e.nr + 1 < e.Z.kr.length) { e.nr++; Object.assign(e, {fase: 0, peil: [], diep: 0, heet: 0, fles: e.Z.fles, aan: false, vastNu: 0, g: null, q: null, rug: null, wacht: 5, stormen: e.stof0 ? [random() < .5 ? .3 : .6] : []}); plaats(s); setTimeout(() => s.ex === e && !s.af && s.meldw(t_('kernNog', {n: round(e.Z.kr[e.nr] * e.eng)}), 7000), 6600); }
@@ -129,7 +129,7 @@ function storm(s, e, dt, n) {
     if (q.t <= 0) { q.f = 1; q.t = 10; Klank.barst(); navigator.vibrate?.([200, 60, 200]); $('vstorm').hidden = false; } return; }
   // in de storm: geladen deeltjes geven witte flitsjes in je camera, net als bij echte ruimtesondes
   spikkels(d ? .25 : 1); Klank.straling(d ? .3 : 1); Overleven.storm(s, dt, d); if (!d) { q.raak += dt; s.beef = max(s.beef || 0, .04); }
-  if (q.t <= 0) { $('vstorm').hidden = true; if (q.raak < 2) { Smid.s.kr = (+Smid.s.kr || 0) + 10; Smid.bewaar(); s.meldw(t_('stormUit'), 4200); Klank.klaar(); } else s.meldw(t_('stormRaak'), 4600); e.storm = null; }
+  if (q.t <= 0) { $('vstorm').hidden = true; if (q.raak < 2) { Niveau.eer(20); s.meldw(t_('stormUit'), 4200); Klank.klaar(); } else s.meldw(t_('stormRaak'), 4600); e.storm = null; }
 }
 function spikkels(k) { const c = $('vstorm'), x = c.getContext('2d'); if (c.width !== 211) { c.width = 211; c.height = 98; } x.clearRect(0, 0, 211, 98); for (let i = 0; i < 70 * k; i++) { x.fillStyle = `rgba(255,255,255,${.35 + random() * .65})`; const l = random() < .12 ? 2 + random() * 7 : 1; x.fillRect(random() * 211, random() * 98, l, 1); } }
 

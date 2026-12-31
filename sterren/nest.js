@@ -14,7 +14,7 @@ function model(T, k) { const [c, v] = ZIEN[k] || [0xe0c8ff, 0], m = new T.MeshSt
 // buit rond het nest: meer en zeldzamer naarmate de wereld zwaarder is. Elke landing opnieuw
 function buit(s, e, x, z) { const l = Mineralen.lijst(s.p), soorten = Object.keys(l).sort((a, b) => Mineralen.raar(b) - Mineralen.raar(a)), n = 2; for (let i = 0; i < n; i++) { const a = i / n * 2 * PI + .6; s.erts(soorten[i % min(2, soorten.length)], 4 + e.z, x + cos(a) * 3.4, z + sin(a) * 3.4, {nest: 1, groot: 1.1}); } }
 // wat je pakt, is pas van jou als je levend thuiskomt
-function pak(s) { const k = id(s.p), nw = k && !heeft(k); if (nw) s.relik = k; const v = ['cel', 'fles', 'kit', 'pil'][floor(random() * 4)]; s.ov.v[v]++; s.ov.kennis += nw ? 8 : 4; Smid.s.kr = (+Smid.s.kr || 0) + [40, 90, 160][s.ex.z]; Smid.bewaar(); s.meldw(nw ? t_('nestNw', {n: t_('rel_' + k), v: t_('vr_' + v).toLowerCase()}) : t_('nestOud', {v: t_('vr_' + v).toLowerCase(), n: [40, 90, 160][s.ex.z]}), 5600); }
+function pak(s) { const k = id(s.p), nw = k && !heeft(k); if (nw) s.relik = k; const v = ['cel', 'fles', 'kit', 'pil'][floor(random() * 4)]; s.ov.v[v]++; s.ov.kennis += nw ? 8 : 4; const eer = Niveau.eer([40, 90, 160][s.ex.z]); Smid.bewaar(); s.meldw(nw ? t_('nestNw', {n: t_('rel_' + k), v: t_('vr_' + v).toLowerCase()}) : t_('nestOud', {v: t_('vr_' + v).toLowerCase(), n: eer}), 5600); }
 function thuis(s) { if (!s.relik) return; (Smid.s.rel = Smid.s.rel || {})[s.relik] = 1; Smid.bewaar(); }
 return {PLEK, MEESTER, ZIEN, id, heeft, meester, aantal, kan, open, maak, model, buit, pak, thuis};
 })();

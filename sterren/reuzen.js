@@ -10,16 +10,15 @@ const gevlogen = () => L.some(b => ob(ob(S().rz)[b]).g > 0), ballonnen = () => L
 const trede = d => 1 + min(4, floor(max(0, d) * 5)), perDag = d => 1 + trede(d), diaPerDag = (b, d) => DIAM[b] && trede(d) >= 3 ? .5 : 0;
 // wat er in de ballon zit. Na drie dagen is hij vol, en dan wacht hij gewoon op je
 const deel = t => min(VOL, max(0, Date.now() - t) / DAG), inBallon = b => { const q = van(b).b; return q ? {w: floor(deel(q.t) * perDag(q.d) + 1e-6), d: floor(deel(q.td) * diaPerDag(b, q.d) + 1e-6)} : {w: 0, d: 0}; };
-const inhoud = () => ballonnen().reduce((a, b) => { const q = inBallon(b); a.w += q.w; a.d += q.d; return a; }, {w: 0, d: 0}), grens = () => ballonnen().reduce((a, b) => a + VOL * perDag(van(b).b.d), 0);
-// alles in één tik naar je silo. Past het niet, dan blijft de rest in de tank
+const inhoud = () => ballonnen().reduce((a, b) => { const q = inBallon(b); a.w += q.w; a.d += q.d; return a; }, {w: 0, d: 0});
+// een ballon houdt je brandstoftank bij: per trede 2 brandstof per uur (Smid.perUur). Wat er bij de omzetting nog in zat, komt er één keer uit
+const perUur = () => ballonnen().reduce((a, b) => a + 2 * trede(van(b).b.d), 0);
 function leeg() {
-  const u = {}, pak = (k, wil, q, klok, tempo) => { const n = min(wil, Proef.aan ? 1e6 : Productie.plek()); if (n < 1) return; q[klok] = Date.now() - max(0, deel(q[klok]) - n / tempo) * DAG; Productie.geef(k, n); u[k] = (u[k] || 0) + n; };
+  const u = {}, pak = (k, wil, q, klok, tempo) => { const n = wil; if (n < 1) return; q[klok] = Date.now() - max(0, deel(q[klok]) - n / tempo) * DAG; Productie.geef(k, n); u[k] = (u[k] || 0) + n; };
   for (const b of ballonnen()) { const q = van(b).b, i = inBallon(b); if (i.d) pak('diamant', i.d, q, 'td', diaPerDag(b, q.d)); if (i.w) pak('waterstof', i.w, q, 't', perDag(q.d)); }
-  const n = (u.waterstof || 0) + (u.diamant || 0); if (n) { Niveau.geef('oogst', max(1, round(n / 4))); Smid.bewaar(); } return n ? u : null;
+  const n = (u.waterstof || 0) + (u.diamant || 0); if (n) { Smid.bewaar(); } return n ? u : null;
 }
-const hang = (b, d) => { const q = van(b); if (q.b && trede(q.b.d) >= trede(d)) return false; if (q.b) leeg(); const eerste = !ballonnen().length; q.b = {d: round(d * 100) / 100, t: Date.now(), td: Date.now()}; if (eerste) maakPlek(); Smid.bewaar(); return true; }, beter = (b, d) => { const q = van(b); return !q.b || trede(d) > trede(q.b.d); };
-// staat er een versiering waar de gastank komt? Die gaat netjes in je berging
-function maakPlek() { const [x, z, r] = [5.6, 21.4, 2.1], l = Mooi.staat(), m = Mooi.berging(); for (let i = l.length - 1; i >= 0; i--) { const o = l[i]; if (Math.hypot(o.x - x, o.z - z) < r + (Mooi.L[o.k]?.r || 1)) { m[o.k] = (m[o.k] || 0) + 1; l.splice(i, 1); } } }
+const hang = (b, d) => { const q = van(b); if (q.b && trede(q.b.d) >= trede(d)) return false; if (q.b) leeg(); q.b = {d: round(d * 100) / 100, t: Date.now(), td: Date.now()}; Smid.bewaar(); return true; }, beter = (b, d) => { const q = van(b); return !q.b || trede(d) > trede(q.b.d); };
 
 // ---- vertrekken: brandstof zoals bij elke vlucht. Lukt het openen niet, dan krijg je alles terug
 let voor = null; const p = b => ({gas: b});
@@ -29,18 +28,18 @@ function terugboeken() { if (!voor) return; S().tk = voor[0]; S().m.ijs = voor[1
 const kanTanken = () => max(0, min(Smid.heb('waterstof'), ceil((Smid.ruimte() - Smid.tank()) / PERGAS)));
 function tanken() { const n = kanTanken(); if (n < 1) return 0; Productie.betaal({waterstof: n}); S().tk = min(Smid.ruimte(), S().tk + n * PERGAS); Smid.bewaar(); return n; }
 // ---- thuis of niet. Mislukt: de lading van deze vlucht is weg, en verder niets
-function klaar(b, v) { const q = van(b); q.n++; voor = null; const rec = v.goed && v.d > q.d + .005, eerst = v.goed && !q.g, u = {}, nw = []; if (v.goed) { q.g++; q.d = max(q.d, round(v.d * 100) / 100); if (floor(v.gas)) u.waterstof = floor(v.gas); if (v.dia) u.diamant = v.dia; const e = ob(v.e); for (const k in e) if (ReusDiep.NIEUW.includes(k) && getal(e[k])) u[k] = e[k]; for (const k in u) Productie.geef(k, u[k]); Productie.ronde?.(); Avond.zie('r:' + b); if (v.dia) Avond.zie('r:dia'); for (const k of ReusDiep.E[b]) if (u[k]) { if (!q.e[k]) nw.push(k); q.e[k] = (q.e[k] || 0) + u[k]; Avond.zie('r:e_' + k); } } if (v.school) Avond.zie('r:school'); if (v.kwal) Avond.zie('r:kwal'); if (v.gezien) Avond.zie('r:dier'); if (v.goed || !v.kort) Niveau.geef('land', v.goed ? .8 + min(1, v.d) * 1.1 : .3); Smid.bewaar(); return {u, nw, rec, eerst, beter: v.goed && v.d >= .06 && beter(b, v.d)}; }
+function klaar(b, v) { const q = van(b); q.n++; voor = null; const rec = v.goed && v.d > q.d + .005, eerst = v.goed && !q.g, u = {}, nw = []; if (v.goed) { q.g++; q.d = max(q.d, round(v.d * 100) / 100); if (floor(v.gas)) u.waterstof = floor(v.gas); if (v.dia) u.diamant = v.dia; const e = ob(v.e); for (const k in e) if (ReusDiep.NIEUW.includes(k) && getal(e[k])) u[k] = e[k]; for (const k in u) Productie.geef(k, u[k]); Avond.zie('r:' + b); if (v.dia) Avond.zie('r:dia'); for (const k of ReusDiep.E[b]) if (u[k]) { if (!q.e[k]) nw.push(k); q.e[k] = (q.e[k] || 0) + u[k]; Avond.zie('r:e_' + k); } } if (v.school) Avond.zie('r:school'); if (v.kwal) Avond.zie('r:kwal'); if (v.gezien) Avond.zie('r:dier'); if (v.goed || !v.kort) Niveau.tocht({z: v.d > .5 ? 2 : 1, goed: !!v.goed, nieuw: nw.map(() => 2)}); Smid.bewaar(); return {u, nw, rec, eerst, beter: v.goed && v.d >= .06 && beter(b, v.d)}; }
 
 // ---- je toestel verbeteren. Elke stap vraagt het element van de laag die je nu net haalt, en opent zo de volgende
 // romp: dieper voor hij kraakt. vleugel: krapper draaien en sneller klimmen. magneet: gas en elementen komen naar je toe. schild: vangt een klap op en laadt weer bij. kern: stoot die bijna meteen weer klaar is
 const DEEL = {
-  romp: [{plaat: 6, ammoniakijs: 6}, {staal: 5, zwavelijs: 8}, {legering: 3, zwavelijs: 6, diamant: 4}, {legering: 5, helium3: 8, diamant: 4, diamantboor: 1}],
-  vleugel: [{plaat: 5, methaanijs: 6}, {staal: 5, helium3: 4}], magneet: [{plaat: 4, waterstof: 25, zwavelijs: 5}, {kabel: 4, diamant: 5}], schild: [{glas: 6, zwavelijs: 6}, {lens: 1, helium3: 5}], kern: [{staal: 4, kernvonk: 6}]};
+  romp: [{ijzer: 9, ammoniakijs: 6}, {ijzer: 8, koolstof: 5, zwavelijs: 8}, {titaan: 6, koolstof: 5, zwavelijs: 6, diamant: 4}, {titaan: 10, ijzer: 8, helium3: 8, diamant: 6}],
+  vleugel: [{ijzer: 8, methaanijs: 6}, {ijzer: 8, koolstof: 5, helium3: 4}], magneet: [{ijzer: 6, waterstof: 25, zwavelijs: 5}, {ijzer: 6, diamant: 5}], schild: [{silicium: 6, zwavelijs: 6}, {silicium: 8, helium3: 5}], kern: [{ijzer: 8, koolstof: 4, kernvonk: 6}]};
 const romp = () => min(DEEL.romp.length, floor(getal(S().rzr))), trap = k => k === 'romp' ? romp() : min(DEEL[k].length, floor(getal(ob(S().rzo)[k]))), kostDeel = k => DEEL[k][trap(k)] || null, kanDeel = k => !!kostDeel(k) && Productie.kan(kostDeel(k)), delen = () => ({vleugel: trap('vleugel'), magneet: trap('magneet'), schild: trap('schild'), kern: trap('kern')});
 function koopDeel(k) { if (!DEEL[k] || !kanDeel(k)) return false; Productie.betaal(kostDeel(k)); if (k === 'romp') S().rzr = romp() + 1; else { const n = trap(k) + 1; (S().rzo = ob(S().rzo))[k] = n; } Niveau.geef('bouw', 20 * trap(k)); Smid.bewaar(); return true; }
 const ROMP = DEEL.romp, kostRomp = () => kostDeel('romp'), kanRomp = () => kanDeel('romp'), sterker = () => koopDeel('romp');
 // vier versieringen die je nergens koopt: je maakt ze van wat je beneden vond. Ze komen klaar te liggen bij Versieren
-const MOOI = {zeslamp: {plaat: 4, ammoniakijs: 8}, stormglas: {glas: 5, zwavelijs: 8}, kristaltuin: {glas: 4, methaanijs: 8}, kernster: {staal: 4, kernvonk: 3}};
+const MOOI = {zeslamp: {ijzer: 6, ammoniakijs: 8}, stormglas: {silicium: 5, zwavelijs: 8}, kristaltuin: {silicium: 4, methaanijs: 8}, kernster: {ijzer: 6, kernvonk: 3}};
 const kanMooi = k => !!MOOI[k] && Productie.kan(MOOI[k]); function maakMooi(k) { if (!kanMooi(k)) return false; Productie.betaal(MOOI[k]); const m = Mooi.berging(); m[k] = (m[k] || 0) + 1; (S().mk ??= {})[k] = 1; Niveau.geef('bouw', 25); Smid.bewaar(); return true; }
 const kent = k => L.some(b => ob(ob(ob(S().rz)[b]).e)[k] > 0) || k === 'diamant' && Avond.heeft('r:dia'); // al eens gevonden, waar dan ook
 
@@ -71,6 +70,6 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
 // ---- het logboek. Wat verzonnen is, staat er zo
 const ALLES = [...L, 'e_ammoniakijs', 'e_methaanijs', 'e_zwavelijs', 'e_helium3', 'dia', 'e_kernvonk', 'dier', 'kwal', 'school'], VERZ = ['dier', 'kwal', 'school', 'e_kernvonk'];
 function boek() { const t = BT.t, l = ALLES.filter(k => Avond.heeft('r:' + k)); return l.length ? `<h3>${t('rzBoek')}<span>${l.length} ${t('rzVan')} ${ALLES.length}</span></h3><div class="vondst">${l.map(k => `<details><summary>${k.startsWith('e_') || k === 'dia' ? `<img src="ic/${k === 'dia' ? 'diamant' : k.slice(2)}.webp" alt="" width="30" height="30" style="vertical-align:middle;margin-right:8px">` : ''}${t(k.startsWith('e_') ? k.slice(2) : 'rzk_' + k)}${VERZ.includes(k) ? `<em>${t('rzVerz')}</em>` : k === 'dia' ? `<em>${t('rzTheo')}</em>` : ''}</summary><p>${t('rzt_' + k)}</p></details>`).join('')}</div>` : ''; }
-return {L, DEEL, MOOI, trap, delen, kostDeel, kanDeel, koopDeel, kanMooi, maakMooi, kent, lagen, van, gevlogen, ballonnen, trede, perDag, diaPerDag, inBallon, inhoud, grens, leeg, hang, beter, start, terugboeken, kanTanken, tanken, PERGAS, klaar, ROMP, romp, kostRomp, kanRomp, sterker, plan, boek};
+return {L, DEEL, MOOI, trap, delen, kostDeel, kanDeel, koopDeel, kanMooi, maakMooi, kent, lagen, van, gevlogen, ballonnen, trede, perDag, diaPerDag, inBallon, inhoud, perUur, leeg, hang, beter, start, terugboeken, kanTanken, tanken, PERGAS, klaar, ROMP, romp, kostRomp, kanRomp, sterker, plan, boek};
 })();
 window.Reuzen = Reuzen;

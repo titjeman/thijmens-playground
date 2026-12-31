@@ -147,7 +147,7 @@ function stap(s, o, q) {
 }
 const ijsId = () => Object.keys(Mineralen.L).find(i => Mineralen.L[i].s === 'ijs');
 function klaar(s, o) {
-  if (wakker(o)) { if (!o.D.na) Klank.klaar(); return; } zet_(o.k, {w: 1}); s.ov.kennis += 10; Uitrusting.inLander(s, {[Mineralen.zeldzaam(s.p)]: 6}); Smid.s.kr = (+Smid.s.kr || 0) + 150; Smid.bewaar(); Klank.klaar('niveau'); navigator.vibrate?.([40, 60, 40, 60, 160]);
+  if (wakker(o)) { if (!o.D.na) Klank.klaar(); return; } zet_(o.k, {w: 1}); s.ov.kennis += 10; Uitrusting.inLander(s, {[Mineralen.zeldzaam(s.p)]: 6}); Niveau.eer(150); Klank.klaar('niveau'); navigator.vibrate?.([40, 60, 40, 60, 160]);
   if (o.na) na(s, 900, () => { o.na.weg = false; o.na.g.visible = true; }); na(s, 700, () => s.meldw(t_('po_wakker_' + o.k), 8500));
 }
 // Europa: het kristal speelt voor, jij speelt na. Elke landing een ander wijsje

@@ -41,10 +41,8 @@ const RIJ = ['Moon', 'Venus', 'Jupiter', 'Mars', 'Saturn', 'Mercury', 'Pluto'];
 function vanavond() { return onthoud('v' + (+Smid.s.vl || 0), () => { const l = Smid.bekend(); return RIJ.map(b => App.obj['p:' + b]).map(o => ({o, ...boven(o), p: l.filter(q => ding(q) === o)})).filter(q => q.kan).sort((a, b) => (b.nu ? 1 : 0) - (a.nu ? 1 : 0) || a.van - b.van); }); }
 
 // ---- bestellingen: staat hun wereld boven jouw huis, dan betalen ze een kwart meer. Staat er niemand, dan geeft iedereen een tiende extra
-const CREW = {Europa: 'Jupiter', Io: 'Jupiter', Ganymedes: 'Jupiter', Titan: 'Saturn', Mars: 'Mars', Pluto: 'Pluto'}, thuisOp = w => !!(App && CREW[w] && boven(App.obj['p:' + CREW[w]])?.kan);
-const thuisNu = w => thuisOp(w) && !!boven(App.obj['p:' + CREW[w]])?.nu, rustig = () => !!App && !Klanten.ploeg().some(thuisOp), factor = w => !App ? 1 : thuisOp(w) ? 1.25 : rustig() ? 1.1 : 1;
 
-// ---- zelf gezien: één keer per ding per avond. De eerste vijf van een avond geven sterrenlicht, een stempel krijg je altijd
+// ---- zelf gezien: één keer per ding per avond. De eerste vijf van een avond geven ervaring, een stempel krijg je altijd
 const MAXL = 5, PLANEET = {Moon: 'h_maan', Venus: 'h_venus', Mars: 'h_mars', Jupiter: 'h_jupiter', Saturn: 'h_saturnus', Mercury: 'h_mercurius'}, IN = {M45: 'Tau', Hyaden: 'Tau', M42: 'Ori', M31: 'And', M44: 'Cnc', M13: 'Her', 'h+chi': 'Per', M33: 'Tri', M8: 'Sgr'};
 const beeldVan = o => o.soort === 'beeld' ? o.k : o.soort === 'ster' ? (App.obj['b:' + o.beeld] ? o.beeld : '') : o.soort === 'diep' ? IN[o.id.slice(2)] || '' : '';
 // wat je met kijken verdient: versieringen die nergens te koop zijn
@@ -60,25 +58,25 @@ let laatst = null;
 function vond(o, hoe = 'oog') {
   laatst = null; if (o.soort === 'sat' && o.nr !== 25544) return null; const e = echt(o); if (!e.ja) return {o, nee: e.nee, hoe}; const h = S(), d = dag(); if (h.av?.d !== d || !Array.isArray(h.av.l)) h.av = {d, l: []}; if (h.av.l.includes(o.id)) return {o, al: 1, hoe};
   const nieuw = [], g = Avond.log.g, had = Object.keys(g), licht = h.av.l.length < MAXL; h.av.l.push(o.id); const eerste = Avond.zie('c:' + o.id), b = beeldVan(o); if (b) Avond.zie('c:b:' + b);
-  if (licht) Smid.licht(1); else window.Niveau?.geef('scan'); if (ontgrendel('h_kijker')) nieuw.push('h_kijker'); for (const k of loonVan(o)) if (ontgrendel(k)) nieuw.push(k); Avond.stempel(); if (Avond.zoekDoel().id === o.id) Avond.zoekKlaar(); Smid.bewaar();
-  const u = {o, hoe, licht: licht ? 1 : 0, erv: Niveau.BRON.scan, eerste, nieuw, beeld: b}; laatst = {u, nieuw, licht, weg: Object.keys(g).filter(k => !had.includes(k) && k.startsWith('c:'))}; return u;
+  if (licht) Smid.licht(1); if (ontgrendel('h_kijker')) nieuw.push('h_kijker'); for (const k of loonVan(o)) if (ontgrendel(k)) nieuw.push(k); Avond.stempel(); if (Avond.zoekDoel().id === o.id) Avond.zoekKlaar(); Smid.bewaar();
+  const u = {o, hoe, licht: licht ? 1 : 0, erv: licht ? Niveau.BRON.scan : 0, eerste, nieuw, beeld: b}; laatst = {u, nieuw, licht, weg: Object.keys(g).filter(k => !had.includes(k) && k.startsWith('c:'))}; return u;
 }
 // de camera koos eerst het verkeerde lichtpunt: draai de beloning terug
 function ongedaan() {
-  if (!laatst) return; const {u, nieuw, licht, weg} = laatst, h = S(); laatst = null; for (const k of weg) delete Avond.log.g[k]; h.av.l = h.av.l.filter(i => i !== u.o.id); if (licht) Smid.s.m.licht = max(0, Smid.heb('licht') - 1);
+  if (!laatst) return; const {u, nieuw, licht, weg} = laatst, h = S(); laatst = null; for (const k of weg) delete Avond.log.g[k]; h.av.l = h.av.l.filter(i => i !== u.o.id);
   for (const k of nieuw) { delete h.ok[k]; h.nw = h.nw.filter(q => q !== k); const i = Mooi.staat().findIndex(q => q.k === k); if (i >= 0) Mooi.staat().splice(i, 1); else if (Mooi.berging()[k] > 0) Mooi.berging()[k]--; } Avond.bewaar(); Smid.bewaar();
 }
 // wie al eerder sterren scande, krijgt zijn beelden en versieringen alsnog
 function inhalen() { const l = Object.keys(Avond.log.g).filter(k => k.startsWith('c:')).map(k => App.obj[k.slice(2)]).filter(Boolean); let n = 0; for (const o of l) { const b = beeldVan(o); if (b && !(`c:b:${b}` in Avond.log.g)) Avond.zie('c:b:' + b); if (ontgrendel('h_kijker')) n++; for (const k of loonVan(o)) if (ontgrendel(k)) n++; } if (n) Smid.bewaar(); return n; }
 const gezien = o => Avond.heeft('c:' + o.id);
 
-// ---- bewolkt of binnen: zoek hetzelfde ding in de getekende hemel. Eén keer per avond, geeft ook sterrenlicht
+// ---- bewolkt of binnen: zoek hetzelfde ding in de getekende hemel. Eén keer per avond, geeft ook ervaring
 function binnen(o) { S().bn = {d: dag(), id: o.id}; Smid.bewaar(); }
-function binnenRaak(o) { const b = S().bn; if (!b || b.d !== dag() || b.id !== o.id || b.af || App.mode() === 'ar') return null; b.af = 1; Smid.geef('licht', 1); Avond.zoekKlaar(); Avond.stempel(); Smid.bewaar(); return {o, binnen: 1, licht: 1}; }
+function binnenRaak(o) { const b = S().bn; if (!b || b.d !== dag() || b.id !== o.id || b.af || App.mode() === 'ar') return null; b.af = 1; Niveau.geef('scan'); Avond.zoekKlaar(); Avond.stempel(); Smid.bewaar(); return {o, binnen: 1, erv: Niveau.BRON.scan}; }
 const binnenAf = () => { const b = S().bn; return !!(b && b.d === dag() && b.af); };
 
 // ---- de telescoop op je basis: elke avond één blik. In de maannacht ziet hij het meest
-const kijkbeurt = () => Smid.geb('telescoop') && S().tl !== dag(), kijkLicht = () => maanzon().dag ? 1 : 2; function kijk() { if (!kijkbeurt()) return 0; const n = kijkLicht(); S().tl = dag(); Smid.geef('licht', n); Smid.bewaar(); return n; }
+const kijkbeurt = () => Smid.geb('telescoop') && S().tl !== dag(), kijkLicht = () => maanzon().dag ? 1 : 2; function kijk() { if (!kijkbeurt()) return 0; const n = kijkLicht(); S().tl = dag(); Niveau.geef('scan', n); Smid.bewaar(); return n; }
 
 // ---- de zon boven je maanbasis. De basis ligt bij de plek waar Luna 9 in 1966 landde: 7,08 graden noord, 64,37 graden west op de maan
 const BASIS = [7.08, -64.37];
@@ -118,7 +116,7 @@ const achter = (x, z) => Object.values(BasisWereld.PLAATS).some(q => abs(q[0] - 
 function stof() { const g = App && gebeurtenis(); if (!g) return null; const h = S(), d = dag(); if (h.st?.d !== d || h.st.k !== g.k || !Array.isArray(h.st.af)) h.st = {d, k: g.k, af: []}; const l = []; const r = Onderweg.zaad('stof' + d + g.k); for (let i = 0; l.length < NST && i < 400; i++) { const x = round((r() * 22 - 11) * 2) / 2, z = round((r() * 26 - 9) * 2) / 2; if (!l.some(q => Math.hypot(q.x - x, q.z - z) < 4) && Mooi.past('pad_tegel', x, z) && !achter(x, z)) l.push({x, z}); } return {g, l: l.map((q, i) => ({...q, i, af: h.st.af.includes(i)}))}; }
 function raap(i) {
   const q = stof(), h = S(); if (!q || !q.l[i] || q.l[i].af) return null; const M = STOF[q.g.s], k = Object.keys(M)[i % Object.keys(M).length], u = {[k]: M[k]}; Smid.geef(k, M[k]); h.st.af.push(i); let vol = false, nieuw = '';
-  if (h.st.af.length >= q.l.length) { vol = true; Smid.geef('licht', 1); u.licht = 1; const c = {zwerm: 'h_meteoor', maanv: 'h_bloedmaan', super: 'h_volle', zonv: 'h_corona'}[q.g.s]; if (ontgrendel(c)) nieuw = c; } Smid.bewaar(); return {u, vol, nieuw, over: q.l.length - h.st.af.length};
+  if (h.st.af.length >= q.l.length) { vol = true; Smid.geef('kristal', 1); u.kristal = 1; const c = {zwerm: 'h_meteoor', maanv: 'h_bloedmaan', super: 'h_volle', zonv: 'h_corona'}[q.g.s]; if (ontgrendel(c)) nieuw = c; } Smid.bewaar(); return {u, vol, nieuw, over: q.l.length - h.st.af.length};
 }
 
 // ---- het sterrenboek: één verzameling, drie stempels
@@ -130,6 +128,6 @@ let bez = null, bezK = ''; function bezocht() { const k = Object.keys(Avond.log.
 function stempels(o) { const p = landing(o), zon = o.b === 'Sun', kan = zon ? null : o.soort === 'diep' && o.m > 6.1 || ['Neptune', 'Pluto', 'Uranus'].includes(o.b) ? null : gezien(o) ? 1 : 0; return [kan, bezocht().has(o.id) || p && (erGeweest(p) || Object.keys(ob(Smid.s.graf)).includes(Uitrusting.sleutel(p))) ? 1 : 0, p ? erGeweest(p) ? 1 : 0 : S().gl[o.id] ? 1 : 0]; }
 function gelezen(o) { if (!App || !o || landing(o) || S().gl[o.id] || !Object.values(GROEP).some(f => f().includes(o))) return false; S().gl[o.id] = 1; Smid.bewaar(); return true; }
 const telling = () => { const n = [0, 0, 0]; for (const g in GROEP) for (const o of GROEP[g]()) stempels(o).forEach((v, i) => { if (v) n[i]++; }); return n; }, aantal = () => Object.values(GROEP).reduce((a, f) => a + f().length, 0);
-return {begin(a) { App = a; }, get App() { return App; }, S, stand, zonH, echt, boven, ding, dubbel, vanavond, thuisOp, thuisNu, achter, rustig, factor, vond, ongedaan, inhalen, gezien, beeldVan, loonVan, heeft, ontgrendel, binnen, binnenRaak, binnenAf, kijkbeurt, kijkLicht, kijk, maanzon, aardeOp, wissel, paneel, schaduw, maanV, ZWERM, hoogst, gebeurtenis, telt, straks, stof, raap, STOF, GROEP, landing, stempels, gelezen, telling, aantal, MAXL, BASIS, vergeet() { mem.clear(); vm = wis = null; }};
+return {begin(a) { App = a; }, get App() { return App; }, S, stand, zonH, echt, boven, ding, dubbel, vanavond, achter, vond, ongedaan, inhalen, gezien, beeldVan, loonVan, heeft, ontgrendel, binnen, binnenRaak, binnenAf, kijkbeurt, kijkLicht, kijk, maanzon, aardeOp, wissel, paneel, schaduw, maanV, ZWERM, hoogst, gebeurtenis, telt, straks, stof, raap, STOF, GROEP, landing, stempels, gelezen, telling, aantal, MAXL, BASIS, vergeet() { mem.clear(); vm = wis = null; }};
 })();
 window.Hemel = Hemel;

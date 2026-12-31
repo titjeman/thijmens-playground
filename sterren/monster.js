@@ -37,18 +37,20 @@ const niveau = () => window.Niveau ? Niveau.nu() : 30, mag = id => niveau() >= (
 const start = id => { if (!L[id] || !potjes(id) || !mag(id) || loopt(id)) return false; const q = S(); q.p[id]--; q.z[id] = nu() + (L[id].d || 10) * 1000 / (weet(id) ? 2 : 1); Smid.bewaar(); return true; };
 // haal de uitkomst op. Geeft terug wat je kreeg
 function uitkomst(id) { if (!klaar(id)) return null; const q = S(), eerst = !weet(id); delete q.z[id]; q.w[id] = num(q.w[id]) + 1; const g = L[id].geeft || {}, u = krijg(g, eerst); if (eerst) window.Niveau?.geef('vondst', [0, 12, 30, 70][L[id].z] || 12); Smid.bewaar(); return {...u, eerst}; }
-function krijg(g, eerst = 1) { const q = S(), u = {}; if (g.stof) { q.st[g.stof] = num(q.st[g.stof]) + (g.n || 1); u.stof = g.stof; u.n = g.n || 1; } if (g.sier && berg(g.sier)) u.sier = g.sier; if (g.sleutel) { q.sl[g.sleutel] = 1; if (eerst) u.sleutel = g.sleutel; } if (g.gaaf) { Gaven.geef(g.gaaf); u.gaaf = g.gaaf; } if (g.korting) { q.k.uitv = min(3, num(q.k.uitv) + g.korting); u.korting = g.korting; } return u; }
+// stof telt onzichtbaar mee: zodra er genoeg van is, wordt er vanzelf iets van gemaakt (MAAK) en hoort dat bij de uitkomst
+function krijg(g, eerst = 1) {
+  const q = S(), u = {}; if (g.sier && berg(g.sier)) u.sier = g.sier; if (g.sleutel) { q.sl[g.sleutel] = 1; if (eerst) u.sleutel = g.sleutel; } const gaaf = g.gaaf || (g.korting ? 'bouw' : ''); if (gaaf) { Gaven.geef(gaaf); u.gaaf = gaaf; }
+  if (g.stof) { q.st[g.stof] = num(q.st[g.stof]) + (g.n || 1); const k = Object.keys(MAAK).filter(k => MAAK[k].in[g.stof] && kanMaken(k)).sort((a, b) => !!MAAK[b].uit.sier - !!MAAK[a].uit.sier)[0]; if (k) Object.assign(u, maak(k)); } return u;
+}
 // een versiering in de berging, hooguit vijf van elke soort
 function berg(k, m = 5) { if (!Mooi.L[k]) return false; const b = Mooi.berging(), n = num(b[k]) + Mooi.staat().filter(o => o.k === k).length; if (n >= m) return false; b[k] = num(b[k]) + 1; return true; }
-const kanMaken = k => { const q = MAAK[k]; return !!q && Object.entries(q.in).every(([s, n]) => stof(s) >= n) && !(q.uit.korting && korting() < 1) && !(q.uit.sier && num(Mooi.berging()[q.uit.sier]) + Mooi.staat().filter(o => o.k === q.uit.sier).length >= 5); }, maak = k => { if (!kanMaken(k)) return null; const q = MAAK[k]; for (const s in q.in) S().st[s] = stof(s) - q.in[s]; const u = krijg(q.uit); Smid.bewaar(); return u; };
-// de volgende uitvinding voor de helft (eigen.js vraagt dit)
-const korting = () => num(S().k.uitv) > 0 ? .5 : 1, kortingOp = () => { if (S().k.uitv > 0) { S().k.uitv--; Smid.bewaar(); } };
+const kanMaken = k => { const q = MAAK[k]; return !!q && Object.entries(q.in).every(([s, n]) => stof(s) >= n) && !(q.uit.sier && num(Mooi.berging()[q.uit.sier]) + Mooi.staat().filter(o => o.k === q.uit.sier).length >= 5); }, maak = k => { if (!kanMaken(k)) return null; const q = MAAK[k]; for (const s in q.in) S().st[s] = stof(s) - q.in[s]; const u = krijg(q.uit); Smid.bewaar(); return u; };
 // een versiering die van een monster komt: sier('naam', {n: [nl, en], r: ruimte, kl: kleur, bouw(V, a)}), V is vorm.js
-// een stof die je buiten rechtstreeks vindt
-const vind = (k, n = 1) => { S().st[k] = stof(k) + n; Smid.bewaar(); moment(null, 0, {stof: k, n}); };
+// een stof die je buiten rechtstreeks vindt: je ziet pas iets als er iets van gemaakt is
+const vind = (k, n = 1) => { const u = krijg({stof: k, n}); Smid.bewaar(); const n_ = u.sier ? 'm_' + u.sier : u.gaaf ? 'gv_' + u.gaaf : ''; if (n_ && typeof Veld !== 'undefined') Veld.v?.meldw?.(t_(n_), 4200); };
 function sier(k, {n, r = .8, kl = 0xffffff, bouw}) { Mooi.L[k] = {p: 0, lv: 1, r, s: 'hemel', kijk: 1}; BT.N['m_' + k] = n; MooiModel.KL[k] = kl; MooiModel.G[k] = bouw; }
 const open = () => Object.keys(L).filter(id => klaar(id) || potjes(id) && mag(id) && !loopt(id) && !weet(id)).length, iets = () => Object.keys(L).some(heeft);
 const uitslag = s => s.bl?.mon?.length ? `<section><h4>${t_('mo_mee')}</h4><div class="umon">${s.bl.mon.map(id => `<span>${teken(id, 52)}<small>${naam(id)}</small></span>`).join('')}</div></section>` : '';
-return {L, STOF, MAAK, S, pak, heeft, weet, teken, stofbeeld, naam, stofnaam, feit, van, potjes, sleutel, stof, rij, mag, start, klaar, loopt, rest, uitkomst, maak, kanMaken, korting, kortingOp, vind, sier, open, iets, uitslag, hex};
+return {L, STOF, MAAK, S, pak, heeft, weet, teken, stofbeeld, naam, stofnaam, feit, van, potjes, sleutel, stof, rij, mag, start, klaar, loopt, rest, uitkomst, maak, kanMaken, vind, sier, open, iets, uitslag, hex};
 })();
 window.Monster = Monster;

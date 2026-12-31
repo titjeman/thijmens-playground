@@ -11,10 +11,10 @@ const zaad = (p, vl) => getal(Uitrusting.sleutel(p) + ':' + vl);
 
 // ---------------------------------------------------------------- kiezen, op het planscherm
 const kies = k => { gekozen = k; }, eerste = p => p.wereld === 'Moon' && (+Smid.s.vl || 0) === 0;
-// wat je basis nu nodig heeft en hier ligt: eerst je bestellingen, anders waar je het minst van hebt
+// wat je basis nu nodig heeft en hier ligt: eerst wat je in de werkplaats wilt maken, anders waar je het minst van hebt
 function nodig(p) {
   const hier = [...new Set(Object.keys(Mineralen.lijst(p)).map(i => Mineralen.L[i].s).filter(Boolean))]; if (!hier.length) return null; let be = null;
-  for (const o of Productie.bestellingen()) for (const k in o.v) if (!be && hier.includes(k) && Smid.heb(k) < o.v[k]) be = k;
+  for (const id of Maken.keuzes()) for (const k in Maken.mist(id)) if (!be && hier.includes(k)) be = k;
   return {k: be || hier.sort((a, b) => Smid.heb(a) - Smid.heb(b))[0], be: !!be};
 }
 const raad = p => Blij.soort(p) ? 'blij' : Draad.aan(p) && !Draad.open(p) ? 'ontdek' : nodig(p)?.be ? 'verzamel' : !Smid.s.plk?.[sleutel(p)] ? 'ontdek' : 'expeditie';
@@ -144,7 +144,7 @@ function regel(s) { const o = s.opd; if (!o) return ''; if (o.k === 'verzamel') 
 const doelNu = s => { const o = s.opd; return !o || o.k === 'expeditie' ? kernDoel(s.p) : o.k === 'eerste' ? t_('tdEerste') : o.k === 'verzamel' ? t_('tdVerz', {n: o.n, s: t_(o.s).toLowerCase()}) : o.w === 'draad' ? Draad.tekst('td', s.dr.bits === 7) : o.mik ? t_('tdLava') : t_('td_' + o.w, {p: plekNaam(s.p)}); };
 const bezig = s => { const o = s.opd; return !o || o.klaar ? 0 : o.w === 'meten' && o.m || o.k === 'verzamel' && o.f ? max(.02, o.f) : 0; };
 // levend terug: wat de opdracht oplevert
-function thuis(s) { gemeten(s); const o = s.opd, z = s.ex?.z || 0; if (!o || !o.klaar || o.betaald) return; o.betaald = 1; const kr = {verzamel: 25, ontdek: 45, eerste: 30, blij: 20}[o.k] * (z + 1) || 0; if (kr) { Smid.s.kr = (+Smid.s.kr || 0) + kr; if (s.ov) s.ov.kennis += o.k === 'ontdek' ? 4 + 2 * z : 1; const q = Smid.s.tcht && typeof Smid.s.tcht === 'object' ? Smid.s.tcht : (Smid.s.tcht = {}); q[o.w || o.k] = (+q[o.w || o.k] || 0) + 1; Smid.bewaar(); } }
+function thuis(s) { gemeten(s); const o = s.opd, z = s.ex?.z || 0; if (!o || !o.klaar || o.betaald) return; o.betaald = 1; const kr = {verzamel: 25, ontdek: 45, eerste: 30, blij: 20}[o.k] * (z + 1) || 0; if (kr) { Niveau.eer(kr); if (s.ov) s.ov.kennis += o.k === 'ontdek' ? 4 + 2 * z : 1; const q = Smid.s.tcht && typeof Smid.s.tcht === 'object' ? Smid.s.tcht : (Smid.s.tcht = {}); q[o.w || o.k] = (+q[o.w || o.k] || 0) + 1; Smid.bewaar(); } }
 const gedaan = s => { const o = s.opd; return o?.klaar ? t_('tu_' + (o.w || o.k), {p: plekNaam(s.p), n: o.n, s: o.s ? t_(o.s).toLowerCase() : ''}) : ''; };
 return {mikpunt, bijRuim, zetT: q => { T = q; }, minuten, SOORT, sleutel, bron, kies, get gekozen() { return gekozen; }, eerste, raad, nodig, opdracht, doelTekst, reden, voor, plek, begin, tik, naam, knop, doe, zet, opPlek, binnen, foto, bekijk, bereikt, opstelling, doelNu, regel, bezig, thuis, gedaan, gehaald, MODEL};
 })();

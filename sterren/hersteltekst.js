@@ -23,8 +23,6 @@ Object.assign(BT.N, {
   // dagdoelen
   tkBuit: ['Verken een wereld en breng iets mee naar je lander.', 'Explore a world and bring something back to your lander.'],
   mp_bezig: ['Doe het onderzoek dat bij een wereld hoort, zoals stofhozen vangen op Mars', 'Do the research that belongs to a world, like catching dust devils on Mars'],
-  // sterrenlicht
-  heLichtW: ['Sterrenlicht gebruik je voor de beste onderdelen van je pak en voor sterrenkaarten.', 'You use starlight for the best parts of your suit and for star maps.'],
   // woorden bij de tekens tijdens een landing
   ch_lijf: ['lijf', 'body'], ch_dosis: ['straling', 'radiation'], ch_lek: ['lek', 'leak'], ch_pak: ['pak', 'suit'], ch_cond: ['conditie', 'health'],
   // vondsten

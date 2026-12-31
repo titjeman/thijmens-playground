@@ -38,7 +38,7 @@ function tik(s, dt, n) { const Z = s.zeld; if (!Z || s.af || !(dt > 0)) return; 
 const naam = q => t_(q.id === 'mens' ? 'ze_mens' : 'ze_sonde'), knop = q => t_(q.id === 'mens' ? 'ze_help' : 'ze_open');
 function doe(s, q) {
   const Z = s.zeld; q.weg = true; s.bij = null; s.buk = 1; if (q.straal) q.straal.visible = false; Klank.klaar(); const id = Mineralen.zeldzaam(s.p); for (let i = 0; i < 2; i++) { const a = s.yaw + .8 + i * 1.3, o = Veld.erts(id, 5, q.x + sin(a) * 2.6, q.z + cos(a) * 2.6, {vast: 1}); o.zicht = true; Veld.baken(o); } Afloop.golf(s, q.x, q.z, 0xffe0a0, 14, 1.6);
-  if (q.id === 'mens') { Z.blij = 6; s.o2 = max(.2, s.o2 - .1); const v = Smid.s.vrd && typeof Smid.s.vrd === 'object' && !Array.isArray(Smid.s.vrd) ? Smid.s.vrd : (Smid.s.vrd = {}); v[Z.wie] = (+v[Z.wie] || 0) + 1; s.meldw(t_('ze_dank', {n: t_('n_' + Klanten.WIE[Z.wie].p)}), 5200); } Smid.s.kr = (+Smid.s.kr || 0) + 60; Smid.bewaar();
+  if (q.id === 'mens') { Z.blij = 6; s.o2 = max(.2, s.o2 - .1); const v = Smid.s.vrd && typeof Smid.s.vrd === 'object' && !Array.isArray(Smid.s.vrd) ? Smid.s.vrd : (Smid.s.vrd = {}); v[Z.wie] = (+v[Z.wie] || 0) + 1; s.meldw(t_('ze_dank', {n: t_('n_' + Klanten.WIE[Z.wie].p)}), 5200); } Niveau.eer(60);
 }
 return {kies, begin, tik, naam, knop, doe, get dwing() { return dwing; }, set dwing(v) { dwing = v; }};
 })();
