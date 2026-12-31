@@ -56,7 +56,7 @@ def main(b):
   L(g,nr=3);g.evaluate("()=>{vork(1);vork(2)}");r=g.evaluate(PAK);g.evaluate(weg,'dood');ok('gegrepen met de vondst in je handen: niets erbij',r[0]==1 and r[2]=='Mars' and B()==[1,None],[r,B()])
   L(g,nr=0);g.evaluate("()=>{vork(2);vork(1)}");r=g.evaluate(PAK);g.evaluate(weg,'goed');ok('levend thuis: poort open en vondst van jou',r[0]==1 and B()==[7,1],[r,B()])
   L(g,nr=1);r=g.evaluate("()=>{const d=Veld.v.dr;return[d.deur,!!d.slot,d.bin.visible,d.buit.s,d.buit.weg||false,Tocht.doelNu(Veld.v)]}");ok('daarna staat hij open, met iets anders erin',r[0]==1 and not r[1] and r[3]=='stof' and not r[4],r)
-  r=g.evaluate(PAK);ok('  dat pak je en dan is je doel gehaald',not isinstance(r[1],list) and r[4]==1 and r[3]==1,r);g.evaluate(weg,'goed');ok('  de poort blijft open',B()==[7,1],B())
+  r=g.evaluate(PAK);ok('  dat pak je, en het is niet je opdracht',not isinstance(r[1],list) and r[4]==1 and r[3]!=1,r);g.evaluate(weg,'goed');ok('  de poort blijft open',B()==[7,1],B())
   # oude spelstanden: losse opdrachten ooit gedaan, dingen achtergelaten waar nu de poort staat, een kapotte sleutel
   for naam,drd in(('geen sleutel','undefined'),('kapot',"'kapot'"),('getallen als tekst',"{Mars:'x'}"),('lijst','[3]')):
    g.evaluate("([d])=>{Smid.s.drd=(0,eval)('('+d+')');Smid.s.rel={Moon:1};Smid.s.tcht={halen:2,zetten:1,foto:3};Smid.s.plk={Mars:1}}",[drd]);L(g,nr=0)

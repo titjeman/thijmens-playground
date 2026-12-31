@@ -78,15 +78,15 @@ function bord(k) {
 const keien = (d, m, l, fijn = 2) => Klussen.keien(T, Grond.blokvorm(T, d, fijn), m, l), kleur = (s, r, g, b) => { const m = s.land.rots(0, {vlak: true}); m.color.setRGB(r, g, b); return m; };
 const wereld = (o, u, v) => { const c = cos(o.h), q = sin(o.h); return [o.x + u * c + v * q, o.z - u * q + v * c]; };
 const BUITEN = {
-  a(s, o, g) { const R = 3, {gat, rand, steen} = Plekopen.hulp; g.add(gat(s, o.x, o.z, R, s.sc.gb || [.5, .4, .3]), rand(s, o.x, o.z, R, 22, .7, steen(s, .74), .22)); s.blok.push([o.x, o.z, 3.1, 1]); o.ver = 5; if (o.open) g.add(lier((x, z) => s.H(o.x + x, o.z + z) - s.H(o.x, o.z))); },
+  a(s, o, g) { const R = 3, {gat, rand, steen} = Plekopen.hulp; g.add(gat(s, o.x, o.z, R, s.sc.gb || [.5, .4, .3]), rand(s, o.x, o.z, R, 18, .78, steen(s, .74), .22)); s.blok.push([o.x, o.z, 3.1, 1]); o.ver = 5; if (o.open) g.add(lier((x, z) => s.H(o.x + x, o.z + z) - s.H(o.x, o.z))); },
   b(s, o, g) {
-    const f = 1.35, e = Klussen.model.ingang(s); e.scale.setScalar(f); g.add(e); for (const [u, v, r] of [[0, -2.7, 2.7], [-3.5, -.7, 1.6], [3.5, -.7, 1.6]]) s.blok.push([...wereld(o, u, v), r, 1]);
+    const f = 1.35, e = Klussen.model.ingang(s, 2); e.scale.setScalar(f); g.add(e); for (const [u, v, r] of [[0, -2.7, 2.7], [-3.5, -.7, 1.6], [3.5, -.7, 1.6]]) s.blok.push([...wereld(o, u, v), r, 1]);
     // de plaat: grijsblauw en glad tussen al het rood, met de krassen van een boor die het niet redde
     const P = o.plaat = new T.Group, m = kleur(s, .13, .16, .2), v = new T.SphereGeometry(2.6, 28, 18), a = v.attributes.position; for (let i = 0; i < a.count; i++) { const X = a.getX(i), Y = a.getY(i), Z = a.getZ(i), l = 1 + .03 * sin(Y * 5 + X) + .04 * sin(X * 3 + Y * 2); a.setXYZ(i, X * l, Y * l, max(-.3, min(.62, Z * .5)) + .05 * sin(Y * 7 + X * .8) + .04 * sin(X * 6 - Y * 3)); } v.computeVertexNormals(); const p = new T.Mesh(v, m); p.position.set(0, 1.45, .5); p.castShadow = p.receiveShadow = true; P.add(p);
     const K = Bundel.stapel(T); for (const [x, y, r] of [[-.7, 1.7, .26], [.15, 1.35, .3], [.85, 1.9, .2]]) K.bij(new T.CircleGeometry(r, 16), 0x14171b, [.9, 0, 0], {p: [x, y, 1.23]}); for (let i = 0; i < 9; i++) K.bij(new T.PlaneGeometry(.5 + .3 * sin(i * 3) ** 2, .035), 0xb9c4cc, [.5, .3, 0], {p: [-.9 + i * .23, .75 + .5 * abs(sin(i * 2.1)), 1.24], r: [0, 0, .5 + .3 * sin(i)]}); P.add(K.klaar()); g.add(P); P.visible = !o.los; o.ver = 4.4; o.voor = 2.2;
     if (o.open) { o.boor = boor(); g.add(o.boor); o.boor.position.set(o.los ? 2.6 : 0, 0, o.los ? 2.8 : 3.2); if (o.los) o.boor.rotation.y = -.8; s.blok.push(o.bb = [...wereld(o, o.los ? 2.6 : 0, o.los ? 2.8 : 3.2), .8, 1]); if (!o.los) o.ver = 6; } },
   c(s, o, g) {
-    const f = 1.3, e = Klussen.model.ingang(s); e.scale.set(f * .8, f * 1.25, f); g.add(e); for (const [u, v, r] of [[0, -2.6, 2.4], [-2.7, -.6, 1.5], [2.7, -.6, 1.5]]) s.blok.push([...wereld(o, u, v), r, 1]); const l = [], N = 34, p = new Float32Array(N * 3);
+    const f = 1.3, e = Klussen.model.ingang(s, 2); e.scale.set(f * .8, f * 1.25, f); g.add(e); for (const [u, v, r] of [[0, -2.6, 2.4], [-2.7, -.6, 1.5], [2.7, -.6, 1.5]]) s.blok.push([...wereld(o, u, v), r, 1]); const l = [], N = 34, p = new Float32Array(N * 3);
     // rijp van bevroren koolzuur rond de ingang, en koude lucht die over de grond naar buiten kruipt
     for (let i = 0; i < 24; i++) { const u = (i / 23 - .5) * 8.4, v = .9 + 1.5 * sin(i * 2.7) ** 2 + abs(u) * .12, k = .22 + .3 * sin(i * 1.9) ** 2, [x, z] = wereld(o, u, v); l.push([u, s.H(x, z) - s.H(o.x, o.z) + .02, v, 0, i * 1.7, k * 1.5, k * .5, k * 1.3]); } const w = keien(22, kleur(s, .86, .93, 1), l, 1); w.castShadow = false; g.add(w);
     for (let i = 0; i < N; i++) p.set([(i * .618 % 1 - .5) * 6, .3 + .7 * (i * .377 % 1), .6 + 4 * (i * .271 % 1)], i * 3); const G = new T.BufferGeometry; G.setAttribute('position', new T.BufferAttribute(p, 3)); const pt = o.mist = new T.Points(G, new T.PointsMaterial({size: 2.4, map: s.b.gloedT(), color: 0xd8ecff, transparent: true, opacity: .2, depthWrite: false})); g.add(pt); o.ver = 3.6; o.voor = 1.8; }
@@ -153,7 +153,7 @@ function onder(s, o, G, dt, n) {
   const P = o.plan.P; if (!s.ex?.jager) { const l = s.ex?.lamp || s.tun.la; if (l.isLight) l.intensity = s.ex?.lampAan === false ? 0 : 42; }
   if (s.ex?.jager && s.ex.J) {
     // hij begint niet altijd bij de buit
-    if (!o.start) { o.start = 1; if (!o.gewekt) { const l = P.Z.map((q, i) => i).filter(i => P.ver[i] >= 2), z = P.Z[l[floor(o.r() * l.length)]]; s.ex.J.forEach((j, i) => { j.x = z.x + i; j.z = z.z; j.g.zet(s, j); }); } }
+    if (!o.start) { o.start = 1; if (!o.gewekt) { const l = P.Z.map((q, i) => i).filter(i => P.ver[i] >= 3), z = P.Z[l[floor(o.r() * l.length)]]; s.ex.J.forEach((j, i) => { j.x = z.x + i; j.z = z.z; j.op = 10; j.g.zet(s, j); }); } /* en de eerste tellen merkt hij je niet */ }
   }
   // je pakt het beste: het dak van de heenweg houdt het nog een paar tellen. Nooit waar jij staat
   if (o.dicht && o.val == null && s.dk.some(q => q.diep && (q.mee > 0 || q.weg))) { o.val = VAL; Klank.kraak(1); navigator.vibrate?.([80, 60, 160]); }
