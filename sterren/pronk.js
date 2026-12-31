@@ -4,7 +4,7 @@
 const Pronk = (() => {
 const {sin, cos, PI, min, max, hypot, atan2, floor, round, ceil, abs, sqrt, random} = Math, t_ = BT.t; let T = null;
 Object.assign(BT.N, {pr_hak: ['Openhakken', 'Break open'], pr_til: ['Optillen', 'Pick up'], pr_ruil: ['Ruilen voor {n} {w}', 'Swap for {n} {w}']});
-const AANTAL = [4, 6, 9, 14], KRACHT = [1, .92, .84, .76], SLEEP = [.97, .92, .84, .76];
+const AANTAL = [3, 5, 7, 10], KRACHT = [1, .92, .84, .76], SLEEP = [.97, .92, .84, .76];
 const naar = (a, b, dt, tau) => a + (b - a) * (1 - Math.exp(-dt / tau));
 // vanaf je derde landing. Vrolijke werelden houden hun eigen spel
 const lees = s => (+Smid.s.vl || 0) > 2 && s.tocht !== 'eerste' && s.tocht !== 'blij';
@@ -12,6 +12,9 @@ const boek = p => { const B = Smid.s.prk && typeof Smid.s.prk === 'object' && !A
 // elke grondstof heeft overal dezelfde kleur, op elke wereld: wie dat een keer ziet, weet de volgende keer van ver wat er ligt
 const KL = {ijs: 0x5fd4ff, ijzer: 0xff8a4a, zuurstof: 0x7fa8ff, silicium: 0xffd75a, titaan: 0xb07cff, koolstof: 0x5af0a8, goud: 0xffb01e, zwavel: 0xe8f03a, vluchtig: 0xff8ac8, kristal: 0xc49aff};
 const kleur = id => new T.Color(KL[Mineralen.L[id].s] ?? 0xf0dfa8);
+
+// hoeveel er op deze wereld nog staan
+const nog = p => { const w = boek(p).w; return w >= 15 ? 4 : [1, 2, 4, 8].filter(b => !(w & b)).length; };
 
 // ---------------------------------------------------------------- vormen: één klomp per vondst, één tekenopdracht
 const vormen = {};
@@ -36,7 +39,7 @@ function begin(s, T_) {
   T = T_; s.pr = null; if (!s.lees) return; const B = boek(s.p), R = Tocht.bron(Tocht.sleutel(s.p).length * 7919 + (s.zaad >>> 0)), top = Object.keys(Mineralen.lijst(s.p)).filter(i => Mineralen.L[i].s).sort((a, b) => Mineralen.raar(a) - Mineralen.raar(b) || Mineralen.kg(a) - Mineralen.kg(b)); if (!top.length) return;
   if (B.w >= 15) { B.g++; B.w = 0; } const P = s.pr = {l: [], fase: 0, hoe: '', t: 0, S: [], ar: null, B}, rots = s.land.rots(0, {vlak: true}); rots.color.setRGB(...(s.sc.gb || [.4, .4, .4]).map(v => v * .72)); P.rots = new T.InstancedMesh(Grond.blokvorm(T, 23, 2), rots, 32); P.rots.count = 0; P.rots.receiveShadow = true; P.rots.frustumCulled = false; s.S.add(P.rots); P.o = new T.Object3D(); P.lig = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), PI / 2); let a = (s.vast?.yaw ?? .12) + (R() < .5 ? -1 : 1) * (.45 + R() * .3); const dr = R() < .5 ? -1 : 1, z = Expeditie.zwaarte(s.p);
   for (let i = 0; i < 4; i++) {
-    const r = min(s.rand * [.24, .42, .6, .8][i], [30, 62, 104, 150][i]); a += i ? dr * (.3 + R() * .5) : 0; let b = null, bs = 1e9; /* ligt die kant vol meer of lava: steeds verder opzij zoeken */ for (let u = 0; u < 34 || bs >= 300 && u < 160; u++) { const h = a + (R() - .5) * (.7 + max(0, u - 33) * .05), d = r * (.88 + R() * .24), x = sin(h) * d, y = cos(h) * d; let f = 0; for (let k = 0; k < 6; k++) f += abs(s.H(x + cos(k) * 2.4, y + sin(k) * 2.4) - s.H(x, y)); for (const q of s.blok) if (hypot(q[0] - x, q[1] - y) < q[2] + 3) f += 12; for (const q of s.dk) if (hypot(q.x - x, q.z - y) < (q.s === 'stof' ? 6 : 13) + (q.q?.open ? 7 : 0)) f += 14; for (const q of s.ov?.zones || []) if (hypot(q.x - x, q.z - y) < q.r + 2) f += 14; if (s.decor.meer && hypot(s.decor.meer[0] - x, s.decor.meer[1] - y) < s.decor.meer[2] + 5) f += 300; if (s.decor.heet && s.decor.heet(x, y) > 50) f += 300; if (f < bs) { bs = f; b = [x, y]; } }
+    const r = min(s.rand * [.24, .42, .6, .8][i], [30, 62, 104, 150][i]); a += i ? dr * (.3 + R() * .5) : 0; let b = null, bs = 1e9; /* ligt die kant vol meer of lava: steeds verder opzij zoeken */ for (let u = 0; u < 34 || bs >= 300 && u < 160; u++) { const h = a + (R() - .5) * (.7 + max(0, u - 33) * .05), d = r * (.88 + R() * .24), x = sin(h) * d, y = cos(h) * d; let f = 0; for (let k = 0; k < 6; k++) f += abs(s.H(x + cos(k) * 2.4, y + sin(k) * 2.4) - s.H(x, y)); for (const q of s.blok) if (hypot(q[0] - x, q[1] - y) < q[2] + 3) f += 12; for (const q of s.dk) if (hypot(q.x - x, q.z - y) < (q.s === 'stof' ? 6 : 13) + (q.q?.open ? 7 : 0)) f += 14; for (const q of s.ov?.zones || []) if (hypot(q.x - x, q.z - y) < q.r + 2) f += 14; if (s.decor.meer && hypot(s.decor.meer[0] - x, s.decor.meer[1] - y) < s.decor.meer[2] + 5) f += 300; if (s.decor.heet && s.decor.heet(x, y) > 50) f += 300; if (s.kan && !s.kan(x, y)) f += 400; if (f < bs) { bs = f; b = [x, y]; } }
     if (B.w >> i & 1) continue; const id = i > 2 ? Mineralen.zeldzaam(s.p) : top[min(top.length - 1, round(i / 3 * (top.length - 1)))], open = R() < (i ? .3 : .5); zet(s, i, id, AANTAL[i] + z, b[0], b[1], !open, R); }
   sporen(s, R); s.S.add(P.boog = boog()); for (const q of P.l) { q.ver_ = hypot(q.x - s.x, q.z - s.z) > 72; q.g.m.visible = !q.ver_; } /* ook al goed zolang de landingskaart openstaat */ stenen(P);
 }
@@ -138,5 +141,5 @@ function tik(s, dt, n) {
 }
 // thuis: vier vondsten van klein naar groot. Wat je hebt is gekleurd, wat je liet staan is een schim
 function strook(s) { const P = s.pr; if (!P) return ''; const W = [0, 1, 2, 3].map(i => { const q = P.l.find(q => q.i === i), h = 26 + i * 12, op = !q || q.st === 'in' || q.st === 'stuk', k = q ? '#' + new T.Color(q.kl).getHexString() : '#7f918d'; return `<svg class="${q ? op ? 'ja' : 'nee' : 'oud'}" viewBox="0 0 40 60" height="${h}" aria-hidden="true"><path d="M20 2l7 10v44H13V12zM8 24l5 7v25H4V31zM31 18l5 8v30h-8V26z" fill="${op ? k : 'none'}" stroke="${k}" stroke-width="2.2" stroke-linejoin="round"/></svg>`; }); return `<div class="prs">${W.join('')}</div>`; }
-return {lees, begin, scan, open, doe, knop, naam, til, leg, sleep, los, grond, binnen, stuk, tik, strook, volgende, kleur, boek, wend, zetT: q => { T = q; }};
+return {nog, lees, begin, scan, open, doe, knop, naam, til, leg, sleep, los, grond, binnen, stuk, tik, strook, volgende, kleur, boek, wend, zetT: q => { T = q; }};
 })();

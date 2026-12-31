@@ -4,9 +4,9 @@ const Expeditie = (() => {
 const $ = i => document.getElementById(i), {sin, cos, PI, min, max, hypot, atan2, random, floor, round, abs, sqrt, exp} = Math, t_ = BT.t; let T = null, b = null;
 // per zwaarte: afstand tot de kern, boortijd in tellen als je het goed doet, diepte in meter, flessen bij de boor, krediet
 const ZWAAR = [
-  {van: 52, tot: 74, tijd: 25, diep: 20, fles: 1, kr: [40], nest: 1, nkg: 4, post: 0},
-  {van: 95, tot: 140, tijd: 35, diep: 60, fles: 2, kr: [80, 130], nest: 3, nkg: 6, post: 3},
-  {van: 135, tot: 215, tijd: 45, diep: 140, fles: 2, kr: [120, 200, 340], nest: 6, nkg: 8, post: 6}];
+  {van: 52, tot: 74, tijd: 25, diep: 20, fles: 1, kr: [40], post: 0},
+  {van: 95, tot: 140, tijd: 35, diep: 60, fles: 2, kr: [80, 130], post: 3},
+  {van: 135, tot: 215, tijd: 45, diep: 140, fles: 2, kr: [120, 200, 340], post: 6}];
 const LUCHTLOOS = ['Moon', 'Mercury', 'Europa', 'Ganymede', 'Callisto', 'enceladus', 'ceres'], STOF = ['Mars', 'Titan'];
 const zwaarte = p => p.scene && p.k !== 'puin' || p.alarm || p.wereld === 'Pluto' ? 2 : Smid.ring(p) ? 1 : 0;
 const label = p => { const q = Overleven.schat(p); return (Eigen.soort(p) ? t_('ue_' + Eigen.soort(p)) + ', ' : '') + t_(['kort', 'lang', 'zwaar'][zwaarte(p)]) + (q.t < 420 ? `, ${t_('houdtVol', {n: Overleven.tijd(q.t)})}` : ''); };
@@ -38,15 +38,8 @@ function begin(s, T_, b_) {
   if (!(LUCHTLOOS.includes(p.wereld || p.bron) || p.k === 'puin' || STOF.includes(p.wereld))) e.stormen = [];
   if (z === 0 && (Smid.s.kernen || 0) < 1) e.stormen = []; e.stof0 = e.stormen.length > 0; // de allereerste kern is om het te leren
   if (s.tocht !== 'expeditie') e.fase = 9; else { e.g0 = boormodel(); e.g0.visible = false; s.S.add(e.g0); } /* staat klaar: neerzetten geeft geen hapering */ plaats(s);
-  // zeldzame grondstoffen: ver weg, zwaar, en het loshakken hoort de jager
-  const l = Mineralen.lijst(p), kl = Object.keys(l).sort((a, b) => l[a] - l[b]).slice(0, 3); for (let i = 0; i < Z.nest; i++) { const [x, y] = s.plek(s.rand * (.5 + .06 * i), s.rand * (.72 + .04 * i)); e.nest.push(s.erts(i % 3 ? kl[i % kl.length] : Mineralen.zeldzaam(p), Z.nkg + (i % 2), x, y, {nest: 1, ader: 1, groot: 1.45})); }
-  extraBuit(s, e, kl); for (let i = 0; i < Z.post; i++) { const a = i / Z.post * 2 * PI + random() * .7, d = s.rand * (i % 2 ? .72 : .42), x = cos(a) * d, y = sin(a) * d, g = postmodel(); if (s.decor.meer && hypot(s.decor.meer[0] - x, s.decor.meer[1] - y) < s.decor.meer[2] + 4) continue; g.position.set(x, s.H(x, y), y); g.rotation.y = random() * 6; s.S.add(g); s.dk.push({s: 'exp', id: 'post', x, z: y, g, ver: 1.6}); }
+  for (let i = 0; i < Z.post; i++) { const a = i / Z.post * 2 * PI + random() * .7, d = s.rand * (i % 2 ? .72 : .42), x = cos(a) * d, y = sin(a) * d, g = postmodel(); if (s.decor.meer && hypot(s.decor.meer[0] - x, s.decor.meer[1] - y) < s.decor.meer[2] + 4) continue; g.position.set(x, s.H(x, y), y); g.rotation.y = random() * 6; s.S.add(g); s.dk.push({s: 'exp', id: 'post', x, z: y, g, ver: 1.6}); }
   Jagers.zetT(T); Roep.nieuw(s); Afloop.zetT(T); if (e.jager) Jagers.begin(s, e, T); Bewoner.begin(s, T); Zelden.begin(s, T, b); if (z && s.tocht === 'expeditie') { e.fles_ = 0; Klussen.begin(s, e, T); } if (!e.lief && (z === 2 || e.soort?.donker || s.dn)) voorbereid(s, e); if (e.lief && (Smid.s.vl || 0) > 1 && s.tocht !== 'eerste') Dieren.begin(s, e, T); Schaal.zetT(T); Botsen.zetT(T); Zicht.zetT(T); if (Soorten.groen(p)) s.stelt = Steltloper.begin(T, s); if (s.tocht === 'eerste') Jagers.schimMaak(s, T); e.bl = new T.PointLight(0xffb45a, 0, 20, 1.6); s.S.add(e.bl); return e;
-}
-// Meer gevaar is meer buit, en het beste ligt niet naast je lander. Op een meesterwereld ligt er veel, en altijd ook iets zeldzaams.
-function extraBuit(s, e, kl) {
-  if ((Smid.s.vl || 0) < 2 || s.tocht === 'eerste') return; const M = Soorten.nu(s.p), mees = M.k === 'meester', n = mees ? round(3 + M.buit * 2) : round((M.buit - 1) * 5), top = Object.keys(Mineralen.lijst(s.p)).filter(i => Mineralen.L[i].s).sort((a, b) => Mineralen.raar(b) - Mineralen.raar(a)); e.extra = [];
-  for (let i = 0; i < n; i++) { const [x, y] = s.plek(s.rand * (.28 + .06 * (i % 6)), s.rand * (.5 + .06 * (i % 6))), id = mees && i < 2 ? top[0] : top[min(top.length - 1, 1 + i % 2)]; e.extra.push(s.erts(id, Mineralen.raar(id) > 2 ? 3 : mees ? 6 : 4, x, y, {ader: 1, vast: mees && i < 2 ? 1 : 0, hak: 2, groot: mees ? 1.3 : 1.1})); }
 }
 // een nieuwe plek voor de kern, ver van de vorige
 function plaats(s) {
@@ -168,7 +161,7 @@ const LANG = [75, 145, 220, 300];
 function langer(s, e) {
   const i = e.lok || 0; if (!e.jager || i >= LANG.length || e.k < LANG[i] * (s.tocht === 'verzamel' ? .6 : 1) || s.tun || s.af || s.schrik || e.vertrek > 0) return; e.lok = i + 1;
   let best = null, bs = 1e9; for (let u = 0; u < 24; u++) { const a = random() * 2 * PI, d = 26 + i * 5 + random() * 12, x = s.x + cos(a) * d, z = s.z + sin(a) * d, l = hypot(x, z); if (l > s.rand - 10 || l < 16) continue; let f = abs(s.H(x + 1, z) - s.H(x - 1, z)) * 4 + (s.decor.meer && hypot(s.decor.meer[0] - x, s.decor.meer[1] - z) < s.decor.meer[2] + 3 ? 99 : 0); for (const b of s.blok) if (hypot(b[0] - x, b[1] - z) < b[2] + 2) f += 20; for (const b of s.dk) if (!b.weg && hypot(b.x - x, b.z - z) < 4) f += 9; if (f < bs) { bs = f; best = [x, z]; } }
-  if (!best || bs > 60) return; const q = s.erts(Mineralen.zeldzaam(s.p), 5 + i * 2, ...best, {ader: 1, groot: 1.35, lok: 1}); q.zicht = true; Veld.baken(q); Klank.kraak(.7); Klank.dreun(.5); s.beef = max(s.beef || 0, .25); navigator.vibrate?.([60, 40, 60]); s.S.environmentIntensity *= .9; if (s.zon) s.zon.intensity *= .93;
+  if (!(i % 2) || !best || bs > 60) return; const q = s.erts(Mineralen.zeldzaam(s.p), 3 + i, ...best, {ader: 1, groot: 1.35, lok: 1}); q.zicht = true; Veld.baken(q); Klank.kraak(.7); Klank.dreun(.5); s.beef = max(s.beef || 0, .25); navigator.vibrate?.([60, 40, 60]); s.S.environmentIntensity *= .9; if (s.zon) s.zon.intensity *= .93;
 }
 function gepakt(s, e) {
   const w = $('vvlam'); e.pak = (e.pak || 0) + 1; w.style.transition = ''; w.style.background = '#000'; w.style.opacity = 1; s.jx = s.jy = 0; $('vrand').style.opacity = 0; Overleven.raak(s, .4, 'greep'); $('vklap').classList.remove('aan'); s.zwart = 1; Veld.dood(t_('uGreep')); return false;

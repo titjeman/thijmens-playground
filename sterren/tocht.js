@@ -21,7 +21,7 @@ const raad = p => Blij.soort(p) ? 'blij' : Draad.aan(p) && !Draad.open(p) ? 'ont
 const DOEL = {foto: 'foto', meten: 'meten', halen: 'halen', redden: 'redden', zetten: 'zetten'}, DL = Object.keys(DOEL);
 // dezelfde opdracht op het planscherm als straks op de grond. Elke volgende tocht een andere
 const opdracht = (p, vl = (+Smid.s.vl || 0) + 1) => Draad.aan(p) ? 'draad' : DL[(getal(sleutel(p)) + vl) % DL.length];
-const aantal = z => [12, 15, 18][z];
+const aantal = z => [9, 11, 13][z];
 function doelTekst(p, k) { if (k === 'blij') return Blij.doet(p); const pl = plekNaam(p); if (k === 'verzamel') { const q = nodig(p); return q ? t_(q.be ? 'tdVerzB' : 'tdVerz', {n: aantal(Expeditie.zwaarte(p)), s: t_(q.k).toLowerCase()}) : t_('tk_verzamel'); } if (k === 'ontdek') return Draad.aan(p) ? Draad.tekst('td', Draad.open(p)) : t_('td_' + opdracht(p), {p: pl}); return k === 'eerste' ? t_('tdEerste') : kernDoel(p); }
 // wat de kern juist op deze wereld bijzonder maakt
 const kernDoel = p => { let k = 'tdE_' + sleutel(p); if (k === 'tdE_rood' && Diepte.ster(p.ster || p.o)?.T > 3800) k = 'tdE_ster'; return t_(BT.N[k] ? k : 'tdExp'); };
@@ -35,7 +35,7 @@ function gemeten(s) { const k = s.tocht, t = s.duurt; if (!DUUR[k] || !(t > 20))
 function voor(s, p, opt) { const vl = +Smid.s.vl || 0; s.tocht = opt.tocht || (p.wereld === 'Moon' && vl <= 1 ? 'eerste' : gekozen) || 'expeditie'; gekozen = null; if (p.alarm || s.tocht === 'blij' && !Blij.nu) s.tocht = 'expeditie'; s.zaad = opt.zaad ?? zaad(p, vl); s.toeval = bron(s.zaad); Draad.voor(s, p); }
 // [van, tot, richting, spreiding] voor de eerste bijzondere plek. Hij ligt altijd voor je, zodat je hem na de landing ziet
 const plek = (s, p) => { const R = s.rand, k = s.tocht, V = s.vast; if (V?.L?.[0]) return [V.d - 3, V.d + 3, V.h, .08]; const h = V?.yaw ?? .12; return k === 'eerste' ? [98, 110, .12 - .45, .22] : k === 'ontdek' ? [min(R * .55, 100), min(R * .66, 118), h + (s.toeval() < .5 ? -.34 : .34), .5] : [40, 58, h + (s.toeval() < .5 ? -.36 : .36), .7]; };
-const minder = (s, n) => s.tocht === 'blij' ? 0 : s.tocht === 'eerste' ? 3 : s.tocht === 'verzamel' ? round(n * .6) : n;
+
 // geen echte plek bekend op deze wereld: een boog van steen die je van ver ziet
 function boog(s) {
   const [a, b, h, d] = s.plekA, g = new T.Group(), I = new T.InstancedMesh(Grond.blokvorm(T, 7, 3), s.land.rots(0, {vlak: true}), 17), o = new T.Object3D(), los = s.p.k === 'puin'; let best = null, bs = 1e9;
@@ -68,12 +68,12 @@ const rug = (s, q) => { q.weg = true; s.ex.accu = q; s.zwaar = 1; q.g.scale.setS
 
 // ---- verzamelen: elke vondst ligt verder weg en is groter dan de vorige. De volgende zie je pas als je de vorige hebt
 function spoor(s, o) {
-  const q = nodig(s.p), z = s.ex.z, st = q?.k || 'ijzer', a0 = (s.vast?.yaw ?? .12) + (s.toeval() - .5) * .8, id = Mineralen.voor(s.p, st), n = [4, 4, 5, 6, 7, 9]; o.s = st; o.n = aantal(z); o.l = []; let a = a0;
-  for (let i = 0; i < 6; i++) { const r = [13, 27, 43, 61, 80, 101][i] * (s.M > 1 ? 1.15 : 1), l = s.rand - 12; a += (s.toeval() - .5) * .55; let x = 0, y = 0, best = 1e9; for (let u = 0; u < 14; u++) { const b = a + (u % 7 - 3) * .05, c = min(l, r + (u > 6 ? 5 : 0)), X = sin(b) * c, Z = cos(b) * c; let f = 0; for (const k of s.blok) if (hypot(k[0] - X, k[1] - Z) < k[2] + 2.4) f += 20; if (s.decor.meer && hypot(s.decor.meer[0] - X, s.decor.meer[1] - Z) < s.decor.meer[2] + 3) f += 99; f += abs(s.H(X + 1.5, Z) - s.H(X - 1.5, Z)) + u * .1; if (f < best) { best = f; x = X; y = Z; } }
-    const e = s.erts(i > 3 ? Mineralen.zeldzaam(s.p) : id, n[i] + z, x, y, {ader: 1, spoor: i, groot: 1 + i * .09}); o.l.push(e); if (!i) { e.zicht = true; Veld.baken(e); } else e.stil_ = 1; }
+  const q = nodig(s.p), z = s.ex.z, st = q?.k || 'ijzer', kan = Vondsten.kaart(s), a0 = (s.vast?.yaw ?? .12) + (s.toeval() - .5) * .8, id = Mineralen.voor(s.p, st), n = [3, 3, 4, 4, 5, 6]; o.s = st; o.n = aantal(z); o.l = []; let a = a0;
+  for (let i = 0; i < 6; i++) { const r = [27, 38, 51, 66, 83, 102][i] * (s.M > 1 ? 1.15 : 1), l = s.rand - 12; a += (s.toeval() - .5) * .55; let x = 0, y = 0, best = 1e9; for (let u = 0; u < 42; u++) { const b = a + (u % 7 - 3) * (u > 13 ? .12 : .05), c = min(l, r + (u > 6 ? 5 : 0) + (u > 13 ? (u % 3 - 1) * 5 : 0)), X = sin(b) * c, Z = cos(b) * c; let f = 0; for (const k of s.blok) if (hypot(k[0] - X, k[1] - Z) < k[2] + 2.4) f += 20; if (s.decor.meer && hypot(s.decor.meer[0] - X, s.decor.meer[1] - Z) < s.decor.meer[2] + 3) f += 99; if (!kan(X, Z)) f += 60; f += abs(s.H(X + 1.5, Z) - s.H(X - 1.5, Z)) + u * .1; if (f < best) { best = f; x = X; y = Z; } }
+    const e = s.erts(i > 3 ? Mineralen.zeldzaam(s.p) : id, n[i] + min(1, z), x, y, {ader: 1, spoor: i, groot: 1 + i * .09}); o.l.push(e); if (!i) { e.zicht = true; Veld.baken(e); } else e.stil_ = 1; }
 }
 // ---- de eerste keer op de maan: een paar vondsten op weg naar iets wat in de verte staat te blinken
-function pad(s, q) { if (!q) return; const a = atan2(q.x, q.z), d = hypot(q.x, q.z); ['anorthosiet', 'oranjeglas', 'maanijs', 'ilmeniet'].forEach((m, i) => { const r = d * (.24 + .2 * i), b = a + (i % 2 ? -.12 : .12) / (1 + i * .5); let x = sin(b) * r, z = cos(b) * r; for (const k of s.blok) { const c = hypot(k[0] - x, k[1] - z); if (c < k[2] + 1.6) { x += (x - k[0]) / (c || 1) * (k[2] + 2 - c); z += (z - k[1]) / (c || 1) * (k[2] + 2 - c); } } s.erts(m, 3 + (i > 2 ? 2 : 0), x, z); });
+function pad(s, q) { if (!q) return; const a = atan2(q.x, q.z), d = hypot(q.x, q.z); ['anorthosiet', 'oranjeglas', 'maanijs', 'ilmeniet'].forEach((m, i) => { const r = max(28, d * (.3 + .18 * i)), b = a + (i % 2 ? -.12 : .12) / (1 + i * .5); let x = sin(b) * r, z = cos(b) * r; for (const k of s.blok) { const c = hypot(k[0] - x, k[1] - z); if (c < k[2] + 1.6) { x += (x - k[0]) / (c || 1) * (k[2] + 2 - c); z += (z - k[1]) / (c || 1) * (k[2] + 2 - c); } } s.erts(m, 3 + (i > 2 ? 2 : 0), x, z); });
   const g = s.glim = new T.Sprite(new T.SpriteMaterial({map: s.b.gloedT(), color: 0xfff2d0, transparent: true, depthWrite: false, blending: T.AdditiveBlending})); g.position.set(q.x, s.H(q.x, q.z) + 3.4, q.z); g.scale.setScalar(5); s.S.add(g); }
 
 // ---------------------------------------------------------------- elke tel
@@ -146,7 +146,7 @@ const bezig = s => { const o = s.opd; return !o || o.klaar ? 0 : o.w === 'meten'
 // levend terug: wat de opdracht oplevert
 function thuis(s) { gemeten(s); const o = s.opd, z = s.ex?.z || 0; if (!o || !o.klaar || o.betaald) return; o.betaald = 1; const kr = {verzamel: 25, ontdek: 45, eerste: 30, blij: 20}[o.k] * (z + 1) || 0; if (kr) { Smid.s.kr = (+Smid.s.kr || 0) + kr; if (s.ov) s.ov.kennis += o.k === 'ontdek' ? 4 + 2 * z : 1; const q = Smid.s.tcht && typeof Smid.s.tcht === 'object' ? Smid.s.tcht : (Smid.s.tcht = {}); q[o.w || o.k] = (+q[o.w || o.k] || 0) + 1; Smid.bewaar(); } }
 const gedaan = s => { const o = s.opd; return o?.klaar ? t_('tu_' + (o.w || o.k), {p: plekNaam(s.p), n: o.n, s: o.s ? t_(o.s).toLowerCase() : ''}) : ''; };
-return {mikpunt, bijRuim, zetT: q => { T = q; }, minuten, SOORT, sleutel, bron, kies, get gekozen() { return gekozen; }, eerste, raad, nodig, opdracht, doelTekst, reden, voor, plek, minder, begin, tik, naam, knop, doe, zet, opPlek, binnen, foto, bekijk, bereikt, opstelling, doelNu, regel, bezig, thuis, gedaan, gehaald, MODEL};
+return {mikpunt, bijRuim, zetT: q => { T = q; }, minuten, SOORT, sleutel, bron, kies, get gekozen() { return gekozen; }, eerste, raad, nodig, opdracht, doelTekst, reden, voor, plek, begin, tik, naam, knop, doe, zet, opPlek, binnen, foto, bekijk, bereikt, opstelling, doelNu, regel, bezig, thuis, gedaan, gehaald, MODEL};
 })();
 // De kaart als je net staat: drie getallen en één doel. De rest zit achter een tik.
 const Aankomst = (() => {
