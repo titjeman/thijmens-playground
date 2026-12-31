@@ -32,7 +32,7 @@ const pijlen = {l: {}, r: {}, b: {}, o: {}}, HOEK = {r: 0, o: 90, l: 180, b: 270
 function wijs(r, p, V) {
   const m = p.m; let goed = false; if (m) { if (!p.e) { p.e = document.createElement('button'); p.e.className = 'pijl'; p.e.innerHTML = `<span class="bol"></span><i style="--h:${HOEK[r]}deg"></i>`; document.getElementById('bmerk').append(p.e); }
     const staand = r === 'l' || r === 'r', B = 26, vast = r === 'l' ? V.x0 + B + 6 : r === 'r' ? V.x1 - B - 6 : r === 'b' ? V.y0 + B + 6 : V.y1 - B - 6, w0 = staand ? V.y0 + 34 : V.x0 + 34, w1 = staand ? V.y1 - 34 : V.x1 - 34, wil = max(w0, min(w1, staand ? m.y - 20 : m.x));
-    for (let i = 0; i < 15 && !goed; i++) { const u = wil + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 26; if (u < w0 || u > w1) continue; const x = staand ? vast : u, y = staand ? u : vast; if (!vrij(x - B, y - B, x + B, y + B, V, 4)) continue; goed = true; leg_(x - B, y - B, x + B, y + B); p.e.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; }
+    for (let i = 0; i < 31 && !goed; i++) { const u = wil + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 26; if (u < w0 || u > w1) continue; const x = staand ? vast : u, y = staand ? u : vast; if (!vrij(x - B, y - B, x + B, y + B, V, 4)) continue; goed = true; leg_(x - B, y - B, x + B, y + B); p.e.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; }
     if (goed && p.h !== m.k + m.i) { p.h = m.k + m.i; p.e.dataset.k = m.k; p.e.dataset.weg = 1; p.e.firstChild.innerHTML = m.i; p.e.setAttribute('aria-label', m.l); } }
   if (p.e) p.e.style.visibility = goed ? '' : 'hidden';
 }
