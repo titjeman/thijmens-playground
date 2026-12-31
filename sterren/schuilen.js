@@ -68,7 +68,7 @@ function gatvorm() {
 }
 function bouw(s, S) {
   const o = new T.Object3D, W = [], B = [], K = [], G = [], r = () => Wereldplek.r(), gb = s.sc.gb || [.4, .4, .4], ga = s.sc.ga || gb; o.rotation.order = 'YXZ';
-  const zet = (l, p, u, v, y, a, b, c, {rx = 0, ry = 0, rz = 0, li = 1, los} = {}) => { const [x, z] = wereld(p, u, v), y0 = los ? p.y : min(s.H(x, z), p.y + 1); o.position.set(x, y0 + y, z); o.rotation.set(rx, p.h + ry, rz); o.scale.set(a, b, c); o.updateMatrix(); const f = li * (.82 + .3 * r()), m = .25 + .2 * r(); l.push({x, z, r: max(a, c, b * .6), m: o.matrix.clone(), c: l === W ? new T.Color(f, f, f) : new T.Color(...[0, 1, 2].map(i => (gb[i] * (1 - m) + ga[i] * m) * f))}); };
+  const zet = (l, p, u, v, y, a, b, c, {rx = 0, ry = 0, rz = 0, li = 1, los, vorm} = {}) => { const [x, z] = wereld(p, u, v), y0 = los ? p.y : min(s.H(x, z), p.y + 1); o.position.set(x, y0 + y, z); o.rotation.set(rx, p.h + ry, rz); o.scale.set(a, b, c); o.updateMatrix(); const f = li * (.82 + .3 * r()), m = .25 + .2 * r(); l.push({x, z, vorm, r: max(a, c, b * .6), m: o.matrix.clone(), c: l === W ? new T.Color(f, f, f) : new T.Color(...[0, 1, 2].map(i => (gb[i] * (1 - m) + ga[i] * m) * f))}); };
   s.muren = [];
   for (const p of S.l) {
     if (p.L) { const n = max(3, Math.round(p.L / 2.4)), st = p.L / n; for (const k of [-1, 1]) {
@@ -254,7 +254,7 @@ function reik(s, e, j, dt, S, a, J, n) {
 
 // ---------------------------------------------------------------- een klein dier wijst de weg: bij de eerste jacht schiet het voor je uit een spleet of holte in
 function vlucht(s, S) {
-  S.gevlucht = 1; let b = null, bs = 1e9; for (const p of S.l) for (const m of p.m) { const d = hypot(m[0] - s.x, m[1] - s.z), a = abs(hoek(atan2(m[0] - s.x, m[1] - s.z) - s.yaw)); if (d < 9 || d > 48) continue; const f = d + a * 9; if (f < bs) { bs = f; b = [p, m]; } } if (!b) { S.gevlucht = 0; return; }
+  S.gevlucht = 1; let b = null, bs = 1e9; for (const p of S.l) if (!p.vast) /* daar staat rots voor */ for (const m of p.m) { const d = hypot(m[0] - s.x, m[1] - s.z), a = abs(hoek(atan2(m[0] - s.x, m[1] - s.z) - s.yaw)); if (d < 9 || d > 48) continue; const f = d + a * 9; if (f < bs) { bs = f; b = [p, m]; } } if (!b) { S.gevlucht = 0; return; }
   const [p, m] = b, a = atan2(m[0] - s.x, m[1] - s.z), k = hoek(a - s.yaw) > 0 ? 1 : -1, st = abs(hoek(a - s.yaw)) > .9 ? s.yaw + k * .3 : a + .12; S.dier = {g: S.g, p, x: s.x + sin(st) * 5, z: s.z + cos(st) * 5, h: a, t: 0, m, f: 0, v: 7.4}; S.g.visible = true; S.g.rotation.y = a; S.log?.push(['dier', p.k]);
 }
 function dier(s, S, dt, n) {

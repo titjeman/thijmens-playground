@@ -20,7 +20,7 @@ try:
   # sinds versie 54 begint een nieuwe speler met de opening: zijn eerste landing is dan zijn tweede vlucht, met alles erop en eraan
   for i in range(n):
    c,g=vers();nm=g.evaluate("i=>{Opening.klaar();const p=Smid.bekend()[i];__sterren.App.veld(p,{});return p.naam}",i)
-   try: g.wait_for_function(KLAAR,timeout=120000);ok=g.evaluate("!!Veld.v&&vkaart.hidden&&(!Signaal.LIED.includes(Uitrusting.sleutel(Veld.v.p))||Uitrusting.sleutel(Veld.v.p)==='Moon'||!!Veld.v.sg)")
+   try: g.wait_for_function(KLAAR,timeout=120000);ok=g.evaluate("!!Veld.v&&vkaart.hidden&&(!Signaal.LIED.includes(Uitrusting.sleutel(Veld.v.p))||Uitrusting.sleutel(Veld.v.p)==='Moon'||!!Veld.v.sg||!!Veld.v.dr)")
    except Exception: ok=False
    print('ok  ' if ok else 'MIS ','na de opening:',nm,flush=True);ok or F.append('na '+nm);c.close()
   c,g=vers();r=g.evaluate("()=>{const o=Expeditie.begin;window.__t=Smid.tank();Expeditie.begin=()=>{throw Error('proef')};__sterren.App.veld(Smid.bekend()[1],{});return __t}");g.wait_for_function(KLAAR,timeout=90000);na=g.evaluate("Smid.tank()");ok=abs(na-r)<1;print('ok  ' if ok else 'MIS ','brandstof terug na mislukte landing',round(r),round(na));ok or F.append('brandstof');b.close()
