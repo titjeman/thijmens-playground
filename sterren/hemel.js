@@ -40,8 +40,6 @@ const dubbel = p => { const o = App && ding(p); return !!(o && boven(o)?.kan); }
 const RIJ = ['Moon', 'Venus', 'Jupiter', 'Mars', 'Saturn', 'Mercury', 'Pluto'];
 function vanavond() { return onthoud('v' + (+Smid.s.vl || 0), () => { const l = Smid.bekend(); return RIJ.map(b => App.obj['p:' + b]).map(o => ({o, ...boven(o), p: l.filter(q => ding(q) === o)})).filter(q => q.kan).sort((a, b) => (b.nu ? 1 : 0) - (a.nu ? 1 : 0) || a.van - b.van); }); }
 
-// ---- bestellingen: staat hun wereld boven jouw huis, dan betalen ze een kwart meer. Staat er niemand, dan geeft iedereen een tiende extra
-
 // ---- zelf gezien: één keer per ding per avond. De eerste vijf van een avond geven ervaring, een stempel krijg je altijd
 const MAXL = 5, PLANEET = {Moon: 'h_maan', Venus: 'h_venus', Mars: 'h_mars', Jupiter: 'h_jupiter', Saturn: 'h_saturnus', Mercury: 'h_mercurius'}, IN = {M45: 'Tau', Hyaden: 'Tau', M42: 'Ori', M31: 'And', M44: 'Cnc', M13: 'Her', 'h+chi': 'Per', M33: 'Tri', M8: 'Sgr'};
 const beeldVan = o => o.soort === 'beeld' ? o.k : o.soort === 'ster' ? (App.obj['b:' + o.beeld] ? o.beeld : '') : o.soort === 'diep' ? IN[o.id.slice(2)] || '' : '';

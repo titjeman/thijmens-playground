@@ -1,4 +1,4 @@
-// Het eerste uur: korte tijden die met je niveau oplopen. Alleen rekenregels, geen beeld (ook startbot.js en bot30.js gebruiken dit).
+// Het eerste uur: korte tijden die met je niveau oplopen. Alleen rekenregels, geen beeld (ook bot30.js gebruikt dit).
 const Begin = (() => {
 const {max, min, floor} = Math;
 // Tijden: in het begin duurt alles tellen, en lange dingen worden sterker ingekort dan korte. Vanaf niveau 7 (dag twee) is het de volle tijd.

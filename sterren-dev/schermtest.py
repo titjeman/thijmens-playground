@@ -45,9 +45,9 @@ try:
     kijk('basis-'+('vol' if save else 'nieuw'),"__sterren.App.basis()",100);g.wait_for_function("laad.hidden&&!!Basis.sc");kijk('basis-'+('vol' if save else 'nieuw'),None,2500)
     if save:
      g.evaluate("bwelkom.hidden=true")
-     for k in g.evaluate("Basis.TABS||['pad','silo','taak','schip','sonde','verz','winkel','lab']"):kijk('paneel-'+k,f"Basis.paneel('{k}')",800)
+     for k in g.evaluate("Basis.TABS"):kijk('paneel-'+k,f"Basis.paneel('{k}')",800)
      g.evaluate("Basis.paneel('');if(Plan.aan)Plan.dicht?.()")
-     for k in g.evaluate("Basis.KIESBAAR||['koepel','kas','smelter','bord','zon','silo']"):kijk('dok-'+k,f"Basis.kies('{k}')",900)
+     for k in g.evaluate("Basis.KIESBAAR"):kijk('dok-'+k,f"Basis.kies('{k}')",900)
      g.evaluate("Basis.kies('')");kijk('instellingen',"Instel.toon(false)");g.evaluate("Instel.dicht()")
      for o in('p:Mars','m:Europa'):
       g.evaluate(LAND,o);g.wait_for_function("laad.hidden&&!!Veld.v&&vwacht.hidden");kijk('landing-kaart-'+o[2:],None,900);kijk('landing-'+o[2:],"document.querySelector('#vkaart:not([hidden]) .vk button')?.click();Veld.v.komt=0;vscan.click()",2500);kijk('rugzak-'+o[2:],"for(const k of Object.keys(Mineralen?.M||{}).slice(0,6))Veld.v.tas[k]=2;vtas_.click()",900);kijk('pauze-'+o[2:],"document.querySelector('#vzak [data-z=dicht]')?.click();vterug.click()",600)

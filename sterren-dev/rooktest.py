@@ -20,7 +20,7 @@ try:
   g.goto('http://localhost:8175/');W(1200);sh('00start');g.evaluate("document.getElementById('zonder').click()");g.wait_for_function("typeof Meet!=='undefined'");W(700);sh('01hemel')
   assert g.evaluate("Smid.heb('ijzer')")==30,'oude opslag kwijt'
   g.evaluate("basisknop.click()");W(3500);sh('02pad')
-  for t in['pad','silo','taak','schip','sonde','verz']:
+  for t in['pad','kist','taak','niveau','verz']:
    g.evaluate(f"Basis.paneel('{t}')");W(500);sh('03'+t)
   for i,w in enumerate(WERELDEN):
    g.evaluate("Smid.s.tk=100;Smid.s.sch.motor=3")

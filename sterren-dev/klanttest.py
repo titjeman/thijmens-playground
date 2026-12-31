@@ -4,7 +4,7 @@ import subprocess,time,sys,os,json,traceback
 from playwright.sync_api import sync_playwright
 D=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','sterren');U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/klant';os.makedirs(U,exist_ok=True);AL=sys.argv[3].split(',') if len(sys.argv)>3 else None
 srv=subprocess.Popen(['python3','-m','http.server','8231','-d',D],stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(1);F=[];N=0
-VOL={'m':{'ijzer':60,'ijs':50,'koolstof':30,'silicium':30,'zuurstof':20,'titaan':12,'goud':4},'sch':{'schild':2,'motor':2,'ruim':1},'geb':{k:1 for k in'zon kas garage haven smelter telescoop antenne'.split()},'klaar':{},'begonnen':20400,'vl':9,'kr':900,'bh':1,'bas':2,'les2':9,'welkom':1,'leer':9,'sp':{'plaat':8,'glas':6},'erv':27000,'nvl':17,'nvq':[],'nv':{'koepel':3,'silo':4},'hm':{'gv':20810,'gvk':'urs|2026'}}
+VOL={'k2':1,'m':{'ijzer':60,'ijs':50,'koolstof':30,'silicium':30,'zuurstof':20,'titaan':12,'goud':4},'sch':{'schild':2,'motor':2,'ruim':1},'geb':{k:1 for k in'zon kas garage haven smelter telescoop antenne'.split()},'klaar':{},'begonnen':20400,'vl':9,'kr':900,'bh':1,'bas':2,'les2':9,'welkom':1,'leer':9,'sp':{'plaat':8,'glas':6},'erv':27000,'nvl':17,'nvq':[],'nv':{'koepel':3,'silo':4},'hm':{'gv':20810,'gvk':'urs|2026'}}
 PLEK={'lat':52.36,'lon':6.59,'naam':'Wierden','tz':'Europe/Amsterdam','bron':'gps'}
 def ok(nr,n,v,x=''):
  global N;N+=1;print('ok  ' if v else 'MIS ',f'[{nr}]',n,'' if v else str(x)[:260],flush=True)
@@ -57,7 +57,7 @@ with sync_playwright() as p:
   s.dicht()
  def t3():
   s=S(save=None).basis();s.tik('#bpad');s.klaar();t0=100;s.weg();s.w(600);s.e("Veld.pak({maanbasalt:4})");s.w(300);s.g.reload();s.g.wait_for_selector('#start:not([hidden])');s.g.wait_for_function("typeof Meet!=='undefined'");s.e('Opening.nodig=()=>false;0');s.basis()
-  ok(3,'na herladen: brandstof terug',s.e("Smid.tank()")>=99,s.e("Smid.tank()"));ok(3,'de eerste landing telt niet als gedaan',s.e("!(Smid.s.vl>0)"),s.e("Smid.s.vl"));ok(3,'niets van die tocht gehouden',not s.e("Smid.heb('ijzer')||Smid.ken('maanbasalt')"),s.e("Smid.s.m"));s.w(1500);ok(3,'de vinger wijst weer naar Op pad',s.e("!bvinger.hidden"));s.foto('3');s.tik('#bpad');s.klaar();ok(3,'en je doet de eerste landing opnieuw',s.e("Veld.v.tocht==='eerste'"),s.e("Veld.v.tocht"));s.dicht()
+  ok(3,'na herladen: brandstof terug',s.e("Smid.tank()")>=99,s.e("Smid.tank()"));ok(3,'de eerste landing telt niet als gedaan',s.e("!(Smid.s.vl>0)"),s.e("Smid.s.vl"));ok(3,'niets van die tocht gehouden',s.e("Smid.heb('ijzer')===Uitrusting.VOORRAAD.fles.m.ijzer&&!Smid.ken('maanbasalt')"),s.e("Smid.s.m"));s.w(1500);ok(3,'de vinger wijst weer naar Op pad',s.e("!bvinger.hidden"));s.foto('3');s.tik('#bpad');s.klaar();ok(3,'en je doet de eerste landing opnieuw',s.e("Veld.v.tocht==='eerste'"),s.e("Veld.v.tocht"));s.dicht()
  def t4():
   for w,h in((844,390),(844,340),(667,375),(393,700)):
    s=S(w=w,h=h,extra={'nvl':12,'erv':7000,'nvq':[12],'nv':{'koepel':3,'silo':2}});s.basis();s.g.wait_for_function("!bkaart.hidden");s.w(900);q=s.e("()=>{const r=bkaart.querySelector('[data-ok]').getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.bottom-4);return[r.top,r.bottom,innerHeight,!!t?.closest('[data-ok]')]}");s.foto(f'4_{w}x{h}');ok(4,f'nieuw niveau op {w}x{h}: knop Verder helemaal in beeld',q[0]>=0 and q[1]<=q[2] and q[3],q);s.tik('#bkaart [data-ok]');s.w(700);ok(4,f'en hij werkt ({w}x{h})',s.e("Smid.s.nvq.length===0"));s.dicht()
@@ -77,24 +77,10 @@ with sync_playwright() as p:
   s=S().basis();s.land('s:27989');s.weg();a=s.e("Smid.s.erv");s.e("for(const i of Object.keys(Mineralen.lijst(Veld.v.p)))Veld.pak({[i]:1})");s.w(300);s.e("Veld.dood('test')");s.w(2500);dood=s.e("Smid.s.erv")-a;s.foto('6_dood');s.dicht()
   ok(6,f'missie gehaald ({goed}) geeft duidelijk meer dan alles kwijt ({dood})',goed>=2.5*dood,[goed,dood]);ok(6,f'op niveau 17 zie je de balk bewegen ({goed} van {bar})',goed>=.03*bar,[goed,bar])
  def t7():
-  s=S(extra={'be0':1,'be':[{'w':'Europa','z':1,'v':{'zuurstof':3},'kr':20,'e':8},{'w':'Mars','z':1,'v':{'sla':3},'kr':20,'e':8},None]}).basis();nu=s.e("['Jupiter','Mars'].map(b=>{const q=Hemel.boven(__sterren.App.obj['p:'+b]);return[q.nu,q.kan]})");s.e("Basis.kies('bord')");s.w(800);t=s.e("[...document.querySelectorAll('#bdok .bs article')].map(e=>e.innerText)");s.foto('7')
-  for i,b in enumerate(('Jupiter','Mars')):
-   if nu[i][1] and not nu[i][0]:r=[x for x in t if ('Otto' if i==0 else 'Mila') in x][0];ok(7,f'{b} is overdag niet te zien: het bord toont de extra beloning',('25%' in r) and 'nu boven' not in r,r)
   # 8
-  s.e("Basis.kies('');Basis.paneel('pad');Plan.kies('Mars')");s.w(900);t=s.e("bplan.innerText");s.foto('8');ok(8,'planscherm: vandaag dubbele buit, want straks boven je huis','Dubbele buit vandaag' in t and s.e("/Mars staat/.test(HemelScherm.dubReden(Smid.bekend().find(p=>p.wereld==='Mars')))"),t[:300]);ok(8,'en dat klopt met de regels',s.e("Smid.bekend().find(p=>p.wereld==='Mars').x2"));s.dicht()
+  s=S().basis();s.e("Basis.paneel('pad');Plan.kies('Mars')");s.w(900);t=s.e("bplan.innerText");s.foto('8');ok(8,'planscherm: vandaag de halve brandstof, want straks boven je huis','Halve brandstof vandaag' in t and s.e("/Mars staat/.test(HemelScherm.dubReden(Smid.bekend().find(p=>p.wereld==='Mars')))"),t[:300]);ok(8,'en dat klopt met de regels',s.e("(()=>{const p=Smid.bekend().find(p=>p.wereld==='Mars');return Smid.half(p)&&Smid.vlucht(p)<Smid.vlucht({...p,o:null,half:false})})()"));s.dicht()
  def t9():
   s=S().basis();ok(9,'vooraf niet bezocht',s.e("Hemel.stempels(__sterren.App.obj['p:Mars'])[1]")==0);s.land('p:Mars','ontdek');s.weg();s.e("Veld.v.x=0;Veld.v.z=4.5");s.w(700);s.doe('vertrek');s.w(600);s.tik('#vkaart .vk button');s.w(1200);s.tik('#vuit [data-u=basis]');s.w(2500);ok(9,'na een landing is Mars bezocht',s.e("Hemel.stempels(__sterren.App.obj['p:Mars'])[1]")==1);s.dicht()
- def t10():
-  s=S(extra={'be0':1,'sp':{'kabel':9,'plaat':9,'glas':9}}).basis();mis=[]
-  FOUT={'soep':'soep|soup','lamp':'lamp','sla':'groen|sla\\b|knapperig','taart':'taart|verjaardag|jarig','lens':'\\blens','filter':'filter|sokken'}
-  for w in('Europa','Mars','Ceres','Io','Ganymedes','Pluto','Titan'):
-   for k in('zuurstof','plaat','glas','kabel'):
-    t=s.e("([w,k])=>{const u=[];for(let z=0;z<5;z++){Smid.s.be=[{w,z,v:{[k]:3},kr:20,e:8},...Array(6).fill(0).map(()=>({tot:Date.now()+1e6}))];Basis.kies('');Basis.kies('bord');u.push([...document.querySelectorAll('#bdok .bs article')].find(e=>!e.classList.contains('leeg_')).querySelector('.praat p').textContent)}return u}",[w,k])
-    import re
-    for x in t:
-     for d,r in FOUT.items():
-      if re.search(r,x,re.I) and not(k=='zuurstof' and d=='x'):mis.append((w,k,x))
-  ok(10,'geen klant vraagt in woorden om iets anders dan op het bord staat',not mis,(len(mis),mis[:3]));s.foto('10');s.dicht()
  def t11():
   s=S().basis()
   for o in('p:Mars','p:Moon'):
@@ -128,14 +114,12 @@ with sync_playwright() as p:
   s.dicht()
  # 19 t/m 25 en de saaie momenten, voor zover je ze kunt meten
  def t19():
-  s=S(h=844).basis();s.e("Basis.paneel('winkel')");s.w(900);t=s.e("document.querySelector('#binh .prs,#binh [aria-label]').getAttribute('aria-label')||document.querySelector('#binh .prs [aria-label]').getAttribute('aria-label')");ok(19,'prijzen hebben namen',any(c.isalpha() for c in t),t);s.foto('19a');s.e("Basis.paneel('')");s.land('p:Mars');s.weg();s.e("window.__h=setInterval(()=>Veld.v&&Object.assign(Veld.v.ov,{ti:28,dosis:.4,lek:1,heel:.6,cond:.8}),16)");s.w(700);t=s.e("vst.innerText");s.foto('19b');s.e("clearInterval(__h)");ok(19,'de tekens tijdens een landing ook',all(x in t for x in('lijf','straling','pak','conditie')),t);s.dicht()
- def t21():
-  s=S().basis();r=s.e("()=>{const t=Smid.taken()[0];const l=Smid.loon(t),a=Smid.s.erv;t.n=9;Smid.innen(0);return[l.kr||0,Smid.s.erv-a,Niveau.balk().nodig]}");ok(21,'dagdoel op niveau 17 levert zichtbaar iets op',r[0]>=50 and r[1]>=.015*r[2],r);s.dicht()
+  s=S(h=844).basis();s.e("Basis.kies('werkplaats')");s.w(900);t=s.e("document.querySelector('#bdok .nr [aria-label]').getAttribute('aria-label')");ok(19,'prijzen hebben namen',any(c.isalpha() for c in t),t);s.foto('19a');s.e("Basis.kies('')");s.land('p:Mars');s.weg();s.e("window.__h=setInterval(()=>Veld.v&&Object.assign(Veld.v.ov,{ti:28,dosis:.4,lek:1,heel:.6,cond:.8}),16)");s.w(700);t=s.e("vst.innerText");s.foto('19b');s.e("clearInterval(__h)");ok(19,'de tekens tijdens een landing ook',all(x in t for x in('lijf','straling','pak','conditie')),t);s.dicht()
  def t22():
   s=S().basis();s.land('s:27989');n=s.e("Veld.v.dk.filter(q=>q.s==='stof'&&!q.glim2&&Mineralen.raar(q.m)>2).length");ok(22,f'epische vondsten bij Betelgeuze: {n}',n<=3,n);s.dicht();s=S().basis();s.land('p:Mars');n=s.e("Veld.v.dk.filter(q=>q.s==='stof'&&!q.glim2&&Mineralen.raar(q.m)>2).length");ok(22,f'epische vondsten op Mars: {n}',n<=1,n);s.dicht()
  def t23():
   s=S().basis()
-  for k in('garage','antenne'):s.e("k=>Basis.kies(k)",k);s.w(800);s.foto('23_'+k);ok(23,f'{k} heeft iets te doen',s.e("!!bdok.querySelector('button.vol')"),s.e("bdok.innerText"))
+  for k in('garage','tank'):s.e("k=>Basis.kies(k)",k);s.w(800);s.foto('23_'+k);ok(23,f'{k} heeft iets te doen',s.e("!!bdok.querySelector('button.vol')"),s.e("bdok.innerText"))
   s.dicht()
  def t24():
   s=S(extra={'hm':{}},uur=18).basis();s.g.wait_for_function("!bkaart.hidden");s.w(500);t=s.e("bkaart.innerText");s.foto('24');ok(24,'de Ursiden bij bijna volle maan: dat staat erbij','maan' in t and 'vol' in t,t);s.t(20,20);s.w(700);s.e("Basis.paneel('hemel')");s.w(700);t2=s.e("binh.innerText");ok(24,'hetzelfde verhaal komt niet nog een keer','Tuttle' not in t2,t2[:200]);s.dicht()
@@ -150,7 +134,7 @@ with sync_playwright() as p:
   try:s.g.wait_for_function(K,timeout=40000)
   except Exception:pass
   ok('a','op de terugweg gebeurt er iets',s.e(K));s.e("Veld.v.yaw=Math.PI;const q=Veld.v.dk.find(q=>q.inslag||q.glim);if(q){Veld.v.yaw=Math.atan2(q.x-Veld.v.x,q.z-Veld.v.z)}");s.foto('a');s.dicht()
- T={'1':t1,'2':t2,'3':t3,'4':t4,'5':t5,'6':t6,'7':t7,'9':t9,'10':t10,'11':t11,'12':t12,'13':t13,'14':t14,'15':t15,'16':t16,'17':t17,'18':t18,'19':t19,'21':t21,'22':t22,'23':t23,'24':t24,'25':t25,'c':tb}
+ T={'1':t1,'2':t2,'3':t3,'4':t4,'5':t5,'6':t6,'7':t7,'9':t9,'11':t11,'12':t12,'13':t13,'14':t14,'15':t15,'16':t16,'17':t17,'18':t18,'19':t19,'22':t22,'23':t23,'24':t24,'25':t25,'c':tb}
  try:
   for k,f in T.items():
    if AL and k not in AL:continue

@@ -13,16 +13,15 @@ try:
    nm=loc[:2]+(' oud' if save is OUD else '');c=b.new_context(viewport={'width':393,'height':852},locale=loc,service_workers='block');g=c.new_page();g.set_default_timeout(120000);fout=[];mis=[];g.on('pageerror',lambda e:fout.append(str(e)[:200]));g.on('response',lambda r:mis.append(r.url) if r.status==404 and '/ic/' in r.url else 0)
    g.add_init_script("if(!localStorage.getItem('sterren.smid'))localStorage.setItem('sterren.smid',%s);%s"%(json.dumps(json.dumps(save)),"localStorage.setItem('sterren.taal','en')" if loc[:2]=='en' else ''))
    g.goto('http://localhost:8199/?test');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'");g.evaluate("__sterren.App.basis()");g.wait_for_function("laad.hidden&&typeof Basis!=='undefined'&&!!Basis.sc");g.wait_for_timeout(600);g.evaluate("bwelkom.hidden=true;Basis.g.kaartDicht();Hemel.gebeurtenis=()=>null")
-   for k in('taak','verz','lab','winkel','silo','schip','sonde','niveau'):
+   for k in('taak','verz','kist','niveau'):
     t=g.evaluate(f"(()=>{{Basis.paneel('{k}');return binh.innerHTML}})()");g.wait_for_timeout(250)
     import re;r=re.findall(r'undefined|NaN|\[object|>pr_\w+|\{\w+\}',t);ok(f'{nm}: {k} zonder rare tekst',len(t)>200 and not r,r[:4])
     ok(f'{nm}: {k} knoppen hebben een naam',not g.evaluate("[...binh.querySelectorAll('button')].filter(q=>!q.textContent.trim()&&!q.getAttribute('aria-label')).length"))
    if save is VOL:
     print('taal',g.evaluate('BT.en'))
-    g.evaluate("Basis.paneel('lab')");n=g.evaluate("binh.querySelectorAll('.tg').length");ok(f'{nm}: twintig uitvindingen, wat kan staat vooraan',n==20 and g.evaluate("binh.querySelector('.tg').classList.contains('kan')"),n)
-    g.evaluate("binh.querySelector('[data-tech]').click()");ok(f'{nm}: maken werkt',g.evaluate("Object.keys(Smid.s.tech||{}).length")==1)
-    w=g.evaluate("(()=>{const q=binh.querySelector('[data-plan]');const n=q.dataset.plan;q.click();return n})()");g.wait_for_timeout(900);ok(f'{nm}: wereld opent het planscherm',g.evaluate("!!Plan.aan") and w.split(' (')[0].split()[-1] in g.evaluate("bplan.innerHTML"),w);g.evaluate("Plan.dicht()")
-    g.evaluate("Basis.paneel('winkel');binh.querySelector('[data-kies=koepel],[data-kies]')?.click()");g.wait_for_timeout(300);ok(f'{nm}: gebouw op slot brengt je naar de koepel',g.evaluate("!!Basis.gekozen||Basis.tab==='winkel'"))
+    for k in('werkplaats','tafel','tank','telescoop','garage'):t=g.evaluate(f"(()=>{{Basis.kies('{k}');return bdok.innerHTML}})()");r=re.findall(r'undefined|NaN|\[object|>pr_\w+|\{\w+\}',t);ok(f'{nm}: plek {k} zonder rare tekst',len(t)>200 and not r,r[:4]);ok(f'{nm}: plek {k} knoppen hebben een naam',not g.evaluate("[...bdok.querySelectorAll('button')].filter(q=>!q.textContent.trim()&&!q.getAttribute('aria-label')).length"))
+    g.evaluate("Basis.kies('werkplaats')");n=g.evaluate("bdok.querySelectorAll('.mk').length");ok(f'{nm}: hooguit drie keuzes, wat kan staat vooraan',1<=n<=3 and (g.evaluate("!Maken.keuzes().some(i=>!Maken.waarom(i))||bdok.querySelector('.mk').classList.contains('kan')")),n)
+    g.evaluate("for(const k in Smid.s.m)Smid.s.m[k]=0;Basis.kies('');Basis.kies('werkplaats')");w=g.evaluate("(()=>{const q=bdok.querySelector('.mk [data-reis]');const n=q.dataset.reis;q.click();return n})()");g.wait_for_timeout(900);ok(f'{nm}: wereld opent het planscherm',g.evaluate("!!Plan.aan") and w.split(' (')[0].split()[-1] in g.evaluate("bplan.innerHTML"),w);g.evaluate("Plan.dicht()")
    ok(f'{nm}: geen fouten',not fout,fout[:3]);ok(f'{nm}: alle plaatjes bestaan',not mis,mis[:4]);c.close()
   b.close()
 finally:srv.kill()

@@ -151,7 +151,7 @@ function lampLos(s, e, j) { const l = []; j.g.traverse(o => { if (o.isPointLight
 function lampen(s) { for (const q of s.ex?.jl || []) { if (q.o.intensity > 0) q.i = q.o.intensity; if (!q.j.g.visible) { q.o.intensity = 0; continue; } q.o.intensity = q.i; q.a.getWorldPosition(q.o.position); } }
 // Io: een berg met gloeiende spleten, op looppafstand. Hij ligt er al als je landt, en hij ademt
 function berg(s, e, j) { let b = null, bs = 1e9; for (let i = 0; i < 40; i++) { const a = s.yaw + (random() - .5) * 1.3, r = 72 + random() * 30, x = s.x + sin(a) * r, z = s.z + cos(a) * r; if (hypot(x, z) > s.rand - 16) continue; let f = abs(a - s.yaw - .35) * 8; for (const q of s.dk) if (hypot(q.x - x, q.z - z) < 20) f += 6; if (s.decor.heet && s.decor.heet(x, z) > 0) f += 20; if (f < bs) { bs = f; b = [x, z]; } } e.berg = b || [s.x + 60, s.z + 60]; [j.x, j.z] = e.berg; j.diep = .55; j.staat = 0; j.h = random() * 6; j.g.zet(s, j); j.g.visible = true; }
-// ---- een nest met sporen ernaartoe. Hier komt hij uitrusten, en hier ligt iets wat het lab wil hebben
+// ---- een nest met sporen ernaartoe. Hier komt hij uitrusten, en hier ligt iets voor op je werktafel
 // GEBIED: op deze werelden is de omgeving het echte gevaar. Hij blijft bij zijn nest, en wie wegblijft ziet hem misschien nooit
 const GEBIED = {Mercury: 52, Venus: 34, Mars: 90, Ganymede: 80, Callisto: 84, bennu: 40};
 function nest(s, e, q) {

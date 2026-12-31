@@ -10,7 +10,7 @@ Object.assign(BT.N, {
   gvu_uur: ['{n} uur', '{n} hours'], gvu_uur1: ['een uur', 'an hour'], gvu_min: ['{n} minuten', '{n} minutes'], gvk_uur: ['{n} u', '{n} h'], gvk_min: ['{n} m', '{n} m']});
 const S = () => { const s = Smid.s; return s.gv && typeof s.gv === 'object' && !Array.isArray(s.gv) ? s.gv : (s.gv = {}); }, nu = () => Date.now();
 // hoe lang een gave werkt. Klok teruggezet? dan nooit langer dan dit
-const DUUR = {water: 6 * UUR}, AANTAL = {vlucht: 3, bouw: 2}, rest = k => { const q = S(); if (DUUR[k]) { const r = (+q[k] || 0) - nu(); if (r > DUUR[k]) q[k] = nu() + DUUR[k]; return max(0, min(DUUR[k], r)); } return max(0, min(AANTAL[k], +q[k] || 0)); }, aan = k => rest(k) > 0;
+const DUUR = {water: 6 * UUR}, AANTAL = {vlucht: 3, bouw: 2}, rest = k => { k = ALS[k] || k; const q = S(); if (DUUR[k]) { const r = (+q[k] || 0) - nu(); if (r > DUUR[k]) q[k] = nu() + DUUR[k]; return max(0, min(DUUR[k], r)); } return max(0, min(AANTAL[k], +q[k] || 0)); }, aan = k => rest(k) > 0;
 // ---- wat het spel vraagt
 const bouw = () => aan('bouw') ? .5 : 1, tank = () => aan('water') ? 3 : 1, brandstof = p => aan('vlucht') && p?.wereld !== 'Moon' ? .5 : 1, ALS = {kas: 'water', oven: 'bouw'};
 const gevlogen = p => { if (brandstof(p) < 1) S().vlucht = max(0, rest('vlucht') - 1); }, gebouwd = () => { if (aan('bouw')) S().bouw = rest('bouw') - 1; };

@@ -28,7 +28,7 @@ ruim:{n:'Rugzak',t:'Je draagt 5 kilo meer. Bij niveau 2 en 4 krijg je er een vak
 boor:{n:'Scanner',t:'Je scan reikt verder en vindt meer.',k:[{ijzer:20,silicium:14},{ijzer:28,koolstof:18},{koolstof:32,silicium:22},{silicium:54,titaan:24},{titaan:46,goud:8}]},
 motor:{n:'Motor',t:'Elke vlucht kost 8 procent minder brandstof. Zo kom je verder op één tank.',k:[{ijs:20,zuurstof:14},{ijs:30,koolstof:16},{zuurstof:34,ijs:24},{zuurstof:60,titaan:22},{zuurstof:64,goud:8,kristal:4}]}};
 // Alles kost gewoon materiaal dat je buiten vindt. SCHAAL: hoeveel van de prijs hierboven een niveau echt vraagt, afgestemd op één rugzak per landing (sterren-dev/bot30.js)
-{const SCHAAL=[.75,.65,.6,.5,.45],RUW=['ijzer','ijs','koolstof','zuurstof','silicium','titaan'];for(const q of Object.values(SCHIP))q.k=q.k.map((k,i)=>Object.fromEntries(Object.entries(k).map(([a,n])=>[a,RUW.includes(a)?Math.ceil(n*SCHAAL[i]):n])))}
+{const SCHAAL=[.55,.65,.6,.5,.45],RUW=['ijzer','ijs','koolstof','zuurstof','silicium','titaan'];for(const q of Object.values(SCHIP))q.k=q.k.map((k,i)=>Object.fromEntries(Object.entries(k).map(([a,n])=>[a,RUW.includes(a)?Math.ceil(n*SCHAAL[i]):n])))}
 // lv = vanaf welk niveau je het kunt bouwen, d = bouwtijd in seconden
 // vast: staat er vanaf het begin. Vijf plekken, elk met één taak (KRINGLOOP.md, besluit 1)
 const BOUW={

@@ -34,7 +34,7 @@ try:
   for n,o in{'zon':'p:Sun','mars':'p:Mars','maan':'p:Moon','titan':'m:Titan','ster':'s:32349','nevel':'d:M42','iss':'r:25544','beeld':'b:Ori'}.items():meet('info-'+n,'#info',f"(()=>{{const o=__sterren.App.obj['{o}'];__sterren.App.open(o)}})()",700,'#info')
   if any(wil(n) for n in['paneel','dok','sier','plan','uitslag','landing']):
    g.evaluate("__sterren.App.sluit()");W(500);g.evaluate("__sterren.App.basis()");g.wait_for_function("laad.hidden&&typeof Basis!=='undefined'&&!!Basis.sc");W(2500 if BEELD else 800);g.evaluate("bwelkom.hidden=true;Hemel.gebeurtenis=()=>null;for(const i of Mineralen.alle.slice(0,9))(Smid.s.min??={})[i]=2;Smid.s.erv=Niveau.TOT[8];Smid.s.nvl=9;Smid.s.nvq=[];Basis.g.kaartDicht()")
-   for k in('taak','verz','lab','winkel','silo','schip','sonde','niveau','hemel','boek'):meet('paneel-'+k,'#binh',f"Basis.g.kaartDicht();Basis.paneel('{k}')",500,'#binh')
+   for k in('taak','verz','kist','niveau','hemel','boek'):meet('paneel-'+k,'#binh',f"Basis.g.kaartDicht();Basis.paneel('{k}')",500,'#binh')
    meet('paneel-wereld','#binh',"Basis.paneel('verz');document.querySelector('[data-wk]')?.click()",500)
    g.evaluate("Basis.paneel('')")
    for k in g.evaluate('Basis.KIESBAAR'):
