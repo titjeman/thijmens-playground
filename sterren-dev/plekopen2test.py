@@ -63,7 +63,7 @@ try:
    ok('  bewaard',g.evaluate("k=>JSON.parse(localStorage.getItem('sterren.smid')).plo?.[k]?.w===1",w))
    land(g,w);ok('  volgende landing nog open en binnen te gaan',g.evaluate("!!Veld.v.po?.open"));g.evaluate("r=>__voor(r)",R)
    if w=='Io':wacht(g,"Veld.v.po.k_<.25")
-   g.evaluate("__doe()");ok('  weer naar binnen',wacht(g,"!!Veld.v.tun?.grot"));g.wait_for_timeout(200);ok('  en de zaal is nog wakker',g.evaluate("Veld.v.po.S.every(q=>q.op)&&!Veld.v.po.na.weg"))
+   g.evaluate("__doe()");ok('  weer naar binnen',wacht(g,"!!Veld.v.tun?.grot"));g.wait_for_timeout(200);ok('  en de zaal is nog wakker',wacht(g,"Veld.v.po.S.every(q=>q.op)&&!Veld.v.po.na.weg"),g.evaluate("[Veld.v.po.S.map(q=>q.op),Veld.v.po.na.weg,Veld.v.po.gehaald]"))
   ok('teksten in twee talen',g.evaluate("Object.keys(BT.N).filter(k=>/^pok?_/.test(k)).every(k=>BT.N[k].length===2&&BT.N[k][0]&&BT.N[k][1])"))
   b.close()
 finally:srv.kill();shutil.rmtree(K,ignore_errors=True)
