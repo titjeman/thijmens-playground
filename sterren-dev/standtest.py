@@ -17,7 +17,7 @@ try:
    if oud:g.evaluate("o=>localStorage.setItem('sterren.instel',o)",oud)
    basis();ok(f'de basis ligt, oude instelling {oud}',g.evaluate(K))
   g.evaluate("Instel.toon(false)");g.wait_for_timeout(300);ok('geen keuze meer in Instellingen',g.evaluate("!document.querySelector('#pauze [data-i=plat]')&&!!document.querySelector('#pauze [data-i=links]')"));g.evaluate("Instel.dicht()")
-  g.evaluate("Basis.paneel('winkel')");g.wait_for_timeout(700);g.screenshot(path=U+'/winkel.png');r=g.evaluate(P);ok('paneel aan de rechterkant',goed(r),r)
+  g.evaluate("Basis.paneel('niveau')");g.wait_for_timeout(700);g.screenshot(path=U+'/paneel.png');r=g.evaluate(P);ok('paneel aan de rechterkant',goed(r),r)
   # echt draaien, en weer terug: geen kwartslag te veel en het paneel blijft goed staan
   for w,h,k in((844,390,False),(390,844,True),(844,390,False)):
    g.set_viewport_size({'width':w,'height':h});g.wait_for_timeout(900);r=g.evaluate(P);ok(f'gedraaid naar {w}x{h}',g.evaluate(K)==k and goed(r),[g.evaluate(K),r])

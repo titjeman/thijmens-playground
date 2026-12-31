@@ -7,7 +7,7 @@ srv=subprocess.Popen(['python3','-m','http.server','8232','-d',D],stderr=subproc
 def ok(n,v,x=''):
  print('ok  ' if v else 'MIS ',n,'' if v else x,flush=True)
  if not v:F.append(n)
-S={'m':{'ijzer':60,'ijs':50},'sch':{'schild':2},'geb':{k:1 for k in'zon kas garage haven smelter telescoop antenne museum'.split()},'klaar':{},'begonnen':20400,'vl':9,'kr':90000,'les2':9,'nvl':20,'erv':30000,'nvq':[]}
+S={'k2':1,'m':{'ijzer':60,'ijs':50},'sch':{'schild':2},'geb':{k:1 for k in'zon kas garage haven smelter telescoop antenne museum'.split()},'klaar':{},'begonnen':20400,'vl':9,'kr':90000,'les2':9,'nvl':20,'erv':30000,'nvq':[]}
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])

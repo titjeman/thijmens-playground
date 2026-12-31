@@ -65,7 +65,7 @@ function tik(s, dt) {
 // losgelaten of het dier is weg: de ring loopt leeg, op een klein beetje na
 function zak(dt, niet) { for (const k in Z.u) if (k !== niet) { const v = Z.u[k], r = v.top * .3; v.u = max(min(v.u, r), v.u - dt * .5); } }
 function gescand(s, k) {
-  ob('dbk')[k] = 1; toon(0); Z.k = ''; Z.q = null; const g = D.G.find(q => q[1].includes(k)); let vol = 0; if (g && !ob('dbv')[g[0]] && g[1].every(ken)) { ob('dbv')[g[0]] = 1; vol = 1; Niveau.eer(LOON * 5); } try { window.Niveau?.geef('scan'); } catch {} Smid.bewaar();
+  ob('dbk')[k] = 1; toon(0); Z.k = ''; Z.q = null; const g = D.G.find(q => q[1].includes(k)); let vol = 0; if (g && !ob('dbv')[g[0]] && g[1].every(ken)) { ob('dbv')[g[0]] = 1; vol = 1; Niveau.geef('vondst', LOON * 5); } try { window.Niveau?.geef('scan'); } catch {} Smid.bewaar();
   try { Klank.speel('vind', {v: .8}); navigator.vibrate?.([14, 40, 24]); } catch {} const n = $('dbn'); n.dataset.k = k; n.innerHTML = `${prent(k, 60)}<span><small>${t_('dbNieuw')}</small><b>${naam(k)}</b><p>${t_('dbf_' + k)}</p>${vol ? `<small class="vol">${t_('dbVol')}</small>` : ''}<small class="meer">${t_('dbMeer')} ›</small></span>`; n.classList.add('aan'); clearTimeout(kaartT); kaartT = setTimeout(kaartWeg, vol ? 8500 : LEES);
 }
 const LEES = 7000, kaartWeg = () => { clearTimeout(kaartT); $('dbn')?.classList.remove('aan'); };

@@ -110,7 +110,7 @@ try:
      try:g.wait_for_function("k=>Dierboek.ken(k)",arg=k,timeout=80000);r=True
      except Exception:r=False
      houd(0);z=g.evaluate("()=>{window.__klaar=1;const s=Veld.v,j=s.ex.J[0];return[window.__joeg,j.st,!!j.wacht,+Math.hypot(j.x-s.x,j.z-s.z).toFixed(1),!!s.schrik]}");ok(r and not z[0] and not z[4] and z[3]>m['r1']+9.8,f'{k}: gescand van veraf zonder dat hij aanvalt {m} {z}');print('veraf',k,m,z,flush=True)
-     g.wait_for_function("document.querySelector('#dbn.aan')",timeout=5000);ok(g.evaluate("k=>dbn.textContent.includes(BT.t('dbd_'+k))",k),f'{k}: kaartje toont gedrag');g.screenshot(path=f'{U}/veraf_{k}.png')
+     g.wait_for_function("document.querySelector('#dbn.aan')",timeout=5000);ok(g.evaluate("k=>dbn.textContent.includes(BT.t('dbf_'+k))&&!dbn.textContent.includes(BT.t('dbd_'+k))",k),f'{k}: kaartje toont een feit, het gedrag komt pas na de werktafel');g.screenshot(path=f'{U}/veraf_{k}.png')
     weg()
   # het kaartje na een scan, het blad erachter en de tik op een dier dat je kent
   if doe('jagers') or doe('kaart'):
@@ -119,11 +119,11 @@ try:
    try:g.wait_for_function("Dierboek.Z.k==='stofpluis'&&!dbk.hidden",timeout=60000)
    except Exception:print('WAAROM',g.evaluate(WAAROM,'stofpluis'),flush=True);raise
    houd(1);g.wait_for_function("Dierboek.ken('stofpluis')&&document.querySelector('#dbn.aan')",timeout=80000);houd(0)
-   r=g.evaluate("()=>({t:dbn.textContent,g:BT.t('dbd_stofpluis'),n:Dierboek.naam('stofpluis'),vrij:vkaart.hidden,k:Veld.v.ex?.k??Veld.v.duurt})");ok(r['g'] in r['t'] and r['n'] in r['t'] and r['vrij'],f'kaartje toont naam en gedrag, spel loopt door {r}')
+   r=g.evaluate("()=>({t:dbn.textContent,g:BT.t('dbf_stofpluis'),n:Dierboek.naam('stofpluis'),vrij:vkaart.hidden,k:Veld.v.ex?.k??Veld.v.duurt})");ok(r['g'] in r['t'] and r['n'] in r['t'] and r['vrij'],f'kaartje toont naam en een feit, spel loopt door {r}')
    e=g.evaluate("()=>{const r=dbn.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}");g.touchscreen.tap(*e)
    try:g.wait_for_function("!vkaart.hidden&&vkaart.classList.contains('dbland')",timeout=20000);r=True
    except Exception:r=False
-   BLAD="k=>{const t=vkaart.textContent,i=x=>t.indexOf(BT.t(x));return !vkaart.hidden&&t.includes(Dierboek.naam(k))&&i('dbd_'+k)>0&&i('dbd_'+k)<i('dbe_'+k)&&i('dbe_'+k)<i('dbf_'+k)&&i('dbMaat')>0&&!/undefined|NaN/.test(t)}"
+   BLAD="k=>{const t=vkaart.textContent,i=x=>t.indexOf(BT.t(x)),dg=Onderzoek.ken('dier:'+k)?'dbd_'+k:'dbTafel';return !vkaart.hidden&&t.includes(Dierboek.naam(k))&&i(dg)>0&&i(dg)<i('dbe_'+k)&&i('dbe_'+k)<i('dbf_'+k)&&i('dbMaat')>0&&!/undefined|NaN/.test(t)}"
    ok(r and g.evaluate(BLAD,'stofpluis'),'tik op het kaartje opent het hele blad, gedrag bovenaan');ok(g.evaluate("!dbn.classList.contains('aan')"),'kaartje is weg als het blad open is')
    # stil: twintig beelden lang beweegt er geen dier. window.__volg uit, anders verplaatst de test de speler
    STIL="async()=>{window.__volg=0;const L=()=>JSON.stringify(Veld.v.dieren.l.map(a=>[a.x,a.z,a.hop]).concat((Veld.v.dieren.mini||[]).map(a=>[a.x,a.z,a.hop])));const a=L();for(let i=0;i<20;i++)await new Promise(requestAnimationFrame);return a===L()}"
@@ -150,15 +150,16 @@ try:
   # opslaan en terugladen
   g.evaluate("l=>{Smid.s.dbk={};Smid.s.dbv={};for(const k of l)Smid.s.dbk[k]=1;Smid.bewaar()}",['stofpluis','stuiter','gapper','slurfgrazer','zwavelgloeier']);g.reload();g.wait_for_timeout(900);ok(g.evaluate("['stofpluis','stuiter','gapper'].every(Dierboek.ken)&&!Dierboek.ken('dobber')"),'bewaard na herladen')
   # een groep compleet: één keer een beloning
-  begin(leeg=False);land('p:Moon',False);a=g.evaluate("[+Smid.s.kr||0,+Smid.s.m.licht||0]");g.evaluate("Dierboek.gescand(Veld.v,'glijbuik')");z=g.evaluate("[+Smid.s.kr||0,+Smid.s.m.licht||0]");ok(z[0]>=a[0]+60 and z[1]==a[1]+1,f'beloning voor een volle groep {a} {z}');g.wait_for_timeout(500);g.screenshot(path=f'{U}/beloning.png');g.evaluate("()=>{delete Smid.s.dbk.glijbuik;Dierboek.gescand(Veld.v,'glijbuik')}");ok(g.evaluate("[+Smid.s.kr||0,+Smid.s.m.licht||0]")==z,'beloning maar een keer');weg()
+  begin(leeg=False);land('p:Moon',False);a=g.evaluate("[+Smid.s.erv||0,Object.keys(Smid.s.dbv||{}).length]");g.evaluate("Dierboek.gescand(Veld.v,'glijbuik')");z=g.evaluate("[+Smid.s.erv||0,Object.keys(Smid.s.dbv||{}).length]");ok(z[0]>=a[0]+20 and z[1]==a[1]+1,f'beloning voor een volle groep {a} {z}');g.wait_for_timeout(500);g.screenshot(path=f'{U}/beloning.png');g.evaluate("()=>{delete Smid.s.dbk.glijbuik;Dierboek.gescand(Veld.v,'glijbuik')}");r=g.evaluate("[+Smid.s.erv||0,Object.keys(Smid.s.dbv||{}).length]");ok(r[1]==z[1] and r[0]-z[0]<z[0]-a[0],f'beloning maar een keer {r}');weg()
   # het register op de basis
   for taal in('nl','en'):
    g.set_viewport_size({'width':852,'height':393});g.evaluate("t=>{BT.zet(t==='en')}",taal);g.evaluate("()=>{Dierboek.dicht();if(document.getElementById('basis').hidden)(__sterren.App).basis()}");g.wait_for_function("laad.hidden&&!!Basis.sc");g.evaluate("()=>{bwelkom.hidden=true;Basis.g?.kaartDicht?.();if(!document.querySelector('#bkop [data-tab=dier][aria-pressed=true]'))Basis.paneel('dier');else binh.innerHTML=Dierboek.boek()}");g.wait_for_timeout(900)
-   r=g.evaluate("()=>({vak:binh.querySelectorAll('.dbv').length,ja:binh.querySelectorAll('button.dbv').length,q:binh.querySelectorAll('.dbq').length,tel:binh.querySelector('.dbt b').textContent,tab:bkop.querySelectorAll('button').length,breed:Math.max(...[...bkop.querySelectorAll('button')].map(e=>e.getBoundingClientRect().right))<=innerWidth,raar:/undefined|NaN|db[a-z]_|\\{/.test(binh.innerText)})");ok(r['vak']==len(ALLES) and r['ja']==6 and r['q']==19 and r['tab']==4 and r['breed'] and not r['raar'] and '6' in r['tel'] and str(len(ALLES)) in r['tel'],f'register {taal} {r}');g.screenshot(path=f'{U}/boek_{taal}.png')
+   r=g.evaluate("()=>({vak:binh.querySelectorAll('.dbv').length,ja:binh.querySelectorAll('button.dbv').length,q:binh.querySelectorAll('.dbq').length,tel:binh.querySelector('.dbt b').textContent,tab:bkop.querySelectorAll('button').length,breed:Math.max(...[...bkop.querySelectorAll('button')].map(e=>e.getBoundingClientRect().right))<=innerWidth,raar:/undefined|NaN|db[a-z]_|\\{/.test(binh.innerText)})");ok(r['vak']==len(ALLES) and r['ja']==6 and r['q']==19 and r['tab']==3 and r['breed'] and not r['raar'] and '6' in r['tel'] and str(len(ALLES)) in r['tel'],f'register {taal} {r}');g.screenshot(path=f'{U}/boek_{taal}.png')
    # onderaan staan de jagers: lege vakken met een vraagteken
    g.evaluate("binh.querySelector('.dbg:last-child').scrollIntoView()");g.wait_for_timeout(400);g.screenshot(path=f'{U}/jagers_{taal}.png')
+   g.evaluate("(Smid.s.ozk??={})['dier:slurfgrazer']=1")  # de een is onderzocht en vertelt zijn gedrag, de ander nog niet
    for k in('zwavelgloeier','slurfgrazer'):
-    g.evaluate("k=>binh.querySelector(`button[data-db=${k}]`).click()",k);g.wait_for_timeout(400);t=g.evaluate("binh.innerText");ok(len(t)>90 and '!' not in t and 'undefined' not in t and 0<t.find(g.evaluate("k=>BT.t('dbd_'+k)",k))<t.find(g.evaluate("k=>BT.t('dbe_'+k)",k)) and g.evaluate("binh.scrollWidth<=binh.clientWidth+1"),f'blad {k} {taal}: {t[:90]}');g.screenshot(path=f'{U}/blad_{k}_{taal}.png');g.evaluate("binh.querySelector('button[data-db=\"\"]').click()")
+    g.evaluate("k=>binh.querySelector(`button[data-db=${k}]`).click()",k);g.wait_for_timeout(400);t=g.evaluate("binh.innerText");ok(len(t)>90 and '!' not in t and 'undefined' not in t and 0<t.find(g.evaluate("k=>(k=>BT.t(Onderzoek.ken('dier:'+k)?'dbd_'+k:'dbTafel'))(k)",k))<t.find(g.evaluate("k=>BT.t('dbe_'+k)",k)) and g.evaluate("binh.scrollWidth<=binh.clientWidth+1"),f'blad {k} {taal}: {t[:90]}');g.screenshot(path=f'{U}/blad_{k}_{taal}.png');g.evaluate("binh.querySelector('button[data-db=\"\"]').click()")
   tx=g.evaluate("()=>{const u=[];for(const k of DierTekst.soorten)for(const p of['dbe_','dbf_','dbd_']){const v=BT.N[p+k];if(!v||v.length<2||!v[0]||!v[1]||/!/.test(v[0]+v[1]))u.push(p+k);if(p==='dbd_'&&v&&v.some(x=>x.length>150||x.split(/[.](?= |$)/).length>3||x.split(/[.](?= |$)/).length<2))u.push(p+k+' lang')}return u}");ok(not tx,f'teksten in twee talen {tx}');im=g.evaluate("async()=>{const i=new Image;i.src='plan/dieren.webp';await i.decode();return[i.width,i.height]}");ok(im==[1408,176*-(-len(ALLES)//8)],f'plaatjes {im}');b.close()
 finally:srv.kill()
 print('KLAAR, controles:',n,'fouten:',len(F));sys.exit(1 if F else 0)

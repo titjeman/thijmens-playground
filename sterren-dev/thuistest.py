@@ -29,7 +29,7 @@ srv=subprocess.Popen(['python3','-m','http.server','8305','-d',D],stderr=subproc
 def basis(b,n,w,h,proef=False):
  c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,service_workers='block',locale='nl-NL',timezone_id='Europe/Amsterdam');T.zet(c,n,proef);g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:(F.append('fout in de app'),print('FOUT',(e.stack or str(e))[:400])))
  g.goto('http://localhost:8305/');g.wait_for_selector('#start:not([hidden])');g.evaluate(T.START);g.wait_for_function("typeof Opening!=='undefined'&&typeof Basis!=='undefined'");g.evaluate("Opening.nodig=()=>false;metbasis.click()");g.wait_for_function("laad.hidden&&!!Basis.sc");g.wait_for_timeout(1200)
- g.evaluate("import('./three.module.min.js').then(m=>{window.__M={B:m.MeshBasicMaterial,RT:m.WebGLRenderTarget}})");rust(g);return g
+ g.evaluate("import('./three.module.min.js').then(m=>{window.__M={B:m.MeshBasicMaterial,RT:m.WebGLRenderTarget}})");g.evaluate("Smid.s.k2m||Basis.g.kaartDicht()");g.evaluate("while(!bkaart.hidden)document.querySelector('#bkaart button').click()");rust(g);return g
 # wachten tot de camera stilstaat en de symbolen op hun plek zijn
 def rust(g):
  try:g.wait_for_function("()=>{const C=Basis.C;return Math.abs(C.x-C.dx)+Math.abs(C.z-C.dz)+Math.abs(C.R-C.dR)<.05}",timeout=20000)
@@ -62,7 +62,7 @@ try:
   # ---- terug naar het midden, pijlen aan de rand, versieren, en de testmodus
   for proef in(False,True):
    g=basis(b,'vol',844,390,proef);t='testmodus: ' if proef else '';m=g.evaluate(RAAK);ok(t+'begin: niets over elkaar',not m['uit'],m['uit']);ok(t+'thuis is er geen terugknop',g.evaluate("!document.getElementById('bmid')||bmid.hidden"))
-   if proef:ok('testmodus: tellers staan op oneindig en passen in beeld',g.evaluate("[...bhud.children].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})&&bkr.textContent.includes('∞')"));g.screenshot(path=U+'/proef.png');g.context.close();continue
+   if proef:ok('testmodus: tellers staan op oneindig en passen in beeld',g.evaluate("[...bhud.children].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})&&bhud.textContent.includes('∞')"));g.screenshot(path=U+'/proef.png');g.context.close();continue
    H=g.evaluate("[Basis.C.dx,Basis.C.dz,Basis.C.dR]");kijk(g,16,18,34);g.screenshot(path=U+'/pijl.png');q=g.evaluate("(()=>{const e=[...document.querySelectorAll('#bmerk .pijl')].find(e=>e.style.visibility!=='hidden');if(!e)return 0;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,e.dataset.k]})()");ok('buiten beeld: een pijl aan de rand',q)
    if q:g.touchscreen.tap(*q[:2]);rust(g);d=g.evaluate("k=>{const q=BasisWereld.PLAATS[k]||[BasisWereld.robot.position.x,BasisWereld.robot.position.z];return[Math.abs(Basis.C.dx-q[0]),Math.abs(Basis.C.dz-q[1])]}",q[2]);ok('   en die brengt je naar '+q[2],max(d)<6,d)
    v=g.evaluate("!!document.getElementById('bmid')&&!bmid.hidden");ok('weggeschoven: knop terug',v)
