@@ -80,7 +80,7 @@ try:
    if naam in('Perseiden in Sydney','volle maan dichtbij','verduistering in Sydney'):
     E(g,"Opening.nodig=()=>false;metbasis.click()");klaar(g);g.wait_for_function("!bkaart.hidden",timeout=30000);t=g.inner_text('#bkaart');sh(g,'6_'+naam.split()[0]+('s' if plek is S else ''));ok('   bericht op je basis klopt voor deze plek',zin in t or zin in g.inner_text('#bkaart h2'),t);g.tap('#bkaart button');g.wait_for_timeout(1500)
     if naam=='volle maan dichtbij':
-     n0=E(g,"Smid.s.erv")
+     n0=E(g,"Smid.heb('kristal')")
      for i in range(5):
       E(g,f"(()=>{{Basis.g.kaartDicht();const q=Hemel.stof().l[{i}];Basis.kijk(q.x,q.z,30)}})()");g.wait_for_timeout(1500);PT=f"(()=>{{const q=Hemel.stof().l[{i}];return Basis.g.punt(q.x,.6,q.z)}})()";xy=E(g,PT)
       # een trage machine doet langer over de camerabeweging: tik pas als het beeld stilstaat, net als een speler
@@ -89,7 +89,7 @@ try:
        if stil:break
       if i==1:sh(g,'6_glinster')
       ex=echt(g,xy);wat=E(g,f"(e=>e&&(e.id||e.className||e.tagName)+' '+(e.closest('[data-k]')?.dataset.k||''))(document.elementFromPoint({ex[0]},{ex[1]}))");g.touchscreen.tap(*echt(g,xy));g.wait_for_timeout(500);print('     glinster',i,wat,[round(v) for v in ex],E(g,f"(q=>[q.x,q.z,q.af])(Hemel.stof().l[{i}])"))
-     r=E(g,"[Hemel.stof().l.filter(q=>!q.af).length,Smid.s.erv,Hemel.heeft('h_volle')]");ok('   vijf glinsters aangetikt: ervaring en een maanlamp',r[0]==0 and r[1]>n0 and r[2],r)
+     r=E(g,"[Hemel.stof().l.filter(q=>!q.af).length,Smid.heb('kristal'),Hemel.heeft('h_volle')]");ok('   vijf glinsters aangetikt: een kristal en een maanlamp',r[0]==0 and r[1]>n0 and r[2],r)
    if plek is S and wil[0]=='zwerm':ok('   kalender noemt ze in Sydney niet',not E(g,"Kalender.maak().some(k=>k.n==='Perseïden')"))
    g.context.close()
   # ---- 7. dag en nacht op de maan
