@@ -62,6 +62,13 @@ try:
   # ---- 4. kleine telefoon
   g=nieuw(VOL,667,375);g.evaluate("Basis.g.kaartDicht()");sh(g,'S1')
   for k in['werkplaats','tafel','tank','telescoop','garage']:g.evaluate(f"Basis.kies('{k}')");g.wait_for_timeout(900);sh(g,'S'+k);ok('klein: '+k+' loopt niet over',g.evaluate("bdok.scrollWidth<=bdok.clientWidth+1&&bdok.getBoundingClientRect().right<=innerWidth+1"),g.evaluate("[bdok.scrollWidth,bdok.clientWidth]"))
+  g.context.close()
+  # ---- 5. er loopt iets op tafel en er valt niets te kiezen: de tafel vult het beeld, met een kaartje en het kruisje. Tank, telescoop en garage zijn een losse kaart naast het gebouw
+  for w,h in((667,375),(390,844)):
+   g=nieuw(VOL,w,h);g.evaluate("Basis.g.kaartDicht();const n=Date.now();Smid.s.min={};Smid.s.dbk={};for(const k in Bodem.L)Bodem.zet(k,{s:3});Smid.s.oz={id:'steen:opaal',b:n-2e6,e:n+16e5};Basis.kies('tafel')");g.wait_for_timeout(1700);sh(g,f'T{w}');MAAT="(()=>{const r=Scherm.vak(bdok),W=Scherm.W(),H=Scherm.H();return[bdok.className,r.width/W,r.height/H,r.top,r.right/W,bdok.innerText.replace(/\\s+/g,' ').trim(),[...bdok.querySelectorAll('button')].every(b=>Scherm.vak(b).width>=43.5&&Scherm.vak(b).height>=43.5)]})()";r=g.evaluate(MAAT)
+   ok(f'{w}: onderzoek vult het beeld, alleen een kaartje en het kruisje','kaal' in r[0] and r[1]<=.5 and r[2]<=.3 and 0<r[3]<30 and r[4]<=1 and 'nog' in r[5] and r[6],r);g.evaluate("Smid.s.oz=null;Smid.s.min={opaal:1};Basis.kies('');Basis.kies('tafel')");g.wait_for_timeout(700);ok(f'{w}: valt er iets te kiezen, dan is het vel er weer',g.evaluate("!bdok.classList.contains('kaal')&&!!bdok.querySelector('[data-leg]')"))
+   for k in('tank','telescoop','garage'):g.evaluate(f"Basis.kies('{k}')");g.wait_for_timeout(1300);sh(g,f'T{w}{k}');r=g.evaluate(MAAT);z=g.evaluate(f"Basis.zicht('{k}')");ok(f'{w}: {k} is een kleine kaart naast het gebouw','smalv' in r[0] and r[1]<=.53 and r[2]<=.93 and r[3]>0 and z>=.9,[r,z])
+   g.context.close()
   b.close()
 finally:srv.kill()
 print('KLAAR, fouten:',len(F));sys.exit(1 if F else 0)

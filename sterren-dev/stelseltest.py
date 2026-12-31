@@ -79,8 +79,8 @@ try:
     if not g.evaluate("s=>Stelsel.st.fase==='toon'&&Stelsel.st.ding.s===s",s):
      g.evaluate("if(Stelsel.st.fase==='duik')Stelsel.proef(3);if(Stelsel.st.fase==='toon'){Stelsel.terug();Stelsel.proef(2)}")
      g.evaluate("s=>{const q=Stelsel.st.w.D.find(d=>d.s===s),w=Stelsel.st.w.cam.position.clone();q.g.getWorldPosition(w);Stelsel.vliegNaar(w,{web:60,bots:22}[s]||11);Stelsel.proef(4)}",s);p0=g.evaluate(PLEK);g.evaluate("Stelsel.proef(2)");ok(g.evaluate(PLEK)==p0 and g.evaluate("Stelsel.st.fase==='vlieg'"),f'{i} {s} stopt ervoor, geen vanzelf naar binnen');ok(g.evaluate("s=>Stelsel.st.bij?.s===s&&!!stknop.querySelector('[data-k=ga]')",s),f'{i} {s} kaartje');g.evaluate("stknop.querySelector('[data-k=ga]')?.click();Stelsel.proef(2)")
-    ok(g.evaluate("s=>Stelsel.st.fase==='toon'&&Stelsel.st.ding.s===s",s),f'{i} {s} bereikt');g.evaluate("Stelsel.proef(1.2)");licht=g.evaluate("+Smid.s.m.licht||0");speel(g,s,393,852);g.evaluate("Stelsel.proef(2)")
-    ok(g.evaluate("Stelsel.st.to?.k>=1"),f'{i} {s} gelukt, stand {g.evaluate("Stelsel.st.to?.k")}');ok(g.evaluate("+Smid.s.m.licht||0")==licht+1,f'{i} {s} geeft sterrenlicht')
+    ok(g.evaluate("s=>Stelsel.st.fase==='toon'&&Stelsel.st.ding.s===s",s),f'{i} {s} bereikt');g.evaluate("Stelsel.proef(1.2)");erv=g.evaluate("Smid.s.erv||0");speel(g,s,393,852);g.evaluate("Stelsel.proef(2)")
+    ok(g.evaluate("Stelsel.st.to?.k>=1"),f'{i} {s} gelukt, stand {g.evaluate("Stelsel.st.to?.k")}');b_=g.evaluate("[Smid.s.erv,Niveau.BRON.scan,stzin.querySelector('em')?.textContent||'']");ok(b_[1]>0 and b_[0]==erv+b_[1] and b_[2]==f'+{b_[1]} ervaring',f'{i} {s} geeft ervaring, en dat staat in beeld {erv} {b_}')
     w=g.evaluate("s=>[stzin.textContent,typeof Stelsel.heeft(Stelsel.st.g,s)]",s);ok(len(w[0])>20 and 'sf_' not in w[0] and '!' not in w[0],f'{i} {s} zin: {w[0][:40]}');ok(w[1]=='string',f'{i} {s} beeld bewaard')
     ok(g.evaluate("(()=>{const r=stonder.getBoundingClientRect();return innerHeight-r.bottom>=62&&r.left>=0&&r.right<=innerWidth})()"),f'{i} {s} tekst binnen de randen')
     if s==lijst[0]:g.screenshot(path=f'{U}/{i}.png')

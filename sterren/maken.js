@@ -7,10 +7,12 @@ const F = {
   set: {waarom: k => Werf.setWaarom(k), kosten: k => Uitrusting.SETS[k].k, duur: () => Werf.klusDuur(), start: k => Werf.setMaak(k)}, ut: {waarom: k => Werf.utWaarom(k), kosten: k => Uitrusting.ONTWIKKEL[k].k, duur: () => Werf.klusDuur(), start: k => Werf.utMaak(k)},
   geb: {waarom: k => Werf.waarom(k), kosten: k => Werf.kosten(k), duur: k => Werf.duur(k), start: k => Werf.start(k)}};
 const roep = f => id => { const [s, k] = deel(id); return F[s][f](k); }, waarom = roep('waarom'), kosten = id => roep('kosten')(id) || {}, duur = roep('duur'), start = id => { const g = roep('start')(id); if (g) { ververs(id); Smid.bewaar(); } return g; };
+// het eerstvolgende om mee te nemen. Ligt dat al op de werkbank, dan vast het ding daarna: zo weet je onderweg waar je voor spaart
+const naMee = () => Uitrusting.ORDE.find(k => !Uitrusting.vrij(k) && Werf.pw?.k !== k);
 // alles wat nu aan de beurt kan zijn: niet af, niet bezig, en je niveau is hoog genoeg
 function alle() {
   const l = [], vrij = (id, w = waarom(id)) => { if (['', 'mist', 'wfBank', 'wfRobot'].includes(w)) l.push(id); }; for (const k of PAK()) if (Smid.lvl(k) < Werf.pakMax() && Werf.pw?.k !== k) vrij('pak:' + k);
-  { const m = Uitrusting.volgende(); if (m && Werf.pw?.k !== m) vrij('mv:' + m); } for (const k in Uitrusting.ONTWIKKEL) if (Uitrusting.plan(k) && !Uitrusting.heeft(k) && Werf.pw?.k !== k) vrij('ut:' + k);
+  { const m = naMee(); if (m) vrij('mv:' + m); } for (const k in Uitrusting.ONTWIKKEL) if (Uitrusting.plan(k) && !Uitrusting.heeft(k) && Werf.pw?.k !== k) vrij('ut:' + k);
   if (Niveau.nu() >= 6) for (const k in Uitrusting.SETS) if (!Uitrusting.heeftSet(k) && Werf.pw?.k !== k) vrij('set:' + k);
   for (const k of ['telescoop', 'garage', 'tank']) if (Smid.BOUW[k]) vrij('geb:' + k); return l;
 }
@@ -37,10 +39,18 @@ const veilig = p => { try { const e = Overleven.schat(p).t; return e < 330 ? 0 :
 function waar(nodig, lijst = Smid.bekend()) {
   const G = Object.values(nodig).reduce((a, n) => a + n, 0) || 1; let b = null, m = 0; for (const p of lijst) { let v = 0; for (const k in nodig) v += (k === 'kristal' ? (Expeditie.zwaarte(p) ? .3 : 0) : min(1, aandeel(p, k) * 1.8)) * nodig[k] / G; if (v < .08) continue; v *= .35 + .65 * veilig(p); if (!Smid.haalt(p)) v *= .5; if (p.half || Smid.half(p)) v *= 1.15; { const n = Niveau.nu(), z = typeof Expeditie === 'undefined' ? 0 : Expeditie.zwaarte?.(p) || 0; v *= (1 - .45 * min(1, Smid.vlucht(p) / Smid.ruimte())) / (1 + z * z * 1.4 * max(0, 1 - n / 12)); } /* wie net begint, gaat eerst dichtbij en rustig kijken */ if (v > m) { m = v; b = p; } } return b;
 }
+// Je eerste drie tochten: wat er zeker op weg naar je doel ligt (vondsten.js). Dat is precies wat je nog mist voor één ding, zolang dat hier allemaal te vinden is. De allereerste keer is dat het volgende om mee te nemen
+const ZEKER = 3, tocht = () => (+S().vl || 0) - (S().op1 ? 1 : 0); // de opening telt als je eerste vlucht
+function zeker(p) {
+  const n = tocht(); if (n < 1 || n > ZEKER) return {}; const hier = new Set(Object.keys(Mineralen.lijst(p)).map(i => Mineralen.L[i]?.s)), som = m => Object.values(m).reduce((a, x) => a + x, 0), mv = naMee();
+  const l = [...new Set([...(mv ? ['mv:' + mv] : []), ...keuzes()])].map(mist).filter(m => som(m) > 0 && som(m) <= 24); if (n > 1) l.sort((a, b) => som(a) - som(b)); const heel = l.find(m => Object.keys(m).every(k => hier.has(k))); if (heel) return heel;
+  // ligt niet alles hier, dan het deel dat hier wel ligt van wat je daarna het dichtst bij klaar brengt
+  const over = m => som(m) - Object.keys(m).reduce((a, k) => a + (hier.has(k) ? m[k] : 0), 0), b = l.filter(m => over(m) < som(m)).sort((a, c) => over(a) - over(c))[0]; return b ? Object.fromEntries(Object.entries(b).filter(([k]) => hier.has(k))) : {};
+}
 // alle werelden waar deze stof ligt, de rijkste eerst
 const waarAl = (k, lijst = Smid.bekend()) => lijst.map(p => [p, k === 'kristal' ? (Expeditie.zwaarte(p) ? .2 : 0) : aandeel(p, k)]).filter(q => q[1] >= .08).sort((a, b) => b[1] - a[1]).map(q => q[0]);
 const naam = id => { const [s, k] = deel(id); return s === 'pak' ? t_('sch_' + k) : s === 'mv' ? t_('vr_' + k) : s === 'set' ? t_('set_' + k) : s === 'ut' ? t_('ut_' + k) : t_('g_' + k); };
 // waar je deze stof voor nodig hebt: eerst wat er op je lijstje staat
 function voor(k) { const w = ververs().filter(id => kosten(id)[k] > Smid.heb(k)), r = w.length ? [] : ververs().filter(id => kosten(id)[k]); return [...w, ...r].slice(0, 3); }
-return {alle, waarom, kosten, duur, start, mist, klaar, groep, keuzes, ververs, anders, waar, waarAl, aandeel, naam, voor, soort: id => deel(id)[0], van: id => deel(id)[1]};
+return {ZEKER, zeker, alle, waarom, kosten, duur, start, mist, klaar, groep, keuzes, ververs, anders, waar, waarAl, aandeel, naam, voor, soort: id => deel(id)[0], van: id => deel(id)[1]};
 })();
