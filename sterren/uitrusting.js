@@ -7,7 +7,7 @@ const {min, max, floor, round, random, hypot, sin, cos, PI} = Math, t_ = BT.t, o
 // De volgorde volgt je reis: lucht van de maan, dan koelte voor Mercurius en Venus, warmte voor de ijsmanen, tegen straling voor Io, en wat Io en Pluto zelf geven
 const VOORRAAD = {
   fles:   {k: {zuurstof: 1}, m: {zuurstof: 12, ijzer: 10}, d: 600, ic: 'M9 8h6v11a2 2 0 01-2 2h-2a2 2 0 01-2-2zM10 8V5h4v3M8 4h8', c: '#8fd3ff'},
-  kit:    {k: {ijzer: 2}, m: {ijzer: 16, silicium: 10}, d: 1800, ic: 'M14 7l3-3 3 3-3 3M17 7L7 17M4 20l3-3 2 2-3 3z', c: '#ffb35a'},
+  kit:    {k: {ijzer: 2}, m: {ijzer: 8}, d: 600, ic: 'M14 7l3-3 3 3-3 3M17 7L7 17M4 20l3-3 2 2-3 3z', c: '#ffb35a'},
   cel:    {k: {silicium: 2}, m: {silicium: 26, zwavel: 6}, d: 14400, ic: 'M6 7h12v13H6zM9 7V4h6v3M12.500 10l-2.500 4h4l-2.500 4', c: '#ffe08a'},
   warmte: {k: {ijzer: 2}, m: {koolstof: 22, zuurstof: 10}, d: 7200, ic: 'M12 3c1 4 5 5 5 11a5 5 0 01-10 0c0-4 3-5 5-11z', c: '#ff8a5a'},
   koelte: {k: {ijs: 2}, m: {ijs: 18, titaan: 8}, d: 3600, ic: 'M12 3v18M5 7l14 10M19 7L5 17', c: '#a8e4ff'},

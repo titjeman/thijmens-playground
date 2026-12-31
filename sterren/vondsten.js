@@ -1,7 +1,7 @@
 // Vondsten: tien tot vijftien plekken per landing, en ze liggen waar het landschap ze laat zien: op een rand, onder in een kuil, tegen een rotswand, aan het water of midden in een gevaarlijke plek.
 // Vlak bij de lander ligt niets. Hoe verder en gevaarlijker, hoe zeldzamer. Alles is lopend te bereiken: dat rekent kaart() na.
 const Vondsten = (() => {
-const {min, max, floor, ceil, hypot, sin, cos, abs, PI} = Math, DICHTBIJ = 26, VER = 165, CEL = 2.5, HELLING = .95, AANTAL = [12, 13, 14], MEEST = 15;
+const {min, max, floor, ceil, hypot, sin, cos, abs, PI, round, atan2} = Math, DICHTBIJ = 26, VER = 165, CEL = 2.5, HELLING = .95, AANTAL = [12, 13, 14], MEEST = 15;
 const stof = s => s.dk.filter(q => q.s === 'stof' && !q.gelegd);
 // welke vakjes van tweeënhalve meter kun je vanaf je landingsplek lopend halen, heen en ook weer terug
 function kaart(s) {
@@ -30,7 +30,7 @@ function begin(s) {
   // boven op een rots: alleen als je er aan minstens één kant naast kunt staan
   for (const q of stof(s)) if (q.hoog && ![0, 1, 2, 3, 4, 5, 6, 7].some(k => kan(q.x + cos(k * PI / 4) * 3, q.z + sin(k * PI / 4) * 3, 0))) { s.S.remove(q.g); s.dk.splice(s.dk.indexOf(q), 1); }
   const R = s.toeval, z = Expeditie.zwaarte(s.p), L = Mineralen.lijst(s.p), vl = +Smid.s.vl || 0, eerst = s.tocht === 'eerste', e = s.ex, al = stof(s);
-  const pronk = s.lees ? Pronk.nog(s.p) : 0, nacht = !eerst && vl > 1 && !e?.lief ? 2 : 0, n = max(0, min(MEEST, AANTAL[z] + (R() < .5 ? 1 : 0)) - al.length - pronk - nacht); if (!n) return;
+  const pronk = s.lees ? Pronk.nog(s.p) : 0, nacht = !eerst && vl > 1 && !e?.lief ? 2 : 0, n0 = max(0, min(MEEST, AANTAL[z] + (R() < .5 ? 1 : 0)) - al.length - pronk - nacht), weg = opWeg(s, kan, al, R, n0), n = n0 - weg.length; if (!n) return;
   // plekken: van dichtbij naar ver, elke keer de sprekendste van een handvol, en niet steeds dezelfde soort
   const P = [], teller = {}, tot = min(s.rand * .84, eerst ? 104 : VER);
   for (let i = 0; i < n; i++) { const r0 = DICHTBIJ + 4 + (tot - DICHTBIJ - 8) * ((i + .5) / n) ** .85; let best = null, bs = -1e9; for (let u = 0; u < 70 || !best && u < 900; u++) { const los = u > 160, r = los ? DICHTBIJ + R() * (tot - DICHTBIJ) : r0 * (.86 + R() * .28), a = R() * 2 * PI; let x = sin(a) * r, y = cos(a) * r;
@@ -38,13 +38,19 @@ function begin(s) {
       if (hypot(x, y) < DICHTBIJ || !kan(x, y, u < 500) || !vrijVan(s, x, y) || P.some(q => hypot(q.x - x, q.z - y) < (los ? 13 : 17))) continue; const [k, v] = soort(s, x, y), w = v - (k ? (teller[k] || 0) * .7 : 0); if (w > bs) { bs = w; best = {x, z: y, k}; } }
     if (best) { P.push(best); teller[best.k] = (teller[best.k] || 0) + 1; } }
   // wat er ligt: elke grondstof van deze wereld minstens één keer, de rest naar kans. Het zeldzaamste gaat naar de verste en gevaarlijkste plekken
-  const trek = l => { let r = R() * l.reduce((a, i) => a + L[i], 0); for (const i of l) if ((r -= L[i]) <= 0) return i; return l[0]; }, alle = Object.keys(L).filter(i => Mineralen.L[i].s), heb = new Set(al.map(q => q.k)), ids = [];
+  const trek = l => { let r = R() * l.reduce((a, i) => a + L[i], 0); for (const i of l) if ((r -= L[i]) <= 0) return i; return l[0]; }, alle = Object.keys(L).filter(i => Mineralen.L[i].s), heb = new Set([...al, ...weg].map(q => q.k)), ids = [];
   for (const k of new Set(alle.map(i => Mineralen.L[i].s))) if (!heb.has(k)) ids.push(trek(alle.filter(i => Mineralen.L[i].s === k))); while (ids.length < P.length) { const a = trek(alle), b = trek(alle); ids.push(Mineralen.raar(b) > Mineralen.raar(a) && R() < .5 ? b : a); } ids.length = P.length; ids.sort((a, b) => Mineralen.raar(a) - Mineralen.raar(b)); P.sort((a, b) => waarde(a) - waarde(b));
   // de aders: zwaar, zeldzaam, en het loshakken hoort de jager
   const top = Mineralen.zeldzaam(s.p), na = eerst || vl < 1 ? 1 : [1, 2, 3][z] + (Soorten.nu(s.p).buit > 1.3 ? 1 : 0) + (Bezig.heeft('magneet') ? 1 : 0), l = [];
   P.forEach((p, i) => { const ader = i >= P.length - na, id = ader && (P.length - 1 - i) % 2 === 0 ? top : ids[i], q = s.erts(id, ader ? 5 + z : 3 + floor(R() * 1.4 + i / P.length * 1.6), p.x, p.z, ader ? {ader: 1, groot: 1.4} : {}); q.plek = p.k; l.push(q); });
   if (e) e.nest = l.filter(q => q.ader); return l;
 }
+// je eerste tochten: van wat je werkplaats vraagt (Maken.zeker) ligt er ruim genoeg langs de weg naar je doel. Zo kom je nooit met lege handen thuis
+function opWeg(s, kan, al, R, ruimte) {
+  const wil = Maken.zeker(s.p), q = s.site || (s.ex && s.ex.fase < 9 ? {x: s.ex.x, z: s.ex.y} : null), a0 = q ? atan2(q.x, q.z) : s.vast?.yaw ?? .12, ver = max(62, min(110, q ? hypot(q.x, q.z) * .92 : 80)), ids = [], u = [];
+  for (const k in wil) { let n = wil[k] * 1.4 - al.filter(o => o.k === k && hypot(o.x, o.z) < 90).reduce((a, o) => a + o.n, 0); const l = Mineralen.lijst(s.p), id = Object.keys(l).filter(i => Mineralen.L[i].s === k).sort((a, b) => l[b] - l[a])[0], per = max(1, round(4 * Mineralen.AANTAL[Mineralen.raar(id)])); for (; n > 0 && ids.length < ruimte; n -= per) ids.push(id); }
+  ids.sort(() => R() - .5).forEach((id, i) => { const r0 = DICHTBIJ + 3 + (ver - DICHTBIJ - 3) * (i + .5) / ids.length; let best = null, bs = -1e9; for (let t = 0; t < 400 && !(best && t > 60); t++) { const w = .16 + t * .004, r = max(DICHTBIJ, r0 + (R() - .5) * (8 + t * .12)), a = a0 + (R() - .5) * 2 * w, x = sin(a) * r, z = cos(a) * r; if (!kan(x, z) || !vrijVan(s, x, z)) continue; const v = soort(s, x, z)[1] - abs(a - a0) * 2; if (v > bs) { bs = v; best = [x, z]; } } if (best) { const o = s.erts(id, 4, ...best); o.plek = soort(s, ...best)[0]; o.zeker = 1; u.push(o); } }); return u;
+}
 const waarde = p => hypot(p.x, p.z) + (p.k === 'gevaar' ? 45 : p.k === 'wand' || p.k === 'kuil' ? 12 : 0);
-return {begin, kaart, soort, stof, AANTAL, MEEST, DICHTBIJ};
+return {begin, opWeg, kaart, soort, stof, AANTAL, MEEST, DICHTBIJ};
 })();

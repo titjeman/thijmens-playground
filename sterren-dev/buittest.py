@@ -1,8 +1,8 @@
 # Buit (K1): 10 tot 15 vondsten per landing, allemaal lopend te bereiken en niet naast de lander; één volle rugzak naar huis; meeneemspullen vrijspelen; oude spellen houden alles. Zonder te tekenen.
-# python3 buittest.py [app] [uitmap] [deel,deel]   delen: vondst ruim vrij oud. vondst=alle: elke wereld met meer zaden (minuten)
+# python3 buittest.py [app] [uitmap] [deel,deel]   delen: vondst eerste ruim vrij oud. eerste: honderd keer de allereerste landing. vondst=alle: elke wereld met meer zaden (minuten)
 import subprocess,time,sys,os,json,shutil
 from playwright.sync_api import sync_playwright
-H=os.path.dirname(os.path.abspath(__file__));D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else ['vondst','ruim','vrij','oud']
+H=os.path.dirname(os.path.abspath(__file__));D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else ['vondst','eerste','ruim','vrij','oud']
 K=f'/tmp/bu{os.getpid()}';shutil.copytree(D,K);t=open(K+'/veld.js',encoding='utf-8').read();a='function lus(n){if(!v)return;raf=requestAnimationFrame(lus);';assert a in t
 open(K+'/veld.js','w',encoding='utf-8').write(t.replace('ren.render(s.S,s.cam)}','0}').replace(a,'window.__stap=n=>lus(n);function lus(n){if(!v)return;'))
 if 'ZONDERBEELD' not in open(K+'/index.html',encoding='utf-8').read():subprocess.run(['python3',H+'/zonderbeeld.py',K],check=True,stdout=subprocess.DEVNULL)
@@ -39,6 +39,13 @@ try:
    for w,vl,s,z in L:
     land(g,w,vl,s,{'zaad':z*7919});r=g.evaluate(TEL);U.append((w,vl,s,r));print('  ',w,vl,s,r['n'],'vondsten',r['stuks'],'stuks',r['kg'],'kg van',r['max'],r['soort'],r['mis'] or '',flush=True);weg(g)
    ok('10 tot 15 vondsten op elke wereld',all(10<=r['n']<=15 for *_,r in U),[(w,s,r['n']) for w,_,s,r in U if not 10<=r['n']<=15]);ok('elke vondst is lopend te bereiken',not any(r['mis'] for *_,r in U),[(w,s,r['mis']) for w,_,s,r in U if r['mis']]);ok('hooguit één vondst vlak bij de lander',all(r['dicht']<2 for *_,r in U),[(w,s,r['dicht']) for w,_,s,r in U if r['dicht']>1]);ok('er ligt meer dan je kunt dragen',all(r['kg']>r['max'] for w,vl,_,r in U if vl>2),[(w,r['kg'],r['max']) for w,vl,_,r in U if r['kg']<=r['max']]);g.context.close()
+  if 'eerste' in DEEL:
+   # de eerste landing na de opening is Mars. Honderd keer opnieuw neergelegd: wat er zeker langs de weg ligt, is genoeg om thuis meteen iets te maken
+   g=app({'op1':2,'vl':2,'les2':2,'bh':1,'bas':2,'k2':1,'rel':{'Moon':1},'mv':{'fles':1},'m':{}});land(g,'p:Mars',2,'ontdek',{'zaad':1})
+   r=g.evaluate("""()=>{const s=Veld.v,h=Math.hypot,q=s.site||{x:s.ex.x,z:s.ex.y},L=h(q.x,q.z),u={n:0,mis:[],d:[],weg:[],ver:[]};for(let z=1;z<=100;z++){for(const o of s.dk.filter(o=>o.s==='stof'))s.S.remove(o.g);s.dk=s.dk.filter(o=>o.s!=='stof');s.epn=0;let a=z*7919;s.toeval=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};Smid.s.m={};Vondsten.begin(s);
+const l=s.dk.filter(o=>o.zeker),zij=o=>{const f=Math.max(0,Math.min(1,(o.x*q.x+o.z*q.z)/L/L));return h(o.x-q.x*f,o.z-q.z*f)};u.weg.push(Math.max(0,...l.map(zij)));u.ver.push(Math.max(0,...l.map(o=>h(o.x,o.z))));const m={};for(const o of l){const k=Mineralen.L[o.m].s;m[k]=(m[k]||0)+o.n}Smid.s.m=m;const kan=Maken.keuzes().filter(i=>!Maken.waarom(i));u.d.push(kan.length?Math.min(...kan.map(Maken.duur)):1e9);if(!kan.length)u.mis.push([z,l.length,m]);u.n=Math.max(u.n,s.dk.filter(o=>o.s==='stof').length)}
+return{n:u.n,mis:u.mis,d:Math.max(...u.d),weg:Math.round(Math.max(...u.weg)),ver:Math.round(Math.max(...u.ver)),L:Math.round(L)}}""")
+   print('  ',r,flush=True);ok('na je eerste landing is er altijd meteen iets te maken (100 zaden)',not r['mis'],r);ok('en dat duurt hooguit twee minuten',r['d']<=120,r);ok('het ligt langs de weg naar je doel',r['weg']<=40 and r['ver']<=125 and r['n']<=15,r);g.context.close()
   if 'ruim' in DEEL:
    g=app();land(g,'p:Mars',9,'expeditie',{'zaad':5})
    r=g.evaluate("""()=>{const s=Veld.v,kg=Uitrusting.kgVan,u={max:s.max};let n=performance.now();const st=k=>{for(let i=0;i<k&&!s.af;i++){s.o2=1;s.ov.cond=1;s.ov.lek=0;s.ov.dosis=0;s.ov.ti=21;__stap(n+=1000/60)}},zet=(x,z)=>{s.x=x;s.z=z;s.y=s.cy=s.H(x,z);s.op=true;s.vy=0};for(const j of s.ex.J||[]){j.st='rust';j.t=1e9}s.weggeweest=true;
