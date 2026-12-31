@@ -15,8 +15,8 @@ function naar(s, App, b, {reden, u, tas}) {
 }
 const eind = () => { bezig = false; zwart(0); };
 function wakker(html) {
-  // tijdens de basisles blijft het overzicht staan, want daar wijst de les de weg
-  if ((Smid.s.les2 | 0) > 4 && !Basis.tab && !window.Plan?.aan) { Basis.stap(true); const s = BasisLoop.s; if (s) s.ligt = 1; } else if (BasisLoop.aan) Basis.stap(false); weg(); kaart = document.createElement('div'); kaart.id = 'owk'; kaart.setAttribute('role', 'status'); kaart.innerHTML = html; $('basis').append(kaart); const k = kaart; clearTimeout(tk); tk = setTimeout(() => k === kaart && weg(), (Smid.s.les2 | 0) > 4 ? 7500 : 5000); eind(); navigator.vibrate?.([20, 60, 20]);
+  // tijdens de basisles en het rondje na je eerste tocht (les4) blijft het overzicht staan, want daar wijst het handje de weg
+  const les = (Smid.s.les2 | 0) <= 4 || Smid.s.les4 > 0; if (!les && !Basis.tab && !window.Plan?.aan) { Basis.stap(true); const s = BasisLoop.s; if (s) s.ligt = 1; } else if (BasisLoop.aan) Basis.stap(false); weg(); kaart = document.createElement('div'); kaart.id = 'owk'; kaart.setAttribute('role', 'status'); kaart.innerHTML = html; $('basis').append(kaart); const k = kaart; clearTimeout(tk); tk = setTimeout(() => k === kaart && weg(), les ? 5000 : 7500); eind(); navigator.vibrate?.([20, 60, 20]);
 }
 function weg() { const k = kaart; kaart = null; if (!k) return; k.classList.add('weg'); setTimeout(() => k.remove(), 650); }
 // opstaan: van liggend naar staand, in anderhalve tel. Loop je al, dan sta je meteen (basisloop.js)
