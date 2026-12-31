@@ -19,7 +19,7 @@ const mist = id => { const u = {}, K = kosten(id); for (const k in K) if (Smid.h
 const groep = id => { const [s, k] = deel(id); return s === 'pak' ? ['ruim', 'boor', 'motor'].includes(k) ? 'tas' : 'pak' : s === 'geb' ? 'tas' : 'los'; };
 // hoe graag wil je dit? Bijna af telt het zwaarst, dan wat achterloopt, en waar je de vorige keer aan doodging gaat voor
 function zin(id) { const [s, k] = deel(id), l = s === 'pak' ? Smid.lvl(k) : s === 'geb' && Werf.niveau(k) ? Werf.niveau(k) : 0; return klaar(id) * 1.2 - l * .55 + (S().dz?.k === k ? 2 : 0) + (s === 'ut' ? .6 : 0) + (s === 'mv' ? .5 - Uitrusting.ORDE.indexOf(k) * .22 : 0) + (s === 'geb' && !l ? .5 : 0) - (s === 'set' ? .6 : 0) - (S().wilw?.[id] || 0); }
-function ververs(weg) {
+function ververs(weg) { if (S().dz && Smid.lvl(S().dz.k) > (+S().dz.l || 0)) delete S().dz; // geleerd en gemaakt
   const kan = alle(), oud = (Array.isArray(S().wil) ? S().wil : []).filter(id => id !== weg && kan.includes(id)).slice(0, 3), bezet = new Set(oud.map(groep)), rest = kan.filter(id => !oud.includes(id)).sort((a, b) => zin(b) - zin(a));
   for (const id of rest) { if (oud.length >= 3) break; if (!bezet.has(groep(id))) { bezet.add(groep(id)); oud.push(id); } } for (const id of rest) { if (oud.length >= 3) break; if (!oud.includes(id)) oud.push(id); }
   // ligt er al genoeg voor iets anders en voor geen van deze drie, dan komt dat erbij te staan. Zo sta je nooit met een volle kist en niets te doen
@@ -27,7 +27,7 @@ function ververs(weg) {
   // waar je net aan doodging, staat er altijd bij
   { const d = S().dz && 'pak:' + S().dz.k; if (d && kan.includes(d) && !oud.includes(d)) { const i = oud.findIndex(id => groep(id) === 'pak'); oud[i < 0 ? 0 : i] = d; } } return S().wil = oud;
 }
-const ORDE = {los: 0, pak: 1, tas: 2}, keuzes = () => ververs().slice().sort((a, b) => klaar(b) - klaar(a) || ORDE[groep(a)] - ORDE[groep(b)]);
+const dood = id => id === 'pak:' + S().dz?.k, ORDE = {los: 0, pak: 1, tas: 2}, keuzes = () => ververs().slice().sort((a, b) => (dood(b) - dood(a)) || klaar(b) - klaar(a) || ORDE[groep(a)] - ORDE[groep(b)]);
 // liever iets anders: het volgende uit dezelfde groep, en pas daarna de rest
 function anders(id) { const l = ververs(), i = l.indexOf(id); if (i < 0) return false; const w = S().wilw && typeof S().wilw === 'object' ? S().wilw : (S().wilw = {}); w[id] = (w[id] || 0) + 1.5; const kan = alle().filter(q => !l.includes(q)); if (!kan.length) return false; const n = kan.filter(q => groep(q) === groep(id)).sort((a, b) => zin(b) - zin(a))[0] || kan.sort((a, b) => zin(b) - zin(a))[0]; l[i] = n; Smid.bewaar(); return n; }
 // ---- waar ligt het? Per wereld: welk deel van wat daar ligt is deze stof
