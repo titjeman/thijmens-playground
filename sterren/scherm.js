@@ -45,7 +45,7 @@ addEventListener('resize', zet, true); addEventListener('pageshow', () => setTim
 async function aan() { spel = true; op = false; zet(); if (!vinger.matches) return; try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI: 'hide'}); await slot(); } catch {} }
 const slot = async () => { try { if (op) screen.orientation.unlock(); else if (spel) await screen.orientation.lock('landscape'); } catch {} };
 // de basis riep dit aan om rechtop te mogen staan. Alles is nu liggend, dus er valt niets meer om te zetten
-function recht() { if (!op) return; op = false; zet(); slot(); dispatchEvent(new Event('resize')); }
+function recht() { if (!op) { regels(); return; } /* opmaak die pas na het begin geladen is, ligt dan ook goed */ op = false; zet(); slot(); dispatchEvent(new Event('resize')); }
 function uit() { if (!spel) return; spel = false; op = false; zet(); try { screen.orientation.unlock(); } catch {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} dispatchEvent(new Event('resize')); }
 return {aan, uit, recht, draai, weg, W, H, vz, xy, vak, kantel, get spel() { return spel; }, get op() { return op; }};
 })();
