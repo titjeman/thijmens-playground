@@ -25,9 +25,9 @@ def main(b):
    for soort in('ontdek','expeditie'):
     L(g,soort,nr,zaad=20+nr);r=g.evaluate("""()=>{const s=Veld.v,d=s.dr;if(!d)return null;const w=q=>[q[0]+s.vast.off[0],q[1]+s.vast.off[1]].map(v=>+v.toFixed(2));const A=[[d.x,d.z],...d.V.map(p=>[p.x,p.z])],in_=(p,q,a,b)=>{const x=q.x-p.x,z=q.z-p.z,u=x*p.c-z*p.q,v=x*p.q+z*p.c;return Math.abs(u)<a&&Math.abs(v)<b};
      const mis=[];for(const q of s.dk)if(!q.weg&&!q.dr&&q!==d.buit&&!(q.sl?.vast)&&(in_(d,q,16,2)||d.V.some((p,i)=>i&&in_(p,q,4.4,8))))mis.push([q.s,q.id||q.m]);
-     return{wereld:A.map(w),lander:A.map(q=>+Math.hypot(...q).toFixed(1)),poort:d.V.map(p=>+Math.hypot(p.x-d.x,p.z-d.z).toFixed()),rand:s.rand,mis,gat:s.schuil.l.mis||[],scheef:[d,...d.V].map(p=>{const y=[-6,0,6].flatMap(a=>[-3,3].map(b=>s.H(...punt(p,b,a))));return+(Math.max(...y)-Math.min(...y)).toFixed(1)}),kijk:+Math.cos(Math.atan2(d.x-s.x,d.z-s.z)-s.yaw).toFixed(2)}}""")
+     return{wereld:A.map(w),lander:A.map(q=>+Math.hypot(...q).toFixed(1)),poort:d.V.map(p=>+Math.hypot(p.x-d.x,p.z-d.z).toFixed()),rand:s.rand,mis,gat:s.schuil.l.mis||[],opd:s.opd?.w,scheef:[d,...d.V].map(p=>{const y=[-6,0,6].flatMap(a=>[-3,3].map(b=>s.H(...punt(p,b,a))));return+(Math.max(...y)-Math.min(...y)).toFixed(1)}),kijk:+Math.cos(Math.atan2(d.x-s.x,d.z-s.z)-s.yaw).toFixed(2)}}""")
     ok(f'plek {nr} {soort}: poort en drie vorken staan er',bool(r),r);W.append(r['wereld']);ok('  niets binnen 20 meter van je lander, alles binnen de rand',min(r['lander'])>20 and max(r['lander'])<r['rand']-6,r['lander']);ok('  er staat niets anders in',not r['mis'],r['mis'])
-    if soort=='ontdek':ok('  na de landing kijk je naar de poort',r['kijk']>.75,r['kijk'])
+    if soort=='ontdek':ok('  de poort is niet de opdracht, je ontdekt hem zelf',r['opd']!='draad',r['opd'])
     if soort=='ontdek':
      t=g.evaluate("""()=>{const d=Veld.v.dr;const o=[];const[a,b,c]=d.V;zet(...punt(a,0,6));o.push(loop(a,[[0,3],[.3,1.6]]));zet(...punt(b,0,9));o.push(loop(b,[[-.6,5],[-.8,0],[-.6,-5],[0,-9]]));zet(...punt(c,0,11));o.push(loop(c,[[0,7],[.4,2],[.6,-1.5],[.2,-3.2],[.4,2],[0,10]]));zet(...punt(d,0,7));const dicht=loop(d,[[0,-5]]);o.push(dicht);return o}""");ok('  alle drie te voet te bereiken, de poort is dicht',all(not isinstance(q,list) for q in t[:3]) and isinstance(t[3],list),t)
   ok('elke landing staan ze op dezelfde plaats van de wereld',all(abs(a-c)<.1 for w in W for p,q in zip(w,W[0]) for a,c in zip(p,q)),W[0]);g.context.close()
@@ -37,7 +37,7 @@ def main(b):
    g.evaluate(wis);L(g,['ontdek','expeditie','verzamel'][i%3],i%4,zaad=30+i);t=[]
    for k in v:t.append(round(g.evaluate("i=>vork(i)",k),1));t.append(g.evaluate("Veld.v.dr.bits"))
    dicht=g.evaluate("Veld.v.dr.deur===0&&!Veld.v.dr.bin.visible");r=g.evaluate("""()=>{const s=Veld.v,d=s.dr;ga(20);st(420,()=>{rust();sta();return d.deur<1});const deur=d.deur,t=+d.t.toFixed(1),in_=loop(d,[[0,4],[0,0],[0,-3.2]]);const q=s.bij===d.buit;Veld.doe?.();document.getElementById('vdoe').click();st(40,()=>{rust();sta()});return{deur,t,in_,q,relik:s.relik,klaar:s.opd.klaar,meld:MELD.slice(-2)}}""")
-   ok(f'volgorde {v}: open, naar binnen, de vondst in je handen',dicht and r['deur']==1 and not isinstance(r['in_'],list) and r['relik']=='Mars' and (i%3>0 or r['klaar']==1),[t,r])
+   ok(f'volgorde {v}: open, naar binnen, de vondst in je handen',dicht and r['deur']==1 and not isinstance(r['in_'],list) and r['relik']=='Mars' and r['klaar']!=1,[t,r])
   g.context.close()
  if 'stil' in DEEL:
   # een hele landing als in het echt: van de lander langs de drie vorken naar de poort, met een stofhoos vlakbij. Wat komt er aan tekst door het beeld?
@@ -73,7 +73,7 @@ def main(b):
   L(g,nr=1,zaad=62);r=g.evaluate("""()=>{const s=Veld.v,d=s.dr,e=s.ex,p=d.V[2];zet(...punt(p,.3,-3));const[x,z]=punt(p,0,16);jz(x,z,Math.atan2(p.x-x,p.z-z));let m=99;st(30*40,s=>{sta();for(const j of e.J)m=Math.min(m,j.d??99);return!s.schrik&&!s.af});return{dichtst:+m.toFixed(1),gegrepen:!!s.schrik||!!s.af}}""");ok('blijf je achter in de kloof staan, dan krijgt hij je',r['gegrepen'],r)
   L(g,nr=1,zaad=63);r=g.evaluate("""()=>{const s=Veld.v,d=s.dr,e=s.ex,p=d.V[2],h=s.schuil.l.find(q=>q.vast);zet(...punt(p,.3,-3));st(4,()=>rust());const[a,b]=Schuilen.wereld(h,0,2.4);const w=loop(p,[[.2,-3.3]]);st(3,()=>{rust();sta()});const bij=s.bij===h.dk;document.getElementById('vdoe').click();const[x,z]=punt(p,0,40);jz(x,z,Math.atan2(p.x-x,p.z-z));st(30*30,s=>{sta();return!s.schrik&&!s.af});return{w,bij,in_:s.schuil.in===h,gegrepen:!!s.schrik||!!s.af}}""");ok('in het hol naast de derde vork zit je goed',r['bij'] and r['in_'] and not r['gegrepen'],r);g.context.close()
  if 'elders' in DEEL:
-  g=bladzij(b,P,F);r=g.evaluate("()=>{const p=n=>Smid.bekend().find(p=>p.wereld===n),l=n=>[...new Set([...Array(12)].map((_,v)=>Tocht.opdracht(p(n),v)))].sort().join();return[l('Mars'),l('Europa'),l('Moon'),l('Io'),Tocht.doelTekst(p('Mars'),'ontdek'),Tocht.doelTekst(p('Europa'),'ontdek')]}");ok('op Mars alleen de poort, elders de vijf opdrachten',r[0]=='draad' and all(q=='foto,halen,meten,redden,zetten' for q in r[1:4]),r)
+  g=bladzij(b,P,F);r=g.evaluate("()=>{const p=n=>Smid.bekend().find(p=>p.wereld===n),l=n=>[...new Set([...Array(12)].map((_,v)=>Tocht.opdracht(p(n),v)))].sort().join();return[l('Mars'),l('Europa'),l('Moon'),l('Io'),Tocht.doelTekst(p('Mars'),'ontdek'),Tocht.doelTekst(p('Europa'),'ontdek')]}");ok('op Mars en elders dezelfde vijf opdrachten, nooit de poort',all(q=='foto,halen,meten,redden,zetten' for q in r[:4]),r)
   for w in('m:Europa','p:Moon'):
    L(g,w=w,nr=0);r=g.evaluate("()=>{const s=Veld.v;return[!!s.dr,s.opd.w,!!s.sg,s.sg?.st]}");ok(w+' zoals het was',not r[0] and r[1] in('foto','halen','meten','redden','zetten') and (r[2] or w=='p:Moon'),r)
    if r[2]:g.evaluate("()=>{const s=Veld.v;s.opd.klaar=1;s.x=30;s.z=20;st(90,()=>{s.vrede=9})}");ok('  het signaal wijst daar nog de weg',g.evaluate("Veld.v.sg.st")==1)

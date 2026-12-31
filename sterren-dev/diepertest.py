@@ -18,21 +18,21 @@ window.lp=(l,r=1.1,f)=>{let t=0;for(const[x,z]of l){let k=0;st(420,()=>{if(f)f()
 window.voorq=(o,d=2)=>{const a=o.k==='a'?Math.atan2(-o.x,-o.z):o.h;if(o.k==='a')d=Math.max(d,4.2);return[o.q.x+Math.sin(a)*d,o.q.z+Math.cos(a)*d]};
 window.pt=(P,l)=>{const u=[];for(let i=1;i<l.length;i++)u.push(P.Z.m[l[i-1]+'|'+l[i]],[P.Z[l[i]].x,P.Z[l[i]].z]);return u};
 window.duw=()=>document.getElementById('vdoe').click()}"""
-# voorzichtig: loopt met wandeltempo naar de diepste zaal, pakt het beste en gaat langs de kortste open weg terug; hoort hij de jager, dan een spleet in. roekeloos: rent alle zalen af en pakt alles tot de zak vol is
-BOT="""([k,soort])=>{const s=Veld.v,o=pl(k),Q=o.plan,P=Q.P,G=o.K.G,V=soort==='voorzichtig',F=30;let t=0,doel=null,naarbuiten=false,vast=0,lx=0,lz=0,b=0,jacht=0,vj=0,klap=0;if(!s.tun)return{leeft:false,mis:'niet binnen',kg:0,o2:0,t:0};
+# voorzichtig: loopt met wandeltempo naar de diepste zaal, pakt het beste en gaat langs de kortste open weg terug; is de jager dichtbij of achter hem aan, dan wacht hij in een spleet tot die weg is. roekeloos: rent alle zalen af en pakt alles tot de zak vol is
+BOT="""([k,soort])=>{const s=Veld.v,o=pl(k),Q=o.plan,P=Q.P,G=o.K.G,V=soort==='voorzichtig',F=30;let t=0,doel=null,naarbuiten=false,vast=0,lx=0,lz=0,b=0,jacht=0,vj=0,klap=0,tmin=99,wacht=-1;if(!s.tun)return{leeft:false,mis:'niet binnen',kg:0,o2:0,t:0};
 const dood=()=>!!s.schrik||!!s.af,stap=()=>{document.querySelector('#vkaart:not([hidden]) .vk button')?.click();__stap(N+=1000/30);t+=1/F},buit=()=>s.dk.filter(q=>q.m&&!q.weg),uitg=()=>s.dk.filter(q=>q.s==='uit').map(q=>[q,G.zaal(q.x,q.z)]);
 const lengte=i=>{const v=Dieper.bereik(P,G.zaal(s.x,s.z));return v[i]??99};
-while(t<420&&!dood()&&s.tun){const e=s.ex,j=(e?.J||[]).find(j=>j.st==='jaagt'),jg=!!j&&e.jager;if(jg&&!vj)jacht++;vj=jg;let X,Z,v=V?.8:1;
+while(t<420&&!dood()&&s.tun){tmin=Math.min(tmin,s.ov.ti);const e=s.ex,j=(e?.J||[]).find(j=>j.st==='jaagt'),jg=!!j&&e.jager;if(jg&&!vj)jacht++;vj=jg;let X,Z,v=V?.8:1;
  if(V&&(s.o2<.45||s.kg>s.max*.75))naarbuiten=true;if(!naarbuiten){const l=buit().filter(q=>!V||q.diep);if(!l.length||s.kg>=s.max*.98||!V&&s.o2<.12)naarbuiten=true;else{if(!doel||doel.weg||!l.includes(doel))doel=l.sort((a,c)=>lengte(G.zaal(a.x,a.z))-lengte(G.zaal(c.x,c.z)))[0];X=doel.x;Z=doel.z}}
  if(naarbuiten){const u=uitg().sort((a,c)=>lengte(a[1])-lengte(c[1]))[0][0];X=u.x;Z=u.z;doel=u}
- let spl=null;if(V&&jg&&j.d>4||V&&vj2(j)){spl=P.N.map(q=>[Math.hypot(q.x-s.x,q.z-s.z),q]).filter(q=>q[0]<16).sort((a,c)=>a[0]-c[0])[0]?.[1];if(spl){X=spl.x;Z=spl.z;v=1}}
+ const dichtst=e?.jager?Math.min(...(e.J||[]).map(j=>j.d??99)):99;if(jg||dichtst<8)wacht=t+(jg?7:3);
+ let spl=null;if(V&&t<wacht&&t<300){const J=(e.J||[]).slice().sort((a,c)=>a.d-c.d)[0],mz=G.zaal(s.x,s.z),mv=Dieper.bereik(P,mz);/* niet naar de jager toe: een spleet die jij eerder haalt dan hij, anders de zaal die het verst van hem ligt */const jv=Dieper.bereik(P,G.zaal(J.x,J.z));spl=P.N.map(q=>[(mv[G.zaal(q.vx,q.vz)]??9)*22+Math.hypot(q.x-s.x,q.z-s.z)*.2,(jv[G.zaal(q.vx,q.vz)]??9)*22+Math.hypot(q.x-J.x,q.z-J.z)*.2,q]).filter(q=>q[0]<q[1]||G.spleet(s.x,s.z)).sort((a,c)=>a[0]-c[0])[0]?.[2];if(!spl&&mv[0]!=null&&mv[0]<=(jv[0]??9)){naarbuiten=true;const u=uitg().sort((a,c)=>lengte(a[1])-lengte(c[1]))[0][0];X=u.x;Z=u.z;doel=u;v=1}if(spl){X=spl.x;Z=spl.z;v=1}}
  const d=Math.hypot(X-s.x,Z-s.z);let wx=X,wz=Z;if(spl&&G.vrij(s.x,s.z,spl.vx,spl.vz,.3)&&d>5){wx=spl.vx;wz=spl.vz}else if(!spl||d>5.5){const w=G.weg(s.x,s.z,X,Z,.6);wx=w[0];wz=w[1]}
  if(t-vast>1.2){vast=t;b=d>1.6&&Math.hypot(s.x-lx,s.z-lz)<.6?(Math.random()<.5?-1:1)*1.3:0;lx=s.x;lz=s.z}
  if(d<(spl?.5:1.3))sta();else{naar(wx,wz,v);s.yaw+=b}
  if(!spl&&s.bij&&(s.bij===doel||!V&&s.bij.m)&&t-klap>.9){klap=t;s.yaw=s.draai=Math.atan2(doel.x-s.x,doel.z-s.z);duw()}
  stap();if(s.bij?.s==='uit'&&naarbuiten&&!s.tun)break}
-function vj2(j){return false}
-return{leeft:!dood()&&!s.tun,gev:Q.gev.join(),dood:s.schrik?'jager':s.af?'af:'+(s.af?.k||s.af):s.tun?'tijd':'',jacht,kg:+s.kg.toFixed(1),o2:+s.o2.toFixed(2),ti:+s.ov.ti.toFixed(0),t:Math.round(t),ingestort:o.val===0}}"""
+return{leeft:!dood()&&!s.tun,gev:Q.gev.join(),dood:s.schrik?'jager':s.af?'af:'+(s.af?.k||s.af):s.tun?'tijd':'',jacht,kg:+s.kg.toFixed(1),o2:+s.o2.toFixed(2),koudst:+tmin.toFixed(0),cond:+s.ov.cond.toFixed(2),jagers:s.ex?.sid,t:Math.round(t),ingestort:o.val===0,gewekt:o.gewekt||0}}"""
 def in_(g,k):
  g.evaluate("k=>{const o=pl(k),[x,z]=voorq(o);zet(x,z,Math.atan2(o.x-x,o.z-z));st(6,()=>{rust();sta()});if(s_=Veld.v,o.k==='b'&&!o.los){duw();st(260,()=>{rust();sta();return!o.los});st(4,()=>rust())}duw()}".replace('s_=Veld.v,',''),k);g.wait_for_timeout(1300);return g.evaluate("k=>{st(3,()=>{rust();sta()});return!!Veld.v.tun&&Veld.v.tun.grot===pl(k).K?.G}",k)
 def main(b):
@@ -86,8 +86,8 @@ def main(b):
   for i in range(N):
    for soort in('voorzichtig','roekeloos'):
     for k in(os.environ.get('PLEKKEN') or 'abc'):
-     g.evaluate("([k,n])=>{Smid.s.dpr={[k]:{g:1,n,l:'nevel',o:1}}}",[k,i%7]);GD=GER;g.evaluate("k=>{const S=Smid.s;S.ut={lier:1,kernboor:1};S.sch={...S.sch,warm:2,ruim:1}}",k);g.evaluate("nr=>{Wereldplek.dwing={nr,dag:0};Dieper.dwing=null}",i%4);land(g,'p:Mars',12,'verzamel',500+i*13,None);g.evaluate(HD);g.evaluate("Expeditie.gepakt=()=>true;0")
-     g.evaluate("""k=>{const s=Veld.v,o=pl(k),[x,z]=voorq(o);zet(x,z,Math.atan2(o.x-x,o.z-z));s.o2=Math.max(.1,1-Math.hypot(x,z)/3.6/s.duur);st(4,()=>{rust();sta()});s.vrede=0;const l=s.o2;duw()}""",k);g.wait_for_timeout(1100)
+     g.evaluate("([k,n])=>{Smid.s.dpr={[k]:{g:1,n,l:'nevel',o:1}}}",[k,i%7]);GD=GER;g.evaluate("k=>{const S=Smid.s;S.ut={lier:1,kernboor:1};S.sch={...S.sch,warm:2,ruim:1}}",k);g.evaluate("([nr,d])=>{Wereldplek.dwing={nr,dag:0};Dieper.dwing=JSON.parse(d)}",[i%4,os.environ.get("DWING","null")]);land(g,'p:Mars',12,'verzamel',500+i*13,None);g.evaluate(HD);g.evaluate("Expeditie.gepakt=()=>true;0")
+     g.evaluate("""k=>{const s=Veld.v,o=pl(k),[x,z]=voorq(o);zet(x,z,Math.atan2(o.x-x,o.z-z));s.o2=Math.max(.1,1-Math.hypot(x,z)/3.6/s.duur);st(4,()=>{rust();sta()});s.vrede=0;for(const j of s.ex.J||[])j.op=j.moe=0;duw()}""",k);g.wait_for_timeout(1100)
      r=g.evaluate(BOT,[k,soort]);R.setdefault(soort,[]).append(r);print(i,k,soort,json.dumps(r),flush=True)
   for s,l in R.items():print(f"{s}: {sum(r['leeft'] for r in l)} van {len(l)} levend boven, gemiddeld {sum(r['kg'] for r in l if r['leeft'])/max(1,sum(r['leeft'] for r in l)):.1f} kg, lucht over {sum(r['o2'] for r in l if r['leeft'])/max(1,sum(r['leeft'] for r in l)):.2f}, {sum(r['t'] for r in l)/len(l):.0f} tellen",flush=True)
   g.context.close()

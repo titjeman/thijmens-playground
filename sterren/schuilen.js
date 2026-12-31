@@ -165,6 +165,7 @@ function kwijt(s, e, j, J) { if (!J.stem(s, e, 'kwijt', j, true)) Roep.klink(s, 
 const WEG = 28;
 function gaweg(s, e, j) {
   const a0 = atan2(j.x - s.x, j.z - s.z) + (random() - .5) * 1.1; let x = 0, z = 0, b = -1; for (const o of [0, .7, -.7, 1.3, -1.3]) { let X = j.x + sin(a0 + o) * 50, Z = j.z + cos(a0 + o) * 50; const l = min(1, (s.rand - 10) / (hypot(X, Z) || 1)); X *= l; Z *= l; const d = hypot(X - s.x, Z - s.z); if (d > b) { b = d; x = X; z = Z; } if (d > WEG + 8) break; }
+  /* in een grot: naar de zaal die het verst van jou ligt */ if (s.tun?.grot) { const G = s.tun.grot, v = Dieper.bereik(G.P, G.zaal(j.x, j.z)), q = Object.keys(v).map(i => G.P.Z[i]).sort((a, b) => hypot(b.x - s.x, b.z - s.z) - hypot(a.x - s.x, a.z - s.z))[0]; x = q.x; z = q.z; }
   Object.assign(j, {st: 'ver', al: 0, zl: null, weet: null, tx: x, tz: z, pt: 14, op: 7, moe: 14, kw: 0, gt: [s.ex.k, hypot(j.x - s.x, j.z - s.z)], wg: s.tun ? null : [s.x, s.z, s.ex.k + 24]}); if (s.tun) j.wt = 0;
 }
 // hij heeft je gezien: vanaf nu duurt het altijd nog BIJT tellen. Raakte hij je net kwijt, dan is hij sneller weer bij de les
@@ -188,16 +189,18 @@ const uitDoos = (s, j, q) => { const m = lijf(q) * .8; for (const p of s.schuil.
 // ---------------------------------------------------------------- de jager zelf, elke tel. J: hulpjes uit jagers.js
 function jager(s, e, j, q, dt, n, sn, klap, J) {
   const S = s.schuil, G = s.tun?.grot, g = j.g; S.J = J; const d = j.d = hypot(s.x - j.x, s.z - j.z), r1 = q.r1 || 2.1; if (dt <= 0) return; for (const k of ['moe', 'op', 'los', 'gr', 'tel']) j[k] = max(0, (j[k] || 0) - dt); j.t -= dt; j.pt = (j.pt || 0) - dt; j.cd -= dt; j.schijn = 0; j.stil = false; j.lok = null;
-  const veilig = !G && (hypot(s.x, s.z) < 7 && !(e.vertrek > 0) || Klussen.veilig(s)), rustig = e.fz !== 3 || s.vrede > 0;
+  const inG = !!G?.spleet(s.x, s.z); /* in een grot past hij niet in de smalle spleten */ const veilig = !G && (hypot(s.x, s.z) < 7 && !(e.vertrek > 0) || Klussen.veilig(s)), rustig = e.fz !== 3 || s.vrede > 0;
   if (j.wacht) { Verloop.wacht(s, e, j, dt, d, S.in || inHoos(s) ? 0 : sn, veilig || !!G || !!S.in); if (j.wacht) { g.visible = d < 420; if (g.visible) g.tik(s, j, dt * (j.diep > 0 ? .3 : 1), n, 60); return; } }
   if (j.st !== j.vst) { if (j.st === 'jaagt' && j.vst !== 'jaagt' && j.lx == null) { j.lx = s.x; j.lz = s.z; j.zt = 0; } j.vst = j.st; }
-  merk(s, e, j, q, dt, d, sn, klap, veilig || rustig || j.op > 0); const ziet = j.zie || j.hoor; let X, Z, v = 0, draai = 1.9, kijkt = null, arm = null; const sp = spleet(s, s.x, s.z, .4), hard = 6.4 * Stappen.MENS * (1 + .07 * Smid.lvl('beweging'));
+  merk(s, e, j, q, dt, d, sn, klap, veilig || rustig || j.op > 0 || inG); const ziet = j.zie || j.hoor; let X, Z, v = 0, draai = 1.9, kijkt = null, arm = null; const sp = spleet(s, s.x, s.z, .4), hard = 6.4 * Stappen.MENS * (1 + .07 * Smid.lvl('beweging'));
   if (!G && j.st !== 'jaagt') { const st = j.st; J.ritme(s, e, j, q, dt, d); if (j.st !== st) j.zl = null; }
 
   if (j.st === 'jaagt') {
     const wt = wacht(e, j); if (ziet) { j.lx = s.x; j.lz = s.z; j.zt = 0; j.lsp = sp; } else j.zt = (j.zt || 0) + dt; X = j.lx; Z = j.lz; j.jw = e.k; j.eind = e.k; e.dichtst = min(e.dichtst ?? 99, d); j.bezig = 1;
     v = 1.13 * hard * (s.rijdt ? 1.8 : 1 + .3 * (s.sprint || 0) * (j.zie ? 1 : 0)); if (wt > 0) v = min(v, max(0, d - r1 - 2.6) / max(.6, wt) + .4);
     if (veilig) { kwijt(s, e, j, J); gaweg(s, e, j); }
+    else if (inG) { // hij blijft even voor de spleet staan snuiven en geeft het dan op
+      const p = G.P.N.map(o => [hypot(o.x - s.x, o.z - s.z), o]).sort((a, b) => a[0] - b[0])[0][1]; X = p.vx; Z = p.vz; j.uv = null; j.klaar = 0; if (hypot(X - j.x, Z - j.z) < 2.2) { v = 0; kijkt = atan2(s.x - j.x, s.z - j.z); } if ((j.gs = (j.gs || 0) + dt) > 6) { j.gs = 0; kwijt(s, e, j, J); gaweg(s, e, j); j.op = 11; } }
     else if (j.weet && S.in === j.weet) { // hij zag je erin kruipen
       const p = S.in, [a, b] = wereld(p, 0, 1.9 + r1 * .45); X = a; Z = b; j.zt = 0; v = max(v, 3.2); if (hypot(j.x - a, j.z - b) < .9) { v = 0; kijkt = p.h + PI; if (wt <= 0 && (j.pak = (j.pak || 0) + dt) > .9) { j.pak = 0; eruit(s, 1); J.begSchrik(s, e, j); return; } } else j.pak = 0; }
     else if (j.lsp && (sp === j.lsp || j.lsp && j.zt > .2 && spleet(s, j.lx, j.lz, .4))) { // je zit in een spleet: naar de opening waar je het dichtst bij bent
@@ -209,11 +212,11 @@ function jager(s, e, j, q, dt, n, sn, klap, J) {
     else { j.lsp = null; const o = j.uitsp; // je glipte er aan de andere kant uit
       if (o && !o.uit) { o.uit = 1; j.sn_ = 0; } /* je bent eruit: dat moet hij eerst doorhebben */ if (o && (o.t -= dt) > 0 && snijd(o.p, [j.x, j.z], [X, Z], lijf(q))) { const k = j.mp === o.p && j.opening || (lokaal(o.p, j.x, j.z)[1] > 0 ? 1 : -1), [a, b] = wereld(o.p, 0, k * (o.p.L / 2 + lijf(q) + .55)); if (!o.klaar && hypot(j.x - a, j.z - b) < 5) { if (hypot(j.x - a, j.z - b) < 1.1) { v = 0; kijkt = atan2(o.p.x - a, o.p.z - b); if ((j.sn_ = (j.sn_ || 0) + dt) > SNUIF) { o.klaar = 1; o.t = 9; } else o.t = 6; } else { X = a; Z = b; } } } else if (o && o.t <= 0) { j.uitsp = null; j.mp = null; j.sn_ = 0; }
       if (!ziet && !(v === 0 && kijkt != null) && (hypot(j.lx - j.x, j.lz - j.z) < 1.8 || j.zt > 5)) { (S.log ??= []).push(['kwijt', +(e.k - (j.j0 ?? e.k)).toFixed(), +d.toFixed(1), +(j.zt || 0).toFixed(1)]); kwijt(s, e, j, J); zoek(s, e, j, j.lx, j.lz); }
-      else if (e.k - (j.j0 ?? e.k) > ADEM && d > r1 + 1.6) { (S.log ??= []).push(['adem', +(e.k - j.j0).toFixed(), +d.toFixed(1)]); kwijt(s, e, j, J); gaweg(s, e, j); j.op = 14; j.moe = 24; } // buiten adem: hij laat je gaan
+      else if (e.k - (j.j0 ?? e.k) > (G ? 26 : ADEM) && d > r1 + 1.6) { (S.log ??= []).push(['adem', +(e.k - j.j0).toFixed(), +d.toFixed(1)]); kwijt(s, e, j, J); gaweg(s, e, j); j.op = 14; j.moe = 24; } // buiten adem: hij laat je gaan
       if (j.st !== 'jaagt') Wezens.zie(e.sid); }
   } else {
     if (j.bezig && e.k - j.jw > 5) { j.bezig = 0; if (!j.i) e.ontk = (e.ontk || 0) + 1; }
-    if (ziet && j.st !== 'rust') { j.al = (j.al || 0) + dt * (j.zie ? (d < 12 ? 3.4 : 1.7) : 1.3); if (j.al > 1) { if (j.zie) { if (!(e.vertrek > 0)) { begint(s, e, j, J); X = s.x; Z = s.z; } } else if (!j.zl || hypot(j.zl[0][0] - s.x, j.zl[0][1] - s.z) > 5) { zoek(s, e, j, s.x, s.z); J.stem(s, e, 'luister', j); } } } else j.al = max(0, (j.al || 0) - dt * .5);
+    if (ziet && j.st !== 'rust') { j.al = (j.al || 0) + dt * (j.zie ? (d < 12 ? 3.4 : 1.7) : 1.3); if (j.al > 1) { if (j.zie) { if (!(e.vertrek > 0)) { begint(s, e, j, J); X = s.x; Z = s.z; } } else if (!j.zl?.length || hypot(j.zl[0][0] - s.x, j.zl[0][1] - s.z) > 5) { zoek(s, e, j, s.x, s.z); J.stem(s, e, 'luister', j); } } } else j.al = max(0, (j.al || 0) - dt * .5);
     if (j.st === 'rust') { if (j.t < 0) { j.slp = 0; j.st = 'ver'; J.patrouille(s, e, j); } }
     else if (j.st === 'zoekt') { j.zl ??= [[j.tx, j.tz, 1.5]]; const o = j.zl[0]; if (!o || j.t < 0) { gaweg(s, e, j); } else { X = o[0]; Z = o[1]; v = min(3.5, q.v * .62); if (hypot(X - j.x, Z - j.z) < 1.1 || (o.w = (o.w || 0) + dt) > 11) { v = 0; const p = o[3], bij = p && p === S.in; kijkt = p ? atan2(p.x - j.x, p.z - j.z) : (o.h ??= j.h) + 1.1 * sin((j.dw || 0) * 2.2); if (!o.sn && p) { o.sn = 1; J.poot(s, j, .6); if (bij) Roep.klink(s, e.sid, 'luister', j, {v: 1, pauze: 0}); } if ((j.dw = (j.dw || 0) + dt) > o[2]) { j.dw = 0; j.zl.shift(); if (bij) j.zl.length = 0; } } } }
     if (j.st === 'ver' && j.gt && e.k - j.gt[0] > 6) { const vast = d < 30 && d - j.gt[1] < 9; j.gt = null; if (vast) { const op = j.op; j.kant = -(j.kant || 1); gaweg(s, e, j); j.op = op; j.gt = null; } } /* komt hij niet weg, dan zoekt hij een andere kant */ if (j.st === 'ver') { X = j.tx; Z = j.tz; v = q.v * .52; const wg = j.wg; if (wg) { if (e.k > wg[2] || hypot(j.x - wg[0], j.z - wg[1]) > WEG) j.wg = null; else { v = max(3, min(4.4, q.v * .8)); if (j.pt < 1) j.pt = 1; if (hypot(X - j.x, Z - j.z) < 3) { const k = j.op, m = j.gt; gaweg(s, e, j); j.wg = wg; j.op = k; j.gt = m; X = j.tx; Z = j.tz; } } } const bd = hypot(e.x - j.x, e.y - j.z);
@@ -227,7 +230,7 @@ function jager(s, e, j, q, dt, n, sn, klap, J) {
   if (j.vast > 0) { j.vast -= dt; const a = j.h + 1.6 * (j.kant || 1); X = j.x + sin(a) * 6; Z = j.z + cos(a) * 6; }
   const h0 = j.h, x0 = j.x, z0 = j.z, wil = kijkt ?? atan2(X - j.x, Z - j.z), da = hoek(wil - j.h), wt = j.st === 'jaagt' ? wacht(e, j) : 0; if (v > 0) v = min(v, max(1.2, hypot(X - j.x, Z - j.z) * 3));
   const tegen = j.tegen && hypot(s.jx, s.jy) > .3; j.tegen = 0; // jij loopt zelf tegen zijn lijf aan (botsen.js)
-  const los = j.lucht > 0 || j.lt > 0 || j.klaar > 0; if (j.cd > .95) j.cd = .95; /* na een sprong staat hij hier maar even stil */ if (uitval(s, e, j, q, dt, d, J, !sp && !S.in && !j.lsp && !(wt > 0) && !rustig && !veilig && kijkt == null, hoek(atan2(s.x - j.x, s.z - j.z) - j.h), tegen)) { if (s.schrik) return; }
+  const los = j.lucht > 0 || j.lt > 0 || j.klaar > 0; if (j.cd > .95) j.cd = .95; /* na een sprong staat hij hier maar even stil */ if (uitval(s, e, j, q, dt, d, J, !sp && !inG && !S.in && !j.lsp && !(wt > 0) && !rustig && !veilig && kijkt == null, hoek(atan2(s.x - j.x, s.z - j.z) - j.h), tegen)) { if (s.schrik) return; }
   else if (los) { j.klaar = j.lt = j.lucht = 0; j.v = 0; }
   else if (j.diep > 0) j.v = 0; else { const st = j.st === 'jaagt' ? q.gang === 'rol' ? 1.7 : 2.4 : draai; j.h += klem(da * 3, -1, 1) * dt * st; j.v = naar(j.v || 0, v * max(j.st === 'jaagt' ? .3 : .2, cos(da)), dt, q.gang === 'rol' ? .6 : .35); if (v === 0) j.v = naar(j.v, 0, dt, .12); if (j.tel > 0) j.v *= .6; const sx = sin(j.h), sz = cos(j.h), op = G ? 0 : (s.H(j.x + sx * .7, j.z + sz * .7) - s.H(j.x - sx * .7, j.z - sz * .7)) / 1.4, u = j.v * dt * (1 - klem(op * .2, 0, .2)); /* bergop kost hem net zoveel als jou */ j.x += sx * u; j.z += sz * u; }
   if (!(j.lucht > 0) && q.gang !== 'zweef' && !G) for (const [x, z, r] of s.blok) { if (r < .9) continue; const a = j.x - x, b = j.z - z, l = hypot(a, b) || 1, R = r + 1.05; if (l < R) { j.x = x + a / l * R; j.z = z + b / l * R; } }
@@ -238,7 +241,7 @@ function jager(s, e, j, q, dt, n, sn, klap, J) {
   j.dr = naar(j.dr || 0, hoek(j.h - h0) / max(dt, .001), dt, .3); g.visible = d < 420; if (j.diep > 0) j.staat = 1; if (g.visible) Klank.opzij(d < 3 ? 0 : sin(atan2(j.x - s.x, j.z - s.z) - s.yaw) * -.85, () => g.tik(s, j, dt, n, d));
   // ---- grijpen
   if (arm) reik(s, e, j, dt, S, arm, J, n); if (S.trek?.j === j) { const o = S.trek; o.t += dt; const u = min(1, o.t / .45); [s.x, s.z] = [o.x0 + (o.x - o.x0) * u, o.z0 + (o.z - o.z0) * u]; s.wx = s.wz = 0; if (u >= 1) { S.trek = null; J.begSchrik(s, e, j); } return; }
-  if (S.in || sp || rustig || veilig || j.st === 'rust' || j.los > 0 || j.diep > .02 || inHoos(s) && d > r1 * .6) return; const d2 = hypot(s.x - j.x, s.z - j.z); if (d2 > r1 || !Jagers.vrij(s, j.x, j.z, s.x, s.z)) return;
+  if (S.in || sp || inG || rustig || veilig || j.st === 'rust' || j.los > 0 || j.diep > .02 || inHoos(s) && d > r1 * .6) return; const d2 = hypot(s.x - j.x, s.z - j.z); if (d2 > r1 || !Jagers.vrij(s, j.x, j.z, s.x, s.z)) return;
   if (j.st !== 'jaagt') { if (!(e.vertrek > 0) && !(j.op > 0)) begint(s, e, j, J); } else if (wacht(e, j) <= 0 && !j.uv && (tegen || d2 < 1.15)) J.begSchrik(s, e, j); // je liep tegen hem aan. Verder pakt hij je alleen met een uitval
 }
 // De uitval: hij duikt in elkaar en brult (dat zie, hoor en voel je), kiest dan een rechte lijn en schiet vooruit. Wie opzij stapt, wordt gemist; wie rechtdoor rent of blijft staan, niet.
@@ -248,13 +251,13 @@ function uitval(s, e, j, q, dt, d, J, mag, da, tegen) {
   const S = s.schuil, r1 = q.r1 || 2.1; let u = j.uv; j.uvt = max(0, (j.uvt || 0) - dt); if (j.st !== 'jaagt' || s.vrede > 0) { if (u) { j.uv = null; if (j.lucht > 0) { j.lucht = 0; j.g.zet(s, j); } j.klaar = 0; } return false; }
   if (!u) { if (!mag || !j.zie || j.uvt > 0 || d > r1 + 4.6 || abs(da) > .9 || !Jagers.vrij(s, j.x, j.z, s.x, s.z)) return false; u = j.uv = {f: 0, t: S.gedoken ? DUIK : DUIK1, h: j.h}; S.gedoken = 1; J.stem(s, e, 'jaagt', j, true); navigator.vibrate?.([50, 50, 50, 50, 90]); Schaal.stof(s, j.x, j.z, .9); }
   u.t -= dt; j.jw = j.eind = e.k;
-  if (u.f === 0 && wacht(e, j) <= 0 && !S.in && !spleet(s, s.x, s.z, .4) && !inHoos(s) && (tegen || hypot(j.x - s.x, j.z - s.z) < 1.15)) { j.uv = null; j.klaar = 0; J.begSchrik(s, e, j); return true; } // wie tegen hem aan loopt terwijl hij in elkaar duikt, is hij ook kwijt
+  if (u.f === 0 && wacht(e, j) <= 0 && !S.in && !spleet(s, s.x, s.z, .4) && !s.tun?.grot?.spleet(s.x, s.z) && !inHoos(s) && (tegen || hypot(j.x - s.x, j.z - s.z) < 1.15)) { j.uv = null; j.klaar = 0; J.begSchrik(s, e, j); return true; } // wie tegen hem aan loopt terwijl hij in elkaar duikt, is hij ook kwijt
   if (u.f === 0) { j.klaar = max(.01, u.t); if (u.t > VAST) u.h = atan2(s.x - j.x, s.z - j.z); j.h += klem(hoek(u.h - j.h) * 6, -1, 1) * dt * 5; const wil = d > 4 ? .85 * 6.4 * Stappen.MENS * (u.t > VAST ? 1 : .4) : 0; j.v = naar(j.v || 0, min(wil, max(0, (d - 3.4) * 3)), dt, .12); j.x += sin(j.h) * j.v * dt; j.z += cos(j.h) * j.v * dt;
     if (u.t <= 0) { u.f = 1; u.t = SCHIET; j.h = u.h; j.klaar = 0; s.beef = max(s.beef || 0, .06); } return true; }
-  if (u.f === 1) { const n = max(1, Math.ceil(dt * HARD / .5)); let bots = false; for (let i = 0; i < n && !bots; i++) { j.x += sin(u.h) * HARD * dt / n; j.z += cos(u.h) * HARD * dt / n; if (!S.in && !spleet(s, s.x, s.z, .4) && !inHoos(s) && hypot(j.x - s.x, j.z - s.z) < 1.3) { j.uv = null; j.lucht = 0; J.begSchrik(s, e, j); return true; } for (const b of s.blok) if (b[2] >= .9 && hypot(j.x - b[0], j.z - b[1]) < b[2] + .9) { bots = true; break; } }
+  if (u.f === 1) { const n = max(1, Math.ceil(dt * HARD / .5)); let bots = false; for (let i = 0; i < n && !bots; i++) { j.x += sin(u.h) * HARD * dt / n; j.z += cos(u.h) * HARD * dt / n; if (!S.in && !spleet(s, s.x, s.z, .4) && !s.tun?.grot?.spleet(s.x, s.z) && !inHoos(s) && hypot(j.x - s.x, j.z - s.z) < 1.3) { j.uv = null; j.lucht = 0; J.begSchrik(s, e, j); return true; } for (const b of s.blok) if (b[2] >= .9 && hypot(j.x - b[0], j.z - b[1]) < b[2] + .9) { bots = true; break; } }
     j.v = HARD * .6; if (q.gang === 'spring') j.lucht = max(.01, sin((1 - max(0, u.t) / SCHIET) * PI) * 1.5); if (u.t <= 0 || bots) { if (j.lucht > 0) { j.lucht = 0; j.g.zet(s, j); } u.f = 2; u.t = HIJG + (bots ? 1.2 : 0); j.mis = (j.mis || 0) + 1; (S.log ??= []).push(['mis', +d.toFixed(1)]); Schaal.stof(s, j.x, j.z, 1.4); Klank.dreun(min(1, 9 / max(4, d))); navigator.vibrate?.(40); } return true; }
   // hijgen: hij glijdt uit, schudt zijn kop en draait zich pas aan het eind weer om
-  j.v = naar(j.v, 0, dt, .16); j.x += sin(j.h) * j.v * dt; j.z += cos(j.h) * j.v * dt; if (u.t < .8) j.h += klem(da * 3, -1, 1) * dt * 2.2; if (u.t <= 0) { j.uv = null; j.uvt = 1; if (j.mis >= MISSEN) { (S.log ??= []).push(['zat', +d.toFixed(1)]); kwijt(s, e, j, J); gaweg(s, e, j); j.op = 14; j.moe = 34; } } return true;
+  j.v = naar(j.v, 0, dt, .16); j.x += sin(j.h) * j.v * dt; j.z += cos(j.h) * j.v * dt; if (u.t < .8) j.h += klem(da * 3, -1, 1) * dt * 2.2; if (u.t <= 0) { j.uv = null; j.uvt = 1; if (j.mis >= (s.tun ? 2 : MISSEN)) { (S.log ??= []).push(['zat', +d.toFixed(1)]); kwijt(s, e, j, J); gaweg(s, e, j); j.op = 14; j.moe = 34; } } return true;
 }
 const SNUIF = 3.45;
 // na een tel of vier in dezelfde spleet komt zijn arm naar binnen, elke tel wat verder
