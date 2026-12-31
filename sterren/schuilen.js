@@ -67,7 +67,8 @@ function gatvorm() {
   const g = new T.BufferGeometry; g.setAttribute('position', new T.Float32BufferAttribute(A, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
 }
 function bouw(s, S) {
-  const o = new T.Object3D, W = [], B = [], K = [], G = [], r = () => Wereldplek.r(), gb = s.sc.gb || [.4, .4, .4], ga = s.sc.ga || gb; o.rotation.order = 'YXZ';
+  let eigen = 0; // een eigen rij toevalsgetallen voor wat er later bij kwam: zo blijft de rest van de plek liggen waar hij lag
+  const o = new T.Object3D, W = [], B = [], K = [], G = [], r = () => eigen ? (eigen = (eigen * 16807) % 2147483647) / 2147483647 : Wereldplek.r(), gb = s.sc.gb || [.4, .4, .4], ga = s.sc.ga || gb; o.rotation.order = 'YXZ';
   const zet = (l, p, u, v, y, a, b, c, {rx = 0, ry = 0, rz = 0, li = 1, los, vorm} = {}) => { const [x, z] = wereld(p, u, v), y0 = los ? p.y : min(s.H(x, z), p.y + 1); o.position.set(x, y0 + y, z); o.rotation.set(rx, p.h + ry, rz); o.scale.set(a, b, c); o.updateMatrix(); const f = li * (.82 + .3 * r()), m = .25 + .2 * r(); l.push({x, z, vorm, r: max(a, c, b * .6), m: o.matrix.clone(), c: l === W ? new T.Color(f, f, f) : new T.Color(...[0, 1, 2].map(i => (gb[i] * (1 - m) + ga[i] * m) * f))}); };
   s.muren = [];
   for (const p of S.l) {
@@ -75,7 +76,7 @@ function bouw(s, S) {
       // lange stukken die over elkaar heen vallen, met een brokkelige bovenrand: een gespleten rots in plaats van een rij losse platen
       for (let i = 0; i < n; i++) { const e = i === 0 ? .1 : i === n - 1 ? -.1 : 0, v = -p.L / 2 + (i + .5) * st + e, d = .8 + .24 * r(), h = 4.2 + 1.7 * r(); zet(W, p, k * (.55 + d), v, -.5, d, h, st * .57, {ry: (r() - .5) * .05 + (r() < .5 ? PI : 0), rz: k * .03 * r()}); if (r() < .75) zet(B, p, k * (1.55 + .3 * r()), v + (r() - .5) * st * .8, h * .5, .75 + .2 * r(), 1.1 + .7 * r(), .7 + .5 * r(), {ry: r() * 6, rz: (r() - .5) * .5}); }
       // lagere blokken ertegenaan, zodat hij trapsgewijs breder wordt. Laag genoeg om op hun eigen vorm te botsen
-      const lb = []; for (let i = 0; i < n; i++) { r(); const u = 1.95 + .25 * r(), v = -p.L / 2 + (i + .4 + .2 * r()) * st, b = 1.35 + .6 * r(), c = st * (.3 + .2 * r()); lb.push([u, v, c]); zet(W, p, k * u, v, -.3, .62, b, c, {ry: (r() - .5) * .3 + (r() < .5 ? PI : 0), rz: k * -.05}); }
+      const lb = []; for (let i = 0; i < n; i++) { if (r() >= .8) eigen = 1 + i + abs(floor(p.x * 97 + p.z * 31 + k * 7)); const u = 1.95 + .25 * r(), v = -p.L / 2 + (i + .4 + .2 * r()) * st, b = 1.35 + .6 * r(), c = st * (.3 + .2 * r()); lb.push([u, v, c]); zet(W, p, k * u, v, -.3, .62, b, c, {ry: (r() - .5) * .3 + (r() < .5 ? PI : 0), rz: k * -.05}); eigen = 0; }
       // puin aan de voet: groot tegen de wand, klein ervoor. Deze stenen botsen op hun eigen vorm
       for (let i = 0; i < Math.round(p.L * .9); i++) { const g = r(), a = .85 - .55 * g; zet(B, p, k * (1.85 + 1.05 * g), (r() - .5) * (p.L - .4), -.18, a * (.8 + .4 * r()), a * (.8 + .6 * r()), a * (.7 + .4 * r()), {ry: r() * 6, li: .92}); } const [x0, z0] = wereld(p, k * 1.35, -p.L / 2 + .8), [x1, z1] = wereld(p, k * 1.35, p.L / 2 - .8); { const l = hypot(x1 - x0, z1 - z0) || 1; const f = {x: (x0 + x1) / 2, z: (z0 + z1) / 2, R: l / 2 + .8, ux: (x1 - x0) / l, uz: (z1 - z0) / l}; /* een losse wand: loop je er schuin tegenaan, dan ga je eromheen */ s.muren.push([x0, z0, x1, z1, .8, p.y + 3.4, f]);
         // tussen twee blokken aan de voet zit een smal gat waar je niets in te zoeken hebt en in bleef hangen: dat is dicht, een stukje achter de voorkant van de blokken
