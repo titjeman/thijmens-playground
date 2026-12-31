@@ -60,7 +60,7 @@ try:
   g=b.new_page(viewport={'width':844,'height':390},locale='nl-NL');g.set_default_timeout(300000);g.on('pageerror',lambda e:(E.append(str(e)[:300]),len(E)<4 and print('FOUT',str(e)[:300],flush=True)))
   g.goto(f'http://localhost:{P}/');g.wait_for_selector('#start:not([hidden])');g.wait_for_function("typeof Meet!=='undefined'&&typeof Rijk!=='undefined'");g.evaluate("()=>{const S=Smid.s;S.vl=12;S.leer=9;S.bh=1;S.bas=2;S.les2=9;S.nvl=9;Klank.zet(false);Opening.nodig=()=>false;document.getElementById('zonder').click()}")
   for w in W:
-   t0=time.time();r=g.evaluate(LAND,w)
+   t0=time.time();g.evaluate('n=>{Wereldplek.dwing=n==null?null:{nr:n,dag:0}}',int(os.environ['PLEK']) if 'PLEK' in os.environ else None) if w[0]!='s' else 0;r=g.evaluate(LAND,w)
    if r:ok(w,False,r);continue
    g.wait_for_function("laad.hidden&&!!Veld.v&&!Veld.v.af&&vwacht.hidden",timeout=120000);g.evaluate("()=>{document.querySelector('#vkaart:not([hidden]) .vk button')?.click();let n=Veld.v.t;for(let i=0;i<8;i++)__stap(n+=17)}")
    g.evaluate(GEREI);r=g.evaluate("m=>meet(m)",MAX);l=r.pop('lijst');print('   ',w,json.dumps(r),f'{time.time()-t0:.0f}s',flush=True)
