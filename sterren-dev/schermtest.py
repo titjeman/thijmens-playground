@@ -42,7 +42,7 @@ try:
      dicht();kijk('zoek',"zoek.click()",700)
      for o in('p:Mars','p:Jupiter','s:32349'):kijk('info-'+o[2:],f"__sterren.open(__sterren.App.obj['{o}'])",1500)
      dicht()
-    kijk('basis-'+('vol' if save else 'nieuw'),"__sterren.App.basis()",100);g.wait_for_function("laad.hidden&&!!Basis.sc");kijk('basis-'+('vol' if save else 'nieuw'),None,2500)
+    kijk('basis-'+('vol' if save else 'nieuw'),"Opening.nodig=()=>false;__sterren.App.basis()",100);g.wait_for_function("laad.hidden&&!!Basis.sc");kijk('basis-'+('vol' if save else 'nieuw'),None,2500)
     if save:
      g.evaluate("bwelkom.hidden=true")
      for k in g.evaluate("Basis.TABS"):kijk('paneel-'+k,f"Basis.paneel('{k}')",800)
