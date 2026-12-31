@@ -43,7 +43,11 @@ function stap(s, dt) {
 // Laat je de knop snel los, dan wordt het een klein sprongetje.
 // Echte sprong: de afzet van thuis (45 cm hoog) onder de zwaartekracht van hier. Twee uitzonderingen, omdat het niet anders kan:
 // boven 6 meter remmen je stuurraketjes (op een planetoïde zou je anders wegvliegen), en in een grot stoot je je hoofd.
-function spring(s) { const h = min(s.tun ? 1.4 : 6, Metingen.sprong(s.g)) * (s.kg > s.max ? .55 : 1); s.op = false; s.hop = false; s.wil = 0; s.gs = s.g; s.vy = Math.sqrt(2 * s.g * h); s.sp = true; s.knop = 0; }
+// Loop je een helling op, dan komt de grond zelf omhoog, met zoveel meter per tel. Een sprong gaat daar bovenop, anders haalt de grond je meteen weer in
+const stijgt = s => s.hg ? max(0, min(5, (s.wx * s.hx + s.wz * s.hz) * min(s.hg, STEIL))) : 0;
+// op een steile helling zet je omhoog af, niet vooruit: zo kom je los van de grond en vlieg je op de Maan toch niet weg
+const rustig = s => { const te = stijgt(s) - s.klim; if (te > 0) { const k = te / min(s.hg, STEIL); s.wx -= k * s.hx; s.wz -= k * s.hz; } };
+function spring(s) { const h = min(s.tun ? 1.4 : 6, Metingen.sprong(s.g)) * (s.kg > s.max ? .55 : 1); s.op = false; s.hop = false; s.wil = 0; s.gs = s.g; s.vy = Math.sqrt(2 * s.g * h); s.klim = .6 * s.vy; rustig(s); s.vy = max(s.vy, stijgt(s) + .7 * s.vy); s.sp = true; s.knop = 0; }
 // true als je nu mag springen; anders onthoudt het spel je tik even
 function wil(s) { if (s.op || s.hop) return true; s.wil = .3; return false; }
 
@@ -94,6 +98,7 @@ function tik(s, dt, o) {
     s.wx = naar(s.wx, j > .08 ? sin(wens) * t : 0, dt, tau); s.wz = naar(s.wz, j > .08 ? cos(wens) * t : 0, dt, tau);
   }
 
+  if (s.sp && !s.op && s.klim > 0 && s.vy > 0 && s.y - s.H(s.x, s.z) < 1) rustig(s);
   if (s.rijdt) helling(s); rem(s); const x0 = s.x, z0 = s.z; { const W = Wand.dichtbij(s, dt); W.hx = sin(wens); W.hz = cos(wens); W.hv = s.rijdt || j <= .08 ? 0 : doel_; } const raak = stap(s, dt), lijf = Botsen.duw(s, dt);
   // sta je ergens tegenaan te duwen, dan sta je stil: een piepklein stapje terug naar waar je net vandaan kwam telt niet
   { const dx = s.x - x0, dz = s.z - z0, d = hypot(dx, dz); if (raak && !lijf && d < 1.4 * dt && dx * (s.vdx || 0) + dz * (s.vdz || 0) < 0) { s.x = x0; s.z = z0; } else if (d > 1e-5) { s.vdx = dx; s.vdz = dz; } }
@@ -117,9 +122,11 @@ function tik(s, dt, o) {
     else if (!s.bl && gr < s.y - .4 - 1.6 * weg) { s.op = false; s.hop = true; s.sp = true; s.knop = 2; s.vy = 0; s.gs = max(s.g, 2.5); s.net = .15; }
   } else {
     if (s.net > 0 && (s.net -= dt) <= 0) s.hop = false; // net van de rand: een tik op Spring telt nog even
-    if (s.sp && s.vy > 0 && s.knop === 1) { s.vy *= .5; s.knop = 2; } // knop losgelaten
+    if (s.sp && s.vy > 0 && s.knop === 1) { const st = min(s.vy, stijgt(s)); s.vy = st + (s.vy - st) * (st > .5 ? .75 : .5); s.knop = 2; } // knop losgelaten
     s.vy -= (s.sp ? s.gs : s.g) * dt; if (s.e?.t === 'vlieg') s.vy = max(s.vy, -1.1); s.y += s.vy * dt;
-    if (s.y <= gr) { if (s.vy < -1.6) klap = -s.vy; if (s.bl || gr - s.y < .1) { s.y = gr; s.trede = gr - H0; } else s.trede = max(0, s.y - H0); s.vy = 0; s.op = true; s.hop = s.sp = false; }
+    // net afgezet en nog in de grond (op een helling loopt je lijf iets achter): dat is geen landing, je gaat gewoon mee omhoog
+    if (s.y <= gr && s.vy > stijgt(s) + .05 && gr - s.y < (gr > H0 + .02 ? .2 : .5)) s.y = gr;
+    else if (s.y <= gr) { if (s.vy < -1.6) klap = -s.vy; if (s.bl || gr - s.y < .1) { s.y = gr; s.trede = gr - H0; } else s.trede = max(0, s.y - H0); s.vy = 0; s.op = true; s.hop = s.sp = false; }
   }
   // het beeld veert minder dan je benen
   s.cy = s.cy == null || abs(s.y - s.cy) > 6 ? s.y : naar(s.cy, s.y, dt, s.op ? .11 : .06);
