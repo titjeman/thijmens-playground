@@ -60,7 +60,7 @@ const HUISJE = '<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="tru
 // nooit een knop vervangen terwijl er een vinger op ligt, anders gaat de tik verloren
 let druk = 0; $('basis').addEventListener('pointerdown', () => { druk = 1; }, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { setTimeout(() => { druk = 0; }, 60); }, true);
 function merken() {
-  const af = Werf.gereed(); if (af) { if (af.startsWith('pak:')) zeg(t_('wfPakAf', {n: t_('sch_' + af.slice(4))}), 'helm', 4200); else gebouwd(af); Klank.klaar(); tril([20, 50, 40]); if (tab) teken(); }
+  const af = Werf.gereed(); if (af) { if (af.startsWith('mv:')) zeg(t_('mvAf', {n: t_('vr_' + af.slice(3))}), 'helm', 4200); else if (af.startsWith('pak:')) zeg(t_('wfPakAf', {n: t_('sch_' + af.slice(4))}), 'helm', 4200); else gebouwd(af); Klank.klaar(); tril([20, 50, 40]); if (tab) teken(); }
   Productie.schuif(); if (!merken.g || Date.now() - merken.g > 9000) { merken.g = Date.now(); const g = Smid.s.gast; if ((Smid.s.les2 | 0) > 4 && !g && Klanten.gast() && sc) { W.komt(); zeg(t_('gaKomt', {w: t_('n_' + Klanten.WIE[Smid.s.gast.w].p)}), 'p_' + Klanten.WIE[Smid.s.gast.w].p); } Klanten.vracht(); }
   const wil = merkLijst(); for (const k in M) if (!wil[k]) { M[k].e.remove(); delete M[k]; mversie++; }
   for (const k in wil) { const [s, h, l] = wil[k]; if (!M[k]) { const e = document.createElement('button'); e.dataset.k = k; $('bmerk').append(e); M[k] = {e, k, zicht: true, ox: 0, oy: 0}; e.innerHTML = '<span class="bol"></span>'; mversie++; } const m = M[k]; if (m.h !== s + h) { m.h = s + h; m.s = s; m.i = h; m.l = l; m.p = k === 'bord' && (Smid.s.les2 | 0) < 4 ? 0 : BasisMerk.RANG[s] + (k === 'robot' ? 1.5 : 0); mversie++; m.e.className = s; m.e.firstChild.innerHTML = h; m.e.setAttribute('aria-label', l); } }
@@ -227,7 +227,7 @@ $('binh').onclick = e => {
   if (q.laad) { const c = $('codeveld').value; if (!st.zeker) { st.zeker = 1; st.meld2 = ''; teken(); $('codeveld').value = c; return; } st.zeker = 0; if (Doelen.leesCode(c)) return location.reload(); st.meld2 = t_('meeneemF'); return teken(); }
   if (q.koop) { if (Productie.koopStof(q.koop)) Klank.binnen(1); return teken(); } if (q.heel) { if (Uitrusting.herstel()) Klank.bouw(); return teken(); }
   if (q.set) { if (Uitrusting.heeftSet(q.set)) Uitrusting.draag(q.set); else Uitrusting.maakSet(q.set); Klank.bouw(); return teken(); } if (q.ut) { if (Uitrusting.ontwikkel(q.ut)) feest_(); return teken(); }
-  if (q.s && Smid.verbeter(q.s)) { Klank.bouw(); zeg(t_('wfPakStart', {t: tijd(Werf.rest(Werf.pw))}), 'helm'); teken(); return; }
+  if (q.mv && Werf.meeMaak(q.mv) || q.s && Smid.verbeter(q.s)) { Klank.bouw(); zeg(t_('wfPakStart', {t: tijd(Werf.rest(Werf.pw))}), 'helm'); teken(); return; }
   if (q.v && Smid.stuur(q.v)) { Klank.start(); st.buit = null; paneel(''); const g = W.bouw.sondeZelf; if (g) { naarGebouw('sonde'); W.vlieg(g, 1); } tril([30, 40, 200]); return; }
   if (q.i != null) { st.win = Smid.innen(+q.i); if (st.win) { feest_(); teken(); $('binh').scrollTop = 0; } return; }
   if (q.ga) { const o = App.obj[q.ga], p = Smid.bekend().find(x => o ? x.o === o : x.bron === q.ga); return p ? ga(p) : paneel('pad'); } if (q.plan) { paneel('pad'); Plan.kies(q.plan); return; }

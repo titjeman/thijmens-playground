@@ -1,17 +1,17 @@
 // Vondsten: tien tot vijftien plekken per landing, en ze liggen waar het landschap ze laat zien: op een rand, onder in een kuil, tegen een rotswand, aan het water of midden in een gevaarlijke plek.
 // Vlak bij de lander ligt niets. Hoe verder en gevaarlijker, hoe zeldzamer. Alles is lopend te bereiken: dat rekent kaart() na.
 const Vondsten = (() => {
-const {min, max, floor, ceil, hypot, sin, cos, abs, PI} = Math, DICHTBIJ = 26, VER = 165, CEL = 2, HELLING = .95, AANTAL = [12, 13, 14], MEEST = 15;
+const {min, max, floor, ceil, hypot, sin, cos, abs, PI} = Math, DICHTBIJ = 26, VER = 165, CEL = 2.5, HELLING = .95, AANTAL = [12, 13, 14], MEEST = 15;
 const stof = s => s.dk.filter(q => q.s === 'stof' && !q.gelegd);
-// welke vakjes van twee meter kun je vanaf je landingsplek lopend halen, heen en ook weer terug
+// welke vakjes van tweeënhalve meter kun je vanaf je landingsplek lopend halen, heen en ook weer terug
 function kaart(s) {
-  const R = min(s.rand - 6, VER + 10), n = ceil(R / CEL) * 2 + 1, m = (n - 1) / 2, dicht = new Uint8Array(n * n), h = new Float32Array(n * n).fill(NaN), op = new Uint8Array(n * n), w = s.decor?.meer, k_ = (x, z) => (floor(z / CEL + .5) + m) * n + floor(x / CEL + .5) + m;
+  const R = min(s.rand - 6, s.rand * .9 + 4, VER + 8), n = ceil(R / CEL) * 2 + 1, m = (n - 1) / 2, dicht = new Uint8Array(n * n), h = s.kaartH ??= new Float32Array(n * n).fill(NaN), nieuw = new Uint8Array(n * n), op = new Uint8Array(n * n), w = s.decor?.meer, k_ = (x, z) => (floor(z / CEL + .5) + m) * n + floor(x / CEL + .5) + m;
   for (const q of s.blok) if (q[3] || q[2] >= .8) { const r = q[2] + .7, a = ceil(r / CEL); for (let i = -a; i <= a; i++) for (let j = -a; j <= a; j++) { const x = (floor(q[0] / CEL + .5) + i) * CEL, z = (floor(q[1] / CEL + .5) + j) * CEL; if (abs(x) < R && abs(z) < R && hypot(x - q[0], z - q[1]) < r) dicht[k_(x, z)] = 1; } }
-  const H = (k, x, z) => { if (h[k] !== h[k]) { h[k] = s.H(x, z); if (hypot(x, z) > R || w && hypot(x - w[0], z - w[1]) < w[2] - 1 && h[k] < (s.decor.meerH ?? 1e9) || s.decor?.heet && s.decor.heet(x, z) > 50 || s.muren?.length && !Wand.vrij(s, x, z)) dicht[k] = 1; } return h[k]; };
+  const H = (k, x, z) => { if (h[k] !== h[k]) h[k] = s.H(x, z); if (!nieuw[k]) { nieuw[k] = 1; if (hypot(x, z) > R || w && hypot(x - w[0], z - w[1]) < w[2] - 1 && h[k] < (s.decor.meerH ?? 1e9) || s.decor?.heet && s.decor.heet(x, z) > 50 || s.muren?.length && !Wand.vrij(s, x, z)) dicht[k] = 1; } return h[k]; };
   const X0 = floor(s.x / CEL + .5), Z0 = floor(s.z / CEL + .5), Q = [[X0, Z0]]; op[(Z0 + m) * n + X0 + m] = 1; H((Z0 + m) * n + X0 + m, X0 * CEL, Z0 * CEL);
   for (let a = 0; a < Q.length; a++) { const [i, j] = Q[a], y = h[(j + m) * n + i + m]; for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const I = i + p, J = j + q; if (abs(I) >= m || abs(J) >= m) continue; const k = (J + m) * n + I + m; if (op[k]) continue; const v = H(k, I * CEL, J * CEL); if (dicht[k] || abs(v - y) > HELLING * CEL) continue; op[k] = 1; Q.push([I, J]); } }
   // vrij: ook de vakjes eromheen horen erbij, dan loopt er niets klem
-  return (x, z, ruim = 1) => { if (hypot(x, z) > R - 4) return false; const i = floor(x / CEL + .5), j = floor(z / CEL + .5); let n_ = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) n_ += op[(j + b + m) * n + i + a + m]; return op[(j + m) * n + i + m] && n_ >= (ruim ? 7 : 4); };
+  return (x, z, ruim = 1) => { if (hypot(x, z) > R - 4) return false; const i = floor(x / CEL + .5), j = floor(z / CEL + .5); let n_ = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) n_ += op[(j + b + m) * n + i + a + m]; return op[(j + m) * n + i + m] && n_ >= (ruim ? 6 : 4); };
 }
 // wat voor plek is dit? [soort, hoe goed]
 function soort(s, x, z) {
@@ -24,7 +24,7 @@ function soort(s, x, z) {
 }
 const vrijVan = (s, x, z) => s.dk.every(q => q.weg && !q.glim2 || hypot(q.x - x, q.z - z) > (q.s === 'stof' ? 13 : (q.ver || 1.6) + 3.5)) && !(s.ex?.fase < 5 && hypot(s.ex.x - x, s.ex.y - z) < 7) && hypot(s.x - x, s.z - z) > 14 && !(s.dr && Draad.raakt(s, x, z, 2));
 function begin(s) {
-  s.kan = null; if (s.tocht === 'blij') return; const kan = s.kan = kaart(s), R = s.toeval, z = Expeditie.zwaarte(s.p), L = Mineralen.lijst(s.p), vl = +Smid.s.vl || 0, eerst = s.tocht === 'eerste', e = s.ex, al = stof(s);
+  s.kan = null; if (s.tocht === 'blij') return; const kan = s.kan = kaart(s); s.kaartH = null; const R = s.toeval, z = Expeditie.zwaarte(s.p), L = Mineralen.lijst(s.p), vl = +Smid.s.vl || 0, eerst = s.tocht === 'eerste', e = s.ex, al = stof(s);
   const pronk = s.lees ? Pronk.nog(s.p) : 0, nacht = !eerst && vl > 1 && !e?.lief ? 2 : 0, n = max(0, min(MEEST, AANTAL[z] + (R() < .5 ? 1 : 0)) - al.length - pronk - nacht); if (!n) return;
   // plekken: van dichtbij naar ver, elke keer de sprekendste van een handvol, en niet steeds dezelfde soort
   const P = [], teller = {}, tot = min(s.rand * .84, eerst ? 104 : VER);

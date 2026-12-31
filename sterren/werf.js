@@ -42,7 +42,7 @@ function start(k) {
 // is er iets af? geeft de naam van wat klaar is
 function check() {
   let af = null; for (const s of ['bw', 'bw2']) { const q = S()[s]; if (!q || q.e > nu() || af) continue; if (q.n === 1) (S().geb ??= {})[q.k] = Avond.dag(); nv()[q.k] = q.n; S()[s] = null; af = q.k; Niveau.geef('bouw', q.n === 1 ? 12 : [0, 0, 25, 60, 120, 220][q.n] || 20); }
-  const p = pw(); if (!af && p && p.e <= nu()) { S().pw = null; S().sch[p.k] = Smid.lvl(p.k) + 1; af = 'pak:' + p.k; Niveau.geef('bouw', [15, 30, 60, 110, 180][S().sch[p.k] - 1] || 20); } if (af) { af_.push(af); Smid.bewaar(); } return af;
+  const p = pw(); if (!af && p && p.e <= nu()) { S().pw = null; if (p.mv) { Uitrusting.speelVrij(p.k); af = 'mv:' + p.k; } else { S().sch[p.k] = Smid.lvl(p.k) + 1; af = 'pak:' + p.k; Niveau.geef('bouw', [15, 30, 60, 110, 180][S().sch[p.k] - 1] || 20); } } if (af) { af_.push(af); Smid.bewaar(); } return af;
 }
 // Wat af is, kan ook door een ander zijn nagekeken (Smid). De basis haalt het hier op, zodat het gebouw er altijd komt te staan
 const af_ = [], gereed = () => { check(); return af_.shift() || null; };
@@ -51,8 +51,11 @@ const pakMax = () => min(5, kop() + 1);
 function pakWaarom(k) { const l = Smid.lvl(k), v = Smid.SCHIP[k]?.k[l]; if (pw()) return pw().k === k ? 'wfBezig' : 'wfBank'; if (!v || l >= 5) return 'wfMax'; if (l >= pakMax()) return 'wfKoepel'; return kan(v) ? '' : 'mist'; }
 const pakDuur = k => Productie.mooi(Begin.kort(TP[min(4, Smid.lvl(k))]) * snel());
 function pak(k) { if (pakWaarom(k)) return false; const l = Smid.lvl(k); betaal(Smid.SCHIP[k].k[l]); S().pw = {k, b: nu(), e: nu() + pakDuur(k) * 1000}; Smid.telt('smeed'); Smid.bewaar(); check(); return true; }
+// iets om mee te nemen voor het eerst maken: op dezelfde werkbank, altijd het eerstvolgende
+const meeDuur = k => Productie.mooi(Begin.kort(Uitrusting.VOORRAAD[k].d) * snel()), meeWaarom = k => pw() ? pw().k === k ? 'wfBezig' : 'wfBank' : k !== Uitrusting.volgende() ? 'wfMax' : kan(Uitrusting.VOORRAAD[k].m) ? '' : 'mist';
+function meeMaak(k) { if (meeWaarom(k)) return false; betaal(Uitrusting.VOORRAAD[k].m); S().pw = {k, mv: 1, b: nu(), e: nu() + meeDuur(k) * 1000}; Smid.telt('smeed'); Smid.bewaar(); check(); return true; }
 // op welke werelden houd je het uit zonder dat iets je zeker doodt
 const haalbaar = () => Smid.bekend().filter(p => { try { return Overleven.gevaren(p).every(g => g.o < 2); } catch { return true; } });
 function erbij(k) { const s = S().sch, oud = s[k], voor = new Set(haalbaar().map(p => p.naam)); s[k] = Smid.lvl(k) + 1; const na = haalbaar().filter(p => !voor.has(p.naam)).map(p => p.naam); if (oud === undefined) delete s[k]; else s[k] = oud; return na; }
-return {gereed, EIGEN, VER, VAST, vanaf, niveau, kop, robots, lijst, bezig, werkt, waarom, kosten, duur, start, check, rest, deel, pakMax, pakWaarom, pakDuur, pak, haalbaar, erbij, get bw() { return lijst()[0] || null; }, get pw() { return pw(); }};
+return {gereed, EIGEN, VER, VAST, vanaf, niveau, kop, robots, lijst, bezig, werkt, waarom, kosten, duur, start, check, rest, deel, pakMax, pakWaarom, pakDuur, pak, meeDuur, meeWaarom, meeMaak, haalbaar, erbij, get bw() { return lijst()[0] || null; }, get pw() { return pw(); }};
 })();
