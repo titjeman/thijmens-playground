@@ -150,7 +150,7 @@ const ZIE = 32, HOOR = 24, BIJT = 6, EERST = 8.5, KORTER = 2.8, ADEM = 60, MISSE
 const wacht = (e, j) => max(0, (j.j0 ?? -99) + (j.bijt || BIJT) - e.k); // zoveel tellen kan hij je nog niet grijpen
 function merk(s, e, j, q, dt, d, sn, klap, veilig) {
   j.zie = j.hoor = false; if (veilig || s.schuil.in || inHoos(s) || s.tun?.grot?.spleet(s.x, s.z)) return; const a = abs(hoek(atan2(s.x - j.x, s.z - j.z) - j.h)), jaagt = j.st === 'jaagt';
-  j.zw = (j.zw || 0) - dt; if (j.zw < 0) { j.zw = .12; j.zk = (a < (jaagt ? 1.35 : 1.05) || d < 2.4) && zicht(s, j, s.x, s.z, jaagt ? ZIE + 9 : ZIE); } j.zie = !!j.zk; const r = s.rijdt ? 44 : sn > 4.7 ? HOOR + (jaagt ? 14 : 0) : klap > 0 ? 18 : sn > 2.4 ? 5 : 0; j.hoor = d < r;
+  j.zw = (j.zw || 0) - dt; if (j.zw < 0) { j.zw = .12; /* in een donkere lavabuis telt alleen je lamp (dieper.js) */ const [zr, za] = s.tun?.grot?.ziet?.() || [ZIE, 1.05]; j.zk = (a < za + (jaagt ? .3 : 0) || d < 2.4) && zicht(s, j, s.x, s.z, jaagt ? zr * 1.28 : zr); } j.zie = !!j.zk; const r = s.rijdt ? 44 : sn > 4.7 ? HOOR + (jaagt ? 14 : 0) : klap > 0 ? 18 : sn > 2.4 ? 5 : 0; j.hoor = d < r;
 }
 // lawaai dat je zelf maakt, verraadt waar je bent. Van een plek ver bij jou vandaan trekt hij zich niets aan: lokken bestaat hier niet
 function hoor(s, e, x, z, bereik) { if (!(e.fz >= 3) || s.schuil.in || hypot(x - s.x, z - s.z) > 12) return; for (const j of e.J || []) { const d = hypot(j.x - x, j.z - z); if (d > min(bereik, 80)) continue; if (j.wacht) { if (d < min(34, bereik * .6)) Verloop.wek(s, e, j, d); continue; } if (j.st === 'jaagt' || j.op > 0) continue; j.slp = 0; zoek(s, e, j, x, z); } }
