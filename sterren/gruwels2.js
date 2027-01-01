@@ -198,6 +198,6 @@ Object.assign(Grepen.M, {
     // adem van opzij: je hoort aan welke kant
     if (t > .7 && t - (q.ad ?? -9) > 1.25 && !q.knal) { q.ad = t; if (!q.dm) { q.dm = 1; Geluid.demp?.(.5); } Jagers.stem(s, e, 'luister', zij, true); navigator.vibrate?.([18, 60, 18]); } if (!q.knal && t > .5 && zo < .5) q.k0 += dt; const eind = r ? 1.9 : 1.65, x = dek(q.knal ? klem((kt - eind + .12) / .12) : .7 * fl + klem(.5 - t) * 1.2); rand(x, .75); if (!q.knal) { const g = x.createLinearGradient(hoek(q.zij - q.kijk) > 0 ? 0 : H.W, 0, H.W / 2, 0), a = .3 * klem((zo - .4) * 1.2) * (.5 + .5 * sin(max(0, t - (q.ad ?? t)) * 5)) * klem(1.4 - (t - (q.ad ?? t))); g.addColorStop(0, `rgba(200,210,220,${a})`); g.addColorStop(1, 'rgba(200,210,220,0)'); x.fillStyle = g; x.fillRect(0, 0, H.W, H.H_); }
     const uit = () => { for (const o of e.J) { o.staan = 0; o.grijp = 0; o.mond = null; } }; if (q.knal) { if (kt > eind) { uit(); return 'dood'; } return; } if (q.k0 > .7) { uit(); Geluid.demp?.(1); Jagers.stem(s, e, 'kwijt', zij, true); strooi(s, .4, s.x, s.z, 2.4); s.buk = .6; return 'los'; } }}});
-return {LIJF, regel};
+return {LIJF, regel, hulp: {ms, V, buis, lz, samen, kneed, staven, wijs, kies, tv, bijRots, laatlos, dek, rand, tril, zetT: q => { T = q; }}};
 })();
 window.Gruwels2 = Gruwels2;
