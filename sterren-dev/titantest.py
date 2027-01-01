@@ -21,11 +21,11 @@ try:
    while k<n:
     r=g.evaluate("k=>speel(k)",600);k+=600
     if U and k%5400==0:os.makedirs(U,exist_ok=True);g.evaluate("()=>{__teken=1;Veld.ren.setSize(852,393);speel(1);__teken=0}");g.screenshot(path=f'{U}/bot_{z}_{k//1800}.png')
-    if r['af'] or r['fase']=='feest':uit=r;break
+    if r['af']:break
    L=g.evaluate("L");print(f'   zaad {z}:',' '.join(f'{q[0]:.0f}s {q[1]};' for q in L));print('   einde:',json.dumps(r)[:400])
    tijden=[q[0] for q in L];gat=max([b-a for a,b in zip([0]+tijden,tijden)] or [999]);mn=len({int(q//60) for q in tijden});eind=tijden[-1] if tijden else 0
    print(f'   {len(L)} nieuwe dingen, laatste op {eind/60:.1f} min, in {mn} verschillende minuten, langste stilte {gat:.0f} tellen')
-   ok(f'zaad {z}: minstens 12 minuten steeds iets nieuws',eind>=720 and mn>=11,f'{eind/60:.1f} min, {mn} minuten met iets nieuws');ok(f'zaad {z}: nooit langer dan 75 tellen niets',gat<=75,f'{gat:.0f}');ok(f'zaad {z}: het einddoel gehaald',r['fase']=='feest',r['st']);g.close()
+   ok(f'zaad {z}: minstens 12 minuten steeds iets nieuws',eind>=720 and mn>=11,f'{eind/60:.1f} min, {mn} minuten met iets nieuws');ok(f'zaad {z}: nooit langer dan 75 tellen niets',gat<=75,f'{gat:.0f}');ok(f'zaad {z}: het einddoel gehaald',any(q[1]=='doel:klaar' for q in L),r['st']);g.close()
   ok('geen fouten in de bladzijde',not E,E[:3]);b.close()
 finally:srv.kill();shutil.rmtree(K,ignore_errors=True)
 print('KLAAR, fouten:',len(F));sys.exit(bool(F))
