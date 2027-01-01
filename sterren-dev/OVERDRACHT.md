@@ -449,3 +449,8 @@ Plan en metingen: `game-design/CEO_ANALYSE.md` en `CEO_WERKPLAN.md`. Alles gemet
 - Namen van plekken zijn in het Engels anders. Voor opslag, zaad en vergelijken altijd `Smid.vnaam(plek)`, nooit `plek.naam`.
 - `taaltest.py <deel>` (hemel, info, basis, landing, reis, staan) zoekt Nederlandse resten op elk scherm. Echte valse meldingen staan in `MAG`.
 - `App.terug()` sluit één laag. `Veld.terug()` geeft na een afgelopen landing altijd `false`, anders blijf je op die landing hangen.
+
+## Versie 85 (1 januari 2027): echte opnames
+- 18 klanken komen uit opnames (Kenney, CC0), gekozen door Thijmen op gehoor. Uitleg: `game-design/rework/klank.md`, onderaan. Nieuw: `opname.js`, `klank/opnames.mp3`, `sterren-dev/opnames.py`.
+- `klanktest.py` speelt nu pas na 0,3 tel af: de begrenzer kwam nog op gang en liet korte klappen 10 dB te zacht lijken.
+- Volgende: opnames onder de grijpmomenten van de jagers.

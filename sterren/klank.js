@@ -34,7 +34,8 @@ function weeg(b, db, lus) { // even hard maken als bedoeld: het luidste tiende v
   const g = min(pow(10, db / 20) / .4 / Math.sqrt(m / w), 1.6 / pk); for (let i = 0; i < d.length; i++) d[i] *= g; return b;
 }
 async function reken(id, p = 0, z = 0) {
-  const q = Klanken.KL[id], over = q.lus ? 2 : 0, O = self.OfflineAudioContext || self.webkitOfflineAudioContext, c = new O(1, (q.duur + (q.lus ? .5 : 0)) * SR | 0, SR);
+  const q = Klanken.KL[id], op_ = await Opname.stuk(id, p, z); if (op_) return weeg(op_, q.db); // een echte opname; de regels hieronder zijn voor de rest en voor als laden mislukt
+  const over = q.lus ? 2 : 0, O = self.OfflineAudioContext || self.webkitOfflineAudioContext, c = new O(1, (q.duur + (q.lus ? .5 : 0)) * SR | 0, SR);
   let uit = c.destination; for (const [y, f] of [['lowpass', 2500], ['lowpass', 2500], ['highpass', 85]]) { const e = c.createBiquadFilter(); e.type = y; e.frequency.value = f; e.Q.value = .6; e.connect(uit); uit = e; } // geen scherp hoog, geen laag dat een telefoon toch niet haalt
   q.f(Roep.kist(c, uit, 0, z * 17 + p * 3 + id.length * 5 + id.charCodeAt(id.length - 1), q.duur + 1), p); const b = await c.startRendering();
   if (!q.lus) { const d = b.getChannelData(0), n = SR * .03 | 0; for (let i = 0; i < n; i++) d[d.length - 1 - i] *= i / n; return weeg(b, q.db); }

@@ -12,3 +12,10 @@ Plaats doorgeven: `Klank.wereld(p)`, `Klank.reus(b)`, `Klank.basis(1)`; met null
 ## Testen
 `klanktest.py [app] [uitmap] alles`, `geluidlooptest.py [app] [uitmap]`, `klankvoorbeeld.py [app] [oude app] [uit.wav]`.
 Niemand heeft deze klanken beoordeeld op gehoor. Ze zijn gemeten.
+
+## Opnames (1 januari 2027, versie 85)
+- Thijmen vergeleek 23 klanken oud en nieuw op gehoor. 18 zijn nu echte opnames van Kenney (CC0): stap_sneeuw, metaal, glas, slik, korst, zout, mos en vloer, alle vier hak_*, bouw, zak, klik, landen, barst en dreun. Bewust uitgerekend gebleven: stap_poeder, stap_zand, stap_ijs, neer en start.
+- `klank/opnames.mp3` is een bestand met alle uitvoeringen achter elkaar, `opname.js` (`Opname`) knipt ze eruit. Lukt laden niet binnen vier tellen, dan rekent `klank.js` de oude klank uit.
+- Opnieuw maken of veranderen: recepten in `sterren-dev/opnames.py`. Alles onder 190 Hz gaat eruit, want dat haalt een telefoon niet.
+- Alleen pakketten met CC0 in deze openbare repo. Sonniss (GDC-bundel) mag hier niet in: losse bestanden verspreiden is daar verboden.
+- Nog te doen: opnames onder de stemmen van de jagers.
