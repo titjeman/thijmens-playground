@@ -5,7 +5,7 @@ import sys,json,os
 from playwright.sync_api import sync_playwright
 from schuilhulp import *
 D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/proef';os.makedirs(U,exist_ok=True);DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else 'speel wissel ronde tas vertaal'.split()
-K,P,srv=begin(D,'pt',bool({'beeld','vertaal'}&set(DEEL)));F=[]
+K,P,srv=begin(D,'pt',bool({'beeld','vertaal'}&set(DEEL)));F=[];NR=[int(x) for x in os.environ.get('NR','0,1,2,3').split(',')] # alleen voor lokaal: de vier landingsplekken naast elkaar draaien
 def ok(n,v,x=''):
  print('ok  ' if v else 'MIS ',n,x if x!='' else '',flush=True)
  if not v:F.append(n)
@@ -17,7 +17,7 @@ window.bot=()=>{const o=d.P.nu;if(!o)return;const L=(x,z,v=1)=>{if(Math.hypot(x-
  if(o.k==='echo'){if(Math.hypot(s.x-o.x,s.z-o.z)>9)return L(o.x,o.z);if(o.voor<o.w.length)return L(o.x,o.z);const k=o.w[o.i],q=o.st[k];if(o.op===k&&o.i&&0)return;/* via het midden, dan raak je geen andere steen */if(o.stap!==o.i){o.stap=o.i;o.mid=1}if(o.mid&&Math.hypot(s.x-o.x,s.z-o.z)>1){return L(o.x,o.z)}o.mid=0;return L(...q)}
  if(o.k==='bal'){const a=Math.atan2(o.g[0]-o.x,o.g[1]-o.z),bx=o.x-Math.sin(a)*2.2,bz=o.z-Math.cos(a)*2.2,h=Math.atan2(o.x-s.x,o.z-s.z),v=Math.cos(h-a);if(v>.94)return L(o.x+Math.sin(a),o.z+Math.cos(a));/* eromheen lopen */const e=Math.hypot(s.x-o.x,s.z-o.z);if(v<.2&&e<4){const k=Math.sin(h-a)>0?1:-1;const u=Math.atan2(s.x-o.x,s.z-o.z)+(Math.sin(Math.atan2(bx-o.x,bz-o.z)-Math.atan2(s.x-o.x,s.z-o.z))>0?.8:-.8);return L(o.x+Math.sin(u)*3,o.z+Math.cos(u)*3)}return L(bx,bz,.8)}
  if(o.k==='hoos'&&o.was&&o.stuur)return L(...o.stuur);return L(...o.doel)};
-window.proef=(i,k,max=150)=>{const p=d.V[i];d.P.soort[i]=k;p.uit=0;const g=erbij(i);if(g!==k)return'start niet: '+g;/* de kloof uit: eerst recht naar de mond */const uit=i?punt(p,0,i===2?10:8):null;let fase=uit?1:0,t=0,laag=1,vast=0,ox=s.x,oz=s.z;st(max*30,()=>{rust();t++;if(fase){naar(...uit);if(Math.hypot(uit[0]-s.x,uit[1]-s.z)<1.2)fase=0}else{bot();if(t%30===0){if(Math.hypot(s.x-ox,s.z-oz)<.5&&s.jy>0&&d.P.nu?.k!=='hoos'){vast=34;s.vr=Math.random()*6.28}ox=s.x;oz=s.z}if(vast-->0){s.yaw=s.vr;s.jy=1}}laag=Math.min(laag,s.ov.heel);return!(d.bits>>i&1)&&!!d.P.nu});sta();return d.bits>>i&1?+(t/30).toFixed(1):-1}}"""
+window.proef=(i,k,max=150)=>{const p=d.V[i];d.P.soort[i]=k;p.uit=0;const g=erbij(i);if(g!==k)return'start niet: '+g;/* de kloof uit: eerst recht naar de mond */st(1,()=>rust());const D=d.P.nu.doel||[p.fx,p.fz],af=q=>Math.hypot(q[0]-D[0],q[1]-D[1]),uit=i===2?punt(p,0,10):i?[punt(p,0,9),punt(p,0,-9)].sort((a,b)=>af(a)-af(b))[0]:null;let fase=uit?1:0,t=0,laag=1,vast=0,ox=s.x,oz=s.z;st(max*30,()=>{rust();t++;if(fase){naar(...uit);if(Math.hypot(uit[0]-s.x,uit[1]-s.z)<1.2)fase=0}else{bot();if(t%30===0){if(Math.hypot(s.x-ox,s.z-oz)<.5&&s.jy>0&&d.P.nu?.k!=='hoos'){vast=34;s.vr=Math.random()*6.28}ox=s.x;oz=s.z}if(vast-->0){s.yaw=s.vr;s.jy=1}}laag=Math.min(laag,s.ov.heel);return!(d.bits>>i&1)&&!!d.P.nu});sta();return d.bits>>i&1?+(t/30).toFixed(1):-1}}"""
 def L(g,soort='ontdek',nr=1,vl=9,zaad=7,w='p:Mars',dw=None):
  g.evaluate("([q,d])=>{Wereldplek.dwing=q;Marsproef.dwing=d}",[{'nr':nr,'dag':0},dw]);land(g,w,vl,soort,zaad,'snuffel')
  if g.evaluate("!!Veld.v.dr"):g.evaluate(BOT)
@@ -27,7 +27,7 @@ OPEN_="""()=>{const s=Veld.v,d=s.dr;ga(15);st(600,()=>{rust();sta();return d.deu
 def main(b):
  if 'speel' in DEEL:
   g=bladzij(b,P,F);T={k:[] for k in SOORT}
-  for nr in range(4):
+  for nr in NR:
    for z in range(2):
     for i0 in (0,3):
      L(g,nr=nr,zaad=40+nr*5+z);

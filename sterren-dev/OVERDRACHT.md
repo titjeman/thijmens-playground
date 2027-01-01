@@ -457,3 +457,12 @@ Plan en metingen: `game-design/CEO_ANALYSE.md` en `CEO_WERKPLAN.md`. Alles gemet
 - `gruwels5.js` moet na `jagerlijven.js` laden, anders krijgt de haakspringer zijn oude lijf terug.
 - `dierplaat.py` met een lijst soorten laat de andere vakjes leeg: maak het in een kopie en zet alleen de nieuwe vakjes over.
 - Nog in de oude stijl: drukkrab, wachter, ijsduiker, roodmantel (tak `v69-gruwels-a`, nog niet bekeken) en de machines (maaiwagen, snuffel, zonnerad, klemspin).
+
+## Versie 86 (1 januari 2027): Mars is elke landing anders
+- Wens van Thijmen: vaker en telkens opnieuw naar Mars willen, niets meer hoeven tillen, niet steeds hetzelfde "magneetspel" (zo gelezen: de drie stemvorken bij de oude poort, waar je stil moest staan).
+- `marsproef.js`: zes proeven (jacht, ringen, echo, hoos, bal, regen). Elke landing drie, minstens twee nieuw ten opzichte van de vorige. Je start er een door bij een van de drie ringen te gaan staan.
+- Achter de poort ligt elke ronde de volgende van twaalf echte, verdwenen Marsmissies. Levend thuis: hij telt en de poort gaat weer dicht. Bij 4, 8 en 12 missies: +5 kg rugzak, verder scannen, meer lucht. Daarna elke ronde een zeldzame steen.
+- Opslag: `Smid.s.drd = {Mars: bits, n: missies thuis, v: proeven van de vorige landing}`. Een oude stand met een open poort krijgt meteen de eerste missie.
+- Het zoeken van paden is zwaar rekenwerk en gebeurt in `Marsproef.reken(s)`, achter het laadscherm. Nooit onderweg aanroepen. Twee keer mis bij de ringen geeft het tweede pad, zodat je niet vast kunt zitten.
+- Op ALLE werelden: een opengehakte vondst gaat meteen je rugzak in (`pronk.js`). Wat niet past, blijft liggen. Op Mars zijn ook de accu's en de zwarte doos weg.
+- Test: `proeftest.py` (speel, wissel, ronde, tas, vertaal, beeld). Lokaal snel: `NR=0` tot en met `NR=3` naast elkaar voor `speel`.

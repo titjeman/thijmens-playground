@@ -92,3 +92,6 @@ Een dodelijke greep is meteen het einde van de landing. Er zijn geen extra leven
 ## 29 december 2026: gegrepen is voorbij, en wie een beest scant leert het kennen (Thijmen)
 Een greep is meteen het einde van de landing; loskomen kan niet meer. De jacht is daarom milder: wegrennen houdt hem net voor, en na een tijd geeft hij het op.
 B7 geldt nog tot je een beest zelf hebt gescand. Daarna krijg je ook bij jagers de naam en hoe hij zich gedraagt.
+
+## 1 januari 2027: Mars telkens anders, en niets meer tillen (wens van Thijmen)
+Materiaal hoef je niet meer te tillen of te slepen: het gaat meteen in de rugzak. Mars moet een reden geven om terug te komen, en niet elke keer hetzelfde spelletje zijn. Uitwerking (gekozen door Claude, nog te beoordelen door Thijmen): wisselende proeven bij de drie ringen en een verzameling van twaalf echte verdwenen missies achter de poort.

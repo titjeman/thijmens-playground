@@ -38,13 +38,19 @@ function kies(s, had) {
 }
 
 // ---------------------------------------------------------------- een plek op de grond waar je kunt rennen
-const goed = (s, x, z, r = 1.6) => { if (hypot(x, z) > s.rand - 12 || hypot(x, z) < 11) return 99; let f = 0; const y = s.H(x, z); for (let k = 0; k < 6; k++) f = max(f, Math.abs(s.H(x + cos(k * 1.05) * r, z + sin(k * 1.05) * r) - y) / r); f = f > .55 ? 20 + f * 10 : f * 4; for (const b of s.blok) if (hypot(b[0] - x, b[1] - z) < b[2] + r) f += 30; for (const [a, b, c, d] of s.muren || []) { const l = (c - a) ** 2 + (d - b) ** 2, u = max(0, min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / (l || 1))); if (hypot(a + (c - a) * u - x, b + (d - b) * u - z) < r + 1) f += 30; } return f; };
+let MEMO = null; // alleen tijdens het laden gevuld: op een rooster van een halve meter onthouden hoe goed een plek is
+const goed = (s, x, z, r = 1.6) => { if (!MEMO) return goed_(s, x, z, r); x = Math.round(x * 2) / 2; z = Math.round(z * 2) / 2; const k = `${x},${z},${r}`; let f = MEMO.get(k); if (f === undefined) MEMO.set(k, f = goed_(s, x, z, r)); return f; };
+// eerst kijken of er iets staat (goedkoop, per vak van acht meter), dan pas de grond meten
+const vakken = s => { const V = new Map, zet = (x0, z0, x1, z1, k, q) => { for (let i = floor((x0 - 4) / 8); i <= floor((x1 + 4) / 8); i++) for (let j = floor((z0 - 4) / 8); j <= floor((z1 + 4) / 8); j++) { const n = i * 1000 + j; V.has(n) || V.set(n, [[], []]); V.get(n)[k].push(q); } }; for (const b of s.blok) zet(b[0] - b[2], b[1] - b[2], b[0] + b[2], b[1] + b[2], 0, b); for (const m of s.muren || []) zet(min(m[0], m[2]), min(m[1], m[3]), max(m[0], m[2]), max(m[1], m[3]), 1, m); return V; };
+const goed_ = (s, x, z, r) => { const R = hypot(x, z); if (R > s.rand - 12 || R < 11) return 99; const [B, W] = MEMO ? MEMO.V.get(floor(x / 8) * 1000 + floor(z / 8)) || [[], []] : [s.blok, s.muren || []]; for (const b of B) if (hypot(b[0] - x, b[1] - z) < b[2] + r) return 40; for (const [a, b, c, d] of W) { const l = (c - a) ** 2 + (d - b) ** 2, u = max(0, min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / (l || 1))); if (hypot(a + (c - a) * u - x, b + (d - b) * u - z) < r + 1) return 40; } let f = 0; const y = s.H(x, z); for (let k = 0; k < 6; k++) f = max(f, Math.abs(s.H(x + cos(k * 1.05) * r, z + sin(k * 1.05) * r) - y) / r); return f > .55 ? 20 + f * 10 : f * 4; };
 // hoe goed je van a naar b kunt lopen
-const weg = (s, a, b) => { let f = 0; const l = hypot(b[0] - a[0], b[1] - a[1]), n = max(2, floor(l / 2)); for (let i = 1; i < n; i++) f += goed(s, a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, .8) > 15 ? 12 : 0; return f; };
+const weg = (s, a, b) => { let f = 0; const l = hypot(b[0] - a[0], b[1] - a[1]), n = max(2, floor(l / 1.3)); for (let i = 1; i < n; i++) f += goed(s, a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, .8) > 15 ? 12 : 0; return f; };
 // het open veld bij deze ring: niet in een kloof
-function veld(s, p, r) { let b = null, bs = 1e9; const mond = p.i === 1 ? [[0, 8], [0, -8]] : p.i === 2 ? [[0, 10.5]] : [[0, 2.5]], M_ = mond.map(([u, v]) => Draad.plek(p, u, v)); for (let i = 0; i < 90; i++) { const a = random() * 6.28, d = 11 + random() * 20, x = p.fx + sin(a) * d, z = p.fz + cos(a) * d; if (Draad.raakt(s, x, z, r * .6)) continue; let f = d * .25; for (let k = 0; k < 7; k++) f += goed(s, x + (k ? cos(k) * r * .8 : 0), z + (k ? sin(k) * r * .8 : 0), 1.2); f += min(...M_.map(m => weg(s, m, [x, z]) * 2 + hypot(m[0] - x, m[1] - z) * .4)); /* vanaf de ring zie je hem en loop je er zo heen */ if (f < bs) { bs = f; b = [x, z]; } } return b || [p.fx + sin(p.h) * 14, p.fz + cos(p.h) * 14]; }
+function veld(s, p, r) { let b = null, bs = 1e9; const mond = p.i === 1 ? [[0, 8], [0, -8]] : p.i === 2 ? [[0, 10.5]] : [[0, 2.5]], M_ = mond.map(([u, v]) => Draad.plek(p, u, v)); for (let i = 0; i < 90; i++) { const a = random() * 6.28, d = 11 + random() * 20, x = p.fx + sin(a) * d, z = p.fz + cos(a) * d; if (Draad.raakt(s, x, z, r * .6)) continue; let f = d * .25; for (let k = 0; k < 7 && f < bs; k++) f += goed(s, x + (k ? cos(k) * r * .8 : 0), z + (k ? sin(k) * r * .8 : 0), 1.2); if (f >= bs) continue; f += min(...M_.map(m => weg(s, m, [x, z]) * 2 + hypot(m[0] - x, m[1] - z) * .4)); /* vanaf de ring zie je hem en loop je er zo heen */ if (f < bs) { bs = f; b = [x, z]; } } return b || [p.fx + sin(p.h) * 14, p.fz + cos(p.h) * 14]; }
 // een slinger van n punten, telkens stap meter verder, zonder scherpe bochten
-function slinger(s, van, n, stap, bocht) { let best = null, bs = 1e9; for (let k = 0; k < 14; k++) { let h = k / 14 * 6.28 + random() * .3, [x, z] = van, f = 0; const l = [[x, z, h]]; for (let i = 1; i < n; i++) { let c = null, cs = 1e9; for (let j = -3; j <= 3; j++) { const a = h + j / 3 * bocht, X = x + sin(a) * stap, Z = z + cos(a) * stap, e = goed(s, X, Z) + weg(s, [x, z], [X, Z]) + random() * 2; if (e < cs) { cs = e; c = [X, Z, a]; } } f += cs; [x, z, h] = c; l.push(c); } if (f < bs) { bs = f; best = l; } } return best; }
+function slinger(s, van, n, stap, bocht) { let best = null, bs = 1e9; for (let k = 0; k < 14; k++) { let h = k / 14 * 6.28 + random() * .3, [x, z] = van, f = 0; const l = [[x, z, h]]; for (let i = 1; i < n; i++) { let c = null, cs = 1e9; for (let j = -3; j <= 3; j++) { const a = h + j / 3 * bocht, X = x + sin(a) * stap, Z = z + cos(a) * stap, e0 = goed(s, X, Z) + random() * 2, e = e0 < cs ? e0 + weg(s, [x, z], [X, Z]) : e0; if (e < cs) { cs = e; c = [X, Z, a]; } } f += cs; [x, z, h] = c; l.push(c); } if (f < bs) { bs = f; best = l; } } best.f = bs; return best; }
+// een slinger die je ook echt kunt lopen: zit er een rots in de weg, dan een ander veld proberen (hooguit vier keer)
+function pad(s, p, r, n, stap, bocht) { let b = null; for (let i = 0; i < 4; i++) { const l = slinger(s, veld(s, p, r), n, stap, bocht); if (!b || l.f < b.f) b = l; if (b.f < 11.5) break; } return b; }
 
 // ---------------------------------------------------------------- wat je ziet: één stel vormen voor alle proeven samen
 const glans = (o = {}) => new T.MeshBasicMaterial({transparent: true, depthWrite: false, side: 2, fog: false, blending: T.AdditiveBlending, ...o}), NR = 12, NS = 9;
@@ -68,7 +74,7 @@ const pan = (s, x, z) => -sin(atan2(x - s.x, z - s.z) - s.yaw) * .85, klok = (s,
 const PROEF = {
   // een licht dat telkens wegschiet als je er bijna bent
   jacht: {
-    begin(s, o, p) { o.l = slinger(s, veld(s, p, 5), 5, 13, 1.5); o.i = 0; o.x = p.fx; o.z = p.fz; o.h = 3; },
+    begin(s, o, p) { o.l = pad(s, p, 5, 5, 13, 1.5); o.i = 0; o.x = p.fx; o.z = p.fz; o.h = 3; },
     tik(s, o, dt, n, K) {
       const q = o.l[o.i], a = hypot(q[0] - o.x, q[1] - o.z), v = min(a, 13 * dt); if (a > .05) { o.x += (q[0] - o.x) / a * v; o.z += (q[1] - o.z) / a * v; } const ver = hypot(s.x - o.x, s.z - o.z); o.h = (o.h ?? 1.5) + ((a > 1 ? 2.8 : 1.3) - o.h) * min(1, dt * 4);
       const y = s.H(o.x, o.z) + o.h + .25 * sin(n / 260); licht(K, 0, o.x, y, o.z, o.kl, 4 + .5 * sin(n / 120)); licht(K, 1, o.x, y, o.z, 0xffffff, 1.3); if (a > 1) licht(K, 2, o.x - (q[0] - o.x) / a * 1.1, y, o.z - (q[1] - o.z) / a * 1.1, o.kl, 2.2); merk(s, K, o.x, o.z, 1.3 + .15 * sin(n / 200), o.kl, .55, 26);
@@ -76,9 +82,9 @@ const PROEF = {
     }},
   // zeven ringen achter elkaar, met een klok. Te laat: terug naar de eerste, en je krijgt iets meer tijd
   ringen: {
-    begin(s, o, p) { o.l = slinger(s, veld(s, p, 4), 7, 9.5, .6); o.i = 0; o.t = 0; o.tijd = 4.6; },
+    begin(s, o, p) { o.l = pad(s, p, 4, 7, 9.5, .9); o.l2 = pad(s, p, 4, 7, 9.5, .9); o.i = 0; o.t = 0; o.tijd = 4.6; o.mis = 0; },
     tik(s, o, dt, n, K) {
-      const N = o.l.length; if (o.i) { o.t -= dt; if (o.t < 0) { o.i = 0; o.f = 0; o.tijd += .8; Klank.mis(); } }
+      const N = o.l.length; if (o.i) { o.t -= dt; if (o.t < 0) { o.i = 0; o.f = 0; o.tijd += .8; Klank.mis(); if (++o.mis % 2 === 0) [o.l, o.l2] = [o.l2, o.l]; /* twee keer mis: een ander pad, zodat je nooit vastzit */ } }
       o.l.forEach(([x, z, h], i) => { if (i < o.i) return; const nu = i === o.i, y = s.H(x, z) + 1.55, r = 1.75 + (nu ? .1 * sin(n / 110) : 0); zet(K, 'ring', x, y, z, r, r, nu ? 1.9 : 1, nu ? 0xffffff : o.kl, nu ? 1 : .55, h); if (nu) { zet(K, 'ring', x, y, z, r * .82 * max(.05, o.i ? o.t / o.tijd : 1), r * .82 * max(.05, o.i ? o.t / o.tijd : 1), 1, o.kl, 1, h); merk(s, K, x, z, 1.1, o.kl, .5, 22); } });
       const q = o.l[o.i]; o.doel = q; if (hypot(s.x - q[0], s.z - q[1]) < 1.9) { o.i++; o.t = o.tijd; o.f = o.i / N; klok(s, o.i, .7); tril(20); return o.i >= N; }
     }},
@@ -125,7 +131,9 @@ const PROEF = {
     }}};
 
 // ---------------------------------------------------------------- elke tel, vanuit draad.js. Geeft de ring terug waarvan de proef gelukt is
-function start(s, d, p) { const k = d.P.soort[p.i]; d.P.nu = {k, p, kl: Draad.KL[p.i], f: 0, t_: 0}; PROEF[k].begin(s, d.P.nu, p); s.meldw(t_('mp_' + k), 3000); klok(s, 0, .7); klok(s, 2, .4); tril(20, 40, 20); return d.P.nu; }
+function start(s, d, p) { const k = d.P.soort[p.i]; d.P.nu = {k, p, kl: Draad.KL[p.i], f: 0, t_: 0}; if (d.P.af?.[p.i]?.k === k) { Object.assign(d.P.nu, d.P.af[p.i]); d.P.af[p.i] = null; } else PROEF[k].begin(s, d.P.nu, p); s.meldw(t_('mp_' + k), 3000); klok(s, 0, .7); klok(s, 2, .4); tril(20, 40, 20); return d.P.nu; }
+// de paden zoeken kost te veel rekenwerk voor onderweg (gemeten: tot een halve seconde), dus dat gebeurt achter het laadscherm, als alle stenen staan
+function reken(s) { const d = s.dr; if (!d?.P) return; MEMO = new Map; MEMO.V = vakken(s); try { d.P.af = {}; for (const p of d.V) { const k = d.P.soort[p.i], o = {k, p, kl: Draad.KL[p.i], f: 0, t_: 0}; if (d.bits >> p.i & 1) continue; PROEF[k].begin(s, o, p); d.P.af[p.i] = o; } } finally { MEMO = null; } }
 function stop(s, d) { const P = d.P, o = P.nu; if (!o) return; o.p.f = 0; P.nu = null; wis(P.K); klaar(P.K); }
 function tik(s, d, dt, n, rust) {
   const P = d.P; if (!P) return null; if (P.val) { if (s.op) P.val = 0; else if (s.ov) s.ov.top = s.y; } /* uit de wervel vallen doet geen pijn */ const o = P.nu; if (dt <= 0) return null; if (!o) return null; o.t_ += dt; if (rust) return null; wis(P.K); const af = PROEF[o.k].tik(s, o, dt, n, P.K); klaar(P.K); o.p.f = o.f;
@@ -162,5 +170,5 @@ function lijst() {
   const n = aantal(); return `<h4>${t_('mvKop')}</h4><div class="mvl" role="img" aria-label="${t_('mvTel', {n, m: M})}">${L.map((q, i) => `<i class="${i < n ? 'ja' : i === n ? 'nu' : ''}"></i>`).join('')}</div><p class="mvt">${t_('mvTel', {n, m: M})}</p><div class="pun_">${n < M ? `<div><b>${t_('mvNog')}</b><small>${t_('mvh_' + L[n][0])}</small></div>` : `<div class="ok"><b>${t_('mvAlles', {m: M})}</b></div>`}${[4, 8, 12].filter(k => n >= k || k === [4, 8, 12].find(q => n < q)).map(k => `<div class="${n >= k ? 'ok' : ''}"><b>${n >= k ? '✓ ' : ''}${t_('mvG' + k)}</b></div>`).join('')}</div>${n ? `<details class="mvd"><summary>${t_('mvLees')}</summary>${L.slice(0, n).map((q, i) => `<p><b>${naam(i)}</b> ${t_('mvt_' + q[0])}</p>`).join('')}</details>` : ''}`;
 }
 const hint = () => { const n = aantal(); return n < M ? t_('mvh_' + L[n][0]) : ''; };
-return {hint, SOORT, M, kies, aantal, naam, gave, begin, start, stop, tik, model, pak, thuis, verhaal, lijst, zetT: q => { T = q; }, dwing: null};
+return {hint, reken, SOORT, M, kies, aantal, naam, gave, begin, start, stop, tik, model, pak, thuis, verhaal, lijst, zetT: q => { T = q; }, dwing: null};
 })();
