@@ -54,7 +54,7 @@ const raakSteen = p => !!p && !!g && op_ > .5 && STEEN.some(([x, z]) => hypot(p[
 // eerste tik: de schijf gaat even open en het lied klinkt. Nog een tik: het hele lied op een kaart
 function tikOp() { if (uit > 0 || !G.aantal()) { uit = 0; return open(); } uit = 6.5; Basis.kijk(plek[0], plek[1] + 1.2, 26); kaart.lijn(1); G.lied(i => kaart.flits(i)); }
 // de kaart van het lied: hoeveel je hebt, waar de volgende ligt, en dat het verzonnen is
-const roep = () => { for (let i = G.fase(); i > 0; i--) if (!G.hoorde(i)) return i; return 0; }; // op welke wereld een kring op je wacht
+const roep = () => { for (let i = G.fase(); i > 1; i--) if (!G.hoorde(i)) return i; return 0; }; // op welke wereld een kring op je wacht
 function open() {
   const n = G.aantal(), v = G.volgende(), p = v && G.plekVan(v); Basis.g.kaart(`<div class="sgb">${G.svg(1)}<h2>${t_('sgK')}</h2><p>${n >= N ? t_('sgAf') : n ? t_('sgN', {n, m: N}) : t_('sgLeeg')}</p>${roep() ? `<p class="sgv">${t_('sgW' + roep())}</p>` : G.fase() ? `<p>${t_('sgRing')}</p>` : ''}${p ? `<p class="sgv">${t_('dlToon', {n: G.naam(v)})}</p>` : ''}<small>${t_('sgVerz')}</small></div><div class="tw_">${n ? `<button class="leeg" data-hoor="1">${t_('sgHoor')}</button>` : ''}<button class="vol" data-ga="${p ? 1 : ''}">${t_(p ? 'sgGa' : 'dicht')}</button></div>`, (d, el) => { if (d.hoor) { const s = $('bkaart').querySelector('.sgk'); G.lied(i => { const c = s?.querySelector(`[data-n="${i}"]`); c?.classList.remove('flits'); void c?.getBBox?.(); c?.classList.add('flits'); }); return; } G.stil(); Basis.g.kaartDicht(); if (d.ga) naar(v); }); Basis.g.sluitbaar();
 }

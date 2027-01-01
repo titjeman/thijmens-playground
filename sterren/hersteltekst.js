@@ -22,7 +22,7 @@ Object.assign(BT.N, {
   anT: ['Je sonde kan nu ook naar sterren.', 'Your probe can now reach stars too.'], anNu: ['Vanavond sterrenalarm: {n}.', 'Star alert tonight: {n}.'], anMorgen: ['Morgen sterrenalarm: {n}.', 'Star alert tomorrow: {n}.'], anNiet: ['Vandaag en morgen is er geen sterrenalarm.', 'No star alert today or tomorrow.'], anSonde: ['Naar je sonde', 'To your probe'],
   // dagdoelen
   tkBuit: ['Verken een wereld en breng iets mee naar je lander.', 'Explore a world and bring something back to your lander.'],
-  mp_bezig: ['Doe het onderzoek dat bij een wereld hoort, zoals stofhozen vangen op Mars', 'Do the research that belongs to a world, like catching dust devils on Mars'],
+  mp_bezig: ['Doe het onderzoek dat bij een wereld hoort, zoals afdalen op Mars', 'Do the research that belongs to a world, like going down into the deep on Mars'],
   // woorden bij de tekens tijdens een landing
   ch_lijf: ['lijf', 'body'], ch_dosis: ['straling', 'radiation'], ch_lek: ['lek', 'leak'], ch_pak: ['pak', 'suit'], ch_cond: ['conditie', 'health'],
   // vondsten

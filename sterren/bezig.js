@@ -2,6 +2,7 @@
 // W = s.W: {w: soort, n: hoever, max, klaar, mee}. Nieuwe soort: functie in SOORT, regel in LUS of DOE, gereedschap in GER, teksten in bezigtekst.js.
 const Bezig = (() => {
 const {sin, cos, PI, min, max, hypot, random, floor, round, abs, atan2} = Math, t_ = BT.t; let T = null;
+// Mars heeft een eigen speelwijze (Tocht.wijze): daar is het onderzoek het afdalen zelf, en dat levert het stoffilter op
 const WIE = {Moon: 'schaduw', Mercury: 'spiegel', Mars: 'hoos', Io: 'lava', Europa: 'luister', enceladus: 'pluim', Callisto: 'toon', Pluto: 'keten', psyche: 'magneet'};
 const soort = p => WIE[p.wereld || p.bron] || (p.k === 'puin' ? 'zweef' : p.hip ? {ster: 'bloem', rood: 'vlamvang', blauw: 'gloei'}[p.k] : null);
 // gereedschap per bezigheid: de werking zit op de plek waar Bezig.heeft(...) gevraagd wordt
@@ -31,8 +32,6 @@ const SOORT = {
   zweef(s, W) { W.max = 4; W.l = []; Vulling.zetT(T); for (const [x, z] of plekken(s, 6, .16, .6, 3, 16)) { const g = new T.Group(), m = new T.Mesh(new T.IcosahedronGeometry(.42, 1), mt(0xffc24a, {metalness: .9, roughness: .25, flatShading: true, emissive: 0x8a5a10, emissiveIntensity: .5})); g.add(m); const h = 3.3 + random() * 2; g.position.set(x, s.H(x, z) + h, z); s.S.add(g, Object.assign(ring(1, 0xffd27a, .5), {})); const rg = ring(1.1, 0xffd27a, .55); rg.position.set(x, s.H(x, z) + .14, z); s.S.add(rg); W.l.push({x, z, h, g, rg}); } },
   // Psyche: een kern van metaal. Je kompas wijst hem aan, hoe dichter hoe sneller de tikken
   magneet(s, W) { W.l = plekken(s, 3, .2, .72, 2, 34).map(([x, z]) => ({x, z})); },
-  // Mars: een stofhoos vangen betekent erin gaan staan
-  hoos(s, W) { W.t = 0; },
   // Io: verse lava is na een kwart minuut steen. Alleen een brok dat net viel telt
   lava(s, W) {},
   // Enceladus: het water komt uit de zee eronder. Je proeft het alleen in de pluim zelf
@@ -51,7 +50,6 @@ const LUS = {
   toon(s, W, dt, n) { for (const q of s.dk) if (q.tril > 0) { q.tril -= dt; q.g.m.rotation.z = q.tril > 0 ? .05 * sin(n / 18) * q.tril : 0; } },
   zweef(s, W, dt, n) { for (const q of W.l) if (!q.weg) { q.g.rotation.x += dt * .7; q.g.rotation.y += dt; const y = s.H(q.x, q.z) + q.h + .25 * sin(n / 900 + q.x); q.g.position.y = y; if (!s.op && hypot(q.x - s.x, q.z - s.z) < 1.7 && abs(s.y + 1.3 - y) < 1.5) { q.weg = 1; s.S.remove(q.g, q.rg); klaar1(s, W, q); } } },
   magneet(s, W, dt, n) { let m = null, d = 1e9; for (const q of W.l) if (!q.weg) { const e = hypot(q.x - s.x, q.z - s.z); if (e < d) { d = e; m = q; } } if (!m) return; W.sterk = max(0, 1 - d / 62); if (d < 62 && n - (W.pt || 0) > 160 + d * 34) { W.pt = n; Klank.zoeker(W.sterk); } if (d < 3 && !m.q) { m.q = zet(s, 'magneet', m.x, m.z, (() => { const g = new T.Group(); g.add(ring(1.4, 0xff9a5a)); return g; })(), {ver: 2, zicht: true, m}); navigator.vibrate?.([30, 30, 30]); } },
-  hoos(s, W, dt, n) { let in_ = false; for (const q of s.e?.l || []) if (hypot(q.x - s.x, q.z - s.z) < 3.4) in_ = true; if (in_) { W.t += dt; Overleven.slijt(s, dt * .012, 'stof'); s.beef = max(s.beef || 0, .05); if (n - (W.pt || 0) > 300) { W.pt = n; Klank.korrel(W.t / 5); } W.f = W.t / 5; if (W.t > 5) { W.t = 0; klaar1(s, W); } } else { W.t = max(0, W.t - dt * .3); } },
   pluim(s, W) { const h = s.y - s.H(s.x, s.z); if (s.op) W.op = 1; if (h > 9 && W.op) { W.op = 0; klaar1(s, W); } },
   lava(s, W, dt, n) { for (const q of s.dk) if (q.id === 'lava' && !q.weg) { q.t -= dt; q.g.m.material.emissiveIntensity = max(0, q.t / 14) * 2.2; if (q.t < 0) { q.weg = true; if (q.straal) q.straal.visible = false; q.g.m.material.emissiveIntensity = 0; } } },
   keten(s, W, dt, n) { if (W.over > 0) { W.over -= dt; W.f = W.over / W.tijd; W.li.intensity = 60 + 8 * sin(n / 70); if (floor(W.over) !== floor(W.over + dt) && W.over < 8) Klank.ping(.6); if (W.over <= 0) { for (const q of s.dk) if (q.id === 'licht') { q.weg = false; q.zicht = q.nr === 0; q.g.kop.material.color.set(0x27343c); } W.n = 0; W.li.intensity = 0; Afloop.stapFout(s, s); } } },
@@ -74,6 +72,6 @@ function doe(s, q) {
 // terug in de lander: de eerste keer een gereedschap, daarna kennis en iets goeds
 function binnen(s) { const W = s.W; if (!W.klaar || !W.mee) return; W.mee = 0; const k = W.w, nw = !heeft(k), id = Mineralen.zeldzaam(s.p); if (nw) { (Smid.s.ger = Smid.s.ger || {})[k] = 1; s.gerNw = k; s.ov.kennis += 6; } else { s.ov.kennis += 3; Uitrusting.inLander(s, {[id]: 8}); } const w = Uitrusting.sleutel(s.p); Smid.s.onderz = Smid.s.onderz || {}; Smid.s.onderz[w] = (Smid.s.onderz[w] || 0) + 1; Smid.bewaar(); Klank.klaar(); navigator.vibrate?.([30, 50, 120]); s.meldw(nw ? t_('bz_ger', {n: t_('ger_' + k), t: t_('gert_' + k)}) : t_('bz_weer', {n: Mineralen.L[id].n}), 7500); }
 // pas als je er bij bent, hoor je wat hier kan. Eén keer per landing, tot je het een keer gedaan hebt
-function uitleg(s, dt) { const W = s.W; if (W.klaar || W.uit || s.tun || s.komt || s.sg?.st > 0 && s.sg.st < 9 || Smid.s.op1 && Smid.s.vl <= 2 || (W.ut = (W.ut || 0) - dt) > 0) return; W.ut = .4; const bij = (q, r) => q && !q.weg && hypot(q.x - s.x, q.z - s.z) < r, l = {hoos: () => s.opd?.w !== 'draad' && s.e?.l?.some(q => bij(q, s.dr ? 3 /* pas als je erin stapt: op Mars is de oude poort het doel */ : 15)), pluim: () => s.e?.l?.some(q => bij(q, 8)), zweef: () => W.l.some(q => bij(q, 9)), magneet: () => W.sterk > .25, vlamvang: () => s.e?.let && !s.e.af, lava: () => 0, licht: () => hypot(W.x - s.x, W.z - s.z) < 22}[W.w]; if (l ? l() : s.dk.some(q => q.ei && bij(q, 9))) { W.uit = 1; if (!Smid.s.onderz?.[Uitrusting.sleutel(s.p)]) s.meldw(t_('uue_' + W.w), 9000); } }
+function uitleg(s, dt) { const W = s.W; if (W.klaar || W.uit || s.tun || s.komt || s.sg?.st > 0 && s.sg.st < 9 || Smid.s.op1 && Smid.s.vl <= 2 || (W.ut = (W.ut || 0) - dt) > 0) return; W.ut = .4; const bij = (q, r) => q && !q.weg && hypot(q.x - s.x, q.z - s.z) < r, l = {pluim: () => s.e?.l?.some(q => bij(q, 8)), zweef: () => W.l.some(q => bij(q, 9)), magneet: () => W.sterk > .25, vlamvang: () => s.e?.let && !s.e.af, lava: () => 0, licht: () => hypot(W.x - s.x, W.z - s.z) < 22}[W.w]; if (l ? l() : s.dk.some(q => q.ei && bij(q, 9))) { W.uit = 1; if (!Smid.s.onderz?.[Uitrusting.sleutel(s.p)]) s.meldw(t_('uue_' + W.w), 9000); } }
 return {soort, GER, heeft, begin, tik, doe, binnen, uitleg, inslag, SOORT};
 })();

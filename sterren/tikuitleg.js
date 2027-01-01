@@ -64,6 +64,6 @@ function begin() { const c = $('vcv'); if (!c || c.tu) return; c.tu = 1;
   c.addEventListener('pointerup', e => { const q = neer; neer = null; if (!q || q.id !== e.pointerId || performance.now() - q.t > 320) return; tik(...Scherm.xy(e)); }, ON); }
 function tik(X, Y) { const s = Veld.v; if (!s?.cam || s.af || s.hk || s.schrik || s.foto || !$('vkaart').hidden || !$('vzak').hidden || !$('vuit').hidden || $('veld').hidden) return null; let r = null; try { const f = kies(s, X, Y); r = f ? f() : null; } catch (e) { console.warn('tikuitleg', e?.message); } if (r) { Klank.speel?.('tik', {v: .35}); if (!Smid.s.tikh) { Smid.s.tikh = 1; Smid.bewaar(); } } else dicht(); return r; }
 // één keer in je leven een hint, op een rustig moment en nooit tijdens je eerste tochten
-function wenk(s, dt) { if (Smid.s.tikh || (+Smid.s.vl || 0) < 3 || s.dr || s.bl || s.tun || s.schrik || (s.duurt || 0) < 14 || !$('vmeld').hidden || !$('vkaart').hidden) return; Smid.s.tikh = 1; Smid.bewaar(); s.meldw(t_('tik_hint'), 3000); }
+function wenk(s, dt) { if (Smid.s.tikh || (+Smid.s.vl || 0) < 3 || s.dp || s.bl || s.tun || s.schrik || (s.duurt || 0) < 14 || !$('vmeld').hidden || !$('vkaart').hidden) return; Smid.s.tikh = 1; Smid.bewaar(); s.meldw(t_('tik_hint'), 3000); }
 return {begin, tik, kies, wenk, dicht, get el() { return el; }};
 })();

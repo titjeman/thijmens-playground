@@ -1,11 +1,11 @@
 # De drie dichte plekken op Mars (dieper.js): dicht zonder gereedschap, open met, en binnen elke landing anders. python3 diepertest.py [app] [uitmap] [deel,deel]
 # delen: reken (honderden grotten: altijd heen, altijd een weg terug, buit steeds anders) plek (op alle landingsplekken bereikbaar en dicht, zonder gereedschap) open (met gereedschap echt naar binnen, buit pakken en eruit)
 #        regel (de eigen regel van elke plek: lamp en gaten, scheurend plafond, kou en zon)
-#        opdracht (de poort is niet meer de opdracht, wat je had blijft) alleen als je erom vraagt: maat (tekenwerk en laadtijd) beeld (schermafdrukken) bot (een voorzichtige en een roekeloze speler, BOTS=aantal)
+#        doel (de speelwijze van Mars: kiezen op het planscherm, doel uit de werkplaats, landen bij je keuze, oude spelstanden, andere werelden ongemoeid) alleen als je erom vraagt: maat (tekenwerk en laadtijd) beeld (schermafdrukken) bot (een voorzichtige en een roekeloze speler, BOTS=aantal)
 import sys,json,os,time
 from playwright.sync_api import sync_playwright
 from schuilhulp import *
-D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/dieper';os.makedirs(U,exist_ok=True);DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else 'reken plek open regel opdracht'.split()
+D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/dieper';os.makedirs(U,exist_ok=True);DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else 'reken plek open regel doel'.split()
 TEKEN=bool({'beeld','maat','vertaal'}&set(DEEL));K,P,srv=begin(D,'dp',TEKEN);F=[]
 def ok(n,v,x=''):
  print('ok  ' if v else 'MIS ',n,x if x!='' else '',flush=True)
@@ -26,7 +26,7 @@ BOT="""([k,soort])=>{const s=Veld.v,o=pl(k),Q=o.plan,P=Q.P,G=o.K.G,V=soort==='vo
 const hy=Math.hypot,dood=()=>!!s.schrik||!!s.af,stap=()=>{document.querySelector('#vkaart:not([hidden]) .vk button')?.click();px=s.x;pz=s.z;const gl=o.glij;__stap(N+=1000/30);t+=1/F;if(o.glij>(gl||0)+.5)gaten++;if(hy(s.x-px,s.z-pz)<.012){stil+=1/F;sl+=1/F;stmax=Math.max(stmax,sl)}else sl=0},buit=()=>s.dk.filter(q=>q.m&&!q.weg),uitg=()=>s.dk.filter(q=>q.s==='uit').map(q=>[q,G.zaal(q.x,q.z)]);
 const lengte=i=>{const v=Dieper.bereik(P,G.zaal(s.x,s.z));return v[i]??99};
 // om een gat heen sturen. Een mens ziet het in zijn lamp; wie rent heeft daar een halve tel voor
-const om=(x,z)=>{if(!P.g)return[x,z];const zie=V?(s.ex.lampAan!==false?12:1.2):1.7;P.g.forEach((g,i)=>{if(hy(g[0]-s.x,g[1]-s.z)<zie+g[2])ken.add(i)});const dx=x-s.x,dz=z-s.z,l=hy(dx,dz)||1,ux=dx/l,uz=dz/l;let c=null,cd=99;for(const i of ken){const g=P.g[i],a=g[0]-s.x,e=g[1]-s.z,vo=a*ux+e*uz,zij=a*uz-e*ux,R=g[2]+(V?.95:.45);if(vo<-.4||vo>Math.min(l+R,V?7:3)||Math.abs(zij)>R)continue;if(vo<cd){cd=vo;c=[g,zij,R]}}if(!c)return[x,z];const[g,zij,R]=c;let k=zij>0?-1:1;if(ken.kant&&ken.bij===g)k=ken.kant;ken.kant=k;ken.bij=g;const tx=g[0]+uz*k*(R+.35),tz=g[1]-ux*k*(R+.35);return[tx,tz]};
+const om=(x,z)=>{if(!P.g)return[x,z];const zie=V?(s.ex.lampAan!==false?12:2.6):1.7;P.g.forEach((g,i)=>{if(hy(g[0]-s.x,g[1]-s.z)<zie+g[2])ken.add(i)});const dx=x-s.x,dz=z-s.z,l=hy(dx,dz)||1,ux=dx/l,uz=dz/l;let c=null,cd=99;for(const i of ken){const g=P.g[i],a=g[0]-s.x,e=g[1]-s.z,vo=a*ux+e*uz,zij=a*uz-e*ux,R=g[2]+(V?.95:.45);if(vo<-.4||vo>Math.min(l+R,V?7:3)||Math.abs(zij)>R)continue;if(vo<cd){cd=vo;c=[g,zij,R]}}if(!c)return[x,z];const[g,zij,R]=c;let k=zij>0?-1:1;if(ken.kant&&ken.bij===g)k=ken.kant;ken.kant=k;ken.bij=g;const tx=g[0]+uz*k*(R+.35),tz=g[1]-ux*k*(R+.35);return[tx,tz]};
 while(t<420&&!dood()&&s.tun){tmin=Math.min(tmin,s.ov.ti);const e=s.ex,J0=(e?.J||[]),j=J0.find(j=>j.st==='jaagt'),jg=!!j&&e.jager;if(jg&&!vj)jacht++;vj=jg;let X,Z,v=V?.72:1;const dichtst=e?.jager?Math.min(...J0.map(j=>j.d??99)):99;
  // de lamp: uit als hij in de buurt is of achter je aan zit, weer aan als het rustig is
  if(V&&k==='a'&&e.jager){const uit=e.lampAan!==false&&(dichtst<33&&J0.some(j=>Jagers.vrij(s,j.x,j.z,s.x,s.z))||jg),aan=e.lampAan===false&&!jg&&(dichtst>35||!J0.some(j=>Jagers.vrij(s,j.x,j.z,s.x,s.z)));if((uit||aan)&&t-lampT>1.2){lampT=t;document.getElementById('vlamp').click()}}
@@ -34,7 +34,7 @@ while(t<420&&!dood()&&s.tun){tmin=Math.min(tmin,s.ov.ti);const e=s.ex,J0=(e?.J||
  if(naarbuiten){const u=uitg().sort((a,c)=>lengte(a[1])-lengte(c[1]))[0][0];X=u.x;Z=u.z;doel=u}
  // koud: in de zon blijven staan tot je weer warm bent, of terug naar de dichtstbijzijnde
  if(V&&k==='c'){const hier=Q.warm.find(i=>hy(P.Z[i].x-s.x,P.Z[i].z-s.z)<2.2);if((hier!=null&&o.tk<19||o.tk<9)&&!jg)warmt=true;if(warmt&&(o.tk>20||jg))warmt=false;if(warmt){const w=hier??Q.warm.slice().sort((a,c)=>lengte(a)-lengte(c))[0];X=P.Z[w].x;Z=P.Z[w].z}}
- if(jg||k!=='a'&&(dichtst<8||dichtst<17&&J0.some(j=>j.st!=='rust'&&Jagers.vrij(s,j.x,j.z,s.x,s.z))))wacht=t+(jg?7:3);
+ if(jg||k!=='a'&&(dichtst<8||dichtst<14&&J0.some(j=>j.st!=='rust'&&Jagers.vrij(s,j.x,j.z,s.x,s.z))))wacht=t+(jg?7:3);
  let spl=null;if(V&&!warmt&&t<wacht&&schuil<24){const J=J0.slice().sort((a,c)=>a.d-c.d)[0],mv=Dieper.bereik(P,G.zaal(s.x,s.z)),jv=Dieper.bereik(P,G.zaal(J.x,J.z));spl=P.N.map(q=>[(mv[G.zaal(q.vx,q.vz)]??9)*22+hy(q.x-s.x,q.z-s.z)*.2,(jv[G.zaal(q.vx,q.vz)]??9)*22+hy(q.x-J.x,q.z-J.z)*.2,q]).filter(q=>q[0]<q[1]||G.spleet(s.x,s.z)).sort((a,c)=>a[0]-c[0])[0]?.[2];if(!spl&&mv[0]!=null&&mv[0]<=(jv[0]??9)){naarbuiten=true;const u=uitg().sort((a,c)=>lengte(a[1])-lengte(c[1]))[0][0];X=u.x;Z=u.z;doel=u;v=1}if(spl){X=spl.x;Z=spl.z;v=1;if(G.spleet(s.x,s.z))schuil+=1/F}}
  // een kring op de grond: eruit lopen
  if(V&&o.val2&&hy(o.val2.x-s.x,o.val2.z-s.z)<2.9){v=1;if(hy(X-s.x,Z-s.z)<4){const a=Math.atan2(s.x-o.val2.x,s.z-o.val2.z);X=s.x+Math.sin(a)*3;Z=s.z+Math.cos(a)*3}}
@@ -60,7 +60,7 @@ def main(b):
   g=bladzij(b,P,F);W=[]
   for nr in range(4):
    L(g,'',nr,zaad=20+nr,soort='ontdek' if nr==0 else 'verzamel');g.evaluate(HD);r=g.evaluate("""()=>{const s=Veld.v,D=s.dp;return{w:D.l.map(o=>[o.x+s.vast.off[0],o.z+s.vast.off[1]].map(v=>+v.toFixed(1))),ver:D.l.map(o=>+Math.hypot(o.x,o.z).toFixed()),rand:s.rand,kan:D.l.map(o=>[4.5,6,7.5].some(d=>s.kan(...voorq(o,d)))),kijk:+Math.cos(Math.atan2(pl('a').x-s.x,pl('a').z-s.z)-s.yaw).toFixed(2),zicht:!!pl('a').q.zicht,in_:s.dk.filter(q=>!q.di&&!q.weg&&Dieper.raakt(s,q.x,q.z,-1)).map(q=>[q.s,q.id||q.m])}}""")
-   W.append(r['w']);ok(f'plek {nr}: drie dichte plekken, bereikbaar en binnen de rand',all(r['kan']) and max(r['ver'])<r['rand']-8 and min(r['ver'])>18,r);ok('  er ligt of staat niets anders in',not r['in_'],r['in_'])
+   W.append(r['w']);ok(f'plek {nr}: drie dichte plekken, bereikbaar en binnen de rand',all(r['kan']) and max(r['ver'])<r['rand']-8 and min(r['ver'])>18,r);ok('  geen poort, geen losse opdracht en geen klusjes',(lambda q:q[:4]==[0,'eigen','eigen',0] and not q[4])(x:=g.evaluate("()=>{const s=Veld.v;return[+!!s.dr,s.tocht,s.opd.w,+!!s.W,[...new Set(s.dk.filter(q=>!q.pr&&(q.tc||q.bo||q.ei||q.kl)).map(q=>q.id))]]}")),x);ok('  er ligt of staat niets anders in',not r['in_'],r['in_'])
    if nr==0:ok('  op je eerste plek heb je de lavabuis voor je, met een lichtzuil',r['kijk']>.6 and r['zicht'] and r['ver'][0]<45,[r['kijk'],r['ver'][0]])
    for k in 'abc':
     t=g.evaluate("""k=>{const s=Veld.v,o=pl(k);const[x,z]=voorq(o,11);const Y=Math.atan2(o.x-x,o.z-z);zet(x,z,Y);const w=lp([voorq(o)],1);s.yaw=s.draai=Math.atan2(o.x-s.x,o.z-s.z);st(3,()=>{rust();sta()});const bij=s.bij===o.q,tekst=document.getElementById('vdoe').textContent.trim();if(bij)duw();st(60,()=>{rust();sta()});return{w,bij,tekst,tun:!!s.tun,plan:k==='c'||Uitrusting.plan({a:'lier',b:'kernboor'}[k]),wil:Smid.s.wil,bord:o.bord?.visible}}""",k)
@@ -98,12 +98,37 @@ def main(b):
   # c: in de schaduw koel je af tot het pijn doet, in de zon word je weer warm, en de zon ligt nooit te ver weg
   L(g,'abc',1,zaad=63,dwing={'gev':''});g.evaluate(HD);in_(g,'c');r=g.evaluate("""()=>{const s=Veld.v,o=pl('c'),P=o.plan.P,w=o.plan.warm,i=P.Z.findIndex((q,i)=>i&&!w.includes(i)&&i!==P.diep);const T=(n,k)=>{zet(P.Z[k].x,P.Z[k].z);for(let i=0;i<n*30&&!s.af;i++){rust();sta();s.o2=1;__stap(N+=1000/30)}return[+o.tk.toFixed(1),+s.ov.ti.toFixed(1),+s.ov.cond.toFixed(2)]};const a=T(10,i),b=T(12,i),c=T(8,0);let ver=0;for(let k=0;k<P.Z.length;k++){const v=Dieper.bereik(P,k);ver=Math.max(ver,Math.min(...w.map(q=>v[q])))}return{a,b,c,ver,warm:w.length,diep:w.includes(P.diep),af:!!s.af}}""")
   ok('vrieskloof: in de schaduw koel je af en gaat het pijn doen, in de zon word je weer warm',r['a'][1]<16 and r['a'][2]==1 and r['b'][1]<5 and r['b'][2]<.97 and r['c'][1]>18 and not r['af'],r);ok('  zonlicht is nooit ver, maar niet in de beste zaal',r['ver']<=2 and not r['diep'] and r['warm']>=4,r);g.context.close()
- if 'opdracht' in DEEL:
-  g=bladzij(b,P,F);r=g.evaluate("""()=>{const p=Smid.bekend().find(p=>p.wereld==='Mars'),l=[...Array(12)].map((_,v)=>Tocht.opdracht(p,v));return l}""");ok('de opdracht op Mars wisselt en is nooit de poort',len(set(r))>=4 and 'draad' not in r,r)
-  g.evaluate("()=>{Smid.s.drd={Mars:5}}");L(g,'',1,'ontdek');r=g.evaluate("()=>{const s=Veld.v;return{w:s.opd.w,bits:s.dr.bits,poort:!!s.dr}}");ok('de poort staat er nog, met je bewaarde tonen, maar is niet de opdracht',r['poort'] and r['bits']==5 and r['w']!='draad',r)
-  g.evaluate("()=>{Smid.s.drd={Mars:7}}");L(g,'',2,'ontdek');ok('een open poort blijft open',g.evaluate("Veld.v.dr.deur===1&&Smid.s.drd.Mars===7"))
-  # een oude spelstand: alles wat er al was blijft, en rare waarden breken niets
-  r=g.evaluate("""()=>{const S=Smid.s;S.ut={radar:1,klok:1};S.plan={gloei:1};S.sch={...S.sch,warm:3};S.dpr='kapot';S.wil=[];return JSON.stringify([S.ut,S.plan,S.sch.warm])}""");g.evaluate("Dieper.dwing=null");land(g,'p:Mars',30,'verzamel',9,'snuffel');q=g.evaluate("()=>{const s=Veld.v;return{oud:JSON.stringify([Smid.s.ut,Smid.s.plan,Smid.s.sch.warm]),open:s.dp.l.map(o=>o.open)}}");ok('oud spel blijft heel, en wie al een warm pak heeft kan de kloof in',q['oud']==r and q['open']==[False,False,True],q);g.context.close()
+ if 'doel' in DEEL:
+  g=bladzij(b,P,F);M="Smid.bekend().find(p=>p.wereld==='Mars')"
+  # wat je in de werkplaats nodig hebt bepaalt wat het planscherm aanraadt, en daar land je dan ook bij
+  STAND="""([ger,m,sch,n])=>{(0,eval)('('+%r+')')(ger);const S=Smid.s;for(const k in S.m)S.m[k]=0;Object.assign(S.m,m);S.sch={...S.sch,...sch};S.dpr=n;S.wil=[];const p=%s;return{raad:Tocht.raad(p),k:Dieper.wijze.keuzes(p).map(q=>[q.k,q.tekst,q.bij,q.dicht?1:0])}}"""%(GER,M)
+  W={}
+  for naam,a,raad,woord in(('niets',['',{},{},{}],'a','lier'),('lier af',['a',{'ijzer':40,'titaan':9},{},{'a':{'g':1,'n':1}}],'a','kristal'),('kristal binnen',['a',{'kristal':5,'titaan':9},{},{'a':{'g':1,'n':2}}],'b','ijzer'),('kernboor af',['ab',{'ijzer':99},{},{'a':{'g':1,'n':3},'b':{'g':1}}],'b','koolstof')):
+   r=g.evaluate(STAND,a);W[naam]=r;q=next(x for x in r['k'] if x[0]==raad);ok(f'{naam}: het spel wijst naar {raad}, om {woord}',r['raad']==raad and woord in q[1].lower() and not q[3],r)
+  # een hele reeks landingen: alles in huis, steeds de tip volgen. Elke landing een ander uitstapje dan de vorige
+  r=g.evaluate("""([ger])=>{(0,eval)('('+%r+')')(ger);const S=Smid.s;S.ut.kernboor=1;for(const k of['ijzer','silicium','koolstof','titaan','kristal','zwavel','goud','ijs','zuurstof'])S.m[k]=9999;for(const k in Smid.SCHIP)S.sch[k]=5;S.dpr={a:{g:1,n:3},b:{g:1,n:2,o:1},c:{g:1,n:2}};const p=%s,o=[];for(let i=0;i<16;i++){const k=Tocht.raad(p),e=Dieper.vandaag(k);o.push([k,e.join('+')]);const b=S.dpr[k];b.n++;b.l=e.join();S.dpr.laatst=k}return o}"""%(GER,M),['abc']);ok('zestien landingen met alles in huis: nooit twee keer hetzelfde achter elkaar, alle plekken komen langs',all(x!=y for x,y in zip(r,r[1:])) and {x[0] for x in r}==set('abc'),r)
+  ok('  en er is meestal een rijke ader om voor te gaan',sum('rijk' in x[1] for x in r)>=8,sum('rijk' in x[1] for x in r))
+  LA="([ger,n,keus,dpr])=>{(0,eval)('('+%r+')')(ger);Smid.s.dpr=dpr;Dieper.dwing=null;Wereldplek.dwing=null;Smid.s.wld={Mars:{n,z:[['post',20,30],['meter',-30,10],['paal',10,-35]]}}}"%GER
+  V={}
+  for k in 'abc':
+   for n in(5,6):
+    g.evaluate(LA,['abc',n,k,{x:{'g':1,'n':2,'o':1} for x in 'abc'}]);land(g,'p:Mars',12,k,70+n,'snuffel');r=g.evaluate("k=>{const s=Veld.v,o=s.dp.l.find(o=>o.k===k);return{keus:s.keus,d:Math.round(Math.hypot(o.x,o.z)),and:s.dp.l.map(o=>Math.round(Math.hypot(o.x,o.z))),kijk:+Math.cos(Math.atan2(o.x-s.x,o.z-s.z)-s.yaw).toFixed(2),doel:Tocht.doelNu(s),regel:Tocht.regel(s),oud:s.oudwerk.length,nr:s.vast.nr,licht:!!o.q.straal}}",k);V.setdefault(k,[]).append(r['nr']);ok(f'{k} gekozen: je landt in de buurt en hebt hem voor je',r['keus']==k and r['d']<62 and r['kijk']>.5 and r['licht'] and not r['oud'],r)
+  ok('  twee landingen achter elkaar naar dezelfde plek beginnen aan een andere kant',all(x[0]!=x[1] for x in V.values()),V)
+  # iets uit de diepte halen is het doel. Het telt pas als je levend thuis bent
+  for af,wil in(('dood',0),('goed',1)):
+   g.evaluate(LA,['abc',5,'a',{'a':{'g':1,'n':0}}]);g.evaluate("()=>{Smid.s.ger={};Smid.s.onderz={};Smid.s.rel={Moon:1}}");land(g,'p:Mars',12,'a',81,'snuffel');g.evaluate(HD);in_(g,'a')
+   r=g.evaluate("""af=>{const s=Veld.v,q=s.dk.find(q=>q.diep);q.weg=true;st(5,()=>{rust();sta()});const binnen=!!s.opd.klaar,Z=pl('a').plan.P.Z[0];zet(Z.x,Z.z);st(5,()=>{rust();sta()});duw();st(40,()=>{rust();sta()});return{binnen,buiten:!s.tun,klaar:s.opd.klaar,mee:s.diepMee,zin:Tocht.gedaan(s)}}""",af);g.evaluate("k=>{Veld.einde(k==='goed')}",af);q=g.evaluate("()=>[+!!Smid.s.ger?.hoos,+Smid.s.onderz?.Mars||0]");ok(f'buit uit de diepte, {af}: het doel is gehaald'+(' en het stoffilter is van jou' if wil else ', maar thuis heb je niets'),r['buiten'] and r['klaar'] and not r['binnen'] and q==[wil,wil],[r,q])
+  # zonder gereedschap raap je de spullen ervoor bij elkaar: er ligt genoeg, en het doel gaat vanzelf af
+  g.evaluate(LA,['',5,'a',{}]);g.evaluate("()=>{for(const k in Smid.s.m)Smid.s.m[k]=0}");land(g,'p:Mars',12,'a',82);g.evaluate(HD);r=g.evaluate("""()=>{const s=Veld.v,d=Dieper.wijze.past(s),z=Tocht.doelNu(s);st(5,()=>{rust();sta()});const eerst=!!s.opd.klaar;for(const k in d.m)Veld.pak({[Mineralen.voor(s.p,k)]:d.m[k]});st(5,()=>{rust();sta()});return{z,m:d.m,eerst,klaar:s.opd.klaar,plan:Uitrusting.plan('lier'),wil:Smid.s.wil}}""");ok('zonder lier: de spullen zoeken, en de werkplaats weet het al',r['klaar'] and not r['eerst'] and r['plan'] and 'ut:lier' in r['wil'] and 'ijzer' in r['m'],r)
+  # oude spelstanden: de poort is weg, wat je eruit had blijft. En rare waarden breken niets
+  for drd,rel,dpr in(('{Mars:5}',0,"'kapot'"),('{Mars:7}',1,'[3]'),("'x'",1,"{a:7,b:{n:'z',l:4}}")):
+   g.evaluate("([d,r,p])=>{const S=Smid.s;S.drd=(0,eval)('('+d+')');S.rel={Moon:1,Mercury:1,bennu:1};if(r)S.rel.Mars=1;S.ut={radar:1,klok:1};S.plan={gloei:1};S.sch={...S.sch,warm:3};S.dpr=(0,eval)('('+p+')');S.wil=[]}",[drd,rel,dpr]);o=g.evaluate("JSON.stringify([Smid.s.drd,Smid.s.rel,Smid.s.ut,Smid.s.sch.warm])");land(g,'p:Mars',30,'expeditie',9,'snuffel')
+   r=g.evaluate("()=>{const s=Veld.v;return{o:JSON.stringify([Smid.s.drd,Smid.s.rel,Smid.s.ut,Smid.s.sch.warm]),open:s.dp.l.map(o=>o.open),toon:!!s.sg,kring:!!s.kring}}");ok(f'oud spel {drd}: alles blijft heel, en wie al een warm pak heeft kan de kloof in',r['o']==o and r['open']==[False,False,True] and r['toon']==(not rel) and not r['kring'],r)
+  # de andere werelden houden hun eigen opdrachten
+  r=g.evaluate("""()=>{const p=n=>Smid.bekend().find(p=>p.wereld===n),l=n=>[...new Set([...Array(12)].map((_,v)=>Tocht.opdracht(p(n),v)))].sort().join();return['Europa','Moon','Io','Titan'].map(n=>[n,!!Tocht.wijze(p(n)),l(n)])}""");ok('andere werelden houden hun vijf opdrachten',all(not x[1] and x[2].count(',')==4 for x in r),r)
+  for w in('m:Europa','m:Io'):
+   land(g,w,9,'ontdek',7);r=g.evaluate("()=>{const s=Veld.v;return[s.tocht,s.opd.w,!!s.W,!!s.dp]}");ok(f'{w} speelt als eerst',r[0]=='ontdek' and r[1] in('foto','meten','halen','redden','zetten') and r[2] and not r[3],r)
+  g.context.close()
  if 'maat' in DEEL:
   g=bladzij(b,P,F)
   for ger in('','abc'):
@@ -137,6 +162,9 @@ def main(b):
   for naam,ger in(('dicht',''),('open','abc')):
    g=bladzij(b,P,F,w,h,taal='en-GB' if en else 'nl-NL')
    def foto(n):g.screenshot(path=f'{U}/{V}{n}.jpg',quality=80,type='jpeg')
+   # het planscherm: wat kun je kiezen
+   g.evaluate("([ger,n])=>{(0,eval)('('+%r+')')(ger);const S=Smid.s;S.vl=9;S.op1=0;S.bh=1;S.bas=2;S.les2=2;S.tk=300;for(const k in S.m)S.m[k]=ger?40:0;S.dpr=ger?{a:{g:1,n:5},b:{g:1,n:4},c:{g:1,n:3},laatst:'a'}:{};__sterren.App.naarBasis()}"%GER,[ger,0]);g.wait_for_function("!document.getElementById('basis').hidden&&laad.hidden",timeout=90000);g.wait_for_timeout(1500);g.evaluate("while(!bkaart.hidden)document.querySelector('#bkaart button').click();Basis.paneel('pad');Plan.kies('Mars')");g.wait_for_timeout(1500);foto(f'plan-{naam}');r=g.evaluate("()=>{const l=[...document.querySelectorAll('#bplan .tks button')].map(b=>({r:Scherm.vak(b),over:[b,...b.children].some(e=>e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline'),t:b.innerText}));return l.map(q=>[Math.round(q.r.width),Math.round(q.r.height),q.over,q.t])}");ok(f'planscherm {naam}: drie plekken, niets afgekapt',len(r)==3 and all(x[1]>=44 and not x[2] for x in r),r)
+   g.evaluate("Plan.dicht?.()")
    L(g,ger,0,'ontdek');g.evaluate(HD);g.evaluate("()=>{window.__teken=1;st(8,()=>{rust();sta()})}");foto(naam+'-landing')
    for k in 'abc':
     for m in(20 if k!='c' else 30,11):

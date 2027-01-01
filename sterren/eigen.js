@@ -16,7 +16,7 @@ function onderzoek(k) { if (!kan(k)) return false; ob('mon')[TECH[k].mon]--; ob(
 // ---------------------------------------------------------------- klaarzetten. Moet voor de rest van de expeditie, want Venus verandert de grond
 function begin(s, T_) { begin_(s, T_); window.Bodem?.voor(s); }
 function begin_(s, T_) {
-  T = T_; Vulling.zetT(T); window.Plekopen?.voor(s); const w = soort(s.p); if (!w || (Smid.s.vl || 0) < 2) return; const W = s.W = {w, n: 0, max: 3, klaar: false}; if (Bezig.SOORT[w]) return Bezig.begin(s, W, T); ({zout, licht, ballon})[w](s, W);
+  T = T_; Vulling.zetT(T); window.Plekopen?.voor(s); const w = soort(s.p); if (!w || s.wijs || (Smid.s.vl || 0) < 2) return; const W = s.W = {w, n: 0, max: 3, klaar: false}; if (Bezig.SOORT[w]) return Bezig.begin(s, W, T); ({zout, licht, ballon})[w](s, W);
 }
 const zet = (s, id, x, z, g, o = {}) => { g.position.set(x, s.H(x, z), z); s.S.add(g); const q = {s: 'exp', ei: 1, id, x, z, g, ver: 1.6, ...o}; s.dk.push(q); return q; };
 const vrijePlek = (s, r1, r2, ruim, af = []) => { let best = [r1, 0], bs = 1e9; for (let i = 0; i < 80; i++) { const r = r1 + random() * (r2 - r1), a = random() * 2 * PI, x = cos(a) * r, z = sin(a) * r; let q = 0; for (const o of s.dk) if (hypot(o.x - x, o.z - z) < ruim + 8) q += 20; for (const [a, b, d] of af) q += max(0, d - hypot(a - x, b - z)); for (let k = 0; k < 6; k++) q += abs(s.H(x + cos(k) * ruim, z + sin(k) * ruim) - s.H(x, z)) * .7; if (q < bs) { bs = q; best = [x, z]; } } for (let i = s.blok.length - 1; i >= 0; i--) if (hypot(s.blok[i][0] - best[0], s.blok[i][1] - best[1]) < ruim) s.blok[i][2] = Math.min(s.blok[i][2], .3); return best; };

@@ -43,9 +43,14 @@ def neem(g,beeld=''):
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
-  c,g=open_(b,(844,390));alles=g.evaluate("Bodem.W && Object.fromEntries(Object.entries(Bodem.W).map(([k,l])=>[k,l.map(q=>q.id)]))");kies=sys.argv[3].split() if len(sys.argv)>3 else ['Moon','Mars','Europa']
+  c,g=open_(b,(844,390));alles=g.evaluate("Bodem.W && Object.fromEntries(Object.entries(Bodem.W).map(([k,l])=>[k,l.map(q=>q.id)]))");kies=sys.argv[3].split() if len(sys.argv)>3 else ['Moon','Europa','Mars']
   ok('oude opslag kent geen proefjes en houdt alles',g.evaluate("Smid.s.bod===undefined&&Smid.s.kr===300&&Smid.s.m.ijzer>=60"))
   mis=g.evaluate("()=>{const m=[];for(const id in Bodem.L)for(const k of 'nkatfodz')if(BT.N['bo_'+id+'_'+k]?.length!==2)m.push(id+k);return m}");ok('elk proefje heeft al zijn woorden in twee talen',not mis,mis)
+  if 'Mars' in kies:
+   # Mars heeft een eigen speelwijze: daar liggen geen proefjes meer. Wat je er al onderzocht had werkt nog, en wat thuis ligt kun je afmaken
+   kies.remove('Mars');g.evaluate("Smid.s.bod={klei:{s:3,u:0},mijs:{s:1,u:0}}");land(g,'Mars');ok('Mars: geen nieuwe proefjes, wel wat je al onderzocht had',g.evaluate("Veld.v.bo?.l.map(o=>o.q.id).join()")=='klei',g.evaluate("Veld.v.bo?.l.map(o=>o.q.id)"))
+   bij(g,'klei');foto(g,'Mars-klei-3klaar');g.evaluate("()=>{const s=Veld.v;Bodem.doe(s,s.bo.l[0].d);__st(55)}");ok('  en dat gebeurt dan ook',g.evaluate("!Veld.v.bo.e&&Bodem.stand('klei').u>=1"));g.evaluate("Veld.einde(true)")
+   ok('  het monster dat je nog had, kan gewoon op de werktafel',g.evaluate("Bodem.wacht()[0]==='mijs'&&Bodem.leg('mijs')"));g.evaluate("Smid.s.bod={}");land(g,'Mars');ok('  een nieuwe speler ziet er geen',not g.evaluate("Veld.v.bo?.l.length||0"))
   for w in kies:
    land(g,w);n=g.evaluate("Veld.v.bo?.l.map(o=>[o.q.id,Math.round(Math.hypot(o.x,o.z))])");ok(w+' plekken dichtbij genoeg',len(n or [])==len(alles[w]) and all(d<75 for _,d in n),n)
    p1=g.evaluate("Veld.v.bo.l.filter(o=>!o.q.bij).map(o=>[Math.round(o.x),Math.round(o.z)])")
@@ -86,17 +91,17 @@ try:
   if len(sys.argv)<4 or 'Europa' in sys.argv[3]:
    c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,service_workers='block',locale='nl-NL');g=c.new_page();g.set_default_timeout(90000);g.on('pageerror',lambda e:(F.append(str(e)),print('FOUT',str(e)[:300],flush=True)));g.add_init_script("if(!localStorage.getItem('sterren.smid'))localStorage.setItem('sterren.smid',%s);localStorage.setItem('sterren.taal','nl')"%json.dumps(json.dumps(SAVE)));laad(g)
    MID="q=>{const r=document.querySelector(q).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.left,r.top,r.right,r.bottom]}"
-   land(g,'Mars');bij(g,'klei');ok('gedraaid: het spel ligt op zijn kant',g.evaluate("Scherm.kantel()"));g.evaluate("vdoe.click()");g.evaluate("__st(.1)");m=g.evaluate(MID,'#vbod .vast');ok('  knop in beeld en groot genoeg',m[2]>=0 and m[3]>=0 and m[4]<=390 and m[5]<=844 and m[4]-m[2]>=44,[round(x) for x in m]);foto(g,'duim-klei');g.mouse.move(m[0],m[1])
+   land(g,'Venus');bij(g,'basalt');ok('gedraaid: het spel ligt op zijn kant',g.evaluate("Scherm.kantel()"));g.evaluate("vdoe.click()");g.evaluate("__st(.1)");m=g.evaluate(MID,'#vbod .vast');ok('  knop in beeld en groot genoeg',m[2]>=0 and m[3]>=0 and m[4]<=390 and m[5]<=844 and m[4]-m[2]>=44,[round(x) for x in m]);foto(g,'duim-basalt');g.mouse.move(m[0],m[1])
    for _ in range(14):
     if g.evaluate("!Veld.v.bo.h"):break
     g.mouse.down();g.evaluate("__st(1.7)");g.mouse.up();g.evaluate("__st(1.3)")
-   ok('  boren met je duim',g.evaluate("Bodem.stand('klei').s===1"))
+   ok('  boren met je duim',g.evaluate("Bodem.stand('basalt').s===1"))
    land(g,'Europa');bij(g,'zout');g.evaluate("vdoe.click()");g.evaluate("__st(.1)");m=g.evaluate(MID,'#vbod canvas');g.mouse.move(m[2]+20,m[1]);g.mouse.down()
    for i in range(80):
     if g.evaluate("!Veld.v.bo.h"):break
     g.mouse.move(m[2]+20+i*3.4,m[1]);g.evaluate("__st(.09)")
    g.mouse.up();ok('  een kern omhoog vegen',g.evaluate("Bodem.stand('zout').s===1"),i)
-   land(g,'Mars',1);g.evaluate("Smid.s.bod={}");bij(g,'mijs');g.evaluate("vdoe.click();__st(.2);Veld.v.jx=1;__st(.6);Veld.v.jx=0");ok('  weglopen kan altijd',g.evaluate("!Veld.v.bo.h&&!veld.classList.contains('bodem')&&Bodem.stand('mijs').s===0"));c.close()
+   land(g,'Moon',1);g.evaluate("Smid.s.bod={}");bij(g,'glas');g.evaluate("vdoe.click();__st(.2);Veld.v.jx=1;__st(.6);Veld.v.jx=0");ok('  weglopen kan altijd',g.evaluate("!Veld.v.bo.h&&!veld.classList.contains('bodem')&&Bodem.stand('glas').s===0"));c.close()
   b.close()
 finally:srv.kill();shutil.rmtree(K,ignore_errors=True)
 print('KLAAR, fouten:',len(F),F[:9]);sys.exit(1 if F else 0)

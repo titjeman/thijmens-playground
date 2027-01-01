@@ -61,7 +61,7 @@ function kaart3(T, b, r = 1, bord = 0) {
 
 // ---------------------------------------------------------------- op een landing: is je opdracht klaar, dan hoor je hem en wijst een spoor van licht de weg
 let T = null;
-function begin(s, T_) { T = T_; if (s.dr) { Draad.begin(s, T); kring(s); return; } /* hier is de poort het doel (draad.js) */ kring(s); const k = Uitrusting.sleutel(s.p); if (LIED.includes(k) && !heeft(k) && s.tocht !== 'eerste' && !s.p.alarm) s.sg = {k, i: LIED.indexOf(k), st: 0, t: 0}; }
+function begin(s, T_) { T = T_; kring(s); const k = Uitrusting.sleutel(s.p); if (LIED.includes(k) && !heeft(k) && s.tocht !== 'eerste' && !s.p.alarm) s.sg = {k, i: LIED.indexOf(k), st: 0, t: 0}; }
 const klaar = s => s.tocht === 'expeditie' ? (s.ex?.nr || 0) > 0 || s.ex?.fase === 5 : !!s.opd?.klaar;
 // een vrije, vlakke plek die je dwingt een stukje om te lopen, maar nooit verder van de lander dan je al bent
 function zoek(s) {
@@ -78,7 +78,6 @@ function verschijn(s) {
   const n = 16, m = o.pad = new T.InstancedMesh(new T.IcosahedronGeometry(.13, 1), new T.MeshBasicMaterial({color: KLEUR, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false}), n), d = new T.Object3D; o.P = []; for (let i = 0; i < n; i++) { const f = (i + 1) / (n + 1), X = s.x + (x - s.x) * f + sin(f * PI * 2) * 1.6, Z = s.z + (z - s.z) * f; o.P.push([X, s.H(X, Z) + .5, Z]); d.position.set(...o.P[i]); d.scale.setScalar(1e-4); d.updateMatrix(); m.setMatrixAt(i, d.matrix); } m.frustumCulled = false; s.S.add(m); o.o = d; return true;
 }
 function tik(s, dt, n) {
-  if (s.dr) Draad.tik(s, dt, n);
   kringTik(s, dt, n); const o = s.sg; if (!o || s.af || s.tun || s.zwaar) return; o.t += dt;
   if (o.st === 0) { if (!klaar(s)) { o.t = 0; return; } if (o.t < 1.6) return; if (!verschijn(s)) { o.st = 9; return; } o.st = 1; o.p = 0; if (!Smid.s.sgh) { Smid.s.sgh = 1; Smid.bewaar(); s.meldw(t_('sgVolg'), 5200); } return; }
   if (o.st === 1) { const q = o.q, d = hypot(q.x - s.x, q.z - s.z); q.g.ding.q.rotation.y += dt * .7; o.p -= dt;
@@ -88,13 +87,12 @@ function tik(s, dt, n) {
 }
 // oppakken: de kaart van licht laat zien waar de volgende ligt
 function doe(s, q) {
-  if (q.dr) return Draad.doe(s, q);
   if (q.id === 'kring') return speel(s); const o = s.sg; q.weg = true; if (q.straal) q.straal.visible = false; s.S.remove(o.pad); q.g.visible = false; s.relik = o.k; s.ov.kennis += 8; s.buk = 1; o.st = 2; o.t = 0; const h = LIED.map((k, i) => heeft(k) || i === o.i), v = h.findIndex((x, i) => !x && plekVan(LIED[i])); s.huis = (s.duurt || 0) + 26; o.k3 = kaart3(T, s.b, .86, 1); o.k3.scale.setScalar(1e-3); o.k3.zet(h, v); o.k3.lijn(0); s.S.add(o.k3); Klank.binnen(2); navigator.vibrate?.([20, 50, 40]); lied(i => o.k3.flits(i), {wat: h}); $('vmeld').hidden = true; setTimeout(() => Veld.v === s && !s.af && s.meldw(t_('sgThuis', {n: t_('rel_' + o.k)}), 4600), 7900); s.bij = null; Veld.knop();
 }
-// ---------------------------------------------------------------- drie plekken op de grond: bij 3 tonen op Mars, bij 9 op Europa, en als het lied af is 's nachts op de Maan, vlak bij je basis
+// ---------------------------------------------------------------- twee plekken op de grond: bij 9 tonen op Europa, en als het lied af is 's nachts op de Maan, vlak bij je basis
 // Een kring van 19 stenen. Loop langs een steen die brandt en je hoort zijn toon; in het midden klinkt alles wat je hebt. Zonder stem: licht en klank vertellen het.
-// Opslag in Smid.s.sgp: bits, 1 = Mars, 2 = Europa, 4 = Maan gehoord
-const KRING = {Mars: 1, Europa: 2, Moon: 3}, hoorde = n => !!((+Smid.s.sgp || 0) >> n - 1 & 1), R_ = 6.4;
+// Opslag in Smid.s.sgp: bits, 1 = Mars (stond daar tot versie 84), 2 = Europa, 4 = Maan gehoord
+const KRING = {Europa: 2, Moon: 3}, hoorde = n => !!((+Smid.s.sgp || 0) >> n - 1 & 1), R_ = 6.4;
 function kring(s) {
   const k = Uitrusting.sleutel(s.p), f = KRING[k]; if (!f || fase() < f || s.tocht === 'eerste' || s.p.alarm || s.bl || !s.land) return; const laatst = f === 3, nacht = laatst && !hoorde(3), V = s.vast || {}, h0 = V.h ?? s.yaw, m = s.decor?.meer; let best = null, bs = 1e9;
   for (let i = 0; i < 80; i++) { const a = h0 + (nacht ? (Math.random() - .5) * 1 : (Math.random() - .5) * 4.4), r = nacht ? 27 + Math.random() * 9 : 32 + Math.random() * 20, x = sin(a) * r, z = cos(a) * r, y = s.H(x, z); let q = 0; for (let j = 0; j < 8; j++) q += abs(s.H(x + cos(j * .785) * R_, z + sin(j * .785) * R_) - y); for (const b of s.blok) if (b[2] > 1.2 && hypot(b[0] - x, b[1] - z) < R_ + b[2] + 1) q += b[3] ? 60 : 4; for (const d of s.dk) if (!d.weg && hypot(d.x - x, d.z - z) < R_ + (d.s === 'plaats' ? 10 : 5)) q += d.s === 'stof' ? 12 : 90; if (s.po && hypot(s.po.x - x, s.po.z - z) < R_ + 8) q += 80; if (m && hypot(m[0] - x, m[1] - z) < m[2] + R_ + 3) q += 300; if (q < bs) { bs = q; best = [x, z]; } }

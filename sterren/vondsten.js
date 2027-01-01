@@ -24,7 +24,7 @@ function soort(s, x, z) {
   if (w) { const e = hypot(w[0] - x, w[1] - z) - w[2]; if (e > .5 && e < 5) l.push(['water', 2]); }
   const b = l.sort((p, q) => q[1] - p[1])[0]; return [b[0], b[1] - hel * 1.6];
 }
-const vrijVan = (s, x, z) => s.dk.every(q => q.weg && !q.glim2 || hypot(q.x - x, q.z - z) > (q.s === 'stof' ? 13 : (q.ver || 1.6) + 3.5)) && !(s.ex?.fase < 5 && hypot(s.ex.x - x, s.ex.y - z) < 7) && hypot(s.x - x, s.z - z) > 14 && !(s.dr && Draad.raakt(s, x, z, 2)) && !Dieper.raakt(s, x, z, 2);
+const vrijVan = (s, x, z) => s.dk.every(q => q.weg && !q.glim2 || hypot(q.x - x, q.z - z) > (q.s === 'stof' ? 13 : (q.ver || 1.6) + 3.5)) && !(s.ex?.fase < 5 && hypot(s.ex.x - x, s.ex.y - z) < 7) && hypot(s.x - x, s.z - z) > 14 && !Dieper.raakt(s, x, z, 2);
 function begin(s) {
   s.kan = null; if (s.tocht === 'blij') return; const kan = s.kan = kaart(s); s.kaartH = null;
   // boven op een rots: alleen als je er aan minstens één kant naast kunt staan
