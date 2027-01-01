@@ -1,4 +1,4 @@
-# De rode draad op Mars (draad.js): een oude poort, drie vorken, drie tonen. python3 draadtest.py [app] [uitmap] [deel,deel]
+# De rode draad op Mars (draad.js): een oude poort, drie ringen, drie tonen. python3 draadtest.py [app] [uitmap] [deel,deel]
 # delen: plek (poort en vorken op elke landingsplek, bereikbaar en vrij) toon (in elke volgorde open, binnen de vondst) blijft (weg en terug, gegrepen, oude spelstand) jacht (lawaai wekt hem, het hol, de poort is te smal voor hem)
 #        elders (andere werelden houden hun opdrachten) maat (tekenwerk) vertaal (niets wordt tijdens de tocht vertaald) beeld (schermafdrukken)
 import sys,json,os
@@ -11,7 +11,7 @@ def ok(n,v,x=''):
  if not v:F.append(n)
 # bij(i): bij vork i gaan staan tot hij klaar is. loop(p,l): echt lopen langs punten [u,v] bij p. rust: geen jager
 HD="""()=>{const s=Veld.v,d=s.dr;window.rust=()=>{s.vrede=9;if(s.ex){s.ex.v0=1e9;s.ex.fz=s.ex.fz>=3?3:0;for(const j of s.ex.J||[]){j.op=99;if(j.st==='jaagt')j.st='ver'}}s.schrik=null};
-window.punt=(p,u,v)=>Draad.plek(p,u,v);window.vork=(i,f)=>{const p=d.V[i],[x,z]=punt(p,p.fu*.2,p.fv+1.7);zet(x,z,Math.atan2(p.fx-x,p.fz-z));let n=0;st(420,s=>{sta();rust();n++;f?.(s);return!(d.bits>>i&1)});return n/30};
+window.punt=(p,u,v)=>Draad.plek(p,u,v);window.vork=(i,f)=>{const p=d.V[i],[x,z]=punt(p,p.fu*.2,p.fv+1.7);zet(x,z,Math.atan2(p.fx-x,p.fz-z));p.uit=0;let n=0;const k=m=>st(m,s=>{sta();rust();n++;f?.(s)});k(6);if(d.P.nu?.p!==p)return-1;/* de proef zelf speelt proeftest.py */Marsproef.stop(s,d);Draad.raak(s,d,p);k(100);return n/30};
 window.loop=(p,l,f)=>{let t=0;for(const[u,v]of l){const[x,z]=punt(p,u,v);let k=0,b=9;st(400,s=>{rust();naar(x,z);k++;b=Math.hypot(x-s.x,z-s.z);f?.(s);return b>.6});t+=k;if(b>.8)return[u,v,+b.toFixed(2),+s.x.toFixed(1),+s.z.toFixed(1)]}sta();return+(t/30).toFixed(1)};
 window.ga=k=>{const[x,z]=punt(d,0,k);zet(x,z,Math.atan2(d.x-x,d.z-z))}}"""
 def L(g,soort='ontdek',nr=None,vl=9,zaad=7,wie='snuffel',w='p:Mars',dag=None):
@@ -54,9 +54,8 @@ def main(b):
   L(g,nr=1);g.evaluate("vork(1)");g.evaluate(weg,'op');ok('opgeven bewaart ook niets nieuws',B()==[1,None],B())
   PAK="""()=>{const s=Veld.v,d=s.dr;ga(20);st(420,()=>{rust();sta();return d.deur<1});const in_=loop(d,[[0,4],[0,0],[0,-3.2]]);document.getElementById('vdoe').click();st(60,()=>{rust();sta()});return[d.deur,in_,s.relik||null,s.opd.klaar,d.pak||0]}"""
   L(g,nr=3);g.evaluate("()=>{vork(1);vork(2)}");r=g.evaluate(PAK);g.evaluate(weg,'dood');ok('gegrepen met de vondst in je handen: niets erbij',r[0]==1 and r[2]=='Mars' and B()==[1,None],[r,B()])
-  L(g,nr=0);g.evaluate("()=>{vork(2);vork(1)}");r=g.evaluate(PAK);g.evaluate(weg,'goed');ok('levend thuis: poort open en vondst van jou',r[0]==1 and B()==[7,1],[r,B()])
-  L(g,nr=1);r=g.evaluate("()=>{const d=Veld.v.dr;return[d.deur,!!d.slot,d.bin.visible,d.buit.s,d.buit.weg||false,Tocht.doelNu(Veld.v)]}");ok('daarna staat hij open, met iets anders erin',r[0]==1 and not r[1] and r[3]=='stof' and not r[4],r)
-  r=g.evaluate(PAK);ok('  dat pak je en dan is je doel gehaald',not isinstance(r[1],list) and r[4]==1 and r[3]==1,r);g.evaluate(weg,'goed');ok('  de poort blijft open',B()==[7,1],B())
+  L(g,nr=0);g.evaluate("()=>{vork(2);vork(1)}");r=g.evaluate(PAK);g.evaluate(weg,'goed');ok('levend thuis: vondst van jou, en de poort gaat weer dicht',r[0]==1 and B()==[0,1],[r,B()])
+  L(g,nr=1);r=g.evaluate("()=>{const d=Veld.v.dr;return[d.deur,!!d.slot,d.bin.visible,d.buit.id,d.buit.weg||false,Tocht.doelNu(Veld.v)]}");ok('daarna is hij dicht, met iets anders erin',r[0]==0 and r[1] and not r[2] and r[3]=='vondst' and r[4],r)
   # oude spelstanden: losse opdrachten ooit gedaan, dingen achtergelaten waar nu de poort staat, een kapotte sleutel
   for naam,drd in(('geen sleutel','undefined'),('kapot',"'kapot'"),('getallen als tekst',"{Mars:'x'}"),('lijst','[3]')):
    g.evaluate("([d])=>{Smid.s.drd=(0,eval)('('+d+')');Smid.s.rel={Moon:1};Smid.s.tcht={halen:2,zetten:1,foto:3};Smid.s.plk={Mars:1}}",[drd]);L(g,nr=0)
@@ -66,7 +65,7 @@ def main(b):
  if 'jacht' in DEEL:
   g=bladzij(b,P,F);g.evaluate(wis);n=0
   for z,vl_ in enumerate(('lang','direct','schijn','terug','aanloop')):
-   L(g,nr=z%4,zaad=50+z);r=g.evaluate("""([vl])=>{Veld.v.ex.vloop={k:vl,t:vl==='lang'||vl==='schijn'||vl==='direct'?200:0,u:.5,ver:0};const s=Veld.v,d=s.dr,e=s.ex;if(!e.J)return null;const p=d.V[0],[x,z]=punt(p,0,1.4);const v0=[e.fz||0,+(e.v0??-1).toFixed()];zet(x,z);let f=0,t=0,z_=0;st(30*75,s=>{sta();t++;if(!(d.bits&1))return;if(!f&&e.fz>0)f=t;if(!z_&&e.J.some(j=>j.st==='jaagt'))z_=t;return!z_&&!s.schrik&&!s.af});return{v0,wakker:+(f/30).toFixed(1),jaagt:+(z_/30).toFixed(1),fz:e.fz}}""",[vl_]);ok(f'de eerste toon maakt hem wakker, verloop {vl_}',r and r['fz']>0 and 0<r['wakker']<20,r)
+   L(g,nr=z%4,zaad=50+z);r=g.evaluate("""([vl])=>{Veld.v.ex.vloop={k:vl,t:vl==='lang'||vl==='schijn'||vl==='direct'?200:0,u:.5,ver:0};const s=Veld.v,d=s.dr,e=s.ex;if(!e.J)return null;const p=d.V[0],[x,z]=punt(p,0,1.4);const v0=[e.fz||0,+(e.v0??-1).toFixed()];vork(0);Object.assign(e,{v0:v0[1]});s.vrede=0;if(e.J)for(const j of e.J)j.op=0;e.vloop={k:vl,t:vl==='lang'||vl==='schijn'||vl==='direct'?200:0,u:.5,ver:0};Draad.raak(s,d,p);let f=0,t=0,z_=0;st(30*75,s=>{sta();t++;if(!(d.bits&1))return;if(!f&&e.fz>0)f=t;if(!z_&&e.J.some(j=>j.st==='jaagt'))z_=t;return!z_&&!s.schrik&&!s.af});return{v0,wakker:+(f/30).toFixed(1),jaagt:+(z_/30).toFixed(1),fz:e.fz}}""",[vl_]);ok(f'de eerste toon maakt hem wakker, verloop {vl_}',r and r['fz']>0 and 0<r['wakker']<20,r)
   # in de poort ben je veilig: hij past er niet door. En in de kloof kan hij wel komen
   L(g,nr=1,zaad=61);g.evaluate("()=>{const d=Veld.v.dr;vork(0);vork(1);vork(2);ga(20);st(420,()=>{rust();sta();return d.deur<1})}")
   r=g.evaluate("""()=>{const s=Veld.v,d=s.dr,e=s.ex;zet(...punt(d,0,-3.6));const[x,z]=punt(d,3,20);jz(x,z,Math.atan2(d.x-x,d.z-z));for(const j of e.J)j.op=0;let m=99,k=0;st(30*40,s=>{sta();for(const j of e.J){const a=j.x-d.x,c=j.z-d.z;m=Math.min(m,a*d.q+c*d.c);if(j.st==='jaagt')k++}return!s.schrik&&!s.af});return{diepst:+m.toFixed(1),jaagt:k/30,gegrepen:!!s.schrik||!!s.af}}""");ok('binnen de poort kan hij niet bij je',not r['gegrepen'] and r['diepst']>-.2 and r['jaagt']>1,r)

@@ -1,13 +1,13 @@
-// Draad: de rode draad van een landing. Op Mars staat een grote oude poort in een rotswand. Drie stemvorken eromheen, steeds dieper en gevaarlijker, geven elk een toon; samen openen ze hem.
-// Binnen ligt de vondst van deze wereld (nest.js) onder een bol van de volgende. Geen knoppen en geen uitleg: licht, klank en vorm wijzen de weg. Een vork laat je klinken door erbij te blijven staan, en dat is te horen.
-// Alles ligt vast op de wereld (Wereldplek.begin vraagt plekken op), dus wat je opende staat er de volgende landing nog zo bij.
-// Opslag: Smid.s.drd = {Mars: bits van de tonen die je levend thuisbracht}, 7 = open. Wie gegrepen wordt, houdt alleen wat er al stond.
-// s.dr = {x, z, h, y, V: [drie vorken], had: opgeslagen bits, bits: nu, nw: tonen van deze landing, deur: 0 dicht tot 1 open, ...}
+// Draad: de rode draad van een landing. Op Mars staat een grote oude poort in een rotswand. Drie staande ringen eromheen, steeds dieper en gevaarlijker, geven elk een toon; samen openen ze hem.
+// Bij elke ring wacht een korte proef (marsproef.js), elke landing andere. Achter de poort ligt de eerste keer de vondst van deze wereld (nest.js), daarna elke ronde iets nieuws. Breng je het levend thuis, dan gaat de poort weer dicht.
+// Alles ligt vast op de wereld (Wereldplek.begin vraagt plekken op), dus een toon die je hebt, heb je de volgende landing nog.
+// Opslag: Smid.s.drd = {Mars: bits van de tonen die je levend thuisbracht, 7 = open, n en v: zie marsproef.js}. Wie gegrepen wordt, houdt alleen wat er al stond.
+// s.dr = {x, z, h, y, V: [drie ringen], had: opgeslagen bits, bits: nu, nw: tonen van deze landing, deur: 0 dicht tot 1 open, P: de proeven, ...}
 const Draad = (() => {
 const {sin, cos, PI, min, max, hypot, atan2, abs, floor} = Math; let T = null;
 Object.assign(BT.N, {td_draad: ['Drie tonen openen de oude poort', 'Three tones open the ancient gate'], td_draadO: ['Haal wat er in de oude poort ligt', 'Fetch what lies in the ancient gate'], tdk_draad: ['Vind de drie tonen', 'Find the three tones'], tdk_draadO: ['De poort is open', 'The gate is open'],
   tu_draad: ['Uit de oude poort gehaald', 'Taken from the ancient gate'], tu_toon: ['Oude poort: {n} van 3 tonen', 'Ancient gate: {n} of 3 tones']});
-const WERELD = {Mars: 1}, KL = [0xffcf70, 0x8ff5dc, 0xa9b4ff], DUUR = [4, 6, 8], LAWAAI = [34, 52, 80], BIJ = 3.3, CY = 3.35, naar = (a, b, dt, tau) => a + (b - a) * (1 - Math.exp(-dt / tau)), zacht = u => { u = max(0, min(1, u)); return u * u * (3 - 2 * u); };
+const WERELD = {Mars: 1}, KL = [0xffcf70, 0x8ff5dc, 0xa9b4ff], LAWAAI = [34, 52, 80], BIJ = 3.3, CY = 3.35, naar = (a, b, dt, tau) => a + (b - a) * (1 - Math.exp(-dt / tau)), zacht = u => { u = max(0, min(1, u)); return u * u * (3 - 2 * u); };
 const ob = x => x && typeof x === 'object' && !Array.isArray(x), bits = k => ob(Smid.s.drd) ? (+Smid.s.drd[k] || 0) & 7 : 0, tel = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), aan = p => !!WERELD[p.wereld] && !p.alarm, open = p => bits(p.wereld) === 7;
 // u is dwars, v is vooruit
 const plek = (p, u, v) => [p.x + u * p.c + v * p.q, p.z - u * p.q + v * p.c], met = p => Object.assign(p, {c: cos(p.h), q: sin(p.h)});
@@ -65,9 +65,9 @@ function bouwLijst(g) {
   for (const q of [-1, 1]) { S.bij(new T.CylinderGeometry(.34, .62, 12.4, 4), k, [.6, .45, 0], {p: [q * 5.9, 5, 1.9], r: [0, PI / 4, 0]}); S.bij(new T.BoxGeometry(1.5, 1.7, 1.4), k, [.7, .3, 0], {p: [q * 5.9, .2, 1.9]}); }
   for (const [u, v, a, c, h] of [[0, 3, 2.6, 1.1, .02], [.5, 5.6, 2, 1, -.06], [-.4, 8, 1.5, .9, .07]]) S.bij(new T.BoxGeometry(a * 2, .3, c * 2), k, [.85, .15, 0], {p: [u, .02, v], r: [.03, h * 3, h * .4]}); const m = S.klaar(); g.add(m); return m;
 }
-const VORK = 5.2; function bouwVorken(s, d) {
+const VORK = 4.9; function bouwVorken(s, d) {
   const k = roest(), m4 = new T.Matrix4, q = new T.Quaternion, e = new T.Euler; d.V.forEach((p, i) => { const S = Bundel.stapel(T); [p.fx, p.fz] = plek(p, p.fu, p.fv); p.fy = s.H(p.fx, p.fz); m4.compose(new T.Vector3(p.fx, p.fy, p.fz), q.setFromEuler(e.set(.05 * (i - 1), p.h, .06 * (1 - i))), new T.Vector3(1, 1, 1)); p.M = m4.clone(); const bij = (g, o) => S.bij(g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(...(o.p || [0, 0, 0])), new T.Quaternion().setFromEuler(new T.Euler(...(o.r || [0, 0, 0]))), new T.Vector3(1, 1, 1))), k, [.5, .55, 0], m4);
-    for (const z of [-1, 1]) { const g = new T.BoxGeometry(.34, VORK - 1.5, .42, 1, 3, 1), a = g.attributes.position; for (let j = 0; j < a.count; j++) { const f = 1 - .28 * (a.getY(j) / (VORK - 1.5) + .5); a.setZ(j, a.getZ(j) * f); } bij(g, {p: [z * .72, 1.5 + (VORK - 1.5) / 2, 0]}); } bij(new T.TorusGeometry(.72, .2, 5, 10, PI).rotateZ(PI), {p: [0, 1.52, 0]}); bij(new T.CylinderGeometry(.17, .3, 1.5, 6), {p: [0, .35, 0]}); bij(new T.CylinderGeometry(.75, 1.05, .5, 7), {p: [0, 0, 0]}); s.S.add(S.klaar()); });
+    bij(ring(1.02, 1.5, .2, 28), {p: [0, 3.35, 0]}); for (let j = 0; j < 9; j++) { const h = j / 9 * 2 * PI; bij(new T.BoxGeometry(.3, .34, .56), {p: [sin(h) * 1.5, 3.35 + cos(h) * 1.5, 0], r: [0, 0, -h]}); } bij(new T.CylinderGeometry(.34, .62, 1.9, 6), {p: [0, .9, 0]}); bij(new T.CylinderGeometry(.95, 1.25, .5, 7), {p: [0, 0, 0]}); s.S.add(S.klaar()); });
 }
 // de kamer: een gewelf dat licht vangt van de bol, zwart naar de randen. Geen lamp: het licht zit in de verf
 function bouwKamer(s, d) {
@@ -99,11 +99,11 @@ function begin(s, T_) {
   { const z = new T.CylinderGeometry(1, 1, 1, 10, 14, true).translate(0, .5, 0), p = z.attributes.position, C = []; for (let i = 0; i < p.count; i++) { const y = p.getY(i), f = (1 - y) ** 1.6 * min(1, y * 7); C.push(f, f, f); } z.setAttribute('color', new T.Float32BufferAttribute(C, 3)); d.zuil = new T.InstancedMesh(z, glans({vertexColors: true, side: 0}), 4); d.zuil.frustumCulled = false; d.V.forEach((p, i) => { d.o.position.set(p.fx, p.fy + 1.5, p.fz); d.o.scale.set(.15, 48, .15); d.o.updateMatrix(); d.zuil.setMatrixAt(i, d.o.matrix); }); const [x, z_] = plek(d, 0, -1); d.o.position.set(x, d.y + 13, z_); d.o.scale.set(.85, 70, .85); d.o.updateMatrix(); d.zuil.setMatrixAt(3, d.o.matrix); s.S.add(d.zuil); }
   // een draad van licht van elke vork naar de poort
   { const P = [], C = [], ix = []; d.boog = d.V.map(p => { const [x, z] = plek(d, 0, 1), A = new T.Vector3(p.fx, p.fy + VORK, p.fz), E = new T.Vector3(x, d.y + CY + 5.6, z), M = A.clone().add(E).multiplyScalar(.5); M.y += 17; return new T.QuadraticBezierCurve3(A, M, E); }); d.boog.forEach((b, i) => { const g = new T.TubeGeometry(b, 26, .075, 3), o = P.length / 3; P.push(...g.attributes.position.array); for (const q of g.index.array) ix.push(q + o); C.push(...new Array(g.attributes.position.count * 3).fill(0)); d.nd = g.attributes.position.count; }); const g = new T.BufferGeometry; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(ix); d.dr_ = new T.Mesh(g, glans({vertexColors: true})); d.dr_.frustumCulled = false; s.S.add(d.dr_); }
-  // de band om de vork die volloopt zolang hij klinkt, en de vonk die daarna naar de poort vliegt
-  d.band = new T.Mesh(new T.CylinderGeometry(BIJ - .5, BIJ - .5, .42, 60, 1, true), glans({opacity: .55})); d.band.visible = false; s.S.add(d.band); d.vonk = s.b.gloed(0xffffff, 5); d.vonk.visible = false; s.S.add(d.vonk);
+  // de proeven, en de vonk die na een proef naar de poort vliegt
+  Marsproef.begin(s, d, T); d.vonk = s.b.gloed(0xffffff, 5); d.vonk.visible = false; s.S.add(d.vonk);
   // wat je hier zoekt. De poort zelf heeft geen knop; wat erin ligt wel
   const doel = s.tocht === 'ontdek' ? 1 : 0, P0 = new T.Group; P0.position.set(d.x, d.y + 6, d.z); s.S.add(P0); { const [x, z] = plek(d, 0, 2); s.dk.push(d.pq = {s: 'exp', sg: 1, dr: 1, id: 'poort', x, z, g: P0, ver: -40, zicht: !!doel, stil: 1, doel}); }
-  const [x, z] = plek(d, 0, -5), nw = !Nest.heeft(id); if (nw) { const g = Nest.model(T, id); g.position.set(x, d.y + .1, z); g.q.scale.setScalar(1.7); s.S.add(g); s.dk.push(d.buit = {s: 'exp', sg: 1, dr: 1, id: 'toon', x, z, g, ver: 1.7, stil: 1}); } else d.buit = s.erts(Mineralen.zeldzaam(s.p), 8 + 2 * (s.ex?.z || 0), x, z, {y: d.y + .85, vast: 1, groot: 1.3});
+  const [x, z] = plek(d, 0, -5), nw = !Nest.heeft(id); if (nw) { const g = Nest.model(T, id); g.position.set(x, d.y + .1, z); g.q.scale.setScalar(1.7); s.S.add(g); s.dk.push(d.buit = {s: 'exp', sg: 1, dr: 1, id: 'toon', x, z, g, ver: 1.7, stil: 1}); } else if (Marsproef.aantal() < Marsproef.M) { const i = Marsproef.aantal(), g = Marsproef.model(T, i); g.position.set(x, d.y + .82, z); g.scale.setScalar(2.1); s.S.add(g); s.dk.push(d.buit = {s: 'exp', sg: 1, dr: 1, id: 'vondst', i, x, z, g, ver: 1.7, stil: 1}); } else d.buit = s.erts(Mineralen.zeldzaam(s.p), 8 + 2 * (s.ex?.z || 0), x, z, {y: d.y + .85, vast: 1, groot: 1.3});
   d.buit.g.visible = d.deur > 0; if (!d.deur) d.buit.weg = true; licht(s, d, 0); kleuren(d);
 }
 // de strepen, punten en zuilen op hun plaats en in hun kleur
@@ -113,7 +113,7 @@ function licht(s, d, n) {
   d.g.updateMatrix(); d.D.updateMatrix(); const G = d.g.matrix, D = d.M1 ??= new T.Matrix4; D.multiplyMatrices(G, d.D.matrix);
   d.R.forEach((r, k) => { const [a, b, z] = [[2.93, 3.95, .5], [1.78, 2.86, .58], [.25, 1.6, .68]][k], h = r.a, m = (a + b) / 2, heb = d.bits >> k & 1; zet(D, -sin(h) * m, cos(h) * m, z, .42, (b - a) * .86, .14, h, KL[k], (heb ? 1.1 : .4) + .7 * d.puls[k]); });
   Signaal.LIED.forEach((k, j) => { const h = j / 19 * 2 * PI, a = Nest.heeft(k), f = a ? .9 + .3 * d.puls[3] : .1 + .25 * d.puls[3]; zet(G, sin(h) * 4.42, CY + cos(h) * 4.42, 1.78, .16, .34, .14, -h, a ? Nest.ZIEN[k][0] : 0x4d7f7a, f); });
-  d.V.forEach((p, k) => { const heb = d.bits >> k & 1, tril = p.klinkt ? .05 * sin(n / 9) : 0; for (const u of [-1, 1]) zet(p.M, u * .72 + tril * u, 3.3, 0, .1, 3, .46, 0, KL[k], heb ? .8 : .28 + .9 * d.puls[k] + .8 * p.f); });
+  d.V.forEach((p, k) => { const heb = d.bits >> k & 1, tril = p.klinkt ? .05 * sin(n / 9) : 0; for (const u of [-1, 1]) zet(p.M, u * 1.26 + tril * u, 3.35, 0, .16, 1.15, .46, 0, KL[k], heb ? .8 : .35 + .9 * d.puls[k] + .8 * p.f); });
   li.instanceMatrix.needsUpdate = true; li.instanceColor.needsUpdate = true;
   for (let k = 0; k < 4; k++) { const heb = k < 3 && d.bits >> k & 1, f = k === 3 ? .16 + .1 * tel(d.bits) + .3 * d.puls[3] : heb ? .07 : .2 + .45 * d.puls[k] + .5 * d.V[k].f; d.zuil.setColorAt(k, c.set(k === 3 ? Signaal.KLEUR : KL[k]).multiplyScalar(f)); } d.zuil.instanceColor.needsUpdate = true;
 }
@@ -129,16 +129,15 @@ function roep(s, d, dt) {
   if ((d.kt -= dt) > 0) return; d.stap = (d.stap + 1) % 4; d.kt = d.stap === 3 ? 3.4 : .62; const k = d.stap; if (jaagt(s) || s.schuil?.in) return; if (k === 3) { const a = hypot(d.x - s.x, d.z - s.z); d.puls[3] = 1; Klank.opzij(pan(s, d.x, d.z), () => Klank.dreun(.45 * max(0, 1 - a / 130))); return; }
   const q = d.bits >> k & 1 ? d : {x: d.V[k].fx, z: d.V[k].fz}, a = hypot(q.x - s.x, q.z - s.z); d.puls[k] = 1; if (a < 150 && !d.V.some(p => p.klinkt)) Signaal.toon(k, {v: .03 + .13 * max(0, 1 - a / 110) ** 1.4, pan: pan(s, q.x, q.z), lang: 2.2});
 }
-function vork(s, d, p, dt, n) {
-  const i = p.i; if (d.bits >> i & 1) return; const bij = hypot(p.fx - s.x, p.fz - s.z) < BIJ && !s.rijdt && !s.schrik && !s.schuil?.in, was = p.klinkt; p.klinkt = bij; if (!bij) { p.f = max(0, p.f - dt * .22); p.pt = 0; if (was) d.band.visible = false; return; }
-  p.f = min(1, p.f + dt / DUUR[i]); if ((p.pt = (p.pt || 0) - dt) < 0) { p.pt = 1.25 - .45 * p.f; Signaal.toon(i, {v: .16 + .16 * p.f, lang: 1.6}); lawaai(s, LAWAAI[i] * (.5 + .5 * p.f)); navigator.vibrate?.(12); }
-  const b = d.band; b.visible = true; b.position.set(p.fx, p.fy + .3, p.fz); b.geometry.setDrawRange(0, floor(p.f * 60) * 6); b.material.color.set(KL[i]); b.material.opacity = .35 + .25 * sin(n / 60); if (p.f >= 1) raak(s, d, p);
+function vork(s, d, p) {
+  const i = p.i, P = d.P; p.klinkt = P.nu?.p === p; if (d.bits >> i & 1 || P.nu || s.rijdt || s.schrik || s.schuil?.in) return; const bij = hypot(p.fx - s.x, p.fz - s.z) < BIJ; if (!bij) return void (p.uit = 0);
+  if (!p.uit) { p.uit = 1; Marsproef.start(s, d, p); Signaal.toon(i, {v: .24, lang: 2}); lawaai(s, LAWAAI[i] * .5); }
 }
 // een toon erbij: hij vliegt naar de poort en draait daar zijn ring recht
-function raak(s, d, p) { const i = p.i; d.bits |= 1 << i; d.nw |= 1 << i; p.klinkt = false; p.f = 0; d.band.visible = false; d.vl = {i, t: 0}; Signaal.toon(i, {v: .34, lang: 4.5}); Signaal.toon(i, {v: .12, na: .1, lang: 5}); navigator.vibrate?.([40, 40, 160]); s.beef = max(s.beef || 0, .05); if (s.ov) s.ov.kennis += 2; lawaai(s, LAWAAI[i] + 10); kleuren(d); Veld.knop(); }
+function raak(s, d, p) { const i = p.i; d.bits |= 1 << i; d.nw |= 1 << i; p.klinkt = false; p.f = 0; d.vl = {i, t: 0}; Signaal.toon(i, {v: .34, lang: 4.5}); Signaal.toon(i, {v: .12, na: .1, lang: 5}); navigator.vibrate?.([40, 40, 160]); s.beef = max(s.beef || 0, .05); if (s.ov) s.ov.kennis += 2; lawaai(s, LAWAAI[i] + 10); kleuren(d); Veld.knop(); }
 const VLUCHT = 2.6;
 function tik(s, dt, n) {
-  const d = s.dr; if (!d?.g || s.af || s.tun) return; const a = hypot(d.x - s.x, d.z - s.z); for (let i = 0; i < 4; i++) d.puls[i] = max(0, d.puls[i] - dt * 1.1); if (dt > 0) roep(s, d, dt); for (const p of d.V) vork(s, d, p, dt, n);
+  const d = s.dr; if (!d?.g || s.af || s.tun) return; const a = hypot(d.x - s.x, d.z - s.z); for (let i = 0; i < 4; i++) d.puls[i] = max(0, d.puls[i] - dt * 1.1); if (dt > 0) roep(s, d, dt); for (const p of d.V) vork(s, d, p); { const p = Marsproef.tik(s, d, dt, n, !!s.schrik || !!s.schuil?.in); if (p) raak(s, d, p); }
   if (d.vl) { const o = d.vl; o.t += dt; const u = min(1, o.t / VLUCHT); d.vonk.visible = true; d.boog[o.i].getPoint(zacht(u), d.vonk.position); d.vonk.material.color.set(KL[o.i]); if (u >= 1) { d.vonk.visible = false; d.vl = null; d.R[o.i].t = 0; d.puls[3] = 1; Klank.opzij(pan(s, d.x, d.z), () => Klank.dreun(max(.12, .8 - a / 130))); } }
   d.R.forEach((r, i) => { if (r.t != null && r.t < 1) { r.t = min(1, r.t + dt / 2.4); r.a = r.a0 * (1 - zacht(r.t)); if (r.t === 1) Signaal.toon(i, {v: .04 + .16 * max(0, 1 - a / 110), pan: pan(s, d.x, d.z)}); } });
   // drie ringen recht: hij gaat pas open als jij het kunt zien
@@ -150,10 +149,10 @@ function tik(s, dt, n) {
 }
 // je hebt wat erin lag. Alleen levend thuis telt het (Nest.thuis)
 function gepakt(s, d) { d.pak = 1; d.weg_ = 0; const o = s.opd; if (o?.w === 'draad' && !o.klaar) { o.klaar = 1; Tocht.bereikt(s); Klank.klaar(); } lawaai(s, 80); for (const i of [0, 1, 2]) Signaal.toon(i, {v: .16, na: .2 + i * .3, lang: 4}); }
-function doe(s, q) { if (q.id !== 'toon') return; const k = s.dr.k; q.weg = true; q.g.visible = false; s.relik = k; s.ov.kennis += 8; s.buk = 1; s.huis = (s.duurt || 0) + 26; Klank.binnen(2); navigator.vibrate?.([20, 50, 40]); s.meldw(BT.t('sgThuis', {n: BT.t('rel_' + k)}), 4600); s.bij = null; Veld.knop(); }
-// levend terug: de tonen van deze landing blijven voorgoed
-function thuis(s) { const d = s.dr; if (!d?.nw) return; if (!ob(Smid.s.drd)) Smid.s.drd = {}; Smid.s.drd[d.k] = bits(d.k) | d.nw; Smid.bewaar(); }
-const gedaan = s => s.dr?.nw && !(s.opd?.w === 'draad' && s.opd.klaar) ? BT.t('tu_toon', {n: tel(s.dr.bits)}) : '';
+function doe(s, q) { if (q.id === 'vondst') { q.weg = true; q.g.visible = false; s.ov.kennis += 8; s.buk = 1; s.huis = (s.duurt || 0) + 26; Klank.binnen(2); navigator.vibrate?.([20, 50, 40]); s.bij = null; Marsproef.pak(s, q.i); return; } if (q.id !== 'toon') return; const k = s.dr.k; q.weg = true; q.g.visible = false; s.relik = k; s.ov.kennis += 8; s.buk = 1; s.huis = (s.duurt || 0) + 26; Klank.binnen(2); navigator.vibrate?.([20, 50, 40]); s.meldw(BT.t('sgThuis', {n: BT.t('rel_' + k)}), 4600); s.bij = null; Veld.knop(); }
+// levend terug: de tonen van deze landing blijven. Heb je ook wat erachter lag, dan gaat de poort weer dicht en begint een nieuwe ronde
+function thuis(s) { const d = s.dr; if (!d || !d.nw && !d.pak) return; if (!ob(Smid.s.drd)) Smid.s.drd = {}; Smid.s.drd[d.k] = d.pak ? 0 : bits(d.k) | d.nw; Marsproef.thuis(s); Smid.bewaar(); }
+const gedaan = s => s.marsvondst != null ? BT.t('mvNw', {n: Marsproef.naam(s.marsvondst), a: s.marsvondst + 1, m: Marsproef.M}) : s.dr?.nw && !(s.opd?.w === 'draad' && s.opd.klaar) ? BT.t('tu_toon', {n: tel(s.dr.bits)}) : '';
 const tekst = (k, o) => BT.t(k + '_draad' + (o ? 'O' : ''));
-return {WERELD, KL, aan, open, bits, plekken, raakt, voor, vrijgeven, hol, stenen, begin, tik, doe, thuis, gedaan, tekst, plek};
+return {WERELD, KL, aan, open, bits, plekken, raakt, voor, vrijgeven, hol, stenen, begin, tik, doe, raak, thuis, gedaan, tekst, plek};
 })();

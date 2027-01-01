@@ -1,10 +1,10 @@
 // Pronk: vier grote vondsten per landing, elk verder weg en rijker dan de vorige. Je ziet ze aan hun licht, het gruis op de grond en hun klank; er staat nergens een bordje.
-// st: dicht (in de rots) -> los -> rug | sleep | lucht (ballon) -> in (op je lander). Wat je laat staan, staat er de volgende keer nog: Smid.s.prk[wereld] = {g: hoeveelste stel, w: bits van wat je al hebt}.
+// st: dicht (in de rots) -> los -> in (in je rugzak). Tillen hoeft nergens: je pakt hem en hij is van jou, wat niet past blijft los liggen. Wat je laat staan, staat er de volgende keer nog: Smid.s.prk[wereld] = {g: hoeveelste stel, w: bits van wat je al hebt}.
 // Hoe je de eerste openmaakt (knal, groei, trek, hand) bepaalt wat er daarna op deze landing gebeurt: wend().
 const Pronk = (() => {
 const {sin, cos, PI, min, max, hypot, atan2, floor, round, ceil, abs, sqrt, random} = Math, t_ = BT.t; let T = null;
-Object.assign(BT.N, {pr_hak: ['Openhakken', 'Break open'], pr_til: ['Optillen', 'Pick up'], pr_ruil: ['Ruilen voor {n} {w}', 'Swap for {n} {w}']});
-const AANTAL = [3, 5, 7, 10], KRACHT = [1, .92, .84, .76], SLEEP = [.97, .92, .84, .76];
+Object.assign(BT.N, {pr_hak: ['Openhakken', 'Break open'], pr_til: ['Pakken', 'Take'], pr_ruil: ['Ruilen voor {n} {w}', 'Swap for {n} {w}']});
+const AANTAL = [3, 5, 7, 10];
 const naar = (a, b, dt, tau) => a + (b - a) * (1 - Math.exp(-dt / tau));
 // vanaf je derde landing. Vrolijke werelden houden hun eigen spel
 const lees = s => (+Smid.s.vl || 0) > 2 && s.tocht !== 'eerste' && s.tocht !== 'blij';
@@ -105,34 +105,22 @@ function verhaal(s, P, dt, n) {
   for (const o of P.S) if (o.opk < 1) { o.opk = min(1, o.opk + dt * .8); o.g.position.y = s.H(o.x, o.z) - .06 - 1.3 * (1 - o.opk) ** 2; }
 }
 
-// ---------------------------------------------------------------- tillen, slepen, zweven, inladen
-const vrijH = s => !s.zwaar && !s.ex?.accu;
-function til(s, q) { if (!vrijH(s)) { return s.meldw(t_('handenVol'), 2600); } los(s); q.st = 'rug'; q.weg = true; q.doos = 1; q.gl = q.los_ = 0; s.pr.vuil = 1; glans(s, q, 0); q.g.m.visible = true; s.ex.accu = q; s.zwaar = 1; q.g.scale.setScalar([.5, .4, .34, .28][q.i]); q.g.position.set(0, 1.46, -.62); q.g.rotation.set(-1.05, 0, 0); s.S.remove(q.g); s.ik.add(q.g); s.last_ = KRACHT[q.i]; s.buk = 1; s.bij = null; Klank.bouw(); navigator.vibrate?.([20, 30, 60]); if (!s.pr.fase) wend(s, q, 'hand'); }
-function leg(s, q, x, z) { s.ik.remove(q.g); s.ex.accu = null; s.zwaar = 0; s.last_ = 1; grond(s, q, x, z); }
-function grond(s, q, x, z) { q.st = 'los'; q.weg = false; q.x = x; q.z = z; q.gl = q.los_ = 1; s.pr.vuil = 1; q.g.scale.setScalar(1); q.g.position.set(x, s.H(x, z) - .1, z); q.g.rotation.set(0, q.g.rotation.y, 0); s.S.add(q.g); voet(q, s.pr.o); }
-const los = s => { const q = s.sleept; if (!q) return; s.sleept = null; s.last_ = 1; if (q.st === 'sleep') { q.st = 'los'; q.weg = false; } };
-function sleep(s, q) { if (s.sleept === q) return los(s); if (!vrijH(s)) return; los(s); q.st = 'sleep'; q.weg = true; s.sleept = q; s.last_ = SLEEP[q.i]; s.bij = null; Klank.bouw(); if (!s.pr.fase) wend(s, q, 'trek'); }
-// binnen: hij komt boven op je lander te staan, en is van jou, ook als het straks misgaat
-function binnen(s, q = s.ex?.accu) {
-  if (!q?.pr || q.st === 'in') return false; if (s.ex?.accu === q) { s.ik.remove(q.g); s.ex.accu = null; s.zwaar = 0; } if (s.sleept === q) s.sleept = null; s.last_ = 1; q.st = 'in'; q.weg = true; const P = s.pr, k = P.l.filter(o => o.st === 'in').length - 1, a = k * 1.7 + .6; q.gl = q.los_ = 0; P.vuil = 1; glans(s, q, 0); q.g.m.visible = true; q.g.scale.setScalar(.5 - q.i * .03); q.g.position.set(sin(a) * 1.05, 2.5, cos(a) * 1.05); q.g.rotation.set(cos(a) * .5, 0, -sin(a) * .5); s.la.add(q.g); hoogte(s, q, a);
-  const al = Smid.ken(q.m); Smid.vond(q.m, q.n); if (!al) (s.gemeld ??= new Set()).add(q.m); Uitrusting.inLander(s, {[q.m]: q.n}); P.B.w |= 1 << q.i; if (s.ov) s.ov.kennis += 1 + q.i; Smid.bewaar(); Klank.klaar('vondst'); Afloop.golf(s, 0, 0, q.kl, 40, 3); navigator.vibrate?.([30, 50, 120]); s.bij = null; Veld.knop(); return true;
+// ---------------------------------------------------------------- pakken: meteen in je rugzak
+function pakop(s, q) {
+  const P = s.pr; if (floor((s.max - s.kg) / Mineralen.kg(q.m) + .01) < 1) { s.meldw(t_('tasVol'), 2600); Klank.let(); return; }
+  const al = Smid.ken(q.m); q.st = 'in'; q.weg = true; q.gl = q.los_ = 0; q.sch = null; P.vuil = 1; glans(s, q, 0); s.S.remove(q.g); P.B.w |= 1 << q.i; s.buk = 1; Afloop.golf(s, q.x, q.z, q.kl, 20 + q.i * 6, 2); Afloop.vonk(s, q.x, q.z, q.kl, 14, 60, 1.8); Veld.pak({[q.m]: q.n}); if (!al) (s.gemeld ??= new Set()).add(q.m); if (s.ov) s.ov.kennis += 1 + q.i;
+  s.meldw(`+${q.n} ${naam(q).toLowerCase()}`, 2600); Klank.klaar('vondst'); navigator.vibrate?.([30, 50, 120]); Smid.bewaar(); if (!P.fase) wend(s, q, 'hand'); s.bij = null; Veld.knop();
 }
-// zet hem op het dak: zoek van boven de eerste plaat onder die plek
-function hoogte(s, q, a) { try { s.la.updateMatrixWorld(true); const y0 = s.la.position.y, r = new T.Raycaster(new T.Vector3(sin(a) * 1.05, y0 + 12, cos(a) * 1.05), new T.Vector3(0, -1, 0)); q.g.visible = false; const h = r.intersectObject(s.la, true).find(o => o.object.visible && !o.object.isSprite && o.object !== q.g.m); q.g.visible = true; if (h) q.g.position.y = h.point.y - y0 - .05; } catch { q.g.visible = true; } }
-const doe = (s, q) => q.st === 'dicht' ? hak(s, q) : q.st === 'los' ? til(s, q) : 0, knop = q => t_(q.st === 'dicht' ? 'pr_hak' : 'pr_til'), naam = q => Mineralen.L[q.m].n;
-// in stukken: past in je rugzak, maar een deel verstuift
-function stuk(s, q) { q.st = 'stuk'; q.weg = true; s.pr.B.w |= 1 << q.i; s.S.remove(q.g); q.gl = q.los_ = 0; q.sch = null; s.pr.vuil = 1; glans(s, q, 0); if (s.sleept === q) los(s); const n = round(q.n * .7), k = 3 + (q.i > 1); for (let i = 0; i < k; i++) { const a = i / k * 6.28 + 1, d = 1.6 + random(); const o = s.erts(q.m, max(1, round(n / k)), q.x + sin(a) * d, q.z + cos(a) * d, {vast: 1, hak: 1, groot: 1.1}); o.gelegd = 0; o.zicht = true; } }
-
+const doe = (s, q) => q.st === 'dicht' ? hak(s, q) : q.st === 'los' ? pakop(s, q) : 0, knop = q => t_(q.st === 'dicht' ? 'pr_hak' : 'pr_til'), naam = q => Mineralen.L[q.m].n;
 // ---------------------------------------------------------------- elke tel
 function tik(s, dt, n) {
   const P = s.pr; if (!P || s.af) return; if (s.tun) return; P.o ??= new T.Object3D(); bogen(s, P, dt); verhaal(s, P, dt, n); s.doelT = max(0, (s.doelT || 0) - dt); let dicht = null, dd = 48; const v = hypot(s.wx || 0, s.wz || 0);
   for (const q of P.l) {
-    if (q.st === 'in' || q.st === 'stuk' || q.st === 'rug') continue; const d = hypot(q.x - s.x, q.z - s.z), gl = (q.st === 'dicht' ? .34 : .5) * (.8 + .2 * sin(n / 600 + q.i * 2)) * (1 + .5 * min(1, P.t / 40) * (P.fase ? 1 : 0)); if (d > 72 !== !!q.ver_) { q.ver_ = d > 72; q.g.m.visible = !q.ver_; P.vuil = 1; } q.g.m.material.emissiveIntensity = (s.ex?.donker > .5 ? .5 : .07) + .04 * sin(n / 600 + q.i * 2) + (q.trek || 0) * .5;
+    if (q.st === 'in') continue; const d = hypot(q.x - s.x, q.z - s.z), gl = (q.st === 'dicht' ? .34 : .5) * (.8 + .2 * sin(n / 600 + q.i * 2)) * (1 + .5 * min(1, P.t / 40) * (P.fase ? 1 : 0)); if (d > 72 !== !!q.ver_) { q.ver_ = d > 72; q.g.m.visible = !q.ver_; P.vuil = 1; } q.g.m.material.emissiveIntensity = (s.ex?.donker > .5 ? .5 : .07) + .04 * sin(n / 600 + q.i * 2) + (q.trek || 0) * .5;
     if (d < 22 !== !!q.nab) { q.nab = d < 22; q.g.m.castShadow = q.nab; P.rots.castShadow = P.l.some(o => o.nab && o.gl); }
     if (q.sch && q.op != null) { P.vuil = 1; q.op += dt * 1.1; if (q.op >= 1) q.sch = null; else schelp(q, P.o, q.op); } else if (q.sch && (q.tr > 0 || q.su?.some((u, k) => k < q.af && u < 1))) { if (q.su) for (let k = 0; k < q.af; k++) q.su[k] = min(1, q.su[k] + dt * 2.6); P.vuil = 1; q.tr -= dt; schelp(q, P.o, 0, max(0, q.tr)); }
     if (q.st === 'dicht' || q.st === 'los') { if (d < 13) { q.gz = 1; q.zicht = true; } if (!q.gz && d < dd) { dd = d; dicht = q; } }
-    if (q.st === 'sleep') { const L = 2.6 + q.i * .35; if (d > L) { const f = (d - L) / d; q.x += (s.x - q.x) * f; q.z += (s.z - q.z) * f; if (v > 1 && random() < dt * 5) Schaal.stof(s, q.x, q.z, .5); P.lw = (P.lw || 0) - dt; if (v > 2 && P.lw < 0 && s.ex?.J) { P.lw = 1.4; Jagers.hoor(s.ex, q.x, q.z, 26 + q.i * 5, 1); } } q.g.position.set(q.x, naar(q.g.position.y, s.H(q.x, q.z) + .1, dt, .09), q.z); q.g.rotation.z = naar(q.g.rotation.z, .3 + .06 * sin(n / 90) * min(1, v), dt, .2); if (hypot(q.x, q.z) < 9.5 && hypot(s.x, s.z) < 7) binnen(s, q); }
-    if (q.st === 'sleep' || q.st === 'lucht') { voet(q, P.o); P.vuil = 1; } glans(s, q, gl);
+    glans(s, q, gl);
   }
   if (P.vuil) stenen(P);
   // sta je stil, dan hoor je waar de dichtstbijzijnde zit: links, rechts, hoger is rijker
@@ -140,6 +128,6 @@ function tik(s, dt, n) {
   if (n - (P.vt || 0) > 500 && P.vlek) { P.vt = n; let k = 0; P.vl.forEach((q, i) => { const w = q.pr ? q.st !== 'dicht' && q.st !== 'los' || q.x !== (q.x0 ??= q.x) : q.weg; if (w && !q.vw) { q.vw = 1; k = 1; P.o.position.set(0, -99, 0); P.o.scale.setScalar(.0001); P.o.updateMatrix(); P.vlek.setMatrixAt(i, P.o.matrix); } }); if (k) P.vlek.instanceMatrix.needsUpdate = true; }
 }
 // thuis: vier vondsten van klein naar groot. Wat je hebt is gekleurd, wat je liet staan is een schim
-function strook(s) { const P = s.pr; if (!P) return ''; const W = [0, 1, 2, 3].map(i => { const q = P.l.find(q => q.i === i), h = 26 + i * 12, op = !q || q.st === 'in' || q.st === 'stuk', k = q ? '#' + new T.Color(q.kl).getHexString() : '#7f918d'; return `<svg class="${q ? op ? 'ja' : 'nee' : 'oud'}" viewBox="0 0 40 60" height="${h}" aria-hidden="true"><path d="M20 2l7 10v44H13V12zM8 24l5 7v25H4V31zM31 18l5 8v30h-8V26z" fill="${op ? k : 'none'}" stroke="${k}" stroke-width="2.2" stroke-linejoin="round"/></svg>`; }); return `<div class="prs">${W.join('')}</div>`; }
-return {nog, lees, begin, scan, open, doe, knop, naam, til, leg, sleep, los, grond, binnen, stuk, tik, strook, volgende, kleur, boek, wend, zetT: q => { T = q; }};
+function strook(s) { const P = s.pr; if (!P) return ''; const W = [0, 1, 2, 3].map(i => { const q = P.l.find(q => q.i === i), h = 26 + i * 12, op = !q || q.st === 'in', k = q ? '#' + new T.Color(q.kl).getHexString() : '#7f918d'; return `<svg class="${q ? op ? 'ja' : 'nee' : 'oud'}" viewBox="0 0 40 60" height="${h}" aria-hidden="true"><path d="M20 2l7 10v44H13V12zM8 24l5 7v25H4V31zM31 18l5 8v30h-8V26z" fill="${op ? k : 'none'}" stroke="${k}" stroke-width="2.2" stroke-linejoin="round"/></svg>`; }); return `<div class="prs">${W.join('')}</div>`; }
+return {nog, lees, begin, scan, open, doe, knop, naam, tik, strook, volgende, kleur, boek, wend, zetT: q => { T = q; }};
 })();
