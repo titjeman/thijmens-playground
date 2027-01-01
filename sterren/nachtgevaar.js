@@ -20,12 +20,12 @@ function inBeeld(s, x, y, z, T) {
   return false;
 }
 const vrij = (s, x, z) => { if (hypot(x, z) > s.rand - 6) return false; for (const [bx, bz, r] of s.blok) if (hypot(bx - x, bz - z) < r + .45) return false; return true; };
-// een plek achter een boom of steen, tussen a en c meter van jou, en buiten beeld
+// een plek half achter een boom of steen (naast de stam: wie omkijkt, ziet een schouder en twee ogen), tussen a en c meter van jou, en buiten beeld
 function dekking(s, G, a, c, T) {
   let best = null, bs = 1e9; const doel = (a + c) / 2;
   for (const [bx, bz, r] of s.blok) {
     if (r < .35) continue; const dx = bx - s.x, dz = bz - s.z, d = hypot(dx, dz); if (d < a - r - 1 || d > c + r + 1) continue;
-    const e = r + .75, x = bx + dx / d * e, z = bz + dz / d * e, D = hypot(x - s.x, z - s.z); if (D < a || D > c || !vrij(s, x, z)) continue;
+    const k = random() < .5 ? -1 : 1, e = r + .5, x = bx + (dx * .45 - dz * k) / d * e, z = bz + (dz * .45 + dx * k) / d * e, D = hypot(x - s.x, z - s.z); if (D < a || D > c || !vrij(s, x, z)) continue;
     if (inBeeld(s, x, s.H(x, z), z, T)) continue; const f = abs(D - doel) + random() * 3; if (f < bs) { bs = f; best = [x, z, bx, bz, r]; }
   }
   return best;
@@ -70,12 +70,12 @@ const HOUDING = [ // per ledemaat: [hoogte op de stam, draaiing om de stam, hoek
   [[2.0, 1.2, .3, 1.3, -.2], [2.2, -1.4, 1.35, .9, -1.0], [1.05, .9, -.6, .95, -.7], [.95, -.3, -.5, .85, -.8]],
   [[1.9, .2, .1, 1.4, .6], [2.1, -.5, .15, 1.35, .5], [1.0, .4, -.5, .9, -.8], [1.0, -.9, -.6, .9, -.7]]];
 function lijf(T) {
-  const g = new T.Group, hout = new T.MeshStandardMaterial({color: 0x1d2126, emissive: 0x041214, roughness: 1, flatShading: true}), gloed = new T.MeshBasicMaterial({color: 0x3fd8d0}), oog = new T.MeshBasicMaterial({color: 0xcff7dc});
+  const g = new T.Group, hout = new T.MeshStandardMaterial({color: 0x46505a, emissive: 0x0c1c20, roughness: .5, metalness: .15, flatShading: true}), gloed = new T.MeshBasicMaterial({color: 0x3fd8d0}), oog = new T.MeshBasicMaterial({color: 0xcff7dc});
   const stam = new T.CylinderGeometry(.13, .3, 2.6, 7, 5), P = stam.attributes.position; // krom en knoestig, geen rechte buis
   for (let i = 0; i < P.count; i++) { const y = P.getY(i) + 1.3, k = .9 + .25 * sin(i * 12.9898) * cos(y * 3.1); P.setXYZ(i, P.getX(i) * k + sin(y * 1.7) * .07, y, P.getZ(i) * k + cos(y * 1.3) * .05); }
   stam.computeVertexNormals(); g.add(new T.Mesh(stam, hout));
   const kop = new T.Mesh(new T.SphereGeometry(.22, 7, 5), hout); kop.scale.set(1, 1.35, .8); kop.position.set(.06, 2.55, .02); g.add(kop);
-  g.ogen = [-1, 1].map(k => { const o = new T.Mesh(new T.SphereGeometry(.045, 6, 4), oog); o.position.set(.06 + k * .09, 2.6, .19); g.add(o); return o; }); // naar voren (+z), naar jou toe na elke sprong
+  g.ogen = [-1, 1].map(k => { const o = new T.Mesh(new T.SphereGeometry(.07, 6, 4), oog); o.position.set(.06 + k * .1, 2.6, .19); g.add(o); return o; }); // naar voren (+z), naar jou toe na elke sprong
   const tak = new T.CylinderGeometry(.025, .06, 1, 5); tak.translate(0, .5, 0);
   g.led = HOUDING[0].map(() => { const a = new T.Group, m1 = new T.Mesh(tak, hout), b = new T.Group, m2 = new T.Mesh(tak, hout); b.add(m2); a.add(m1, b); g.add(a); return {a, m1, b, m2}; });
   for (let i = 0; i < 3; i++) { const t = new T.Mesh(tak, hout); t.scale.set(.6, .5 + .2 * i, .6); t.position.set(.06, 2.7, 0); t.rotation.set((i - 1) * .5, i * 2.1, .35); g.add(t); const p = new T.Mesh(new T.SphereGeometry(.035, 5, 3), gloed); p.position.set(.06 + sin(i * 2.1) * .2, 2.7 + (.5 + .2 * i) * .85, cos(i * 2.1) * .2 + (i - 1) * .25); g.add(p); } // dorre twijgen op de kop, met lichtpuntjes zoals de bomen hier
@@ -83,8 +83,8 @@ function lijf(T) {
     L.b.position.set(cos(o) * l, sin(o) * l, 0); L.b.rotation.set(0, 0, -(PI / 2 - o - kn)); L.m2.scale.set(.75, l * .8, .75); }); g.k = k; };
   g.houd(0); return g;
 }
-// de ogen lichten alleen op als jij ze kunt zien: ze kijken jouw kant op en je bent binnen 40 meter
-function zet(s, G) { const g = G.g; if (g.k !== G.pose) g.houd(G.pose || 0); const d = G.d ?? 99, kijkt = abs(atan2(sin(atan2(s.x - G.x, s.z - G.z) - G.h), cos(atan2(s.x - G.x, s.z - G.z) - G.h))) < 1.2; for (const o of g.ogen) o.visible = kijkt && d < 40; }
+// de ogen lichten alleen op als jij ze kunt zien: ze kijken jouw kant op en je bent binnen 50 meter
+function zet(s, G) { const g = G.g; if (g.k !== G.pose) g.houd(G.pose || 0); const d = G.d ?? 99, kijkt = abs(atan2(sin(atan2(s.x - G.x, s.z - G.z) - G.h), cos(atan2(s.x - G.x, s.z - G.z) - G.h))) < 1.2; for (const o of g.ogen) o.visible = kijkt && d < 50; }
 
 RijkGevaar.L.nacht = {lijf, eigen, zet, y: (s, x, z) => s.H(x, z), inBeeld, dekking, LANG};
 })();
