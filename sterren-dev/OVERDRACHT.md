@@ -449,3 +449,11 @@ Plan en metingen: `game-design/CEO_ANALYSE.md` en `CEO_WERKPLAN.md`. Alles gemet
 - Namen van plekken zijn in het Engels anders. Voor opslag, zaad en vergelijken altijd `Smid.vnaam(plek)`, nooit `plek.naam`.
 - `taaltest.py <deel>` (hemel, info, basis, landing, reis, staan) zoekt Nederlandse resten op elk scherm. Echte valse meldingen staan in `MAG`.
 - `App.terug()` sluit één laag. `Veld.terug()` geeft na een afgelopen landing altijd `false`, anders blijf je op die landing hangen.
+
+## Versie 85 (1 januari 2027): vijf nieuwe monsters
+- `gruwels5.js`: haakspringer, pluimslang, nevelrog, pekelworm en lichtkwal hebben een nieuw lijf, een eigen stem en een eigen greep (`sprong`, `hals`, `haren`, `put`, `lokaas`). Komt uit tak `v69-gruwels-b`; die tak is daarmee klaar.
+- Niet overgenomen: de jachtregels van die tak. Die zetten het monster voor je neer zodra je rende, en sinds versie 74 hoort wegrennen te helpen. Hoe ze jagen is dus niet veranderd. Loskomen uit een greep is er ook uit.
+- Een greep: aanloop `AAN` (1,7 tel), dan de klap, zwart na `UIT` (1,5). In een grot pakt elk van de vijf je met `knip`, want daar is geen ruimte.
+- `gruwels5.js` moet na `jagerlijven.js` laden, anders krijgt de haakspringer zijn oude lijf terug.
+- `dierplaat.py` met een lijst soorten laat de andere vakjes leeg: maak het in een kopie en zet alleen de nieuwe vakjes over.
+- Nog in de oude stijl: drukkrab, wachter, ijsduiker, roodmantel (tak `v69-gruwels-a`, nog niet bekeken) en de machines (maaiwagen, snuffel, zonnerad, klemspin).

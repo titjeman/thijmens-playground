@@ -14,7 +14,7 @@ const WIE = {
   zonnerad: 'slinger', sprinkhaak: 'slinger', pluimslang: 'slinger',
   snuffel: 'sleep', maaiwagen: 'sleep',
   wachter: 'knip', lichtkwal: 'omhuld', scherfzwerm: 'gil', vorstganger: 'vorst', spiegelman: 'spiegel', klemspin: 'kooi', roedel: 'roof'};
-const KORT = 2.6, NET = {getild: 3.8, knip: 3.6, kring: 3.4}; // zo lang zie je de greep, dan is de landing voorbij. Gegrepen is gegrepen: loskomen kan niet (Thijmen, 29 december 2026)
+const KORT = 2.6, NET = {getild: 3.8, knip: 3.6, kring: 3.4, sprong: 3.8, hals: 3.8, haren: 3.8, put: 3.8, lokaas: 3.8}; // zo lang zie je de greep, dan is de landing voorbij. Gegrepen is gegrepen: loskomen kan niet (Thijmen, 29 december 2026)
 const rust = () => !!Instel.S.rust;
 
 // ---------------------------------------------------------------- hulpjes
@@ -81,7 +81,7 @@ const MAAK = {
 const NODIG = {spiegel: ['spiegel'], kooi: ['kooi'], roof: ['glans']};
 function ding(s, e, k) { const D = s.gd ??= {}; if (!D[k]) { D[k] = MAAK[k](s, e); D[k].visible = false; s.S.add(D[k]); } return D[k]; }
 // tijdens het laadscherm (veld.js): alles maken, en één keer echt tekenen met alle jagers en voorwerpen in beeld, zodat de telefoon elk oppervlak al kent
-function klaarzet(s) { const e = s.ex; if (!e?.J) return; T = Veld.T; Roep.bak(e.sid); for (const k of [...(NODIG[WIE[e.sid]] || []), ...(e.sid === 'pluimslang' ? ['zuil'] : [])]) ding(s, e, k); glas(); if (WIE[e.sid] === 'vorst') ijsbloem(); schoon(); Schaal.stof(s, 0, 500, .1); }
+function klaarzet(s) { const e = s.ex; if (!e?.J) return; T = Veld.T; Roep.bak(e.sid); for (const k of NODIG[WIE[e.sid]] || []) ding(s, e, k); glas(); if (WIE[e.sid] === 'vorst') ijsbloem(); schoon(); Schaal.stof(s, 0, 500, .1); }
 function warm(s, ren) { const e = s.ex; if (!e?.J) return; const terug = []; for (const g of [...e.J.map(j => j.g), ...(e.N?.J || []).flatMap(j => [j.g, j.ng]), ...(s.zeld?.I ? [s.zeld.I, s.zeld.J] : []).filter(Boolean), ...(s.dn?.glim || []).map(q => q.g), ...Object.values(s.gd || {})]) { terug.push([g, 'visible', g.visible]); g.visible = true; g.traverse(o => { if (o.frustumCulled) { terug.push([o, 'frustumCulled', true]); o.frustumCulled = false; } }); } Jagers.lampen(s); try { ren.compile(s.S, s.cam); ren.render(s.S, s.cam); } catch (o) { console.warn('warm', o?.message); } for (const [o, k, v] of terug) o[k] = v; Jagers.lampen(s); }
 // ---------------------------------------------------------------- de manieren
 const M = {
@@ -192,7 +192,7 @@ const M = {
 // hoe lang hij je daarna met rust laat, per manier
 const RUST = {ruit: 24, handen: 26, oor: 24, slinger: 22, getild: 20, sleep: 20, kooi: 18, roof: 26, zwerm: 20, vorst: 24, onder: 24, gezicht: 24, gil: 26, knip: 22, omhuld: 24, spiegel: 40};
 const VREDE = 20; // zoveel tellen na je landing grijpt niemand je (expeditie.js telt af)
-const REIS = {getild: 1, onder: 1, slinger: 1, sleep: 1, omhuld: 1}; // die hebben de buitenlucht nodig
+const REIS = {getild: 1, onder: 1, slinger: 1, sleep: 1, omhuld: 1, sprong: 1, hals: 1, haren: 1, put: 1, lokaas: 1}; // die hebben de buitenlucht nodig
 
 // ---------------------------------------------------------------- begin, elke tel, en altijd netjes eindigen
 let dwing = null; // alleen voor tests

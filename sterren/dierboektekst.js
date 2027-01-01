@@ -64,9 +64,9 @@ const J = {
   ijsduiker: [7.1, ['IJs met zout erin', 'Salty ice'], ['IJswormen leven in gletsjers en vallen uit elkaar als het warmer wordt dan 5 graden.', 'Ice worms live in glaciers and fall apart if it stays warmer than 5 degrees.']],
   lichtkwal: [16, ['Poollicht', 'Aurora'], ['De diepzeekwal Atolla geeft blauwe flitsen als iets hem aanvalt.', 'The deep-sea jellyfish Atolla gives off blue flashes when it is attacked.']],
   wachter: [13, ['Niemand heeft het gezien', 'Nobody has seen it eat'], ['Een schoenbekooievaar staat heel lang stil, als een standbeeld, en slaat dan toe.', 'A shoebill stands still for a very long time, like a statue, and then strikes.']],
-  nevelrog: [13, ['Druppels uit de mist', 'Droplets from the mist'], ['Een mantarog heeft het grootste brein van alle vissen.', 'A manta ray has the largest brain of any fish.']],
-  pluimslang: [2.8, ['Warme stenen', 'Warm stones'], ['Een groefkopadder voelt met twee kuiltjes in zijn kop waar iets warms is.', 'A pit viper senses anything warm with two pits in its head.']],
-  pekelworm: [4, ['Zout slib', 'Salty silt'], ['De bobbitworm wacht in het zand, voelt je langskomen en kan 3 meter lang worden.', 'The bobbit worm waits in the sand, feels you pass, and can grow 3 metres long.']],
+  nevelrog: [10, ['Druppels uit de mist', 'Droplets from the mist'], ['Een mantarog heeft het grootste brein van alle vissen.', 'A manta ray has the largest brain of any fish.']],
+  pluimslang: [4.9, ['Warme stenen', 'Warm stones'], ['Een groefkopadder voelt met twee kuiltjes in zijn kop waar iets warms is.', 'A pit viper senses anything warm with two pits in its head.']],
+  pekelworm: [4.5, ['Zout slib', 'Salty silt'], ['De bobbitworm wacht in het zand, voelt je langskomen en kan 3 meter lang worden.', 'The bobbit worm waits in the sand, feels you pass, and can grow 3 metres long.']],
   scherfzwerm: [3.2, ['Lucht uit oude tanks', 'Air from old tanks'], ['Een heremietkreeft heeft zelf geen huis en trekt in een lege schelp van een ander dier.', 'A hermit crab has no shell of its own and moves into the empty shell of another animal.']],
   vorstganger: [15, ['Warmte', 'Warmth'], ['Onder zijn witte vacht is de huid van een ijsbeer zwart.', 'Under its white fur, a polar bear’s skin is black.']],
   trilloper: [30, ['Trillingen in de bodem', 'Vibrations in the ground'], ['Een schorpioen geeft blauwgroen licht onder een uv-lamp.', 'A scorpion glows blue-green under a UV lamp.']],
@@ -74,7 +74,7 @@ const J = {
   roedel: [2.1, ['Alles wat valt', 'Anything that falls'], ['Hoe vaker Afrikaanse wilde honden niezen, hoe eerder de groep op jacht gaat.', 'The more African wild dogs sneeze, the sooner the pack sets off to hunt.']],
   spiegelman: [3.7, ['Niemand heeft het gezien', 'Nobody has seen it eat'], ['Sommige bidsprinkhanen draaien hun kop bijna helemaal naar achteren.', 'Some mantises can turn their heads almost all the way round.']],
   stormrog: [23, ['Bliksem', 'Lightning'], ['Een sidderrog geeft schokken tot 220 volt.', 'An electric ray gives shocks of up to 220 volts.']],
-  sprinkhaak: [5.5, ['Wat beweegt', 'Whatever moves'], ['Een springspin springt door zijn poten vol vocht te pompen, niet met grote spieren.', 'A jumping spider jumps by pumping fluid into its legs, not with big muscles.']],
+  sprinkhaak: [4.7, ['Wat beweegt', 'Whatever moves'], ['Een springspin springt door zijn poten vol vocht te pompen, niet met grote spieren.', 'A jumping spider jumps by pumping fluid into its legs, not with big muscles.']],
 };
 // Hoe hij zich gedraagt: wat hij doet, hoe hij op jou reageert en wat werkt. Hooguit twee korte zinnen, en nagelezen in de code (regels per soort: game-design/rework/dierboek.md). Bij een jager pas te zien na je eigen scan (B7).
 const GEDRAG = {
@@ -124,7 +124,7 @@ const GEDRAG = {
   lichtkwal: ['Zweeft naar het licht van je lamp. Doe je lamp uit, dan wordt hij traag en ziet hij je alleen nog van dichtbij.', 'Floats to the light of your lamp. Turn the lamp off and it slows down and only notices you up close.'],
   wachter: ['Komt dichterbij als je niet kijkt. Kijk hem aan en hij staat stil, maar ga niet vlak bij hem staan.', 'Comes closer when you are not looking. Look at it and it stands still, but do not go right up to it.'],
   nevelrog: ['Zweeft af op het geluid van je stappen. Loop zacht en gooi iets weg: hij gaat op de klap af.', 'Floats towards the sound of your steps. Walk softly and throw something: it goes for the bang.'],
-  pluimslang: ['Graaft naar je warmte toe. Ga vlak naast een grote rots staan: door steen komt hij niet.', 'Digs towards your heat. Stand right beside a big rock: it cannot get through stone.'],
+  pluimslang: ['Sleept zich naar je warmte toe. Ga vlak naast een grote rots staan: dan draait hij alleen om je heen.', 'Drags itself towards your heat. Stand right beside a big rock: then it only circles you.'],
   pekelworm: ['Voelt je stappen en graaft naar je toe. Ga vlak naast een grote rots staan: door steen komt hij niet.', 'Feels your steps and digs towards you. Stand right beside a big rock: it cannot get through stone.'],
   scherfzwerm: ['Hoort je scanner en je rennende stappen. Gebruik je scanner niet en loop zacht bij hem weg.', 'Hears your scanner and your running steps. Do not use your scanner, and walk away softly.'],
   vorstganger: ['Loopt op warmte af. Sta een paar tellen stil: dan koel je af en voelt hij je niet meer.', 'Walks towards heat. Stand still for a few seconds: you cool down and it no longer feels you.'],

@@ -16,7 +16,7 @@ const LIJST = {
   lichtkwal: {sc: 3, r1: 3.6, n: ['Poollichtkwal', 'Aurora jelly'], lijf: 'kwal', zin: 'lamp', gang: 'zweef', v: 6.2, r: 62, k: [0x58e0b8, 0x6a7cff], donker: .62},
   wachter: {sc: 3.6, r1: 4.4, loopt: 1, n: ['Kraterwachter', 'Crater watcher'], lijf: 'beeld', zin: 'kijk', v: 6.8, r: 58, k: [0x2a2420, 0xbfd4dc]},
   nevelrog: {sc: 2.2, r1: 3.6, n: ['Nevelrog', 'Haze ray'], lijf: 'rog', zin: 'trilling', gang: 'zweef', v: 6, r: .92, k: [0x7a4a1c, 0xf0b060]},
-  pluimslang: {n: ['Pluimslang', 'Plume serpent'], lijf: 'worm', zin: 'warmte', gang: 'graaf', v: 6.4, r: 34, k: [0xe4f2f8, 0x3aa0c8]},
+  pluimslang: {sc: 1.6, r1: 2.7, n: ['Pluimslang', 'Plume serpent'], lijf: 'worm', zin: 'warmte', gang: 'graaf', v: 6.4, r: 34, k: [0xe4f2f8, 0x3aa0c8]},
   pekelworm: {sc: 1.8, r1: 3, n: ['Pekelworm', 'Brine worm'], lijf: 'worm', zin: 'trilling', gang: 'graaf', v: 6.2, r: .95, k: [0x6c675f, 0xe8e2d0]},
   scherfzwerm: {n: ['Leeg pak', 'Hollow suit'], lijf: 'hol', zin: 'radio', v: 7.4, r: 95, r1: 2.2, k: [0xb4b8bd, 0xffa040]},
   vorstganger: {sc: 3.2, r1: 4.4, loopt: 1, n: ['Vorstganger', 'Frost walker'], lijf: 'lang', zin: 'warmte', v: 6.9, r: 34, k: [0xb8a898, 0x6fd0ff]},
