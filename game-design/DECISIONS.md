@@ -94,4 +94,6 @@ Een greep is meteen het einde van de landing; loskomen kan niet meer. De jacht i
 B7 geldt nog tot je een beest zelf hebt gescand. Daarna krijg je ook bij jagers de naam en hoe hij zich gedraagt.
 
 ## 1 januari 2027: Mars telkens anders, en niets meer tillen (wens van Thijmen)
-Materiaal hoef je niet meer te tillen of te slepen: het gaat meteen in de rugzak. Mars moet een reden geven om terug te komen, en niet elke keer hetzelfde spelletje zijn. Uitwerking (gekozen door Claude, nog te beoordelen door Thijmen): wisselende proeven bij de drie ringen en een verzameling van twaalf echte verdwenen missies achter de poort.
+Materiaal hoef je niet meer te tillen of te slepen: het gaat meteen in de rugzak. Mars moet een reden geven om terug te komen, en niet elke keer hetzelfde spelletje zijn.
+Afgekeurd door Thijmen (2 januari): de eerste uitwerking met wisselende proeven bij drie ringen. Mars moet avontuurlijk zijn en misschien actie hebben, met zo min mogelijk spelletjes, zonder vaste weg en met een willekeurig gemaakt gebied.
+Nieuwe uitwerking (nog te beoordelen door Thijmen): elke landing een ander, groter gebied uit een willekeurig getal, vier plekken om te verkennen, een verdwenen missie in een ervan, en gevaar zodra je iets pakt. Nadeel: wat je op Mars achterlaat staat er de volgende keer niet meer.

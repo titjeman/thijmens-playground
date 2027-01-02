@@ -458,11 +458,14 @@ Plan en metingen: `game-design/CEO_ANALYSE.md` en `CEO_WERKPLAN.md`. Alles gemet
 - `dierplaat.py` met een lijst soorten laat de andere vakjes leeg: maak het in een kopie en zet alleen de nieuwe vakjes over.
 - Nog in de oude stijl: drukkrab, wachter, ijsduiker, roodmantel (tak `v69-gruwels-a`, nog niet bekeken) en de machines (maaiwagen, snuffel, zonnerad, klemspin).
 
-## Versie 86 (1 januari 2027): Mars is elke landing anders
-- Wens van Thijmen: vaker en telkens opnieuw naar Mars willen, niets meer hoeven tillen, niet steeds hetzelfde "magneetspel" (zo gelezen: de drie stemvorken bij de oude poort, waar je stil moest staan).
-- `marsproef.js`: zes proeven (jacht, ringen, echo, hoos, bal, regen). Elke landing drie, minstens twee nieuw ten opzichte van de vorige. Je start er een door bij een van de drie ringen te gaan staan.
-- Achter de poort ligt elke ronde de volgende van twaalf echte, verdwenen Marsmissies. Levend thuis: hij telt en de poort gaat weer dicht. Bij 4, 8 en 12 missies: +5 kg rugzak, verder scannen, meer lucht. Daarna elke ronde een zeldzame steen.
-- Opslag: `Smid.s.drd = {Mars: bits, n: missies thuis, v: proeven van de vorige landing}`. Een oude stand met een open poort krijgt meteen de eerste missie.
-- Het zoeken van paden is zwaar rekenwerk en gebeurt in `Marsproef.reken(s)`, achter het laadscherm. Nooit onderweg aanroepen. Twee keer mis bij de ringen geeft het tweede pad, zodat je niet vast kunt zitten.
-- Op ALLE werelden: een opengehakte vondst gaat meteen je rugzak in (`pronk.js`). Wat niet past, blijft liggen. Op Mars zijn ook de accu's en de zwarte doos weg.
-- Test: `proeftest.py` (speel, wissel, ronde, tas, vertaal, beeld). Lokaal snel: `NR=0` tot en met `NR=3` naast elkaar voor `speel`.
+## Versie 86 (2 januari 2027): elke landing op Mars is een ander gebied
+- Aanleiding (Thijmen): "zo min mogelijk rare spelletjes, gewoon avontuurlijk en wellicht actie", niet telkens dezelfde weg, een grotere kaart en een willekeurig getal. De eerdere opzet met zes proeven en drie ringen is weg en nooit live geweest.
+- `marsland.js`: één willekeurig getal (het zaad) bepaalt het gebied (heuvels, duinen, kraters, tafels, geulen, keien), kleuren, de wand in de verte, vier plekken uit zes (poort, kloof, wrak, krater, kamp, zuilen), waar ze liggen, waar de missie is en welk gevaar erbij hoort. Hetzelfde zaad geeft hetzelfde gebied: `Marsland.dwing = 5` voor een test. Nooit twee keer achter elkaar hetzelfde gebied of hetzelfde soort doelplek (`Smid.s.drd.v`).
+- De kaart is 231 m van lander tot rand (was 136). Mars telt nog steeds als gewone, korte wereld (`Expeditie.zwaarte` is niet veranderd).
+- `draad.js`: de plekken, brokstukken van de missie, de radio, en `mis()` voor het gevaar (rots, inslag, storm, jager) zodra je iets pakt. Je ziet altijd eerst een cirkel waar iets valt, en na een klap heb je 4 tellen rust. Bij je lander valt niets.
+- Alles wat valt of gloeit wordt achter het laadscherm gemaakt. Niets nieuws maken tijdens de tocht.
+- `marsmissie.js` (was marsproef.js): de twaalf verdwenen missies en wat ze je geven. De eerste keer ligt het lied van Mars achter de oude poort; die is dan altijd een van de vier plekken.
+- Op Mars blijft niets staan van een vorige landing (`Wereldplek.laat` en `terug` slaan Mars over). Een verloren rugzak ligt hooguit 60 m van je lander.
+- Op alle werelden gaat opengehakt materiaal meteen in je rugzak (`pronk.js`); op Mars hoef je niets te sjouwen.
+- Een plek erbij: een regel in `PLEK` (marsland.js), een bouwfunctie in `Draad.stenen`, en een plaats voor de vondst in `IN`.
+- Test: `marstest.py` (zaad, plek, reis, gevaar, jacht, ronde, eerst, vertaal, beeld). `ZD=10,11` kiest zelf de gebieden. Vervangt draadtest.py en proeftest.py.
