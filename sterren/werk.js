@@ -2,7 +2,7 @@
 // Sta je bij iets dat je open moet hakken, dan heb je de houweel al geheven: een tik is meteen raak, er zit geen aanloop voor. Los spul gaat met de schep.
 const Werk = (() => {
 const {min, max, exp, sin, PI} = Math; let T = null, mat = null, vorm = null;
-const kan = s => s.op && !s.zwaar && !s.rijdt && !s.tun && !s.schrik && !s.af && !s.dood && !s.bl && !s.ligt;
+const kan = s => s.op && !s.zwaar && !s.rijdt && !s.tun && !s.schrik && !s.af && !s.dood && !s.bl;
 // beide stukken als één vorm met kleur per punt: samen hooguit een paar honderd driehoeken en één tekenopdracht, want er is er altijd maar één te zien
 function maak() {
   const doe = l => { const p = [], n = [], c = [], k = new T.Color(); for (const [g0, kl] of l) { const g = g0.index ? g0.toNonIndexed() : g0; k.set(kl); p.push(...g.attributes.position.array); n.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) c.push(k.r, k.g, k.b); } const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); G.setAttribute('color', new T.Float32BufferAttribute(c, 3)); return G; };

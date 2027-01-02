@@ -19,6 +19,21 @@ const GK = Object.keys(GEB);
 // de plekken: [straal, gevaren die erbij passen]
 const PLEK = {poort: [14, ['jager', 'rots']], kloof: [10, ['rots', 'jager']], wrak: [9, ['jager', 'storm']], krater: [13, ['inslag', 'storm']], kamp: [11, ['storm', 'jager', 'inslag']], zuilen: [9, ['rots', 'inslag']]}, PK = Object.keys(PLEK);
 
+// de natuur per gebied: [vorm, aantal, kleinste, grootste, materiaal, kleuren, opties] zoals in vulling.js. Zout, ijs en steen kan echt op Mars, de planten zijn verzonnen: taai spul dat laag blijft en 's nachts oplicht
+const GROEN = [0x24403a, 0x86b89a, 0x4a3226, 0x7dffd8], PAARS = [0x34183c, 0xa8689c, 0x3c2230, 0xff9ad8], GEEL = [0x5c4212, 0xdcb85a, 0x4e2e1c, 0xffe08a], STEEN = [0xa85c38, 0x5c2a1c, 0x7c4028];
+// hoeden en schermbomen zijn zo hoog dat je eronderdoor loopt: kleiner hangt hun blad precies op hoofdhoogte en loop je erdoorheen (botstest.py)
+// hoop: zoveel bij elkaar, dus kleine groepjes verspreid over het hele gebied in plaats van een paar grote bossen
+const NATUUR = {
+  heuvels: [['knol', 90, .7, 2.2, 'groei', GROEN, {kl: 1, hoop: 5}], ['krul', 84, 1.8, 5, 'groei', GROEN, {kl: 1, hoop: 4, d: .1}], ['gras', 990, .5, 1.3, 'groei', GROEN, {kl: 1, hoop: 18, ver: 62}], ['boog', 4, 4, 8, 'steen', STEEN, {poort: 1}]],
+  duinen: [['ribben', 13, 2.4, 5.5, 'bot', [0xe6dcc4, 0x8f8268], {zand: 1}], ['kristal', 86, .8, 2.6, 'ijs', [0xffe6d2, 0xc07a58], {kl: 1, hoop: 5}], ['gras', 990, .7, 1.7, 'groei', GEEL, {kl: 1, hoop: 18, ver: 62}], ['waaier', 42, 2, 4.4, 'groei', GEEL, {kl: 1, hoop: 3, d: .12}], ['hoodoo', 8, 4, 9, 'steen', STEEN, {d: .3, x: 1}]],
+  kraters: [['kristal', 114, .9, 4, 'ijs', [0xd2f2ff, 0x4f8aa8, 0x7fd8ff], {kl: 1, hoop: 5}], ['penitent', 48, 1, 3, 'ijs', [0xf2f8fc, 0x86b4cc], {kl: 1, hoop: 5}], ['schots', 22, 1.4, 4.6, 'ijs', [0xc8dce4, 0x6b5048], {d: .5}], ['zwam', 58, 3.5, 5, 'groei', PAARS, {kl: 1, hoop: 4, d: .13}]],
+  tafels: [['parasol', 52, 3.8, 7.5, 'groei', GROEN, {kl: 1, hoop: 3, d: .1}], ['hoodoo', 16, 4, 10, 'steen', STEEN, {d: .3, x: 1}], ['gras', 960, .5, 1.2, 'groei', GEEL, {kl: 1, hoop: 18, ver: 62}], ['knol', 44, .7, 1.8, 'groei', GROEN, {kl: 1, hoop: 5}]],
+  geulen: [['koraal', 90, .9, 3, 'groei', PAARS, {kl: 1, hoop: 4}], ['waaier', 68, 2.4, 5.8, 'groei', GROEN, {kl: 1, hoop: 3, d: .12}], ['varen', 176, .7, 1.7, 'groei', GROEN, {kl: 1, hoop: 6}], ['gras', 960, .5, 1.3, 'groei', GROEN, {kl: 1, hoop: 18, ver: 62}]],
+  keien: [['splinter', 34, 2, 7.5, 'steen', STEEN, {d: .5}], ['zwam', 112, 3.5, 6.5, 'groei', PAARS, {kl: 1, hoop: 4, d: .13}], ['schoorsteen', 16, 2, 6, 'steen', [0xb88a6c, 0x4c281c, 0xe8c890], {d: .5}], ['knol', 90, .7, 2, 'groei', PAARS, {kl: 1, hoop: 5}]]};
+// wat er om je voeten groeit: [kleuren, halmen, bloemen, vanaf welke plekken]. Het komt in velden, met kale grond ertussen
+const TAPIJT = {heuvels: [GROEN, .55, .2, .34], duinen: [GEEL, .4, .08, .42], kraters: [PAARS, .22, .22, .42], tafels: [GEEL, .5, .16, .36], geulen: [GROEN, .7, .28, .28], keien: [PAARS, .4, .25, .36]}, tapijt = m => TAPIJT[m.geb];
+const natuur = m => NATUUR[m.geb] || [];
+
 const aan = (p, tocht, bl) => p.wereld === 'Mars' && !p.alarm && !bl && tocht !== 'eerste' && tocht !== 'blij';
 // alles wat uit het zaad volgt en geen landschap nodig heeft
 function lees(zaad, eerst) {
@@ -46,5 +61,5 @@ function grond(H, m) {
 }
 // welke echte vondsten van Mars je hier tegenkomt: een of twee van het hele lijstje, telkens andere
 const vind = (l, m) => l.length ? Array.from({length: min(m.nv, l.length)}, (_, i) => l[(m.vind + i * 2) % l.length]) : l;
-return {MAAT, GEB, PLEK, aan, lees, kies, licht, vorm, bodem, leg, grond, vind, dwing: null};
+return {MAAT, natuur, tapijt, GEB, PLEK, aan, lees, kies, licht, vorm, bodem, leg, grond, vind, dwing: null};
 })();

@@ -4,7 +4,7 @@
 import sys,json,os
 from playwright.sync_api import sync_playwright
 from schuilhulp import *
-D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/mars';os.makedirs(U,exist_ok=True);DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else 'zaad plek reis gevaar jacht ronde eerst vertaal'.split()
+D=sys.argv[1] if len(sys.argv)>1 else H+'/../sterren';U=sys.argv[2] if len(sys.argv)>2 else '/tmp/shots/mars';os.makedirs(U,exist_ok=True);DEEL=sys.argv[3].split(',') if len(sys.argv)>3 else 'zaad plek reis gevaar jacht ronde eerst wens vertaal'.split()
 K,P,srv=begin(D,'mt',bool({'beeld','vertaal'}&set(DEEL)));F=[];ZD=[int(x) for x in os.environ['ZD'].split(',')] if 'ZD' in os.environ else None
 def ok(n,v,x=''):
  print('ok  ' if v else 'MIS ',n,x if x!='' else '',flush=True)
@@ -36,6 +36,18 @@ def main(b):
   for z in ZD or range(40,46):
    L(g,z,n=z%12);r=g.evaluate("""()=>{const s=Veld.v,d=s.dr,p=d.doel,m=Draad.plek(p,0,p.R+6),van=Math.round(Math.hypot(p.x,p.z));let w=null;const heen=loop(m[0],m[1],2.5,100,()=>{if(d.weet&&w==null)w=Math.round(Math.hypot(s.x-p.x,s.z-p.z))});const t=erin(p);if(typeof t!=='number')return{t,van,heen};const k=pak(p);let n=0,laag=1;const o=Draad.plek(p,0,p.R+5);d.gv&&(window.zon=0);loop(o[0],o[1],1.5,40);const terug=loop(0,6,7,110);return{geb:s.vast.ml.geb,k:p.k,van,heen,weet:w,in:t,gev:d.laatst,terug,raak:d.raak||0,leeg:p.leeg,lucht:s.duur}}""");ok(f'{z}: te voet heen en terug, binnen je lucht',r.get('terug',-1)>0 and r['heen']>0 and r['heen']+r['in']*2+r['terug']<r['lucht'],r);T.append(r)
   ok('de brokstukken verraden hem als je aankomt',sum(1 for r in T if r.get('weet'))>=len(T)-1,[r.get('weet') for r in T]);g.context.close()
+ if 'wens' in DEEL: # wat Thijmen vroeg na zijn eerste rondes (2 januari 2027)
+  g=bladzij(b,P,F);L(g,92,n=3);r=g.evaluate("""()=>{const s=Veld.v,v=(jx,jy)=>{s.lucht_=1;s.moe=false;s.vol=0;let m=0,g=s.yaw;const[x,z]=[...Array(60).keys()].map(i=>[Math.sin(i*2.4)*(20+i),Math.cos(i*2.4)*(20+i)]).find(([x,z])=>!s.blok.some(b=>Math.hypot(b[0]-x,b[1]-z)<b[2]+12))||[20,20];zet(x,z,0);g=0;st(45,()=>{rust();s.houd=true;s.yaw=g;s.jx=jx;s.jy=jy;m=Math.max(m,Math.hypot(s.wx,s.wz))});sta();return+m.toFixed(2)};return{voor:v(0,1),achter:v(0,-1),opzij:v(1,0),taak:vtaak.hidden||!vtaak.innerText.trim(),tekst:veld.innerText}}""")
+  ok('achteruit en opzij ren je even hard als vooruit',r['achter']>r['voor']*.93 and r['opzij']>r['voor']*.93,[r['voor'],r['achter'],r['opzij']]);ok('geen opdracht in beeld',r['taak'] and not any(w in r['tekst'].lower() for w in('verdwenen missie','verborgen missie','oude poort')),r['tekst'][:120])
+  q=g.evaluate("[Marsland.natuur(Veld.v.vast.ml).length,Object.keys(Marsland.GEB).every(k=>Marsland.natuur({geb:k}).length>3&&Marsland.tapijt({geb:k}))]");ok('elk gebied heeft zijn eigen natuur',q[0]>3 and q[1],q)
+  # een spin in de verte: eerst een grijze knop met hoeveel meter nog, dichtbij de gewone knop, en na het scannen een vinkje. Ook als hij je alleen nog verkent
+  g.evaluate("z=>{Marsland.dwing=z}",43);land(g,wie='klemspin');g.evaluate(HM);r=g.evaluate("""()=>{const s=Veld.v,e=s.ex,j=e.J[0],uit={};delete(Smid.s.dbk||{}).klemspin;let P=null;for(let i=0;i<90&&!P;i++){const a=i*2.4,x=Math.sin(a)*(25+i),z=Math.cos(a)*(25+i);zet(x,z,a);j.g.visible=true;j.diep=0;j.x=x+Math.sin(a)*25;j.z=z+Math.cos(a)*25;if(Dierboek.zicht(s,['klemspin',j.x,s.H(j.x,j.z),j.z,.7,2])&&!s.blok.some(b=>Math.hypot(b[0]-x,b[1]-z)<b[2]+2))P=[x,z,a]}if(!P)return'geen plek';
+   const kijk=d=>{e.fz=1;for(let i=0;i<30;i++){s.x=P[0];s.z=P[1];s.y=s.H(P[0],P[1]);s.yaw=s.draai=P[2];s.schrik=null;j.st='ver';j.diep=0;j.g.visible=true;j.x=P[0]+Math.sin(P[2])*d;j.z=P[1]+Math.cos(P[2])*d;s.cam.updateMatrixWorld();__stap(N+=1000/30);j.g.visible=true;j.x=P[0]+Math.sin(P[2])*d;j.z=P[1]+Math.cos(P[2])*d;Dierboek.tik(s,.1)}const b=document.getElementById('dbk');return[!b||b.hidden,b?.classList.contains('wenk'),b?.lastChild.textContent]};
+   uit.ver=kijk(25);uit.dicht=kijk(14);Smid.s.dbk={...Smid.s.dbk,klemspin:1};uit.ken=kijk(14);return uit}""");ok('spin: ver weg een grijze knop, dichtbij scannen, bekend een vinkje',isinstance(r,dict) and r['ver'][0]==False and r['ver'][1] and r['ver'][2].endswith(' m') and r['dicht']==[False,False,''] and r['ken'][:2]==[False,True] and r['ken'][2]=='✓',r)
+  # lopend van de basis vertrokken, missie klaar: je komt terug in het overzicht van je basis, niet in het rondlopen
+  g.evaluate("()=>{Smid.s.les2=9;Smid.s.les4=0;Veld.einde(true);__sterren.App.basis()}");g.wait_for_function("!document.getElementById('basis').hidden&&!!Basis.sc&&laad.hidden",timeout=90000);g.evaluate("Basis.stap(true)");g.wait_for_timeout(500);was=g.evaluate("BasisLoop.aan")
+  L(g,93,n=3);g.evaluate("Veld.einde(true)");g.wait_for_function("!vuit.hidden&&!!document.querySelector('#vuit [data-u=basis]')",timeout=60000);g.evaluate("document.querySelector('#vuit [data-u=basis]').click()");g.wait_for_function("!document.getElementById('basis').hidden&&veld.hidden&&laad.hidden",timeout=90000);g.wait_for_timeout(1500)
+  ok('na de missie het overzicht van je basis',was and not g.evaluate("BasisLoop.aan||document.getElementById('basis').classList.contains('loop')"),[was]);g.screenshot(path=U+'/thuis.png');g.context.close()
  if 'gevaar' in DEEL:
   g=bladzij(b,P,F);L(g,91,n=4)
   for k,stil in(('rots',0),('rots',1),('inslag',0),('inslag',1)):

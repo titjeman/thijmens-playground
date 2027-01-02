@@ -4,8 +4,8 @@
 // s.dr = {l: de plekken {k, x, z, h, R, gev, buit, leeg}, doel: de goede plek, poort: de oude poort of null, weet: 1 als je weet waar het is, gv: het gevaar dat nu loopt, x, z: waar de pijl heen wijst}
 const Draad = (() => {
 const {sin, cos, PI, min, max, hypot, atan2, abs, floor, random} = Math; let T = null;
-Object.assign(BT.N, {td_draad: ['Ergens hier ligt een verdwenen missie', 'A lost mission lies somewhere here'], td_draadO: ['Vind de oude poort en haal eruit wat erin ligt', 'Find the ancient gate and fetch what lies inside'], tdk_draad: ['Vind de verdwenen missie', 'Find the lost mission'], tdk_draadO: ['Vind de oude poort', 'Find the ancient gate'],
-  tu_draad: ['De verdwenen missie gevonden', 'Found the lost mission'], dr_rots: ['Rotsen! Ren weg!', 'Rocks! Run!'], dr_inslag: ['Inslagen! Blijf rennen!', 'Impacts! Keep running!'], dr_storm: ['Er komt een storm aan', 'A storm is coming'], dr_jager: ['Je hebt iets wakker gemaakt', 'You woke something up'], dr_spoor: ['Brokstukken. Hij is dichtbij', 'Debris. It is close'], dr_radio: ['Je vangt zijn radio op', 'You pick up its radio']});
+Object.assign(BT.N, {td_draad: ['Een onbekend stuk Mars, elke keer anders', 'An unknown part of Mars, different every time'], td_draadO: ['Vind de oude poort en haal eruit wat erin ligt', 'Find the ancient gate and fetch what lies inside'],
+  tu_draad: ['De verdwenen missie gevonden', 'Found the lost mission'], dr_rots: ['Rotsen! Ren weg!', 'Rocks! Run!'], dr_inslag: ['Inslagen! Blijf rennen!', 'Impacts! Keep running!'], dr_storm: ['Er komt een storm aan', 'A storm is coming'], dr_jager: ['Je hebt iets wakker gemaakt', 'You woke something up'], dr_spoor: ['Brokstukken', 'Debris'], dr_radio: ['Je vangt een radio op', 'You pick up a radio']});
 const WERELD = {Mars: 1}, CY = 3.35, naar = (a, b, dt, tau) => a + (b - a) * (1 - Math.exp(-dt / tau)), zacht = u => { u = max(0, min(1, u)); return u * u * (3 - 2 * u); };
 const aan = p => !!WERELD[p.wereld] && !p.alarm, eerste = () => !Nest.heeft('Mars');
 // u is dwars, v is vooruit

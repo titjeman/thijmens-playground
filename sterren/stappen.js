@@ -60,7 +60,7 @@ function volg(s, dt, j, jx, jy, vaart) {
   if (j < .08 || s.kr != null && abs(hoek(st - s.kst)) > .7) { s.kr = null; s.kt = 0; }
   if (s.camVrij) { s.kr = null; s.kt = 0; vrij(s, dt, kijkt); return; } s.camD = null;
   if (kijkt) { s.kt = -.6; s.kv = 0; return; } if (j < .3 || vaart < .7) { s.kt = min(s.kt || 0, 0); s.kv = 0; return; } s.kt = (s.kt || 0) + dt;
-  const vlucht = s.ex?.j?.st === 'jaagt' && jy < .2; if (s.kt < .9 || vlucht) { s.kv = 0; return; }
+  const vlucht = (s.ex?.j?.st === 'jaagt' || s.dr?.gv) && jy < .2; if (s.kt < .9 || vlucht) { s.kv = 0; return; }
   if (s.kr == null) { if (abs(st) < 1.05) return; s.kr = 0; s.kst = st; s.kv = 0; }
   const d = hoek(s.draai - s.yaw); s.kv = naar(s.kv || 0, max(-1.9, min(1.9, d * 1.8)), dt, .28); const dy = s.kv * dt; s.yaw += dy; s.kr -= dy;
 }
@@ -91,8 +91,8 @@ function tik(s, dt, o) {
     const stuur = (.5 + 1.5 * min(1, s.vaart / 5)) * dt; s.draai += max(-stuur, min(stuur, da));
     s.wx = sin(s.draai) * s.vaart; s.wz = cos(s.draai) * s.vaart;
   } else {
-    // volle duim vooruit: na een tel ga je sprinten, tot je adem op is
-    s.lucht_ ??= 1; s.vol = j > .95 && jy > .2 ? (s.vol || 0) + dt : 0; const sprint = s.vol > .3 && !s.moe && !s.zwaar && !nat && !s.krachtrem && !(s.kg > s.max); s.sprint = naar(s.sprint || 0, sprint ? 1 : 0, dt, .18); s.lucht_ = max(0, min(1, s.lucht_ + dt * (sprint ? -1 / VOL : j < .5 ? .22 : .1))); if (s.lucht_ <= 0) s.moe = true; if (s.lucht_ > .35) s.moe = false;
+    // volle duim: na een tel ga je sprinten, tot je adem op is
+    s.lucht_ ??= 1; s.vol = j > .95 /* alle kanten op even hard: zo kun je wegrennen en achterom kijken */ ? (s.vol || 0) + dt : 0; const sprint = s.vol > .3 && !s.moe && !s.zwaar && !nat && !s.krachtrem && !(s.kg > s.max); s.sprint = naar(s.sprint || 0, sprint ? 1 : 0, dt, .18); s.lucht_ = max(0, min(1, s.lucht_ + dt * (sprint ? -1 / VOL : j < .5 ? .22 : .1))); if (s.lucht_ <= 0) s.moe = true; if (s.lucht_ > .35) s.moe = false;
     const t = MENS * (tempo(j) + 2 * s.sprint) * (s.stijf ?? 1) * (s.rem ?? 1) * (s.ballonrem ?? 1) * (s.last_ ?? 1) * (1 + .07 * motor) * (vliegt ? 1.7 : 1) * (nat ? .45 : 1) * (s.zwaar ? .72 : 1) * helling(s), licht = 1 - min(1, s.g / 9.81);
     doel_ = t; const tau = vliegt ? .35 : s.op ? (j > .08 ? .1 : .07) * (1 + licht * .25) : j > .08 ? .28 : .9;
     s.wx = naar(s.wx, j > .08 ? sin(wens) * t : 0, dt, tau); s.wz = naar(s.wz, j > .08 ? cos(wens) * t : 0, dt, tau);

@@ -97,3 +97,7 @@ B7 geldt nog tot je een beest zelf hebt gescand. Daarna krijg je ook bij jagers 
 Materiaal hoef je niet meer te tillen of te slepen: het gaat meteen in de rugzak. Mars moet een reden geven om terug te komen, en niet elke keer hetzelfde spelletje zijn.
 Afgekeurd door Thijmen (2 januari): de eerste uitwerking met wisselende proeven bij drie ringen. Mars moet avontuurlijk zijn en misschien actie hebben, met zo min mogelijk spelletjes, zonder vaste weg en met een willekeurig gemaakt gebied.
 Nieuwe uitwerking (nog te beoordelen door Thijmen): elke landing een ander, groter gebied uit een willekeurig getal, vier plekken om te verkennen, een verdwenen missie in een ervan, en gevaar zodra je iets pakt. Nadeel: wat je op Mars achterlaat staat er de volgende keer niet meer.
+
+## 2 januari 2027: Mars voller, met verzonnen planten (versie 87)
+Thijmen vindt de nieuwe Mars gaaf, maar nog te leeg: er moet meer natuur in. Daarom groeien er nu planten, paddenstoelen en gras, per gebied anders. Dat wijkt af van de regel dat in ons zonnestelsel alleen staat wat echt is of verwacht wordt; rotsen, zout en ijs blijven echt.
+Geen opdrachttekst in beeld op Mars: wat er ligt, ontdek je zelf. Na een tocht kom je altijd in het overzicht van je basis (dit vervangt de wens van 25 december om op je basis wakker te worden en rond te lopen).

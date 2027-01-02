@@ -10,7 +10,7 @@ function tik(dt) {
   const open = h.open(), {sn, gr, klap} = Stappen.tik(s, dt, {jx: open ? 0 : s.jx, jy: open ? 0 : s.jy, motor: 0, bocht: () => 0}); s.x = max(-32, min(32, s.x)); s.z = max(-37, min(30, s.z)); if (klap > 0) Klank.loop(1); if (s.op && sn > .4 && s.stap - s.spoor > 1.65) { s.spoor = s.stap; Klank.loop(.4); }
   const gaat = sn > .4 && (s.op || s.hop), zw = sin(s.stap * 1.9) * (gaat ? .62 * min(1, sn / 4) : 0), lucht = s.op || s.hop ? 0 : min(1, (s.y - gr) * 1.4);
   ik.been[0].rotation.x = zw - lucht * .35; ik.been[1].rotation.x = -zw - lucht * .12; ik.arm[0].rotation.x = -zw * .8 - lucht * .7; ik.arm[1].rotation.x = zw * .8 - lucht * .7; ik.arm[0].rotation.z = -.13; ik.arm[1].rotation.z = .13; Reiziger.buig(ik, zw, lucht, 0); ik.lf.rotation.x = gaat ? .07 * sn / 4 : 0; ik.lf.position.y = gaat ? abs(cos(s.stap * 1.9)) * .045 : sin(performance.now() / 900) * .008;
-  ik.position.set(s.x, s.y + .04, s.z); ik.rotation.set(0, s.draai, 0); Ontwaak.sta(s, ik, dt); B.schaduwAan();
+  ik.position.set(s.x, s.y + .04, s.z); ik.rotation.set(0, s.draai, 0); B.schaduwAan();
   // camera over de schouder; staat er iets achter je, dan schuift hij dichterbij
   // staat er iets achter je, dan blijft de camera op afstand en kijkt hij eroverheen; anders vult je rugzak het hele beeld
   let d = 6.4, hoog = 0; for (const f of [2, 3, 4, 5, 6.4]) { const x = s.x - sin(s.yaw) * f, z = s.z - cos(s.yaw) * f; if (s.blok.some(q => q[2] > 1 && hypot(q[0] - x, q[1] - z) < q[2] + .4)) { d = max(4.2, f - .9); hoog = f < 5 ? min(3.4, 5.6 - f) : 0; break; } } s.af += (d - s.af) * min(1, dt * (d < s.af ? 6 : 2)); s.hoog = (s.hoog || 0) + (hoog - (s.hoog || 0)) * min(1, dt * 4); s.cy ??= s.y;
