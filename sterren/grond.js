@@ -288,7 +288,7 @@ function maak(T_, {S, H, p, sc, lijn, grond, M = 1, hoog, dr = 0}) {
   if (w.weer && sc.bol) { const q = new T.DirectionalLight(w.weer[0], w.weer[1]); q.position.set(...sc.bol).multiplyScalar(50); S.add(q); }
   for (const q of blok) q.rots = 1;
   // haal stenen weg die in iets staan dat later wordt neergezet, en hun botsing ook
-  const vrij = (x, z, R) => { for (const e of reg) if (!e.weg && hypot(e.x - x, e.z - z) < R + e.r) e.weg = 1; for (const q of stuks) q.vuil = 1; for (let i = blok.length - 1; i >= 0; i--) { const b = blok[i]; if (b.rots && hypot(b[0] - x, b[1] - z) < R + b[2] * .6) blok.splice(i, 1); } };
+  const vrij = (x, z, R) => { const w = []; for (const e of reg) if (!e.weg && hypot(e.x - x, e.z - z) < R + e.r) { e.weg = 1; w.push(e); } for (const q of stuks) q.vuil = 1; for (let i = blok.length - 1; i >= 0; i--) { const b = blok[i]; if (b.rots && (hypot(b[0] - x, b[1] - z) < R + b[2] * .6 || w.some(e => hypot(b[0] - e.x, b[1] - e.z) < .06))) blok.splice(i, 1); } }; /* een steen die weggaat, neemt zijn botsing mee */
   const uit = {vrij, blok, volg, stuks, vul: w.vul, rots: (k, opt) => rotsMat(w, stofk, opt), stofk};
   if (!Blij.nu) blikvanger(p, {S, H, sc, blok, stofk, dr}, M); return uit;
 }

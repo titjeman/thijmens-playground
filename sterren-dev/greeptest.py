@@ -48,7 +48,7 @@ try:
     g.screenshot(path=f'{U}/dood_{naam}.png');ok=not r['vuit'] and r['graf'] and r['fe']>=3 and not r['zwart'] and r['loop']==(les>4) and len(r['kaart'])<170
     if les>4:g.wait_for_timeout(1500);r['loopt']=g.evaluate("async()=>{const s=BasisLoop.s,a=[s.x,s.z];s.jy=1;await new Promise(f=>setTimeout(f,2500));s.jy=0;return Math.hypot(s.x-a[0],s.z-a[1])}");ok=ok and r['loopt']>.5
     eis(ok,f'dood door {naam}: wakker op de basis na {dt:.1f} s {json.dumps(r,ensure_ascii=False)}')
-   g=pagina(b);g.evaluate("Smid.s.les2=9;Smid.s.vl=9;__sterren.App.basis()");g.wait_for_function("!!Basis.sc&&laad.hidden")
+   g=pagina(b);g.evaluate("window.Hemel&&(Hemel.gebeurtenis=()=>null);Smid.s.les2=9;Smid.s.vl=9;__sterren.App.basis()")  # op de dag van een sterrenregen ligt er anders een kaart over het handje;g.wait_for_function("!!Basis.sc&&laad.hidden")
    # één leven per landing: de eerste dodelijke greep is meteen het einde
    land(g,'p:Mars');g.evaluate(ZET,['roodmantel',0]);naarbasis(g,'greep',"s.schrik=null;Grepen.begin(s,s.ex,s.ex.J[0])")
    for naam,js in(('lucht',"s.flessen=0;s.ov.v={};s.o2=.0001"),('kou',"s.ov.oorzaak='kou';s.ov.cond=-9"),('hitte',"s.ov.oorzaak='hitte';s.ov.cond=-9"),('straling',"s.ov.oorzaak='straling';s.ov.cond=-9")):land(g,'p:Mars');naarbasis(g,naam,js)
