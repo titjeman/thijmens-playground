@@ -134,7 +134,7 @@ function vork(s, d, p) {
   if (!p.uit) { p.uit = 1; Marsproef.start(s, d, p); Signaal.toon(i, {v: .24, lang: 2}); lawaai(s, LAWAAI[i] * .5); }
 }
 // een toon erbij: hij vliegt naar de poort en draait daar zijn ring recht
-function raak(s, d, p) { const i = p.i; d.bits |= 1 << i; d.nw |= 1 << i; p.klinkt = false; p.f = 0; d.vl = {i, t: 0}; Signaal.toon(i, {v: .34, lang: 4.5}); Signaal.toon(i, {v: .12, na: .1, lang: 5}); navigator.vibrate?.([40, 40, 160]); s.beef = max(s.beef || 0, .05); if (s.ov) s.ov.kennis += 2; lawaai(s, LAWAAI[i] + 10); kleuren(d); Veld.knop(); }
+function raak(s, d, p) { const i = p.i; d.bits |= 1 << i; d.nw |= 1 << i; p.klinkt = false; p.f = 0; if (d.vl) d.R[d.vl.i].t = 0; /* de vorige toon was nog onderweg: die komt ook gewoon aan */ d.vl = {i, t: 0}; Signaal.toon(i, {v: .34, lang: 4.5}); Signaal.toon(i, {v: .12, na: .1, lang: 5}); navigator.vibrate?.([40, 40, 160]); s.beef = max(s.beef || 0, .05); if (s.ov) s.ov.kennis += 2; lawaai(s, LAWAAI[i] + 10); kleuren(d); Veld.knop(); }
 const VLUCHT = 2.6;
 function tik(s, dt, n) {
   const d = s.dr; if (!d?.g || s.af || s.tun) return; const a = hypot(d.x - s.x, d.z - s.z); for (let i = 0; i < 4; i++) d.puls[i] = max(0, d.puls[i] - dt * 1.1); if (dt > 0) roep(s, d, dt); for (const p of d.V) vork(s, d, p); { const p = Marsproef.tik(s, d, dt, n, !!s.schrik || !!s.schuil?.in); if (p) raak(s, d, p); }

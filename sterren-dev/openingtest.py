@@ -61,7 +61,7 @@ try:
   NA="(p,u,v)=>{const s=Veld.v,q=Draad.plek(p,u,v);s.x=q[0];s.z=q[1];s.y=s.cy=s.H(s.x,s.z);s.yaw=s.draai=p.h+Math.PI}"
   g.evaluate("window.__vr=setInterval(()=>{const s=Veld.v;if(s&&!s.relik){s.vrede=9;s.schrik=null}},50)")
   for i in range(3):
-   g.evaluate(f"(q=>({NA})(q,q.fu*.2,q.fv+1.7))(Veld.v.dr.V[{i}])");g.wait_for_function(f"Veld.v.dr.bits>>{i}&1",timeout=60000)
+   g.evaluate(f"(q=>({NA})(q,q.fu*.2,q.fv+1.7))(Veld.v.dr.V[{i}])");g.wait_for_function(f"Veld.v.dr.P.nu?.p===Veld.v.dr.V[{i}]",timeout=60000);g.evaluate(f"(d=>{{Marsproef.stop(Veld.v,d);Draad.raak(Veld.v,d,d.V[{i}])}})(Veld.v.dr)");g.wait_for_function(f"Veld.v.dr.bits>>{i}&1&&!Veld.v.dr.vl",timeout=60000) # wachten tot de toon bij de poort is; de proef zelf speelt proeftest.py
    if i==0:sh(g,'d2_toon');ok('de eerste toon wekt hem',g.evaluate("(Veld.v.ex.fz||0)>0||Veld.v.ex.v0-Veld.v.ex.k<6"))
   g.evaluate(f"({NA})(Veld.v.dr,0,12)");g.wait_for_function("Veld.v.dr.deur>=1",timeout=60000);g.evaluate(f"({NA})(Veld.v.dr,0,-3.2)");g.wait_for_function("!!Veld.v.bij&&!vdoe.hidden");g.wait_for_timeout(300);g.locator('#vdoe').tap(force=True);g.wait_for_function("Veld.v.relik==='Mars'");g.evaluate("clearInterval(__vr)");g.wait_for_timeout(1500);sh(g,'d3_kaart');g.wait_for_function("(Veld.v.ex.fz||0)>0");ok('de terugweg is spannend',True)
   # er loopt een jager rond: schrikt hij je net weg, dan loop je gewoon nog eens naar je lander
