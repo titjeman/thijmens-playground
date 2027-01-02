@@ -473,7 +473,7 @@ Plan en metingen: `game-design/CEO_ANALYSE.md` en `CEO_WERKPLAN.md`. Alles gemet
 ## Versie 87 (2 januari 2027): wat Thijmen vroeg na zijn eerste rondes
 - Natuur: elk gebied van Mars heeft een eigen lijst (`NATUUR` en `TAPIJT` in marsland.js), die `vulling.js` naast de vaste rotsen zet. `hoop` = zoveel bij elkaar. De planten zijn verzonnen, zout en ijs kan echt.
 - Planten met een stam staan minstens 1,3 m uit elkaar en niet op de rand van het gebied. Een hoed of bladerdak hangt boven je hoofd (`zwam`, `parasol`), anders loop je erdoorheen: botstest.py noemt bij `LIJST=1` nu de vorm.
-- Zwaarte: `vertaal` in marstest.py, grens 170.000 driehoeken. Tafels is het zwaarst (166.000 gemeten).
+- Zwaarte: `vertaal` in marstest.py (grens 170.000 driehoeken) en `maat` in schuiltest.py (165.000). Gemeten bij acht zaden: steeds onder 165.000 (versie 86 piekte op 177.000). De bergen in de verte waren de grootste post: op een groot land krijgen ze nu de helft (`ver` in `horizon`, decor.js).
 - Rennen: een volle duim is in elke richting even snel. Bij een jager die jaagt en bij vallende rotsen blijft de camera staan als je achteruit rent, zodat je kunt zien wat er achter je aan komt.
 - Scannen: sta je te ver van een jager, dan komt de oogknop al in beeld, grijs en met hoeveel meter nog. Ken je hem al, dan staat er een vinkje (tik = zijn blad).
 - Op Mars staat nergens in beeld wat je zoekt. Na elke tocht, ook na doodgaan, kom je in het overzicht van je basis.
