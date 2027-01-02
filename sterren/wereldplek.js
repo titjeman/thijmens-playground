@@ -30,7 +30,7 @@ function begin(p, o) {
   const zoek = (r1, r2, h, d, ruim) => { let b = null, bs = 1e9; for (let i = 0; i < 46; i++) { const q = r1 + g() * (r2 - r1), a = h == null ? g() * 2 * PI : h + (g() - .5) * d, x = sin(a) * q, z = cos(a) * q; let s = vlak(F, x, z); for (const l of L) { const e = hypot(l[0] - x, l[1] - z); if (e < ruim) s += 40; } if (o.groot && hypot(o.groot[0] - x, o.groot[1] - z) < 31) s += 60; if (s < bs) { bs = s; b = [x, z]; } } return b; };
   L.push(Array.isArray(Q.l) && isFinite(Q.l[0]) && isFinite(Q.l[1]) ? Q.l : zoek(40, 58, h0, .34, 36)); for (let i = 1; i < (o.open || []).length; i++) L.push(o.open[i] ? zoek(30 + i * 8 * M, 62 + i * 12 * M, null, 0, 36) : zoek(28 + i * 14 * M * M, 52 + i * 16 * M * M, null, 0, 18));
   const dicht = L[0] && !o.meer && typeof Dieper !== 'undefined' && Dieper.aan(p) ? Dieper.plekken(F, L, k, atan2(L[0][0], L[0][1])) : null; const ver = o.tocht === 'ontdek' && !dicht ? [min(o.rand * .55, 100), min(o.rand * .66, 118)] : [40, 58], [lx, lz] = L[0], hx = atan2(lx, lz); let off = [0, 0], h = hx;
-  // je landt bij de plek die je koos, om de beurt aan een van de twee kanten die er het dichtst bij liggen
+  // je landt bij de plek die je koos, om de beurt aan een andere kant
   if (dicht && Q.n && !Wereldplek.dwing) nr = Dieper.landing(dicht, Tocht.keuze(p), Q.n, lx, lz, hx);
   if (o.meer) { // Titan: vier plekken aan de oever van hetzelfde meer
     const a = nr * PI / 2, a0 = atan2(-o.meer[1], -o.meer[0]); off = [o.meer[0] + cos(a0 + a) * 88, o.meer[1] + sin(a0 + a) * 88]; if (!nr) off = [0, 0]; h = h0 - a; L[0] = null;

@@ -34,6 +34,7 @@ try:
    c,g=nieuw();g.evaluate("Basis.paneel('pad')");kijk(g,'1eerste');ok('de maan staat klaar',naam(g)=='Maan' or 'Maan' in naam(g),naam(g));ok('geen drie keuzes bij de eerste keer',g.evaluate("!bplan.querySelector('[data-tocht]')"));c.close()
    # gewoon, met een oude opslag
    c,g=nieuw(OUD);g.locator('#bpad').tap();kijk(g,'2mars',700);ok('het lied wijst de volgende wereld aan',naam(g)=='Maan' and g.evaluate("[...bplan.querySelectorAll('.pl section')].some(q=>/^Het lied/.test(q.textContent.trim())&&/Maan/.test(q.textContent))"),naam(g));kies(g,'Mars')
+   kijk(g,'2diep');ok('op Mars kies je een plek, wat nog niet kan staat uit',g.evaluate("(()=>{const l=[...bplan.querySelectorAll('.tks.diep [data-tocht]')];return l.length===3&&l.filter(b=>b.getAttribute('aria-checked')==='true'&&!b.disabled).length===1})()"),g.evaluate("bplan.querySelector('.tks').innerText"));kies(g,'Mercurius')
    for q in('verzamel','expeditie','ontdek'):g.tap(f'#bplan [data-tocht={q}]');ok('tocht '+q,g.evaluate("q=>bplan.querySelector(`[data-tocht=${q}]`).getAttribute('aria-checked')==='true'",q))
    g.locator('#bplan [data-lv]').first.tap()
    g.locator('#bplan [data-tab="1"]').tap();kijk(g,'3inpakken');n=g.evaluate("Uitrusting.vol()");g.locator('#bplan .pz [data-plus=fles]').tap();ok('fles erin',g.evaluate("Uitrusting.vol()")==n+1);g.locator('#bplan .pzi [data-min]').tap();ok('fles eruit',g.evaluate("Uitrusting.vol()")==n)

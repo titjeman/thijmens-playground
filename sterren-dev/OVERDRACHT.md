@@ -449,3 +449,9 @@ Plan en metingen: `game-design/CEO_ANALYSE.md` en `CEO_WERKPLAN.md`. Alles gemet
 - Namen van plekken zijn in het Engels anders. Voor opslag, zaad en vergelijken altijd `Smid.vnaam(plek)`, nooit `plek.naam`.
 - `taaltest.py <deel>` (hemel, info, basis, landing, reis, staan) zoekt Nederlandse resten op elk scherm. Echte valse meldingen staan in `MAG`.
 - `App.terug()` sluit één laag. `Veld.terug()` geeft na een afgelopen landing altijd `false`, anders blijf je op die landing hangen.
+
+## Speelwijze per wereld (versie 85, 1 jan 2027)
+- Een wereld kan een eigen speelwijze hebben: `WIJZEN` boven in `tocht.js`, met daar uitleg welke functies zo'n object levert. Dan gelden de drie soorten tochten, de vijf opdrachten, de klusjes uit `bezig.js` en de bodemproefjes daar niet. Mars is de eerste: `wijze` onderaan `dieper.js`.
+- Mars is afdalen. `waarvoor(p, k)` bepaalt per plek het doel uit de werkplaats, `raad` wat het spel aanwijst, `vandaag(k)` wat er deze keer bijkomt (ligt vast tot je er geweest bent, `bonus` zorgt dat er altijd ergens een rijke ader is), `landing` waar je neerkomt.
+- De oude poort (`draad.js`) is weg. De opslag `drd` en `sgp` bit 1 blijven staan en doen niets meer. Het stoffilter krijg je nu van je eerste geslaagde afdaling.
+- Balans meten: `BOTS=10 PLEKKEN=abc python win.py diepertest ... bot`. Doel: 8 van 10 voorzichtig, 4 tot 5 van 10 roekeloos.
