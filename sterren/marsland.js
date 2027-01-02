@@ -22,7 +22,7 @@ const PLEK = {poort: [14, ['jager', 'rots']], kloof: [10, ['rots', 'jager']], wr
 const aan = (p, tocht, bl) => p.wereld === 'Mars' && !p.alarm && !bl && tocht !== 'eerste' && tocht !== 'blij';
 // alles wat uit het zaad volgt en geen landschap nodig heeft
 function lees(zaad, eerst) {
-  const g = Wereldplek.bron(zaad), sch = l => l.map(k => [g(), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]), geb = GK[floor(g() * GK.length)]; let l = sch(PK).slice(0, 4); let doel = floor(g() * 4); const ver = sch([0, 1, 2, 3]), a0 = g() * 2 * PI;
+  const g = Wereldplek.bron(zaad), sch = l => l.map(k => [g(), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]), geb = GK[floor(g() * GK.length)]; const P5 = sch(PK.filter(k => k !== 'poort')), oud = g() < .3; /* de oude poort is zeldzaam: dan blijft hij bijzonder */ let l = oud ? sch(['poort', ...P5.slice(0, 3)]) : P5.slice(0, 4); let doel = floor(g() * 4); const ver = sch([0, 1, 2, 3]), a0 = g() * 2 * PI;
   if (eerst) { /* het lied van Mars ligt achter de oude poort, en de eerste keer niet te ver */ l = ['poort', ...l.filter(k => k !== 'poort')].slice(0, 4); doel = 0; const i = ver.indexOf(1); [ver[0], ver[i]] = [ver[i], ver[0]]; }
   return {zaad, geb, soort: l, doel, ver, a0, gev: l.map(k => PLEK[k][1][floor(g() * PLEK[k][1].length)]), vind: floor(g() * 9), nv: 1 + (g() < .5), spiegel: g() < .5 ? -1 : 1, berg: GEB[geb].berg * (.75 + .5 * g()), nr: floor(g() * 4)};
 }

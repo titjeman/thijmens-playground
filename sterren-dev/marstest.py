@@ -21,7 +21,7 @@ VAST="()=>{const s=Veld.v,m=s.vast.ml;return{geb:m.geb,plek:m.plek.map(q=>[q[0],
 def main(b):
  if 'zaad' in DEEL:
   g=bladzij(b,P,F);L(g,77);a=g.evaluate(VAST);L(g,78);c=g.evaluate(VAST);L(g,77);e=g.evaluate(VAST);ok('hetzelfde getal geeft precies hetzelfde gebied',a==e,[a,e]);ok('een ander getal geeft een ander gebied',a['plek']!=c['plek'] and a['H']!=c['H'],c)
-  r=g.evaluate("""()=>{Marsland.dwing=null;Smid.s.drd={n:3};const R=[];for(let i=0;i<300;i++){const m=Marsland.kies({});R.push([m.geb,m.soort[m.doel],m.soort.join(),m.gev[m.doel],m.ver[m.doel],m.zaad])}return R}""")
+  r=g.evaluate("""()=>{Marsland.dwing=Wereldplek.dwing=null;Smid.s.drd={n:3};const R=[];for(let i=0;i<300;i++){const m=Marsland.kies({});R.push([m.geb,m.soort[m.doel],m.soort.join(),m.gev[m.doel],m.ver[m.doel],m.zaad])}return R}""")
   ok('echt toeval: nooit twee keer achter elkaar hetzelfde gebied of dezelfde plek',all(x[0]!=y[0] and x[1]!=y[1] for x,y in zip(r,r[1:])),r[:4]);ok('alle zes gebieden, zes plekken, vier gevaren en vier afstanden komen langs',[len({x[i] for x in r}) for i in (0,1,3,4)]==[6,6,4,4],[len({x[i] for x in r}) for i in (0,1,2,3,4)]);ok('elk getal is anders',len({x[5] for x in r})==300)
   q=g.evaluate("""()=>{const V=new Set;for(let z=0;z<400;z++){const m=Marsland.lees(z*7919,false);if(new Set(m.soort).size!==4||!m.soort[m.doel])return'fout '+z;const e=Marsland.lees(z*7919,true);if(e.soort[e.doel]!=='poort'||e.ver[e.doel]!==1||new Set(e.soort).size!==4||new Set(e.ver).size!==4)return'eerst '+z;V.add(m.geb+m.soort+m.doel)}return V.size}""");ok('vier verschillende plekken, de eerste keer altijd de poort',isinstance(q,int) and q>300,q);g.context.close()
  if 'plek' in DEEL:
