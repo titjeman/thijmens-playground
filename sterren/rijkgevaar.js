@@ -28,6 +28,7 @@ function loop(s, G, x, z, v, dt, tot = .4) { const W = G.W, d = hypot(x - G.x, z
 
 function tik(s, b, R, dt, n) {
   const G = b.gevaar; if (!G || !(dt > 0) || s.af || s.tun) return; const W = G.W; if (W.telt && !W.telt(s)) { if (G.st !== 'rust') { G.st = 'rust'; G.komt = G.tijd + RUST; G.lok = null; } G.g.visible = false; return; } G.tijd += dt; G.t += dt; W.altijd?.(s, G, R, dt); if (b.fase === 'feest' || R.bezig) { if (G.st === 'jacht' || G.st === 'dichtbij') st(s, G, 'kwijt'); } // tijdens een spel of feest laat hij je met rust
+  if (W.eigen) { W.eigen(s, G, R, dt, b); G.y = W.y(s, G.x, G.z, G, dt); G.g.position.set(G.x, G.y, G.z); G.g.rotation.y = G.h; W.zet?.(s, G, dt, n); return; } // een gevaar met een eigen gedrag (nachtgevaar.js)
   if (G.st === 'rust') { if (G.tijd < G.komt) return; const p = plek(s, G, BEGIN, NIEUW.tot, 1); if (!p) { G.komt = G.tijd + 2; return; } [G.x, G.z] = p; G.h = random() * 6.28; G.g.visible = true; st(s, G, 'ver'); }
   const d = hypot(G.x - s.x, G.z - s.z), H = R.bezig || b.fase === 'feest' ? 0 : W.hoort(s, G, dt), oog = W.ziet(s, G, d), veilig = W.veilig(s, G); let hoort = G.doof > 0 ? 0 : H >= d || oog ? 1 : 0; G.doof = max(0, G.doof - dt); if (G.lok) { const k = G.lok; k.t -= dt; if (k.t < 0 || hoort && H > d * 1.6) G.lok = null; else { G.hx = k.x; G.hz = k.z; G.stil = 0; G.zeker = 0; if (G.st !== 'dichtbij' && !(G.st === 'jacht' && d < 6)) st(s, G, 'dichtbij'); } } // een geluid ergens anders: daar gaat hij eerst kijken
   if (G.lok) hoort = 0; else if (hoort) { G.hx = s.x; G.hz = s.z; G.stil = 0; } else G.stil += dt; G.hoort = hoort; G.d = d;
@@ -42,7 +43,7 @@ function tik(s, b, R, dt, n) {
 }
 // het grijze blok waarmee het motorblok getest is. Niet voor spelers
 L.blok = {lijf(T) { const g = new T.Group, m = new T.Mesh(new T.BoxGeometry(1.2, 2.2, 1.2), new T.MeshStandardMaterial({color: 0x808080, roughness: .9})); m.position.y = 1.1; g.add(m); return g; }};
-return {L, dwing, begin, tik, geluid, RUST, get WERELDEN() { return Object.keys(L).filter(k => L[k].aan); }};
+return {L, dwing, begin, tik, geluid, st, RUST, BEGIN, get WERELDEN() { return Object.keys(L).filter(k => L[k].aan); }};
 })();
 window.RijkGevaar = RijkGevaar;
 // ================================================================ DE LUISTERAAR (sterren met een grot, alleen onder de grond)
