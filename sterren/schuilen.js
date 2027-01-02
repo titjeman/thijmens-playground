@@ -88,6 +88,8 @@ function bouw(s, S) {
       s.blok.push([p.x, p.z, 1.8, 1]); }
     s.land.vrij(p.x, p.z, p.L ? 3.2 : 3); if (p.L) for (let v = -p.L / 2 - 2; v <= p.L / 2 + 2; v += 2) s.land.vrij(...wereld(p, 0, v), 2.8); else s.land.vrij(...wereld(p, 0, 3), 1.8);
   }
+  // de aanloop blijft vrij: daar blijf je anders achter een plant hangen terwijl er iets achter je aan zit
+  if (s.sc?.ml) for (const p of s.schuil?.l || S.l) s.vulling?.weg?.((x, z, r) => { const [u, v] = lokaal(p, x, z); return abs(u) < 1.5 + r && (p.L ? abs(v) < p.L / 2 + 13 : v > -1 && v < 9); });
   // een brok vlak naast een andere rots geeft een hoekje waar je in blijft haken: die laten we weg
   { const vr = s.blok.filter(b => !b[3] && b[2] > .5); for (let i = B.length - 1; i >= 0; i--) { const q = B[i]; if (vr.some(b => { const d = hypot(b[0] - q.x, b[1] - q.z); return d < b[2] * 2 + q.r + .75 /* een tafelrots is boven twee keer zo breed als zijn paal */; })) B.splice(i, 1); } }
   if (s.dr) Draad.stenen(s, zet, W, B, r);

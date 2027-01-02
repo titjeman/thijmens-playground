@@ -478,3 +478,4 @@ Plan en metingen: `game-design/CEO_ANALYSE.md` en `CEO_WERKPLAN.md`. Alles gemet
 - Scannen: sta je te ver van een jager, dan komt de oogknop al in beeld, grijs en met hoeveel meter nog. Ken je hem al, dan staat er een vinkje (tik = zijn blad).
 - Op Mars staat nergens in beeld wat je zoekt. Na elke tocht, ook na doodgaan, kom je in het overzicht van je basis.
 - `tochtspeel.py` geeft lokaal 'warm thuis' fout; dat deed hij in versie 86 ook al.
+- Schuilplekken worden na de natuur gekozen. De aanloop wordt daarna vrijgemaakt (`vulling.weg`): kleine dingen en geraamtes voor een ingang gaan weg, met hun botsing. Zonder dat blijf je tijdens het vluchten hangen (`jacht` in schuiltest.py).
