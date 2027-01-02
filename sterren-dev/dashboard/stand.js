@@ -1,7 +1,7 @@
 // De stand van het project. Na elke ronde bijwerken: status, getest, besluiten, volgende drie.
 // status: niet | gepland | bezig | gebouwd | getest | uitgesteld.  "getest" alleen na een echte test, met bewijs in `bewijs`.
 window.STAND = {
-bijgewerkt: '1 januari 2027',
+bijgewerkt: '2 januari 2027',
 launch: {
  kop: 'Het spel zelf is af genoeg om te laten zien. Eerst moet jij het een keer op je telefoon spelen.',
  jij: [
@@ -72,7 +72,7 @@ functies: [
  ['Symbolen als 3D-voorwerpen','Uitstraling','Groente, platen, munt en grondstoffen herken je in één oogopslag',1,'','must','getest',1,'Bekeken op 20, 26 en 34 pixels'],
  ['Rondlopen op je basis','Sfeer','Je versieringen van dichtbij bekijken',1,'Basis schermvullend','kan','getest',1,'Werkt. Oordeel Criticus: veranderen. Houden als uitje, met iets wat van boven niet kan'],
  ['Moeilijke werelden zijn horror','Spanning','Donker, hij besluipt je, schrikmomenten, drie levens en 38 tellen wachten voor je weg kunt',3,'Jagers','must','getest',1,'Bot hield het op Pluto 27 minuten vol en redde het niet. Op Vega gaf hij na 5 tot 22 minuten op. Schrikbeelden van 14 jagers bekeken. Nooit met mensen'],
- ['Nachtvlakte: iets dat stilstaat als je kijkt','Spanning','Een dode boom die geen boom is. Staat stil zolang je hem ziet, verspringt buiten beeld van boom naar boom en kraakt als hij dichtbij komt. Zijn ogen vangen je lamp',3,'Vijf lieve werelden','must','gebouwd',3,'nachttest.py, 1 jan: in 12 landingen nooit bewogen of verschenen in beeld, na elke sprong naast een boom. Wandelaar 5 van 6 gehaald, omkijker 3 van 6 (kleine meting, wisselt per run). Criticus: eng 4, eerlijk 3, op 17 tot 30 meter nauwelijks te zien. Nog niet aan voor spelers'],
+ ['Nachtvlakte: iets dat stilstaat als je kijkt','Spanning','Een dode boom die geen boom is. Staat stil zolang je hem ziet, verspringt buiten beeld van boom naar boom en kraakt als hij dichtbij komt. Zijn ogen vangen je lamp',3,'Vijf lieve werelden','must','gebouwd',3,'nachttest.py, 1 jan: in 12 landingen nooit bewogen of verschenen in beeld, na elke sprong naast een boom. Wandelaar 5 van 6 gehaald, omkijker 3 van 6 (kleine meting, wisselt per run). Criticus 1 jan: eng 4, eerlijk 3. 2 jan: ogen met warme goudgroene glans die meegroeit met de afstand en samen knippert (sterren doen dat nooit als paar), stronk iets hoger dan de bomen. nachttest.py opnieuw groen (8 landingen), stronkbeeld.py: op 12, 20 en 30 meter zijn de ogen te vinden. Criticus op de tussenversie: eng 6, eerlijk 7 / 5 / 3 op 12 / 20 / 30 m; daarna de ogen warmer en groter gemaakt, nog niet opnieuw beoordeeld. Nog niet aan voor spelers (dat is stap 6)'],
  ['Taken per landing','Verkennen','Buitenpost weer aan, meetpalen, kristallen in een grot',3,'Diepe kernen','must','getest',1,'Bot in minuten: Maan 1,5 / Europa 15 / Io 18. Alle drie uitgespeeld'],
  ['Pak moet sterk genoeg zijn','Keuzes','Je mag overal heen, maar met een zwak pak leef je er 35 tot 130 tellen',2,'','must','getest',1,'Gemeten op Europa, Venus en Vega'],
  ['Omhoogkijken tijdens een landing','Sterrenkijken','Tik een echte ster aan, lees alles en vlieg erheen',2,'','must','getest',1,'Beelden bekeken, reis erheen werkt'],
