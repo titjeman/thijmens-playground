@@ -64,13 +64,13 @@ Roep.DIER.stronk = (K, m) => {
   K.ruis({f: [300, 180], q: 1.2, a: .2, h: .2, d: .8, v: .4}); };
 const kraak = (s, G) => Roep.klink(s, 'stronk', 'kraak', {x: G.x, z: G.z}, {v: .9, pauze: .5});
 
-// ---- het lijf: een kale stam van 2,6 meter met takken die armen zijn. Drie houdingen: na elke sprong staat hij net anders
+// ---- het lijf: een kale stam van ruim 3 meter (2,6 keer 1,2) met takken die armen zijn. Drie houdingen: na elke sprong staat hij net anders
 const HOUDING = [ // per ledemaat: [hoogte op de stam, draaiing om de stam, hoek omhoog, lengte, knik]
   [[2.05, .6, 1.0, 1.1, -.5], [2.15, -2.3, 1.2, 1.0, -.7], [1.0, .5, -.55, .9, -.75], [1.0, -.6, -.55, .9, -.75]],
   [[2.0, 1.2, .3, 1.3, -.2], [2.2, -1.4, 1.35, .9, -1.0], [1.05, .9, -.6, .95, -.7], [.95, -.3, -.5, .85, -.8]],
   [[1.9, .2, .1, 1.4, .6], [2.1, -.5, .15, 1.35, .5], [1.0, .4, -.5, .9, -.8], [1.0, -.9, -.6, .9, -.7]]];
 function lijf(T) {
-  const g = new T.Group, hout = new T.MeshStandardMaterial({color: 0x46505a, emissive: 0x0c1c20, roughness: .5, metalness: .15, flatShading: true}), gloed = new T.MeshBasicMaterial({color: 0x3fd8d0}), oog = new T.MeshBasicMaterial({color: 0xcff7dc});
+  const g = new T.Group, hout = new T.MeshStandardMaterial({color: 0x46505a, emissive: 0x0c1c20, roughness: .5, metalness: .15, flatShading: true}), gloed = new T.MeshBasicMaterial({color: 0x3fd8d0}), oog = new T.MeshBasicMaterial({color: 0xf2f0a0});
   const stam = new T.CylinderGeometry(.13, .3, 2.6, 7, 5), P = stam.attributes.position; // krom en knoestig, geen rechte buis
   for (let i = 0; i < P.count; i++) { const y = P.getY(i) + 1.3, k = .9 + .25 * sin(i * 12.9898) * cos(y * 3.1); P.setXYZ(i, P.getX(i) * k + sin(y * 1.7) * .07, y, P.getZ(i) * k + cos(y * 1.3) * .05); }
   stam.computeVertexNormals(); g.add(new T.Mesh(stam, hout));
@@ -81,10 +81,19 @@ function lijf(T) {
   for (let i = 0; i < 3; i++) { const t = new T.Mesh(tak, hout); t.scale.set(.6, .5 + .2 * i, .6); t.position.set(.06, 2.7, 0); t.rotation.set((i - 1) * .5, i * 2.1, .35); g.add(t); const p = new T.Mesh(new T.SphereGeometry(.035, 5, 3), gloed); p.position.set(.06 + sin(i * 2.1) * .2, 2.7 + (.5 + .2 * i) * .85, cos(i * 2.1) * .2 + (i - 1) * .25); g.add(p); } // dorre twijgen op de kop, met lichtpuntjes zoals de bomen hier
   g.houd = k => { HOUDING[k].forEach(([y, w, o, l, kn], i) => { const L = g.led[i]; L.a.position.set(0, y, 0); L.a.rotation.set(0, w, 0); L.m1.rotation.set(0, 0, -(PI / 2 - o)); L.m1.scale.set(1, l, 1);
     L.b.position.set(cos(o) * l, sin(o) * l, 0); L.b.rotation.set(0, 0, -(PI / 2 - o - kn)); L.m2.scale.set(.75, l * .8, .75); }); g.k = k; };
-  g.houd(0); return g;
+  g.houd(0);
+  // oogglans: een warme goudgroene gloed om elk oog, zoals een kattenoog in een zaklamp, en niet wit zoals de sterren. Hij groeit mee met de afstand, zodat twee
+  // puntjes ook op 30 meter nog te zien zijn (meer dan een paar pixels), maar nooit als een lamp die de grond verlicht
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,250,200,1)'); r.addColorStop(.25, 'rgba(215,235,90,.6)'); r.addColorStop(1, 'rgba(150,200,40,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64);
+  const glans = new T.SpriteMaterial({map: new T.CanvasTexture(c), blending: T.AdditiveBlending, depthWrite: false, transparent: true});
+  g.glans = g.ogen.map(o => { const sp = new T.Sprite(glans); sp.position.copy(o.position); sp.position.z += .04; g.add(sp); return sp; });
+  g.scale.setScalar(1.2); // iets hoger dan de dode bomen om hem heen: zijn kop steekt net tegen de lucht af
+  return g;
 }
+// de ogen knipperen samen, zo nu en dan: sterren doen dat nooit als paar
 // de ogen lichten alleen op als jij ze kunt zien: ze kijken jouw kant op en je bent binnen 50 meter
-function zet(s, G) { const g = G.g; if (g.k !== G.pose) g.houd(G.pose || 0); const d = G.d ?? 99, kijkt = abs(atan2(sin(atan2(s.x - G.x, s.z - G.z) - G.h), cos(atan2(s.x - G.x, s.z - G.z) - G.h))) < 1.2; for (const o of g.ogen) o.visible = kijkt && d < 50; }
+function zet(s, G) { const g = G.g; if (g.k !== G.pose) g.houd(G.pose || 0); const d = G.d ?? 99, kijkt = abs(atan2(sin(atan2(s.x - G.x, s.z - G.z) - G.h), cos(atan2(s.x - G.x, s.z - G.z) - G.h))) < 1.2; const knip = (G.tijd || 0) % 3.3 < .16, aan = kijkt && d < 50 && !knip, m = max(.28, d * .016); for (const o of g.ogen) o.visible = aan; for (const sp of g.glans) { sp.visible = aan; sp.scale.set(m, m, 1); } }
 
 RijkGevaar.L.nacht = {lijf, eigen, zet, y: (s, x, z) => s.H(x, z), inBeeld, dekking, LANG};
 })();
