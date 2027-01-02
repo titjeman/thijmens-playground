@@ -1,0 +1,58 @@
+// Marsmissie: twaalf dingen die de mens op Mars kwijtraakte. Elke landing ligt de volgende ergens anders (marsland.js, draad.js). De missies zijn echt, dat ze hier in een wrak of een kloof liggen is verzonnen.
+// Opslag: Smid.s.drd.n = hoeveel je er levend thuisbracht.
+const Marsmissie = (() => {
+const {sin, cos, PI, min, max, floor} = Math, t_ = BT.t; let T = null;
+Object.assign(BT.N, {
+  mvKop: ['Verdwenen missies', 'Lost missions'], mvTel: ['{n} van {m} verdwenen missies', '{n} of {m} lost missions'], mvNog: ['Nu te vinden', 'Out there now'], mvEcht: ['De missie is echt. Waar hij hier ligt, is verzonnen.', 'The mission is real. Where it lies here is made up.'],
+  mvLees: ['Lees wat je vond', 'Read what you found'], mvNw: ['{n}: {a} van {m}', '{n}: {a} of {m}'], mvAlles: ['Je hebt ze alle {m}. Er ligt nu elke keer een zeldzame steen.', 'You have all {m}. Now there is a rare stone every time.'],
+  mvG4: ['4 missies: 5 kilo meer in je rugzak', '4 missions: 5 kilos more in your backpack'], mvG8: ['8 missies: je scan reikt verder', '8 missions: your scan reaches further'], mvG12: ['12 missies: een vijfde meer lucht', '12 missions: a fifth more air']});
+// naam, hint voor je hem hebt, het echte verhaal
+const L = [
+  ['mars3', ['Mars 3', 'Mars 3'], ['Landde als eerste. Zweeg bijna meteen.', 'First to land. Fell silent almost at once.'], ['In 1971 de eerste zachte landing op Mars. Nog geen twee minuten later viel het signaal weg.', 'In 1971 the first soft landing on Mars. Less than two minutes later the signal was lost.']],
+  ['sojourner', ['Sojourner', 'Sojourner'], ['Zes wielen, niet groter dan een magnetron.', 'Six wheels, no bigger than a microwave oven.'], ['In 1997 het eerste wagentje dat op Mars reed. Het was gemaakt voor een week en hield het bijna drie maanden vol.', 'In 1997 the first rover to drive on Mars. Built for a week, it lasted almost three months.']],
+  ['beagle', ['Beagle 2', 'Beagle 2'], ['Elf jaar zoek, en toch heel.', 'Missing for eleven years, yet in one piece.'], ['Landde met Kerstmis 2003 en zweeg. Pas in 2015 lieten foto’s zien dat hij er staat. Zijn panelen gingen niet helemaal open.', 'Landed at Christmas 2003 and stayed silent. Only in 2015 did photos show it standing there. Its panels had not fully opened.']],
+  ['spirit', ['Het wiel van Spirit', 'The wheel of Spirit'], ['Het draaide niet meer, en vond daardoor iets.', 'It stopped turning, and so it found something.'], ['In 2006 liep een voorwiel vast. Spirit sleepte het mee en krabde zo wit zand bloot: een spoor van heet water.', 'In 2006 a front wheel jammed. Spirit dragged it along and so scraped up white soil: a trace of hot water.']],
+  ['viking', ['Viking 1', 'Viking 1'], ['Uitgezet door één verkeerd bericht.', 'Switched off by one wrong message.'], ['Werkte ruim zes jaar. In 1982 draaide een verkeerd commando zijn antenne weg, en niemand hoorde hem ooit nog.', 'Worked for over six years. In 1982 a wrong command turned its antenna away, and nobody ever heard it again.']],
+  ['phoenix', ['Phoenix', 'Phoenix'], ['Hij zag het sneeuwen.', 'It saw snow falling.'], ['Groef in 2008 ijs op bij de noordpool van Mars en zag sneeuw uit de wolken vallen. De poolwinter overleefde hij niet.', 'In 2008 it dug up ice near the north pole of Mars and saw snow fall from the clouds. It did not survive the polar winter.']],
+  ['polar', ['Mars Polar Lander', 'Mars Polar Lander'], ['Niemand weet waar hij ligt.', 'Nobody knows where it lies.'], ['Verdween in december 1999 tijdens de landing bij de zuidpool. Hij is nooit teruggevonden.', 'Vanished in December 1999 while landing near the south pole. It was never found.']],
+  ['schiaparelli', ['Schiaparelli', 'Schiaparelli'], ['Dacht dat hij er al was.', 'Thought it was already there.'], ['Zijn computer dacht in 2016 even dat hij al onder de grond zat. De parachute ging te vroeg los en hij stortte neer.', 'In 2016 its computer briefly thought it was already below the ground. It let go of its parachute too early and crashed.']],
+  ['insight', ['InSight', 'InSight'], ['Hij luisterde naar de grond.', 'It listened to the ground.'], ['Voelde meer dan 1300 marsbevingen. In 2022 lag er zoveel stof op zijn panelen dat hij geen stroom meer had.', 'Felt more than 1,300 marsquakes. By 2022 so much dust lay on its panels that it ran out of power.']],
+  ['zhurong', ['Zhurong', 'Zhurong'], ['Ging slapen voor de winter.', 'Went to sleep for the winter.'], ['Het eerste Chinese wagentje op Mars. Ging in mei 2022 in winterslaap en werd niet meer wakker.', 'The first Chinese rover on Mars. It went into hibernation in May 2022 and did not wake up.']],
+  ['opportunity', ['Opportunity', 'Opportunity'], ['Negentig dagen werden veertien jaar.', 'Ninety days became fourteen years.'], ['Gemaakt voor negentig dagen, reed ruim veertien jaar en 45 kilometer. In 2018 nam een stofstorm zijn zonlicht weg.', 'Built for ninety days, it drove for over fourteen years and 45 kilometres. In 2018 a dust storm took its sunlight.']],
+  ['ingenuity', ['Ingenuity', 'Ingenuity'], ['Het enige dat hier ooit vloog.', 'The only one that ever flew here.'], ['De eerste helikopter op een andere planeet. Vloog 72 keer, tot in januari 2024 zijn bladen braken.', 'The first helicopter on another planet. It flew 72 times, until its blades broke in January 2024.']]];
+const M = L.length, ob = x => x && typeof x === 'object' && !Array.isArray(x), aantal = () => ob(Smid.s.drd) ? max(0, min(M, floor(+Smid.s.drd.n) || 0)) : 0, naam = i => t_('mv_' + L[i][0]);
+for (const [k, n, h, t] of L) Object.assign(BT.N, {['mv_' + k]: n, ['mvh_' + k]: h, ['mvt_' + k]: t});
+// wat de verzameling je geeft, op elke wereld
+const gave = () => { const n = aantal(); return {kg: n >= 4 ? 5 : 0, scan: n >= 8 ? 1.15 : 1, lucht: n >= 12 ? 1.2 : 1}; };
+
+// ---------------------------------------------------------------- de modellen: twaalf kleine modellen, elk één tekening
+const W = 0xe8e4da, G = 0xc9a24a, D = 0x2c3034, B = 0x24365e, O = 0xc0683a;
+function model(T_, i) {
+  T = T_; const S = Bundel.stapel(T), g = new T.Group, d = (x, y, z, k, p, r) => S.bij(new T.BoxGeometry(x, y, z), k, [.55, .25, 0], {p, r}), c = (a, b, h, k, p, r, n = 14) => S.bij(new T.CylinderGeometry(a, b, h, n), k, [.5, .35, 0], {p, r}), bol = (r, k, p, s = [1, 1, 1]) => S.bij(new T.SphereGeometry(r, 16, 10), k, [.5, .3, 0], {p, s}), poot = (n, r, h) => { for (let j = 0; j < n; j++) { const a = j / n * 2 * PI; c(.025, .035, h, D, [sin(a) * r, h / 2 - .05, cos(a) * r], [cos(a) * .35, 0, -sin(a) * .35], 6); c(.09, .1, .04, D, [sin(a) * (r + .1), .02, cos(a) * (r + .1)], [0, 0, 0], 8); } };
+  const wagen = (b, l, h, m) => { d(b, .16, l, W, [0, h, 0]); for (const x of [-1, 1]) for (const z of [-.42, 0, .42]) c(m, m, .1, D, [x * (b / 2 + .1), m, z * l], [0, 0, PI / 2]); }, schotel = (r, p, x) => S.bij(new T.SphereGeometry(r, 16, 6, 0, 2 * PI, 0, 1), W, [.5, .2, 0], {p, r: [x, 0, 0]}), paneel = (b, l, p, r) => { d(b, .03, l, B, p, r); };
+  [() => { bol(.3, W, [0, .34, 0], [1, .8, 1]); for (let j = 0; j < 4; j++) { const a = j * 1.571 + .6; c(.34, .3, .04, O, [sin(a) * .45, .1, cos(a) * .45], [cos(a) * .5, 0, -sin(a) * .5]); } for (const x of [-.12, .12]) c(.012, .012, .6, D, [x, .8, 0], [0, 0, -x * 2], 5); },
+   () => { wagen(.42, .62, .24, .1); paneel(.5, .6, [0, .35, 0]); d(.1, .1, .1, G, [.12, .24, .32]); c(.01, .01, .4, D, [-.18, .55, -.2], [0, 0, 0], 5); },
+   () => { c(.34, .3, .12, W, [0, .08, 0]); c(.28, .28, .04, B, [0, .16, 0]); for (const a of [.3, 1.5, 2.7]) c(.27, .27, .03, B, [sin(a) * .58, .1, cos(a) * .58]); c(.32, .32, .05, G, [-.45, .3, -.3], [.3, 0, 1]); },
+   () => { c(.42, .42, .28, D, [0, .42, 0], [0, 0, PI / 2], 20); c(.3, .3, .3, 0x6d7074, [0, .42, 0], [0, 0, PI / 2], 20); for (let j = 0; j < 12; j++) { const a = j / 12 * 2 * PI; d(.3, .04, .07, 0x55585c, [0, .42 + cos(a) * .42, sin(a) * .42], [a, 0, 0]); } c(.05, .05, .6, W, [.3, .5, .1], [0, 0, 1.1], 8); },
+   () => { c(.42, .42, .22, W, [0, .5, 0], [0, 0, 0], 6); poot(3, .42, .5); schotel(.3, [0, 1.15, -.05], .9); c(.03, .03, .45, D, [.05, .8, 0], [0, 0, 0], 6); c(.07, .07, .3, W, [-.22, .75, .15]); c(.07, .07, .3, W, [.24, .75, .15]); },
+   () => { c(.3, .3, .16, W, [0, .42, 0], [0, 0, 0], 8); poot(3, .32, .42); for (const x of [-1, 1]) c(.36, .36, .03, B, [x * .66, .48, 0], [0, 0, 0], 10); d(.05, .05, .6, W, [.1, .58, .35], [-.5, 0, 0]); d(.14, .1, .1, D, [.1, .42, .62]); },
+   () => { c(.34, .26, .2, W, [0, .4, 0], [0, 0, 0], 6); poot(3, .32, .4); paneel(.5, .36, [-.52, .55, 0], [0, 0, .5]); paneel(.5, .36, [.52, .55, 0], [0, 0, -.5]); bol(.13, G, [.1, .2, .18]); bol(.13, G, [-.14, .2, -.1]); },
+   () => { S.bij(new T.ConeGeometry(.52, .34, 20, 1, true), O, [.8, .1, 0], {p: [0, .24, 0], r: [.5, 0, .25]}); bol(.26, D, [.02, .3, .03], [1, .7, 1]); for (let j = 0; j < 5; j++) d(.12, .05, .16, D, [sin(j * 1.3) * .62, .03, cos(j * 1.3) * .62], [.3 * j, j, .2]); },
+   () => { d(.5, .2, .4, W, [0, .42, 0]); poot(3, .34, .42); for (const x of [-1, 1]) c(.44, .44, .03, B, [x * .78, .52, 0], [0, 0, 0], 10); bol(.17, W, [.1, .1, .62], [1, .7, 1]); S.bij(new T.TorusGeometry(.2, .02, 5, 18), G, [.4, .7, 0], {p: [.1, .08, .62], r: [PI / 2, 0, 0]}); },
+   () => { wagen(.5, .7, .3, .12); for (const x of [-1, 1]) { paneel(.34, .34, [x * .42, .45, .16], [0, x * .3, 0]); paneel(.34, .34, [x * .42, .45, -.2], [0, -x * .3, 0]); } c(.03, .04, .5, W, [0, .62, .28], [0, 0, 0], 8); d(.26, .1, .1, W, [0, .9, .28]); },
+   () => { wagen(.52, .78, .34, .14); S.bij(new T.CylinderGeometry(.62, .62, .03, 3), B, [.4, .3, 0], {p: [0, .46, -.08], r: [0, PI, 0], s: [1, 1, .8]}); c(.035, .045, .55, W, [0, .74, .3], [0, 0, 0], 8); d(.34, .1, .1, W, [0, 1.04, .3]); schotel(.13, [.22, .62, -.2], .6); },
+   () => { d(.24, .22, .22, W, [0, .42, 0]); for (let j = 0; j < 4; j++) { const a = j * 1.571 + .785; c(.012, .016, .62, D, [sin(a) * .26, .22, cos(a) * .26], [cos(a) * .75, 0, -sin(a) * .75], 5); } c(.02, .02, .5, D, [0, .72, 0], [0, 0, 0], 6); d(1.3, .015, .09, D, [0, .72, 0], [0, .5, .03]); d(.9, .015, .09, D, [-.2, .84, 0], [0, 2, -.03]); paneel(.24, .18, [0, .98, 0]); }][i]();
+  const m = S.klaar(); g.add(m); g.q = m; return g;
+}
+// het verhaal erbij, ook straks op het planscherm
+const verhaal = i => `${t_('mvt_' + L[i][0])}<br><small>${t_('mvEcht')}</small>`;
+function pak(s, i) { s.marsvondst = i; Veld.kaart(naam(i), verhaal(i), [[t_('kmVerder'), () => 0]]); }
+// levend thuis: hij is van jou
+function thuis(s) { const i = s.marsvondst; if (i == null) return; if (!ob(Smid.s.drd)) Smid.s.drd = {}; Smid.s.drd.n = max(aantal(), i + 1); }
+// op het planscherm: wat je hebt, welke er nu ligt en wat de volgende stap je geeft
+function lijst() {
+  const n = aantal(); return `<h4>${t_('mvKop')}</h4><div class="mvl" role="img" aria-label="${t_('mvTel', {n, m: M})}">${L.map((q, i) => `<i class="${i < n ? 'ja' : i === n ? 'nu' : ''}"></i>`).join('')}</div><p class="mvt">${t_('mvTel', {n, m: M})}</p><div class="pun_">${n < M ? `<div><b>${t_('mvNog')}</b><small>${t_('mvh_' + L[n][0])}</small></div>` : `<div class="ok"><b>${t_('mvAlles', {m: M})}</b></div>`}${[4, 8, 12].filter(k => n >= k || k === [4, 8, 12].find(q => n < q)).map(k => `<div class="${n >= k ? 'ok' : ''}"><b>${n >= k ? '✓ ' : ''}${t_('mvG' + k)}</b></div>`).join('')}</div>${n ? `<details class="mvd"><summary>${t_('mvLees')}</summary>${L.slice(0, n).map((q, i) => `<p><b>${naam(i)}</b> ${t_('mvt_' + q[0])}</p>`).join('')}</details>` : ''}`;
+}
+const hint = () => { const n = aantal(); return n < M ? t_('mvh_' + L[n][0]) : ''; };
+return {hint, M, aantal, naam, gave, model, pak, thuis, verhaal, lijst, zetT: q => { T = q; }};
+})();

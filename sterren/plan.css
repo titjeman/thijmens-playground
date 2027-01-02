@@ -84,5 +84,5 @@
 /* neerleggen wat je draagt: klein, naast de grote knop. Liggen je lading en ballon daar, dan erboven */
 #vneer{position:absolute;right:16px;bottom:calc(var(--b) + 188px);min-height:48px;padding:0 16px;border-radius:24px;background:#07161ad9;color:#eef4ec;border:2px solid #eef4ec60;font:600 15px/1.1 "Instrument Sans",sans-serif;white-space:nowrap;pointer-events:auto}#vneer[hidden]{display:none}#vneer.los{bottom:calc(var(--b) + 116px)}.liggend #vneer{right:calc(var(--r) + 20px + var(--naast,0px));bottom:calc(var(--b) + 123px)}.liggend.links #vneer{right:auto;left:calc(var(--l) + 20px + var(--naast,0px))}.liggend #veld:has(#vger:not([hidden])) #vneer:not(.los){right:calc(var(--r) + 20px);bottom:calc(var(--b) + 186px)}.liggend.links #veld:has(#vger:not([hidden])) #vneer:not(.los){right:auto;left:calc(var(--l) + 20px)}
 
-/* de verdwenen Marsmissies (marsproef.js) */
+/* de verdwenen Marsmissies (marsmissie.js) */
 .mvl{display:flex;gap:6px;margin:6px 0 4px}.mvl i{flex:1;max-width:26px;height:10px;border-radius:5px;border:1px solid #e0a07077;box-sizing:border-box}.mvl .ja{background:#ffcf70;border-color:#ffcf70}.mvl .nu{border:2px solid #8ff5dc}.mvt{margin:0 0 8px}.mvd summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.mvd p{margin:0 0 10px}
